@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>γ-1 · Base (ls -la projects)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+main { max-width: 720px; margin: 0 auto; padding: 80px 40px 100px; }
+section { margin-bottom: 72px; }
+
+/* editorial hero */
+.hero { margin-bottom: 80px; }
+.hero-eyebrow { font-family: 'JetBrains Mono',monospace; font-size: 12px; color: var(--accent-2); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.hero-eyebrow::before { content:''; display: inline-block; width: 20px; height: 1px; background: var(--accent-2); }
+.hero-name { font-size: 48px; font-weight: 700; letter-spacing: -.03em; color: var(--fg); line-height: 1.1; margin-bottom: 20px; }
+.hero-role { font-size: 17px; color: var(--fg-muted); max-width: 52ch; line-height: 1.65; }
+.hero-role code { font-family: 'JetBrains Mono',monospace; font-size: 15px; color: var(--accent-3); background: rgba(125,207,255,.07); padding: 1px 7px; border-radius: 4px; border: 1px solid rgba(125,207,255,.15); }
+
+/* ls block */
+.ls-cmd { color: var(--fg-faint); margin-bottom: 16px; }
+.ls-path { color: var(--accent-2); }
+.ls-row { display: grid; grid-template-columns: 96px 130px 64px 100px 76px 1fr; align-items: center; padding: 3px 6px; border-radius: 4px; transition: background .1s; cursor: default; overflow-x: auto; }
+.ls-row:hover { background: rgba(122,162,247,.07); }
+.ls-perm { color: var(--fg-faint); font-size: 12px; }
+.ls-name { color: var(--accent); font-weight: 600; font-size: 13.5px; transition: color .15s; }
+.ls-row:hover .ls-name { color: #a8c4ff; }
+.ls-ver  { font-size: 10.5px; padding: 1px 6px; border-radius: 3px; background: rgba(224,175,104,.08); color: var(--warn); border: 1px solid rgba(224,175,104,.2); width: fit-content; }
+.ls-date { color: var(--fg-faint); font-size: 12px; }
+.ls-lang { font-size: 10.5px; padding: 1px 6px; border-radius: 3px; background: rgba(125,207,255,.07); color: var(--accent-3); border: 1px solid rgba(125,207,255,.15); width: fit-content; }
+.ls-stars { color: var(--success); font-size: 12px; text-align: right; }
+
+/* blurbs */
+.blurb { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.blurb:last-child { border-bottom: none; }
+.bn { font-size: 15px; font-weight: 600; color: var(--fg); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.bn .sep { color: var(--fg-faint); font-weight: 400; }
+.bt { color: var(--fg-muted); font-size: 14px; line-height: 1.6; }
+.cta { display: block; margin-top: 8px; text-align: right; font-size: 13px; color: var(--accent); font-weight: 500; display: inline-flex; align-items: center; gap: 4px; transition: gap .15s; }
+.cta:hover { gap: 7px; }
+.blurb-footer { text-align: right; }
+
+/* now */
+.act-item { display: grid; grid-template-columns: 90px 110px 64px 1fr; font-family: 'JetBrains Mono',monospace; font-size: 13px; padding: 6px 8px; border-radius: 4px; transition: background .1s; }
+.act-item:hover { background: var(--bg-elev); }
+.ad { color: var(--fg-faint); } .ar { color: var(--accent-3); }
+.av { font-size: 10.5px; padding: 2px 7px; border-radius: 3px; background: rgba(158,206,106,.08); color: var(--success); border: 1px solid rgba(158,206,106,.2); width: fit-content; align-self: center; }
+.am { color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<div class="badge badge-gamma">γ-1 · ls -la projects</div>
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="#">ralvarez.dev</a>
+  <ul class="nav-links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+  <div class="hero">
+    <div class="hero-eyebrow">Portfolio</div>
+    <h1 class="hero-name">Ramon Alvarez</h1>
+    <p class="hero-role">Backend developer building CLI tools and developer tooling.<br>Currently shipping <code>rsk</code>, a skill registry for Claude Code.</p>
+  </div>
+  <section>
+    <div class="section-head">Projects</div>
+    <div class="terminal" style="margin-bottom:28px;">
+      <div class="terminal-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">~/projects — zsh</span></div>
+      <div class="terminal-body" style="overflow-x:auto;">
+        <div class="ls-cmd"><span class="ls-path">$</span> ls -la ~/projects/</div>
+        <div class="ls-row"><span class="ls-perm">drwxr-xr-x</span><span class="ls-name">rsk</span><span class="ls-ver">v0.3.1</span><span class="ls-date">2026-05-22</span><span class="ls-lang">go · cli</span><span class="ls-stars">⭐ 42</span></div>
+        <div class="ls-row"><span class="ls-perm">drwxr-xr-x</span><span class="ls-name">ralvaskills</span><span class="ls-ver">v0.2.0</span><span class="ls-date">2026-05-18</span><span class="ls-lang">md · yaml</span><span class="ls-stars">⭐ 18</span></div>
+      </div>
+    </div>
+    <div class="blurb"><div class="bn">rsk <span class="sep">—</span></div><div class="bt">A skill registry CLI for Claude Code. Caches, versions, and shares reusable skills across machines.</div><div class="blurb-footer"><a class="cta" href="#">Read case study →</a></div></div>
+    <div class="blurb"><div class="bn">ralvaskills <span class="sep">—</span></div><div class="bt">Personal AI skills toolkit — curated skills, prompts, and workflows for Claude Code.</div><div class="blurb-footer"><a class="cta" href="#">Read case study →</a></div></div>
+  </section>
+  <section>
+    <div class="section-head">Now</div>
+    <p style="color:var(--fg-muted);font-size:15px;margin-bottom:20px;">Shipping rsk v1.0 — registry caching and worktree support.</p>
+    <div class="act-item"><span class="ad">2026-05-22</span><span class="ar">rsk</span><span class="av">v0.3.1</span><span class="am">patch release</span></div>
+    <div class="act-item"><span class="ad">2026-05-18</span><span class="ar">ralvaskills</span><span class="av">commit</span><span class="am">add skill</span></div>
+    <div class="act-item"><span class="ad">2026-05-10</span><span class="ar">rsk</span><span class="av">v0.3.0</span><span class="am">registry caching</span></div>
+  </section>
+</main>
+<footer><div class="footer-inner"><div class="footer-links"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="footer-copy">© 2026</span></div></footer>
+</body></html>

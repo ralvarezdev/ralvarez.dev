@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ralvarez.dev — UI Variant Gallery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #1a1b26; --bg-elev: #24283b; --bg-elev2: #2a2e46;
+  --fg: #c0caf5; --fg-muted: #a9b1d6; --fg-faint: #565f89;
+  --border: #2e3250;
+  --accent: #7aa2f7; --accent-2: #bb9af7; --accent-3: #7dcfff;
+  --warn: #e0af68; --success: #9ece6a;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { background: var(--bg); color: var(--fg); font-family: 'Inter', system-ui, sans-serif; font-size: 15px; line-height: 1.6; -webkit-font-smoothing: antialiased; min-height: 100vh; }
+a { color: var(--accent); text-decoration: none; transition: color .15s; }
+a:hover { color: #a8c4ff; }
+
+header {
+  border-bottom: 1px solid var(--border);
+  padding: 32px 48px;
+}
+header h1 { font-size: 24px; font-weight: 700; color: var(--fg); letter-spacing: -.02em; margin-bottom: 6px; }
+header p  { color: var(--fg-muted); font-size: 14px; }
+
+main { max-width: 1100px; margin: 0 auto; padding: 48px 48px 80px; }
+
+.group { margin-bottom: 56px; }
+.group-title {
+  display: flex; align-items: center; gap: 12px;
+  font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--fg-faint); margin-bottom: 20px;
+}
+.group-title::after { content:''; flex:1; height:1px; background: var(--border); }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 14px; }
+
+.card {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 20px;
+  display: flex; flex-direction: column; gap: 10px;
+  transition: border-color .2s, box-shadow .2s, transform .15s;
+  cursor: pointer;
+}
+.card:hover { border-color: rgba(122,162,247,.3); box-shadow: 0 4px 20px rgba(0,0,0,.4); transform: translateY(-2px); }
+
+.card-header { display: flex; justify-content: space-between; align-items: flex-start; }
+.card-id {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; font-weight: 600;
+}
+.card-id.alpha  { color: var(--accent-2); }
+.card-id.beta   { color: var(--accent); }
+.card-id.gamma  { color: var(--accent-3); }
+
+.card-name { font-size: 15px; font-weight: 600; color: var(--fg); }
+.card-desc { font-size: 13px; color: var(--fg-muted); line-height: 1.55; flex: 1; }
+.card-differentiators { list-style: none; }
+.card-differentiators li {
+  font-size: 12px; color: var(--fg-faint);
+  padding: 2px 0;
+  display: flex; align-items: flex-start; gap: 6px;
+}
+.card-differentiators li::before { content: '·'; color: var(--fg-faint); flex-shrink: 0; }
+.card-link {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: 13px; font-weight: 500;
+  padding: 8px 14px; border-radius: 6px;
+  border: 1px solid var(--border);
+  color: var(--fg-muted);
+  transition: border-color .15s, color .15s;
+  align-self: flex-start;
+}
+.card-link:hover { border-color: rgba(122,162,247,.3); color: var(--fg); }
+</style>
+</head>
+<body>
+<header>
+  <h1>ralvarez.dev — UI Variant Gallery</h1>
+  <p>15 variants across 3 concept directions. Open any card to view the full-page mockup.</p>
+</header>
+<main>
+
+  <div class="group">
+    <div class="group-title">Concept α — Editorial Restrained (terminal hero only)</div>
+    <div class="grid">
+      <div class="card" onclick="location.href='a1.html'">
+        <div class="card-header"><span class="card-id alpha">α-1</span></div>
+        <div class="card-name">Left-aligned base</div>
+        <p class="card-desc">Standard left-aligned editorial layout with macOS terminal chrome hero, project rows with version/language tags, and bordered activity log.</p>
+        <ul class="card-differentiators"><li>macOS titlebar chrome on terminal</li><li>Project rows with tag chips</li><li>Bordered activity table</li></ul>
+        <a class="card-link" href="a1.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='a2.html'">
+        <div class="card-header"><span class="card-id alpha">α-2</span></div>
+        <div class="card-name">Centered layout</div>
+        <p class="card-desc">Everything centered — narrower terminal, filled card-style project blocks with hover border glow.</p>
+        <ul class="card-differentiators"><li>Center-aligned hero + sections</li><li>Cards with hover glow instead of rows</li><li>Centered footer</li></ul>
+        <a class="card-link" href="a2.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='a3.html'">
+        <div class="card-header"><span class="card-id alpha">α-3</span></div>
+        <div class="card-name">Frameless / Ultra-minimal</div>
+        <p class="card-desc">No terminal chrome at all — just a monospace text block between two ruled lines. Projects are pure typography with no tags.</p>
+        <ul class="card-differentiators"><li>No border-radius, no titlebar</li><li>Border-top/bottom rules instead of card</li><li>Plain mono activity list</li></ul>
+        <a class="card-link" href="a3.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='a4.html'">
+        <div class="card-header"><span class="card-id alpha">α-4</span></div>
+        <div class="card-name">Neon / Glow</div>
+        <p class="card-desc">Same layout as base but with accent glow shadows on the terminal, text-shadow on the logo, and vivid activity log badges.</p>
+        <ul class="card-differentiators"><li>box-shadow glow on terminal</li><li>Purple section heads with text-shadow</li><li>Glowing repo names on hover</li></ul>
+        <a class="card-link" href="a4.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='a5.html'">
+        <div class="card-header"><span class="card-id alpha">α-5</span></div>
+        <div class="card-name">Project card grid</div>
+        <p class="card-desc">Same terminal hero but projects become a 2-column card grid with language tags, star counts, and last-commit metadata.</p>
+        <ul class="card-differentiators"><li>2-column CSS grid for projects</li><li>Cards extend beyond 720px column</li><li>Metadata in card footer</li></ul>
+        <a class="card-link" href="a5.html">Open →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-title">Concept β — Editorial Punctuated (hero terminal + activity terminal)</div>
+    <div class="grid">
+      <div class="card" onclick="location.href='b1.html'">
+        <div class="card-header"><span class="card-id beta">β-1</span></div>
+        <div class="card-name">Base (hero + activity)</div>
+        <p class="card-desc">Clean version of the dual-terminal concept. Hero opens, activity feed closes, editorial content in between.</p>
+        <ul class="card-differentiators"><li>Inline project layout (name left, tags+CTA right)</li><li>Activity terminal with log-style grid rows</li><li>Blinking cursor in last log line</li></ul>
+        <a class="card-link" href="b1.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='b2.html'">
+        <div class="card-header"><span class="card-id beta">β-2</span></div>
+        <div class="card-name">Bento split</div>
+        <p class="card-desc">Hero terminal sits left (60%) with a sidebar of 3 live stat cards (active projects, last shipped, current focus) on the right.</p>
+        <ul class="card-differentiators"><li>CSS grid bento layout above the fold</li><li>Stat cards with large numeric values</li><li>Wider max-width (1020px)</li></ul>
+        <a class="card-link" href="b2.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='b3.html'">
+        <div class="card-header"><span class="card-id beta">β-3</span></div>
+        <div class="card-name">Timeline activity feed</div>
+        <p class="card-desc">Activity section becomes a vertical timeline with colored dot markers (green = release, grey = commit) and left-border line.</p>
+        <ul class="card-differentiators"><li>Vertical timeline with SVG-less CSS dots</li><li>Dot color encodes event type</li><li>More narrative, less log-table feel</li></ul>
+        <a class="card-link" href="b3.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='b4.html'">
+        <div class="card-header"><span class="card-id beta">β-4</span></div>
+        <div class="card-name">Compact / high-density</div>
+        <p class="card-desc">Tighter spacing, 14px base, projects as a compact table with inline meta, activity terminal shows 7 lines instead of 5.</p>
+        <ul class="card-differentiators"><li>Projects as &lt;table&gt; — 1 row per project</li><li>Shorter nav height (48px)</li><li>More content above the fold</li></ul>
+        <a class="card-link" href="b4.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='b5.html'">
+        <div class="card-header"><span class="card-id beta">β-5</span></div>
+        <div class="card-name">Two commands, one terminal</div>
+        <p class="card-desc">Single wider terminal block contains both `whoami` output and `tail -n 3 activity.log` — divided by a subtle ruled line inside the block.</p>
+        <ul class="card-differentiators"><li>Both terminal moments merged into one block</li><li>Internal section divider inside terminal</li><li>Wider max-width (780px)</li></ul>
+        <a class="card-link" href="b5.html">Open →</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="group">
+    <div class="group-title">Concept γ — Editorial with Terminal Projects</div>
+    <div class="grid">
+      <div class="card" onclick="location.href='g1.html'">
+        <div class="card-header"><span class="card-id gamma">γ-1</span></div>
+        <div class="card-name">Base (ls -la)</div>
+        <p class="card-desc">Editorial hero with eyebrow label, then a `ls -la` projects terminal, followed by editorial blurbs below.</p>
+        <ul class="card-differentiators"><li>ls grid: perm · name · ver · date · lang · stars</li><li>Hover row highlight</li><li>Blurbs + CTA below the terminal</li></ul>
+        <a class="card-link" href="g1.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='g2.html'">
+        <div class="card-header"><span class="card-id gamma">γ-2</span></div>
+        <div class="card-name">tree command</div>
+        <p class="card-desc">Replaces `ls -la` with a `tree -L 2` view — each project shows its subdirectory structure, making it feel like you're browsing the real repo.</p>
+        <ul class="card-differentiators"><li>ASCII tree connectors (├── └──)</li><li>Subdirs listed per project</li><li>Version/lang metadata as tree-level annotation</li></ul>
+        <a class="card-link" href="g2.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='g3.html'">
+        <div class="card-header"><span class="card-id gamma">γ-3</span></div>
+        <div class="card-name">Giant display hero</div>
+        <p class="card-desc">No eyebrow, 72px / 800-weight name that breaks onto two lines, with CTA buttons (primary + ghost) before the terminal section.</p>
+        <ul class="card-differentiators"><li>72px Inter 800 display heading</li><li>Primary button + ghost button pair</li><li>Section ruled off from hero by border-bottom</li></ul>
+        <a class="card-link" href="g3.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='g4.html'">
+        <div class="card-header"><span class="card-id gamma">γ-4</span></div>
+        <div class="card-name">Full-bleed terminal</div>
+        <p class="card-desc">Terminal bleeds past the 720px column to full page width with zero border-radius — makes the ls block feel like a real terminal pane.</p>
+        <ul class="card-differentiators"><li>border-radius: 0, negative margin bleed</li><li>Projects as &lt;table&gt; with description column</li><li>Sharp top/bottom border vs rounded card</li></ul>
+        <a class="card-link" href="g4.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='g5.html'">
+        <div class="card-header"><span class="card-id gamma">γ-5</span></div>
+        <div class="card-name">Project stat cards</div>
+        <p class="card-desc">Terminal is a compact teaser; below it each project becomes a rich stat card with stars, version, last-commit date, and language as large mono values.</p>
+        <ul class="card-differentiators"><li>2-column stat card grid below terminal</li><li>Numeric stat values in mono with color coding</li><li>Wider max-width (860px)</li></ul>
+        <a class="card-link" href="g5.html">Open →</a>
+      </div>
+    </div>
+  </div>
+
+
+  <div class="group">
+    <div class="group-title">Creative Layouts — experimental archetypes</div>
+    <div class="grid">
+      <div class="card" onclick="location.href='x1.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x1</span></div>
+        <div class="card-name">Full terminal session</div>
+        <p class="card-desc">Entire page is a single terminal window. whoami → cat about.md → ls projects → tail activity.log. Scanline texture, pure JetBrains Mono.</p>
+        <a class="card-link" href="x1.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x2.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x2</span></div>
+        <div class="card-name">Split-screen fixed/scroll</div>
+        <p class="card-desc">Left 44% fixed identity panel (name, role, nav) with purple atmosphere glow. Right 56% is scrollable content sections.</p>
+        <a class="card-link" href="x2.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x3.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x3</span></div>
+        <div class="card-name">Sticky sidebar</div>
+        <p class="card-desc">240px sticky sidebar with gradient avatar, SVG nav icons, status chip, and social links. Content area with 2-col project card grid.</p>
+        <a class="card-link" href="x3.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x4.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x4</span></div>
+        <div class="card-name">Glassmorphism</div>
+        <p class="card-desc">Deep #05060e background. Four radial gradient orbs + grain noise overlay. All cards: backdrop-filter blur(24px) frosted glass panels.</p>
+        <a class="card-link" href="x4.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x5.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x5</span></div>
+        <div class="card-name">VS Code aesthetic</div>
+        <p class="card-desc">Full IDE chrome — window bar, tab strip, breadcrumbs, gutter line numbers, minimap, purple status bar. Portfolio content expressed as TypeScript.</p>
+        <a class="card-link" href="x5.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x6.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x6</span></div>
+        <div class="card-name">Dashboard bento</div>
+        <p class="card-desc">12-column CSS grid bento. Top bar with status pill. Hero (7 cols), stat tiles, project tiles, activity terminal, and "now" tile.</p>
+        <a class="card-link" href="x6.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x7.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x7</span></div>
+        <div class="card-name">Startup landing</div>
+        <p class="card-desc">Full-page scrollable landing. Mesh gradient + perspective grid lines. Frosted nav, giant display name, CTA button pair, feature strip, project cards, footer.</p>
+        <a class="card-link" href="x7.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x8.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x8</span></div>
+        <div class="card-name">Synthwave</div>
+        <p class="card-desc">Deep #02020a base, vivid neon pink/purple/cyan palette. Perspective horizon grid, scanline texture, glowing borders, neon text-shadow, pulsing status dot.</p>
+        <a class="card-link" href="x8.html">Open →</a>
+      </div>
+    </div>
+  </div>
+
+</main>
+</body>
+</html>

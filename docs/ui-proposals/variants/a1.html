@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>α-1 · Left-aligned base</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+main { max-width: 720px; margin: 0 auto; padding: 80px 40px 100px; }
+section { margin-bottom: 72px; }
+.terminal-hero { margin-bottom: 72px; }
+.t-prompt { color: var(--fg-faint); margin-bottom: 16px; }
+/* project rows */
+.project { padding: 22px 0; border-bottom: 1px solid var(--border); }
+.project:last-child { border-bottom: none; }
+.project-header { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.project-name { font-size: 16px; font-weight: 600; color: var(--fg); letter-spacing: -.01em; }
+.project-desc { color: var(--fg-muted); font-size: 14px; line-height: 1.65; margin-bottom: 14px; max-width: 58ch; }
+.project-meta { display: flex; gap: 6px; }
+.project-footer { display: flex; justify-content: flex-end; }
+.cta { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; font-weight: 500; color: var(--accent); transition: gap .15s, color .15s; }
+.cta:hover { gap: 9px; color: #a8c4ff; }
+/* activity */
+.activity { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; }
+.act-row { display: flex; align-items: center; gap: 16px; padding: 10px 18px; border-bottom: 1px solid var(--border); font-size: 13px; transition: background .12s; }
+.act-row:last-child { border-bottom: none; }
+.act-row:hover { background: var(--bg-elev); }
+.act-date { font-family: 'JetBrains Mono',monospace; font-size: 11.5px; color: var(--fg-faint); min-width: 88px; }
+.act-repo { font-family: 'JetBrains Mono',monospace; font-size: 12px; color: var(--accent); min-width: 100px; }
+.act-msg  { color: var(--fg-muted); }
+/* writing */
+.writing-ph { border: 1px dashed var(--border); border-radius: 8px; padding: 28px 24px; text-align: center; color: var(--fg-faint); font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="badge badge-alpha">α-1 · Left-aligned base</div>
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="#">ralvarez.dev</a>
+  <ul class="nav-links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+  <div class="terminal terminal-hero">
+    <div class="terminal-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">~/ralvarez.dev — zsh</span></div>
+    <div class="terminal-body">
+      <div class="t-prompt"><span class="t-path">~/ralvarez.dev</span><span class="t-cmd"> $ whoami</span></div>
+      <span class="t-name">Ramon Alvarez</span>
+      <span class="t-role">Backend developer<span class="sep"> · </span>CLI tools<span class="sep"> · </span>developer tooling</span>
+      <div class="t-status">Currently shipping <code>rsk</code>, a skill registry for Claude Code.<span class="cursor"></span></div>
+    </div>
+  </div>
+  <section>
+    <div class="section-head">Projects</div>
+    <div class="project"><div class="project-header"><span class="project-name">rsk</span><div class="project-meta"><span class="tag tag-lang">go</span><span class="tag tag-ver">v0.3.1</span></div></div><p class="project-desc">A skill registry CLI for Claude Code. Caches, versions, and shares reusable skills across machines.</p><div class="project-footer"><a class="cta" href="#">Read case study →</a></div></div>
+    <div class="project"><div class="project-header"><span class="project-name">ralvaskills</span><div class="project-meta"><span class="tag tag-lang">yaml</span><span class="tag tag-ver">v0.2.0</span></div></div><p class="project-desc">Personal AI skills toolkit — curated skills, prompts, and workflows for Claude Code.</p><div class="project-footer"><a class="cta" href="#">Read case study →</a></div></div>
+  </section>
+  <section>
+    <div class="section-head">Now</div>
+    <p style="color:var(--fg-muted);font-size:15px;margin-bottom:24px;">Shipping rsk v1.0 — registry caching and worktree support. Also building this site.</p>
+    <div class="activity">
+      <div class="act-row"><span class="act-date">2026-05-22</span><span class="act-repo">rsk</span><span class="tag tag-ok" style="font-size:10.5px;">v0.3.1</span><span class="act-msg">patch release</span></div>
+      <div class="act-row"><span class="act-date">2026-05-18</span><span class="act-repo">ralvaskills</span><span class="tag tag-ok" style="font-size:10.5px;">commit</span><span class="act-msg">add skill</span></div>
+      <div class="act-row"><span class="act-date">2026-05-10</span><span class="act-repo">rsk</span><span class="tag tag-ok" style="font-size:10.5px;">v0.3.0</span><span class="act-msg">registry caching</span></div>
+    </div>
+  </section>
+  <section>
+    <div class="section-head">Writing</div>
+    <div class="writing-ph">Essays coming soon.</div>
+  </section>
+</main>
+<footer><div class="footer-inner"><div class="footer-links"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="footer-copy">© 2026</span></div></footer>
+</body></html>

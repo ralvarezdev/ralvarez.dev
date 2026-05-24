@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>γ-2 · tree command</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+main { max-width: 720px; margin: 0 auto; padding: 80px 40px 100px; }
+section { margin-bottom: 72px; }
+
+.hero { margin-bottom: 80px; }
+.hero-eyebrow { font-family: 'JetBrains Mono',monospace; font-size: 12px; color: var(--accent-2); letter-spacing: .08em; text-transform: uppercase; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+.hero-eyebrow::before { content:''; display: inline-block; width: 20px; height: 1px; background: var(--accent-2); }
+.hero-name { font-size: 48px; font-weight: 700; letter-spacing: -.03em; color: var(--fg); line-height: 1.1; margin-bottom: 20px; }
+.hero-role { font-size: 17px; color: var(--fg-muted); max-width: 52ch; line-height: 1.65; }
+.hero-role code { font-family: 'JetBrains Mono',monospace; font-size: 15px; color: var(--accent-3); background: rgba(125,207,255,.07); padding: 1px 7px; border-radius: 4px; border: 1px solid rgba(125,207,255,.15); }
+
+/* tree structure */
+.tree-cmd { color: var(--fg-faint); margin-bottom: 16px; }
+.tree-path-c { color: var(--accent-2); }
+
+.tree-root { color: var(--fg-muted); font-size: 13.5px; margin-bottom: 4px; }
+.tree-branch { display: flex; align-items: flex-start; padding: 2px 0; }
+.tree-connector { color: var(--fg-faint); white-space: pre; font-size: 13.5px; }
+.tree-item { display: flex; flex-direction: column; }
+.tree-name { color: var(--accent); font-weight: 600; font-size: 13.5px; cursor: default; transition: color .15s; }
+.tree-name:hover { color: #a8c4ff; }
+.tree-meta { display: flex; gap: 10px; font-size: 11.5px; margin-top: 1px; }
+.tree-ver  { color: var(--warn); }
+.tree-lang { color: var(--accent-3); }
+.tree-date { color: var(--fg-faint); }
+.tree-sub { margin-left: 20px; font-size: 12.5px; color: var(--fg-faint); margin-top: 2px; }
+.tree-subitem { display: flex; align-items: center; gap: 6px; padding: 1px 0; }
+.tree-sub-conn { color: var(--fg-faint); }
+.tree-file { color: var(--fg-faint); }
+.tree-summary { margin-top: 14px; color: var(--fg-faint); font-size: 12px; }
+
+/* blurbs */
+.blurb { padding: 16px 0; border-bottom: 1px solid var(--border); }
+.blurb:last-child { border-bottom: none; }
+.bn { font-size: 15px; font-weight: 600; color: var(--fg); margin-bottom: 4px; }
+.bt { color: var(--fg-muted); font-size: 14px; line-height: 1.6; }
+.cta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 8px; transition: gap .15s; }
+.cta:hover { gap: 7px; }
+
+/* now */
+.act-item { display: grid; grid-template-columns: 90px 110px 64px 1fr; font-family: 'JetBrains Mono',monospace; font-size: 13px; padding: 6px 8px; border-radius: 4px; transition: background .1s; }
+.act-item:hover { background: var(--bg-elev); }
+.ad { color: var(--fg-faint); } .ar { color: var(--accent-3); }
+.av { font-size: 10.5px; padding: 2px 7px; border-radius: 3px; background: rgba(158,206,106,.08); color: var(--success); border: 1px solid rgba(158,206,106,.2); width: fit-content; align-self: center; }
+.am { color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<div class="badge badge-gamma">γ-2 · tree command</div>
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="#">ralvarez.dev</a>
+  <ul class="nav-links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+  <div class="hero">
+    <div class="hero-eyebrow">Portfolio</div>
+    <h1 class="hero-name">Ramon Alvarez</h1>
+    <p class="hero-role">Backend developer building CLI tools and developer tooling.<br>Currently shipping <code>rsk</code>, a skill registry for Claude Code.</p>
+  </div>
+  <section>
+    <div class="section-head">Projects</div>
+    <div class="terminal" style="margin-bottom:28px;">
+      <div class="terminal-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">~/projects — zsh</span></div>
+      <div class="terminal-body">
+        <div class="tree-cmd"><span class="tree-path-c">$</span> tree ~/projects/ -L 2</div>
+        <div class="tree-root">~/projects/</div>
+        <div class="tree-branch">
+          <span class="tree-connector">├── </span>
+          <div class="tree-item">
+            <span class="tree-name">rsk/</span>
+            <div class="tree-meta"><span class="tree-ver">v0.3.1</span><span class="tree-lang">go · cli</span><span class="tree-date">2026-05-22</span></div>
+            <div class="tree-sub">
+              <div class="tree-subitem"><span class="tree-sub-conn">├──</span><span class="tree-file">cmd/</span></div>
+              <div class="tree-subitem"><span class="tree-sub-conn">├──</span><span class="tree-file">registry/</span></div>
+              <div class="tree-subitem"><span class="tree-sub-conn">└──</span><span class="tree-file">README.md</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tree-branch" style="margin-top:8px;">
+          <span class="tree-connector">└── </span>
+          <div class="tree-item">
+            <span class="tree-name">ralvaskills/</span>
+            <div class="tree-meta"><span class="tree-ver">v0.2.0</span><span class="tree-lang">md · yaml</span><span class="tree-date">2026-05-18</span></div>
+            <div class="tree-sub">
+              <div class="tree-subitem"><span class="tree-sub-conn">├──</span><span class="tree-file">skills/</span></div>
+              <div class="tree-subitem"><span class="tree-sub-conn">└──</span><span class="tree-file">CLAUDE.md</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="tree-summary">2 directories</div>
+      </div>
+    </div>
+    <div class="blurb"><div class="bn">rsk</div><div class="bt">A skill registry CLI for Claude Code. Caches, versions, and shares reusable skills across machines.</div><a class="cta" href="#">Read case study →</a></div>
+    <div class="blurb"><div class="bn">ralvaskills</div><div class="bt">Personal AI skills toolkit — curated skills, prompts, and workflows for Claude Code.</div><a class="cta" href="#">Read case study →</a></div>
+  </section>
+  <section>
+    <div class="section-head">Now</div>
+    <p style="color:var(--fg-muted);font-size:15px;margin-bottom:20px;">Shipping rsk v1.0 — registry caching and worktree support.</p>
+    <div class="act-item"><span class="ad">2026-05-22</span><span class="ar">rsk</span><span class="av">v0.3.1</span><span class="am">patch release</span></div>
+    <div class="act-item"><span class="ad">2026-05-18</span><span class="ar">ralvaskills</span><span class="av">commit</span><span class="am">add skill</span></div>
+    <div class="act-item"><span class="ad">2026-05-10</span><span class="ar">rsk</span><span class="av">v0.3.0</span><span class="am">registry caching</span></div>
+  </section>
+</main>
+<footer><div class="footer-inner"><div class="footer-links"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="footer-copy">© 2026</span></div></footer>
+</body></html>

@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>x5 · Code file aesthetic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0c15;--editor:#0f1019;--sidebar:#090a12;--tab:#13141f;--tab-act:#0f1019;
+  --fg:#c0caf5;--fgm:#7982b0;--fgf:#3a3f62;--bd:#1a1c30;
+  --ac:#7aa2f7;--ac2:#bb9af7;--ac3:#7dcfff;
+  --warn:#e0af68;--ok:#9ece6a;--dan:#f7768e;--str:#9ece6a;
+  --kw:#bb9af7;--fn:#7aa2f7;--type:#7dcfff;--num:#ff9e64;--comment:#565f89;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--fg);font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.85;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;}
+a{color:var(--ac);text-decoration:none;}
+
+/* ── editor chrome ── */
+.editor-frame{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+
+/* window controls */
+.window-bar{background:var(--sidebar);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;gap:8px;}
+.dot{width:12px;height:12px;border-radius:50%;}
+.r{background:#f7768e;opacity:.75;}.y{background:#e0af68;opacity:.75;}.g{background:#9ece6a;opacity:.75;}
+.window-title{flex:1;text-align:center;font-size:12px;color:var(--fgf);margin-left:-56px;}
+
+/* tab bar */
+.tabs{background:var(--sidebar);border-bottom:1px solid var(--bd);display:flex;overflow-x:auto;}
+.tab{
+  padding:8px 18px;font-size:12px;color:var(--fgf);
+  border-right:1px solid var(--bd);white-space:nowrap;
+  display:flex;align-items:center;gap:7px;cursor:default;
+  transition:color .15s,background .15s;
+}
+.tab.active{background:var(--tab-act);color:var(--fg);border-top:1px solid var(--ac2);}
+.tab-dot{width:6px;height:6px;border-radius:50%;}
+.td-ts{background:#7aa2f7;}
+.td-md{background:#9ece6a;}
+.td-go{background:#7dcfff;}
+
+/* breadcrumb */
+.breadcrumb{padding:6px 16px;font-size:11px;color:var(--fgf);background:var(--editor);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:4px;}
+.bc-sep{color:var(--fgf);}
+.bc-item{color:var(--fgm);}
+.bc-item.current{color:var(--ac2);}
+
+/* editor body */
+.editor-body{display:flex;flex:1;background:var(--editor);}
+
+/* line numbers gutter */
+.gutter{
+  min-width:56px;padding:20px 12px 20px 16px;
+  background:var(--editor);
+  color:var(--fgf);font-size:12.5px;
+  text-align:right;
+  user-select:none;
+  border-right:1px solid var(--bd);
+  line-height:1.85;
+  flex-shrink:0;
+}
+.ln{display:block;}
+.ln.hl{color:var(--fgm);}
+
+/* code content */
+.code-content{flex:1;padding:20px 0 60px 32px;overflow-x:auto;}
+
+/* syntax colors */
+.c{color:var(--comment);}
+.kw{color:var(--kw);}
+.fn{color:var(--fn);}
+.type{color:var(--type);}
+.str{color:var(--str);}
+.num{color:var(--num);}
+.prop{color:var(--ac3);}
+.val{color:var(--fg);}
+.punc{color:var(--fgm);}
+.link{color:var(--ac);}
+
+/* code lines */
+.line{display:block;min-height:1.85em;padding-right:40px;}
+.line.hl-line{background:rgba(122,162,247,.05);}
+
+/* minimap placeholder */
+.minimap{width:80px;background:var(--sidebar);border-left:1px solid var(--bd);position:relative;overflow:hidden;}
+.minimap::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(122,162,247,.03) 3px,rgba(122,162,247,.03) 4px);}
+.mm-highlight{position:absolute;right:0;width:80px;height:120px;top:80px;background:rgba(122,162,247,.06);border-left:1px solid rgba(122,162,247,.15);}
+
+/* status bar */
+.statusbar{
+  background:var(--ac2);padding:3px 16px;
+  display:flex;justify-content:space-between;align-items:center;
+  font-size:11.5px;color:#0d0e17;font-weight:500;
+}
+.sb-left{display:flex;gap:16px;align-items:center;}
+.sb-right{display:flex;gap:16px;align-items:center;}
+
+.badge{position:fixed;top:16px;right:16px;z-index:200;background:rgba(15,16,32,.92);backdrop-filter:blur(8px);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;padding:5px 14px;border-radius:20px;color:var(--ac2);border:1px solid rgba(187,154,247,.3);box-shadow:0 0 16px rgba(187,154,247,.1);}
+</style>
+</head>
+<body>
+<div class="badge">x5 · Code file aesthetic</div>
+
+<div class="editor-frame">
+  <div class="window-bar">
+    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+    <span class="window-title">ralvarez.dev — VS Code</span>
+  </div>
+  <div class="tabs">
+    <div class="tab active"><span class="tab-dot td-ts"></span>portfolio.ts</div>
+    <div class="tab"><span class="tab-dot td-md"></span>README.md</div>
+    <div class="tab"><span class="tab-dot td-go"></span>rsk/main.go</div>
+    <div class="tab"><span class="tab-dot td-md"></span>now.md</div>
+  </div>
+  <div class="breadcrumb">
+    <span class="bc-item">ralvarez.dev</span>
+    <span class="bc-sep">›</span>
+    <span class="bc-item current">portfolio.ts</span>
+  </div>
+
+  <div class="editor-body">
+    <div class="gutter">
+      <span class="ln">1</span><span class="ln">2</span><span class="ln">3</span><span class="ln">4</span>
+      <span class="ln">5</span><span class="ln">6</span><span class="ln">7</span><span class="ln">8</span>
+      <span class="ln hl">9</span><span class="ln hl">10</span><span class="ln hl">11</span>
+      <span class="ln">12</span><span class="ln">13</span><span class="ln">14</span><span class="ln">15</span>
+      <span class="ln">16</span><span class="ln">17</span><span class="ln">18</span><span class="ln">19</span><span class="ln">20</span>
+      <span class="ln">21</span><span class="ln">22</span><span class="ln">23</span><span class="ln">24</span><span class="ln">25</span>
+      <span class="ln">26</span><span class="ln">27</span><span class="ln">28</span><span class="ln">29</span><span class="ln">30</span>
+      <span class="ln">31</span><span class="ln">32</span><span class="ln">33</span><span class="ln">34</span><span class="ln">35</span>
+      <span class="ln">36</span><span class="ln">37</span><span class="ln">38</span><span class="ln">39</span><span class="ln">40</span>
+      <span class="ln">41</span><span class="ln">42</span><span class="ln">43</span><span class="ln">44</span><span class="ln">45</span>
+      <span class="ln">46</span><span class="ln">47</span><span class="ln">48</span><span class="ln">49</span><span class="ln">50</span>
+    </div>
+    <div class="code-content">
+<span class="line"><span class="c">/**</span></span>
+<span class="line"><span class="c"> * ralvarez.dev — portfolio</span></span>
+<span class="line"><span class="c"> * @author Ramon Alvarez &lt;<a href="#" style="color:var(--comment);">ralvarez5g@gmail.com</a>&gt;</span></span>
+<span class="line"><span class="c"> */</span></span>
+<span class="line"></span>
+<span class="line"><span class="kw">import type</span> <span class="punc">{</span> <span class="type">Developer</span><span class="punc">,</span> <span class="type">Project</span><span class="punc">,</span> <span class="type">Activity</span> <span class="punc">}</span> <span class="kw">from</span> <span class="str">'./types'</span></span>
+<span class="line"></span>
+<span class="line"><span class="c">// ── Identity ────────────────────────────────────────────────</span></span>
+<span class="line hl-line"></span>
+<span class="line hl-line"><span class="kw">export const</span> <span class="fn">me</span><span class="punc">:</span> <span class="type">Developer</span> <span class="punc">= {</span></span>
+<span class="line hl-line">  <span class="prop">name</span><span class="punc">:</span>  <span class="str">"Ramon Alvarez"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">  role</span><span class="punc">:</span>  <span class="str">"Backend developer · CLI tools · developer tooling"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">  email</span><span class="punc">:</span> <span class="str">"<a href="#" style="color:var(--str);">ralvarez5g@gmail.com</a>"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">  github</span><span class="punc">:</span> <span class="str">"<a href="#" style="color:var(--str);">github.com/ralvarez</a>"</span><span class="punc">,</span></span>
+<span class="line"><span class="punc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="c">// ── Projects ─────────────────────────────────────────────────</span></span>
+<span class="line"></span>
+<span class="line"><span class="kw">export const</span> <span class="fn">projects</span><span class="punc">:</span> <span class="type">Project</span><span class="punc">[] = [</span></span>
+<span class="line"><span class="punc">  {</span></span>
+<span class="line"><span class="prop">    name</span><span class="punc">:</span>    <span class="str">"rsk"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    version</span><span class="punc">:</span> <span class="str">"0.3.1"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    lang</span><span class="punc">:</span>    <span class="str">"go"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    stars</span><span class="punc">:</span>   <span class="num">42</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    updated</span><span class="punc">:</span> <span class="kw">new</span> <span class="type">Date</span><span class="punc">(</span><span class="str">"2026-05-22"</span><span class="punc">),</span></span>
+<span class="line"><span class="prop">    desc</span><span class="punc">:</span>    <span class="str">"Skill registry CLI for Claude Code"</span><span class="punc">,</span></span>
+<span class="line"><span class="punc">  },</span></span>
+<span class="line"><span class="punc">  {</span></span>
+<span class="line"><span class="prop">    name</span><span class="punc">:</span>    <span class="str">"ralvaskills"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    version</span><span class="punc">:</span> <span class="str">"0.2.0"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    lang</span><span class="punc">:</span>    <span class="str">"yaml"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    stars</span><span class="punc">:</span>   <span class="num">18</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">    updated</span><span class="punc">:</span> <span class="kw">new</span> <span class="type">Date</span><span class="punc">(</span><span class="str">"2026-05-18"</span><span class="punc">),</span></span>
+<span class="line"><span class="prop">    desc</span><span class="punc">:</span>    <span class="str">"Personal AI skills toolkit"</span><span class="punc">,</span></span>
+<span class="line"><span class="punc">  },</span></span>
+<span class="line"><span class="punc">]</span></span>
+<span class="line"></span>
+<span class="line"><span class="c">// ── Now ──────────────────────────────────────────────────────</span></span>
+<span class="line"></span>
+<span class="line"><span class="kw">export const</span> <span class="fn">now</span> <span class="punc">= {</span></span>
+<span class="line"><span class="prop">  focus</span><span class="punc">:</span>   <span class="str">"rsk v1.0"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">  details</span><span class="punc">:</span> <span class="str">"registry caching + worktree support"</span><span class="punc">,</span></span>
+<span class="line"><span class="prop">  date</span><span class="punc">:</span>    <span class="kw">new</span> <span class="type">Date</span><span class="punc">(</span><span class="str">"2026-05-24"</span><span class="punc">),</span></span>
+<span class="line"><span class="punc">}</span></span>
+<span class="line"></span>
+<span class="line"><span class="c">// ── Activity ─────────────────────────────────────────────────</span></span>
+<span class="line"></span>
+<span class="line"><span class="kw">export const</span> <span class="fn">activity</span><span class="punc">:</span> <span class="type">Activity</span><span class="punc">[] = [</span></span>
+<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-05-22"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"rsk"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"v0.3.1"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"patch release"</span> <span class="punc">},</span></span>
+<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-05-18"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"ralvaskills"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"commit"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"add skill"</span> <span class="punc">},</span></span>
+<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-05-10"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"rsk"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"v0.3.0"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"registry caching"</span> <span class="punc">},</span></span>
+<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-04-28"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"rsk"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"commit"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"cache fix"</span> <span class="punc">},</span></span>
+<span class="line"><span class="punc">]</span></span>
+    </div>
+    <div class="minimap"><div class="mm-highlight"></div></div>
+  </div>
+
+  <div class="statusbar">
+    <div class="sb-left">
+      <span>⎇ main</span>
+      <span>✓ 0 errors</span>
+      <span>TypeScript 5.4</span>
+    </div>
+    <div class="sb-right">
+      <span>portfolio.ts</span>
+      <span>Ln 9, Col 1</span>
+      <span>UTF-8</span>
+    </div>
+  </div>
+</div>
+</body></html>

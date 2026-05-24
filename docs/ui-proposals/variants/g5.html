@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>γ-5 · Project stat cards</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080910;--s1:#0f1020;--s2:#161728;
+  --fg:#c0caf5;--fgm:#8892c8;--fgf:#3a3f62;--bd:#1a1c30;
+  --ac:#7aa2f7;--ac2:#bb9af7;--ac3:#7dcfff;
+  --warn:#e0af68;--ok:#9ece6a;--dan:#f7768e;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--fg);font-family:'Inter',system-ui,sans-serif;font-size:15px;line-height:1.7;-webkit-font-smoothing:antialiased;min-height:100vh;overflow-x:hidden;}
+
+/* atmosphere: warm purple-cyan gradient from top */
+body::before{
+  content:'';position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 65% 50% at 20% -5%, rgba(187,154,247,.1) 0%, transparent 55%),
+    radial-gradient(ellipse 55% 40% at 80% 5%, rgba(125,207,255,.09) 0%, transparent 55%),
+    radial-gradient(ellipse 30% 20% at 50% 100%, rgba(122,162,247,.04) 0%, transparent 60%);
+}
+a{color:var(--ac);text-decoration:none;transition:color .15s;}
+a:hover{color:#a8c4ff;}
+
+nav{position:sticky;top:0;z-index:50;background:rgba(8,9,16,.82);backdrop-filter:blur(16px);border-bottom:1px solid var(--bd);}
+.nav-i{max-width:1100px;margin:0 auto;padding:0 40px;height:56px;display:flex;justify-content:space-between;align-items:center;}
+.logo{font-family:'JetBrains Mono',monospace;font-size:13px;font-weight:500;color:var(--fgm);transition:color .15s;}
+.logo:hover{color:var(--fg);}
+.links{display:flex;gap:2px;list-style:none;}
+.links a{color:var(--fgf);font-size:13px;font-weight:500;padding:6px 10px;border-radius:5px;transition:color .15s,background .15s;}
+.links a:hover{color:var(--fgm);background:var(--s1);}
+
+main{position:relative;z-index:1;max-width:920px;margin:0 auto;padding:80px 40px 100px;}
+section{margin-bottom:72px;}
+
+/* ── hero (narrow) ── */
+.hero{max-width:640px;margin-bottom:80px;}
+.eyebrow{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--ac2);letter-spacing:.09em;text-transform:uppercase;margin-bottom:16px;display:flex;align-items:center;gap:10px;}
+.eyebrow::before{content:'';display:inline-block;width:22px;height:1px;background:var(--ac2);}
+.hero-name{font-size:52px;font-weight:800;letter-spacing:-.04em;color:var(--fg);line-height:1.05;margin-bottom:20px;}
+.hero-role{font-size:17px;color:var(--fgm);max-width:52ch;line-height:1.65;}
+.hero-role code{font-family:'JetBrains Mono',monospace;font-size:15px;color:var(--ac3);background:rgba(125,207,255,.08);padding:2px 8px;border-radius:4px;border:1px solid rgba(125,207,255,.14);}
+
+/* ── section head ── */
+.sh{display:flex;align-items:center;gap:12px;font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--fgf);margin-bottom:20px;}
+.sh::after{content:'';flex:1;height:1px;background:var(--bd);}
+
+/* ── ls terminal teaser ── */
+.ls-term{
+  margin-bottom:24px;
+  background:var(--s1);border:1px solid var(--bd);border-radius:12px;overflow:hidden;
+  box-shadow:
+    0 0 0 1px rgba(255,255,255,.04),
+    inset 0 1px 0 rgba(255,255,255,.05),
+    0 16px 48px rgba(0,0,0,.65),
+    0 0 60px rgba(125,207,255,.05);
+}
+.tb{background:var(--s2);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;gap:8px;}
+.dot{width:11px;height:11px;border-radius:50%;}
+.r{background:#f7768e;opacity:.75;}.y{background:#e0af68;opacity:.75;}.g{background:#9ece6a;opacity:.75;}
+.ttl{flex:1;text-align:center;margin-left:-36px;font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--fgf);}
+.term-body{padding:20px 24px 24px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.9;overflow-x:auto;}
+.lsc{color:var(--fgf);margin-bottom:14px;}
+.lsp{color:var(--ac2);}
+.ls-row{display:grid;grid-template-columns:96px 130px 64px 100px 76px 1fr;align-items:center;padding:3px 6px;border-radius:4px;transition:background .1s;cursor:default;}
+.ls-row:hover{background:rgba(125,207,255,.05);}
+.ls-perm{color:var(--fgf);font-size:12px;}
+.ls-name{color:var(--ac);font-weight:600;font-size:13.5px;}
+.ls-row:hover .ls-name{color:#a8c4ff;}
+.ls-ver{font-size:10.5px;padding:1px 6px;border-radius:3px;background:rgba(224,175,104,.07);color:var(--warn);border:1px solid rgba(224,175,104,.18);width:fit-content;}
+.ls-date{color:var(--fgf);font-size:12px;}
+.ls-lang{font-size:10.5px;padding:1px 6px;border-radius:3px;background:rgba(125,207,255,.07);color:var(--ac3);border:1px solid rgba(125,207,255,.13);width:fit-content;}
+.ls-stars{color:var(--ok);font-size:12px;}
+
+/* ── stat card grid ── */
+.card-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:4px;}
+
+.card{
+  background:var(--s1);border-radius:12px;padding:24px;
+  display:flex;flex-direction:column;gap:16px;
+  position:relative;overflow:hidden;
+  border:1px solid var(--bd);
+  transition:border-color .2s,box-shadow .2s,transform .15s;
+}
+.card::before{
+  /* gradient border glow on top edge */
+  content:'';position:absolute;top:0;left:0;right:0;height:1px;
+  background:linear-gradient(90deg, transparent, rgba(122,162,247,.5) 30%, rgba(125,207,255,.5) 70%, transparent);
+  opacity:0;transition:opacity .2s;
+}
+.card:hover{
+  border-color:rgba(122,162,247,.2);
+  box-shadow:0 12px 40px rgba(0,0,0,.5),0 0 60px rgba(122,162,247,.05);
+  transform:translateY(-2px);
+}
+.card:hover::before{opacity:1;}
+
+/* ambient blob inside each card */
+.card::after{
+  content:'';position:absolute;bottom:-30px;right:-30px;
+  width:120px;height:120px;border-radius:50%;
+  pointer-events:none;filter:blur(30px);
+  background:rgba(122,162,247,.05);
+  transition:opacity .2s;
+}
+.card:hover::after{background:rgba(122,162,247,.08);}
+
+.card-top{display:flex;justify-content:space-between;align-items:flex-start;position:relative;}
+.card-name{font-size:17px;font-weight:700;color:var(--fg);letter-spacing:-.01em;}
+.card-tags{display:flex;flex-direction:column;align-items:flex-end;gap:5px;}
+.tag{font-family:'JetBrains Mono',monospace;font-size:11px;padding:2px 8px;border-radius:4px;border:1px solid;}
+.tv{color:var(--warn);border-color:rgba(224,175,104,.25);background:rgba(224,175,104,.06);}
+.tl{color:var(--ac3);border-color:rgba(125,207,255,.18);background:rgba(125,207,255,.05);}
+
+.card-desc{color:var(--fgm);font-size:14px;line-height:1.6;position:relative;flex:1;}
+
+/* stat grid inside card */
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;position:relative;}
+.stat{}
+.sv{
+  font-family:'JetBrains Mono',monospace;
+  font-size:22px;font-weight:600;
+  line-height:1;margin-bottom:4px;
+  letter-spacing:-.02em;
+}
+.sv.green{color:var(--ok);}
+.sv.yellow{color:var(--warn);}
+.sv.blue{color:var(--ac);font-size:15px;}
+.sv.cyan{color:var(--ac3);font-size:15px;}
+.sl{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--fgf);text-transform:uppercase;letter-spacing:.08em;}
+
+.card-footer{display:flex;justify-content:flex-end;position:relative;}
+.cta{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:500;color:var(--ac);transition:gap .15s,color .15s;}
+.cta:hover{gap:8px;color:#a8c4ff;}
+
+/* ── now ── */
+.act{display:grid;grid-template-columns:90px 110px 64px 1fr;font-family:'JetBrains Mono',monospace;font-size:13px;padding:6px 8px;border-radius:4px;transition:background .1s;}
+.act:hover{background:var(--s1);}
+.ad{color:var(--fgf);}.ar{color:var(--ac3);}
+.av{font-size:10.5px;padding:2px 7px;border-radius:3px;background:rgba(158,206,106,.07);color:var(--ok);border:1px solid rgba(158,206,106,.18);width:fit-content;align-self:center;}
+.am{color:var(--fgm);}
+
+footer{position:relative;z-index:1;border-top:1px solid var(--bd);padding:28px 40px;}
+.fi{max-width:920px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;}
+.fl{display:flex;gap:20px;}
+.fl a{font-size:13px;color:var(--fgf);transition:color .15s;}
+.fl a:hover{color:var(--fgm);}
+.fc{font-size:12px;color:var(--fgf);font-family:'JetBrains Mono',monospace;}
+
+.badge{position:fixed;top:16px;right:16px;z-index:200;background:rgba(15,16,32,.92);backdrop-filter:blur(8px);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;padding:5px 14px;border-radius:20px;color:var(--ac3);border:1px solid rgba(125,207,255,.3);box-shadow:0 0 16px rgba(125,207,255,.1);}
+</style>
+</head>
+<body>
+<div class="badge">γ-5 · Project stat cards</div>
+<nav><div class="nav-i">
+  <a class="logo" href="#">ralvarez.dev</a>
+  <ul class="links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+
+  <div class="hero">
+    <div class="eyebrow">Portfolio</div>
+    <h1 class="hero-name">Ramon Alvarez</h1>
+    <p class="hero-role">Backend developer building CLI tools and developer tooling.<br>Currently shipping <code>rsk</code>, a skill registry for Claude Code.</p>
+  </div>
+
+  <section>
+    <div class="sh">Projects</div>
+
+    <div class="ls-term">
+      <div class="tb"><span class="dot r"></span><span class="dot y"></span><span class="dot g"></span><span class="ttl">~/projects — zsh</span></div>
+      <div class="term-body">
+        <div class="lsc"><span class="lsp">$</span> ls -la ~/projects/</div>
+        <div class="ls-row"><span class="ls-perm">drwxr-xr-x</span><span class="ls-name">rsk</span><span class="ls-ver">v0.3.1</span><span class="ls-date">2026-05-22</span><span class="ls-lang">go · cli</span><span class="ls-stars">⭐ 42</span></div>
+        <div class="ls-row"><span class="ls-perm">drwxr-xr-x</span><span class="ls-name">ralvaskills</span><span class="ls-ver">v0.2.0</span><span class="ls-date">2026-05-18</span><span class="ls-lang">md · yaml</span><span class="ls-stars">⭐ 18</span></div>
+      </div>
+    </div>
+
+    <div class="card-grid">
+      <div class="card">
+        <div class="card-top">
+          <span class="card-name">rsk</span>
+          <div class="card-tags"><span class="tag tl">go · cli</span><span class="tag tv">v0.3.1</span></div>
+        </div>
+        <p class="card-desc">Skill registry CLI for Claude Code. Caches, versions, and shares reusable skills across machines.</p>
+        <div class="stats">
+          <div class="stat"><div class="sv green">42</div><div class="sl">Stars</div></div>
+          <div class="stat"><div class="sv yellow">0.3.1</div><div class="sl">Version</div></div>
+          <div class="stat"><div class="sv blue">2026-05-22</div><div class="sl">Last commit</div></div>
+          <div class="stat"><div class="sv cyan">Go</div><div class="sl">Language</div></div>
+        </div>
+        <div class="card-footer"><a class="cta" href="#">Read case study →</a></div>
+      </div>
+      <div class="card">
+        <div class="card-top">
+          <span class="card-name">ralvaskills</span>
+          <div class="card-tags"><span class="tag tl">md · yaml</span><span class="tag tv">v0.2.0</span></div>
+        </div>
+        <p class="card-desc">Personal AI skills toolkit — curated skills, prompts, and workflows for Claude Code.</p>
+        <div class="stats">
+          <div class="stat"><div class="sv green">18</div><div class="sl">Stars</div></div>
+          <div class="stat"><div class="sv yellow">0.2.0</div><div class="sl">Version</div></div>
+          <div class="stat"><div class="sv blue">2026-05-18</div><div class="sl">Last commit</div></div>
+          <div class="stat"><div class="sv cyan">YAML</div><div class="sl">Language</div></div>
+        </div>
+        <div class="card-footer"><a class="cta" href="#">Read case study →</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="sh">Now</div>
+    <p style="color:var(--fgm);font-size:15px;margin-bottom:20px;max-width:640px;">Shipping rsk v1.0 — registry caching and worktree support.</p>
+    <div style="max-width:640px;">
+      <div class="act"><span class="ad">2026-05-22</span><span class="ar">rsk</span><span class="av">v0.3.1</span><span class="am">patch release</span></div>
+      <div class="act"><span class="ad">2026-05-18</span><span class="ar">ralvaskills</span><span class="av">commit</span><span class="am">add skill</span></div>
+      <div class="act"><span class="ad">2026-05-10</span><span class="ar">rsk</span><span class="av">v0.3.0</span><span class="am">registry caching</span></div>
+    </div>
+  </section>
+
+</main>
+<footer><div class="fi"><div class="fl"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="fc">© 2026</span></div></footer>
+</body></html>

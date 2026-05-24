@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>β-4 · Compact / high-density</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+/* tight spacing throughout */
+body { font-size: 14px; }
+main { max-width: 700px; margin: 0 auto; padding: 48px 40px 80px; }
+section { margin-bottom: 44px; }
+
+.terminal-hero { margin-bottom: 48px; }
+.terminal-body { padding: 16px 20px 20px; font-size: 13px; line-height: 1.7; }
+.t-prompt { color: var(--fg-faint); margin-bottom: 12px; }
+.t-name { font-size: 16px !important; }
+
+/* compact section head */
+.section-head { margin-bottom: 16px; }
+
+/* project table rows */
+.projects-table { width: 100%; border-collapse: collapse; }
+.projects-table tr { border-bottom: 1px solid var(--border); transition: background .1s; }
+.projects-table tr:last-child { border-bottom: none; }
+.projects-table tr:hover { background: var(--bg-elev); }
+.projects-table td { padding: 10px 8px; vertical-align: middle; }
+.td-name { font-size: 14px; font-weight: 600; color: var(--fg); white-space: nowrap; width: 130px; }
+.td-desc { color: var(--fg-muted); font-size: 13px; }
+.td-meta { white-space: nowrap; text-align: right; }
+.td-meta-inner { display: flex; justify-content: flex-end; align-items: center; gap: 6px; }
+.td-cta { font-size: 12px; color: var(--accent); white-space: nowrap; display: inline-flex; align-items: center; gap: 3px; transition: gap .15s; }
+.td-cta:hover { gap: 5px; }
+
+/* compact now */
+.now-p { color: var(--fg-muted); font-size: 13.5px; margin-bottom: 16px; }
+
+/* compact activity terminal */
+.terminal-activity .terminal-body { padding: 14px 18px 18px; font-size: 12.5px; }
+.log-cmd { color: var(--fg-faint); margin-bottom: 10px; }
+.log-path { color: var(--accent-2); }
+.log-row { display: grid; grid-template-columns: 84px 112px 60px 1fr; padding: 2px 2px; border-radius: 3px; align-items: center; transition: background .1s; }
+.log-row:hover { background: rgba(122,162,247,.05); }
+.log-date  { color: var(--fg-faint); font-size: 11px; }
+.log-repo  { color: var(--accent-3); font-size: 12px; }
+.log-ver   { font-size: 10px; padding: 0px 5px; border-radius: 3px; background: rgba(224,175,104,.08); color: var(--warn); border: 1px solid rgba(224,175,104,.2); width: fit-content; }
+.log-msg   { color: var(--fg-muted); font-size: 11.5px; }
+</style>
+</head>
+<body>
+<div class="badge badge-beta">β-4 · Compact / high-density</div>
+<nav><div class="nav-inner" style="height:48px;">
+  <a class="nav-logo" href="#">ralvarez.dev</a>
+  <ul class="nav-links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+  <div class="terminal terminal-hero">
+    <div class="terminal-titlebar" style="padding:8px 14px;"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">~/ralvarez.dev — zsh</span></div>
+    <div class="terminal-body">
+      <div class="t-prompt"><span class="t-path">~/ralvarez.dev</span><span class="t-cmd"> $ whoami</span></div>
+      <span class="t-name">Ramon Alvarez</span>
+      <span class="t-role">Backend developer<span class="sep"> · </span>CLI tools<span class="sep"> · </span>developer tooling</span>
+    </div>
+  </div>
+  <section>
+    <div class="section-head">Projects</div>
+    <table class="projects-table">
+      <tr><td class="td-name">rsk</td><td class="td-desc">Skill registry CLI for Claude Code — caches, versions, shares.</td><td class="td-meta"><div class="td-meta-inner"><span class="tag tag-lang" style="font-size:10px;">go</span><span class="tag tag-ver" style="font-size:10px;">v0.3.1</span><a class="td-cta" href="#">Study →</a></div></td></tr>
+      <tr><td class="td-name">ralvaskills</td><td class="td-desc">Personal AI skills toolkit — curated prompts &amp; workflows.</td><td class="td-meta"><div class="td-meta-inner"><span class="tag tag-lang" style="font-size:10px;">yaml</span><span class="tag tag-ver" style="font-size:10px;">v0.2.0</span><a class="td-cta" href="#">Study →</a></div></td></tr>
+    </table>
+  </section>
+  <section>
+    <div class="section-head">Now</div>
+    <p class="now-p">Shipping rsk v1.0 — registry caching and worktree support. Also building this site.</p>
+  </section>
+  <div class="terminal terminal-activity">
+    <div class="terminal-titlebar" style="padding:8px 14px;"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">activity.log</span></div>
+    <div class="terminal-body">
+      <div class="log-cmd"><span class="log-path">$</span> tail -n 7 ~/activity.log</div>
+      <div class="log-row"><span class="log-date">2026-05-22</span><span class="log-repo">rsk</span><span class="log-ver">v0.3.1</span><span class="log-msg">patch release</span></div>
+      <div class="log-row"><span class="log-date">2026-05-18</span><span class="log-repo">ralvaskills</span><span class="log-ver">commit</span><span class="log-msg">add skill</span></div>
+      <div class="log-row"><span class="log-date">2026-05-10</span><span class="log-repo">rsk</span><span class="log-ver">v0.3.0</span><span class="log-msg">registry caching</span></div>
+      <div class="log-row"><span class="log-date">2026-05-02</span><span class="log-repo">ralvaskills</span><span class="log-ver">commit</span><span class="log-msg">readme tweaks</span></div>
+      <div class="log-row"><span class="log-date">2026-04-28</span><span class="log-repo">rsk</span><span class="log-ver">commit</span><span class="log-msg">cache fix</span></div>
+      <div class="log-row"><span class="log-date">2026-04-15</span><span class="log-repo">rsk</span><span class="log-ver">v0.2.0</span><span class="log-msg">worktree support</span></div>
+      <div class="log-row"><span class="log-date">2026-04-02</span><span class="log-repo">ralvaskills</span><span class="log-ver">commit</span><span class="log-msg">new skills batch<span class="cursor" style="margin-left:6px;height:12px;width:7px;"></span></span></div>
+    </div>
+  </div>
+</main>
+<footer><div class="footer-inner"><div class="footer-links"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="footer-copy">© 2026</span></div></footer>
+</body></html>

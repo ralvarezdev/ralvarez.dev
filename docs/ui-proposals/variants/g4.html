@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>γ-4 · Full-bleed terminal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+main { max-width: 720px; margin: 0 auto; padding: 80px 40px 100px; }
+section { margin-bottom: 72px; }
+
+.hero { margin-bottom: 64px; }
+.hero-name { font-size: 48px; font-weight: 700; letter-spacing: -.03em; color: var(--fg); line-height: 1.1; margin-bottom: 16px; }
+.hero-role { font-size: 17px; color: var(--fg-muted); max-width: 52ch; }
+.hero-role code { font-family: 'JetBrains Mono',monospace; font-size: 15px; color: var(--accent-3); background: rgba(125,207,255,.07); padding: 1px 7px; border-radius: 4px; border: 1px solid rgba(125,207,255,.15); }
+
+/* full-bleed terminal — no max-width, no border-radius, edge-to-edge, sharp */
+.terminal-fullbleed {
+  background: var(--bg-elev);
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  margin: 0 -40px 40px;   /* bleed past main padding */
+  border-radius: 0;
+}
+
+.terminal-fullbleed .terminal-titlebar {
+  border-radius: 0;
+  background: var(--bg-elev2);
+  border-bottom: 1px solid var(--border);
+  padding: 10px 40px;    /* align with main content */
+}
+
+.terminal-fullbleed .terminal-body {
+  padding: 24px 40px 28px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px; line-height: 1.9;
+  overflow-x: auto;
+}
+
+.ls-cmd { color: var(--fg-faint); margin-bottom: 16px; }
+.ls-path { color: var(--accent-2); }
+.ls-table { width: 100%; border-collapse: collapse; }
+.ls-table tr { transition: background .1s; }
+.ls-table tr:hover { background: rgba(122,162,247,.06); }
+.ls-table td { padding: 3px 12px 3px 0; vertical-align: middle; white-space: nowrap; }
+.td-perm { color: var(--fg-faint); font-size: 12px; }
+.td-name { color: var(--accent); font-weight: 600; font-size: 13.5px; }
+.td-ver  { font-size: 10.5px; padding: 1px 6px; border-radius: 3px; background: rgba(224,175,104,.08); color: var(--warn); border: 1px solid rgba(224,175,104,.2); }
+.td-date { color: var(--fg-faint); font-size: 12px; }
+.td-lang { font-size: 10.5px; padding: 1px 6px; border-radius: 3px; background: rgba(125,207,255,.07); color: var(--accent-3); border: 1px solid rgba(125,207,255,.15); }
+.td-stars { color: var(--success); font-size: 12px; }
+.td-desc { color: var(--fg-muted); font-size: 12px; padding-left: 12px !important; }
+
+/* blurbs */
+.blurb { padding: 18px 0; border-bottom: 1px solid var(--border); }
+.blurb:last-child { border-bottom: none; }
+.bn { font-size: 15px; font-weight: 600; color: var(--fg); margin-bottom: 4px; }
+.bt { color: var(--fg-muted); font-size: 14px; line-height: 1.6; }
+.cta { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; color: var(--accent); font-weight: 500; margin-top: 8px; transition: gap .15s; }
+.cta:hover { gap: 7px; }
+
+/* now */
+.act-item { display: grid; grid-template-columns: 90px 110px 64px 1fr; font-family: 'JetBrains Mono',monospace; font-size: 13px; padding: 6px 8px; border-radius: 4px; transition: background .1s; }
+.act-item:hover { background: var(--bg-elev); }
+.ad { color: var(--fg-faint); } .ar { color: var(--accent-3); }
+.av { font-size: 10.5px; padding: 2px 7px; border-radius: 3px; background: rgba(158,206,106,.08); color: var(--success); border: 1px solid rgba(158,206,106,.2); width: fit-content; align-self: center; }
+.am { color: var(--fg-muted); }
+</style>
+</head>
+<body>
+<div class="badge badge-gamma">γ-4 · Full-bleed terminal</div>
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="#">ralvarez.dev</a>
+  <ul class="nav-links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+  <div class="hero">
+    <h1 class="hero-name">Ramon Alvarez</h1>
+    <p class="hero-role">Backend developer building CLI tools and developer tooling. Currently shipping <code>rsk</code>.</p>
+  </div>
+  <div class="section-head" style="margin-bottom:0;">Projects</div>
+  <!-- full-bleed terminal, no border-radius -->
+  <div class="terminal-fullbleed">
+    <div class="terminal-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">~/projects — zsh</span></div>
+    <div class="terminal-body">
+      <div class="ls-cmd"><span class="ls-path">$</span> ls -la ~/projects/</div>
+      <table class="ls-table">
+        <tr><td class="td-perm">drwxr-xr-x</td><td class="td-name">rsk</td><td class="td-ver">v0.3.1</td><td class="td-date">2026-05-22</td><td class="td-lang">go · cli</td><td class="td-stars">⭐ 42</td><td class="td-desc">skill registry CLI</td></tr>
+        <tr><td class="td-perm">drwxr-xr-x</td><td class="td-name">ralvaskills</td><td class="td-ver">v0.2.0</td><td class="td-date">2026-05-18</td><td class="td-lang">md · yaml</td><td class="td-stars">⭐ 18</td><td class="td-desc">personal AI skills toolkit</td></tr>
+      </table>
+    </div>
+  </div>
+  <section style="margin-top:40px;">
+    <div class="blurb"><div class="bn">rsk</div><div class="bt">A skill registry CLI for Claude Code. Caches, versions, and shares reusable skills across machines.</div><a class="cta" href="#">Read case study →</a></div>
+    <div class="blurb"><div class="bn">ralvaskills</div><div class="bt">Personal AI skills toolkit — curated skills, prompts, and workflows for Claude Code.</div><a class="cta" href="#">Read case study →</a></div>
+  </section>
+  <section>
+    <div class="section-head">Now</div>
+    <p style="color:var(--fg-muted);font-size:15px;margin-bottom:20px;">Shipping rsk v1.0 — registry caching and worktree support.</p>
+    <div class="act-item"><span class="ad">2026-05-22</span><span class="ar">rsk</span><span class="av">v0.3.1</span><span class="am">patch release</span></div>
+    <div class="act-item"><span class="ad">2026-05-18</span><span class="ar">ralvaskills</span><span class="av">commit</span><span class="am">add skill</span></div>
+    <div class="act-item"><span class="ad">2026-05-10</span><span class="ar">rsk</span><span class="av">v0.3.0</span><span class="am">registry caching</span></div>
+  </section>
+</main>
+<footer><div class="footer-inner"><div class="footer-links"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="footer-copy">© 2026</span></div></footer>
+</body></html>

@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>β-3 · Timeline activity feed</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="shared.css">
+<style>
+main { max-width: 720px; margin: 0 auto; padding: 80px 40px 100px; }
+section { margin-bottom: 64px; }
+.terminal-hero { margin-bottom: 72px; }
+.t-prompt { color: var(--fg-faint); margin-bottom: 16px; }
+
+/* projects */
+.project { padding: 20px 0; border-bottom: 1px solid var(--border); }
+.project:last-child { border-bottom: none; }
+.ph { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 6px; }
+.pn { font-size: 16px; font-weight: 600; color: var(--fg); }
+.pm { display: flex; gap: 6px; }
+.pd { color: var(--fg-muted); font-size: 14px; line-height: 1.6; margin-bottom: 10px; }
+.cta { font-size: 13px; color: var(--accent); display: inline-flex; align-items: center; gap: 4px; font-weight: 500; transition: gap .15s; }
+.cta:hover { gap: 7px; }
+
+/* now text */
+.now-p { color: var(--fg-muted); font-size: 15px; margin-bottom: 32px; }
+
+/* vertical timeline */
+.timeline { position: relative; padding-left: 28px; }
+.timeline::before {
+  content: '';
+  position: absolute; left: 7px; top: 6px; bottom: 6px;
+  width: 1px; background: var(--border);
+}
+.tl-item {
+  position: relative;
+  padding: 0 0 24px 16px;
+  font-size: 13px;
+}
+.tl-item:last-child { padding-bottom: 0; }
+.tl-dot {
+  position: absolute;
+  left: -21px; top: 5px;
+  width: 9px; height: 9px;
+  border-radius: 50%;
+  border: 2px solid var(--bg);
+  background: var(--accent);
+}
+.tl-dot.release { background: var(--success); }
+.tl-dot.commit  { background: var(--fg-faint); }
+.tl-header { display: flex; align-items: center; gap: 10px; margin-bottom: 3px; }
+.tl-date { font-family: 'JetBrains Mono',monospace; font-size: 11px; color: var(--fg-faint); }
+.tl-repo { font-family: 'JetBrains Mono',monospace; font-size: 12px; color: var(--accent-3); }
+.tl-badge { font-family: 'JetBrains Mono',monospace; font-size: 10px; padding: 1px 6px; border-radius: 3px; border: 1px solid; }
+.tl-badge.ver { color: var(--warn); border-color: rgba(224,175,104,.3); background: rgba(224,175,104,.07); }
+.tl-badge.cm  { color: var(--fg-faint); border-color: var(--border); background: var(--bg-elev); }
+.tl-msg { color: var(--fg-muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="badge badge-beta">β-3 · Timeline activity feed</div>
+<nav><div class="nav-inner">
+  <a class="nav-logo" href="#">ralvarez.dev</a>
+  <ul class="nav-links"><li><a href="#">projects</a></li><li><a href="#">writing</a></li><li><a href="#">now</a></li><li><a href="#">uses</a></li></ul>
+</div></nav>
+<main>
+  <div class="terminal terminal-hero">
+    <div class="terminal-titlebar"><span class="dot dot-red"></span><span class="dot dot-yellow"></span><span class="dot dot-green"></span><span class="terminal-title">~/ralvarez.dev — zsh</span></div>
+    <div class="terminal-body">
+      <div class="t-prompt"><span class="t-path">~/ralvarez.dev</span><span class="t-cmd"> $ whoami</span></div>
+      <span class="t-name">Ramon Alvarez</span>
+      <span class="t-role">Backend developer<span class="sep"> · </span>CLI tools<span class="sep"> · </span>developer tooling</span>
+    </div>
+  </div>
+  <section>
+    <div class="section-head">Projects</div>
+    <div class="project"><div class="ph"><span class="pn">rsk</span><div class="pm"><span class="tag tag-lang">go</span><span class="tag tag-ver">v0.3.1</span></div></div><p class="pd">A skill registry CLI for Claude Code. Caches, versions, and shares reusable skills across machines.</p><a class="cta" href="#">Read case study →</a></div>
+    <div class="project"><div class="ph"><span class="pn">ralvaskills</span><div class="pm"><span class="tag tag-lang">yaml</span><span class="tag tag-ver">v0.2.0</span></div></div><p class="pd">Personal AI skills toolkit — curated skills, prompts, and workflows for Claude Code.</p><a class="cta" href="#">Read case study →</a></div>
+  </section>
+  <section>
+    <div class="section-head">Now</div>
+    <p class="now-p">Shipping rsk v1.0 — registry caching and worktree support. Also building this site.</p>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot release"></div>
+        <div class="tl-header"><span class="tl-date">2026-05-22</span><span class="tl-repo">rsk</span><span class="tl-badge ver">v0.3.1</span></div>
+        <div class="tl-msg">patch release</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot commit"></div>
+        <div class="tl-header"><span class="tl-date">2026-05-18</span><span class="tl-repo">ralvaskills</span><span class="tl-badge cm">commit</span></div>
+        <div class="tl-msg">add skill</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot release"></div>
+        <div class="tl-header"><span class="tl-date">2026-05-10</span><span class="tl-repo">rsk</span><span class="tl-badge ver">v0.3.0</span></div>
+        <div class="tl-msg">registry caching</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot commit"></div>
+        <div class="tl-header"><span class="tl-date">2026-05-02</span><span class="tl-repo">ralvaskills</span><span class="tl-badge cm">commit</span></div>
+        <div class="tl-msg">readme tweaks</div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot commit"></div>
+        <div class="tl-header"><span class="tl-date">2026-04-28</span><span class="tl-repo">rsk</span><span class="tl-badge cm">commit</span></div>
+        <div class="tl-msg">cache fix</div>
+      </div>
+    </div>
+  </section>
+</main>
+<footer><div class="footer-inner"><div class="footer-links"><a href="#">email</a><a href="#">github</a><a href="#">linkedin</a><a href="#">rss</a></div><span class="footer-copy">© 2026</span></div></footer>
+</body></html>
