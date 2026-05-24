@@ -14,9 +14,10 @@
 | Route | Layout | Source mockup |
 |-------|--------|---------------|
 | `/` | Startup landing | x7 |
-| `/projects` | TUI browser | x9 |
-| `/projects/[slug]` | VS Code case study | x5 |
-| `/now` | Full terminal session | x1 |
+| `/projects` | VS Code — file explorer + case study | x5 |
+| `/projects/[slug]` | VS Code — case study (same layout) | x5 |
+| `/now` | TUI dashboard — status, focus, activity | x9 |
+| `/about` | Full terminal session — bio | x1 |
 | `/writing` | Sticky sidebar — index | x3 |
 | `/writing/[slug]` | Sticky sidebar — article | x3 |
 
@@ -29,7 +30,7 @@
 First impression. One job: communicate who you are and direct visitors to the right place.
 
 **Sections (top to bottom):**
-1. **Nav** — logo, links (`projects · writing · now`), theme picker, font picker
+1. **Nav** — logo, links (`projects · now · about · writing`), theme picker, font picker
 2. **Hero** — name, role, "currently shipping rsk", two CTAs (`View projects` → `/projects`, `Read case study` → `/projects/rsk`)
 3. **Featured projects** — 3–4 pinned cards + "see all 26 →" link to `/projects`
 4. **Activity** — 5-row terminal log of latest commits across all repos
@@ -38,57 +39,20 @@ First impression. One job: communicate who you are and direct visitors to the ri
 
 ---
 
-### `/projects` — TUI browser (x9)
+### `/projects` and `/projects/[slug]` — VS Code (x5)
 
-Full project browser. Keyboard-navigable and mouse-clickable.
+Both routes share the same layout. The file explorer tree on the left acts as the project browser — clicking a file navigates between projects without leaving the VS Code aesthetic.
 
-**Layout:**
-```
-titlebar   26 projects · 12 active · 6 wip · 8 archived · shipping rsk v1.0
-────────────────────────────────────────────────────────────────────────────
-left panel (project list)     right panel (project detail)
-──────────────────────────    ──────────────────────────────────────────────
-▶ rsk          Go   active    name     rsk
-  ralvaskills  YAML active    lang     Go
-  devkit       Rust active    version  v0.3.1
-  ...                         stars    ⭐ 42
-  ── wip ──                   status   ● active
-  rsk-v2       Go   wip       tags     go · cli · claude-code
-  ...
-  ── archived ──              A skill registry CLI for Claude Code.
-  old-cli      Go   arch      Cache, version, and share reusable
-                              AI skills across machines.
-
-                              [r] readme  [c] case study  [g] github
-────────────────────────────────────────────────────────────────────────────
-activity strip   5 latest commits across all projects
-────────────────────────────────────────────────────────────────────────────
-[j/k] navigate  [/] filter  [enter] open  [tab] panel  [g] github  [q] quit
-```
-
-**Grouping:** `status → category`
-- Status: `active` · `wip` · `archived`
-- Category: `cli-tools` · `web` · `experiments`
-
-**Interactions:**
-- Selecting a row updates the detail panel
-- Pressing `enter` or clicking "case study" navigates to `/projects/[slug]`
-- `/` opens an inline filter input
-- `g` opens GitHub in a new tab
-
----
-
-### `/projects/[slug]` — Case study (x5)
-
-Per-project deep dive. The file explorer tree lets visitors jump between projects without returning to `/projects`.
+On `/projects` (no slug), the most recently updated active project is shown by default.
+On `/projects/[slug]`, that project's case study is the open file.
 
 **Layout:**
 ```
 titlebar   ralvarez.dev — [project name]
 tab bar    [rsk.go ×]  [README.md ×]  [bench_test.go ×]
-────────────────────────────────────────────────────────
+────────────────────────────────────────────────────────────────────────────
 file tree (all 26 projects)    editor pane
-─────────────────────────────  ─────────────────────────
+─────────────────────────────  ─────────────────────────────────────────────
 ▶ active                       // rsk — case study
   ▾ cli-tools                  // lang: Go · v0.3.1 · ⭐ 42
   → rsk.go        ← active
@@ -99,12 +63,20 @@ file tree (all 26 projects)    editor pane
     ...
   ── wip ──
   ...
-                               breadcrumb: projects › active › cli-tools › rsk.go
-────────────────────────────────────────────────────────
-statusbar   ⎇ main  ●  Go  ·  active  ·  Ln 1  UTF-8
+────────────────────────────────────────────────────────────────────────────
+statusbar   ⎇ main  ● Go  ·  active  ·  Ln 1  UTF-8  ·  26 projects
 ```
 
-**Content per project:**
+**Grouping:** `status → category` (same as TUI, consistent data source)
+
+**Interactions:**
+- Clicking a file in the tree opens that project's case study in the editor
+- Tabs persist open projects during the session
+- Filter input at top of file explorer (`Ctrl+P` feel)
+
+---
+
+**Content per project (editor pane):**
 - Metadata header (language, version, stars, status, tags, links)
 - Problem statement
 - Architecture / technical decisions
@@ -115,9 +87,41 @@ statusbar   ⎇ main  ●  Go  ·  active  ·  Ln 1  UTF-8
 
 ---
 
-### `/now` — About / Now (x1)
+### `/now` — TUI dashboard (x9)
 
-Personal page. The terminal IS the page — no nav chrome. Static, updated manually.
+A live-feeling status dashboard. Answers the question "what is Ramon working on right now?" in three panels.
+
+**Layout:**
+```
+titlebar   26 projects · 12 active · 6 wip · 8 archived · shipping rsk v1.0
+────────────────────────────────────────────────────────────────────────────
+left panel (project list)     right panel (current focus)
+──────────────────────────    ──────────────────────────────────────────────
+▶ rsk          Go   active    name     rsk
+  ralvaskills  YAML active    lang     Go
+  devkit       Rust active    version  v0.3.1
+  ...                         status   ● active — shipping v1.0
+  ── wip ──
+  rsk-v2       Go   wip       Currently working on registry caching
+  ...                         and worktree support. Target: v1.0
+                              by end of May.
+────────────────────────────────────────────────────────────────────────────
+activity strip   latest commits across all projects
+────────────────────────────────────────────────────────────────────────────
+[j/k] navigate  [/] filter  [enter] → /projects/[slug]  [q] quit
+```
+
+The right panel on `/now` shows narrative focus text rather than a full case study — that lives on `/projects/[slug]`. Clicking a project navigates there.
+
+---
+
+### `/about` — Terminal session (x1)
+
+---
+
+### `/about` — Terminal session (x1)
+
+Personal / bio page. The terminal IS the page — no nav chrome. Static, updated when things change.
 
 **Terminal session:**
 ```
@@ -132,7 +136,7 @@ discoverability, and zero-to-useful time.
 
 $ cat now.md
 Shipping rsk v1.0 — registry caching and worktree support.
-Building this site in Astro. Reading: ...
+Building this site in Astro.
 Next: public registry at registry.rsk.dev.
 
 $ tail -n 5 ~/activity.log
@@ -215,13 +219,13 @@ All color and font tokens are CSS custom properties on `[data-theme]` and `[data
 
 ### Nav placement per layout
 
-| Layout | Nav style |
-|--------|-----------|
-| x7 Home | Full nav bar — logo + links + pickers |
-| x9 TUI | Titlebar — aggregate stats + pickers |
-| x5 VS Code | Window titlebar + tab bar + statusbar |
-| x1 Terminal | No nav — terminal fills the viewport |
-| x3 Sidebar | Sidebar contains logo + nav + pickers |
+| Route | Layout | Nav style |
+|-------|--------|-----------|
+| `/` | x7 | Full nav bar — logo + links (`projects · now · about · writing`) + pickers |
+| `/projects`, `/projects/[slug]` | x5 | Window titlebar + tab bar + statusbar. Pickers in titlebar right. |
+| `/now` | x9 | TUI titlebar — aggregate stats + pickers |
+| `/about` | x1 | No nav — terminal fills the viewport |
+| `/writing`, `/writing/[slug]` | x3 | Sidebar contains logo + nav + pickers |
 
 ### Data source
 
@@ -253,10 +257,10 @@ The same collection feeds `/projects` (TUI list), `/projects/[slug]` (VS Code ca
 | `docs/brief.md` | Design brief — palette, tone, content inventory |
 | `docs/concepts.md` | Three concept directions α / β / γ |
 | `docs/site-architecture.md` | This file |
-| `docs/ui-proposals/variants/x7.html` | Home mockup |
-| `docs/ui-proposals/variants/x9.html` | Projects TUI mockup |
-| `docs/ui-proposals/variants/x5.html` | Case study VS Code mockup |
-| `docs/ui-proposals/variants/x1.html` | Now / terminal mockup |
-| `docs/ui-proposals/variants/x3.html` | Writing sidebar mockup |
+| `docs/ui-proposals/variants/x7.html` | `/` — Home mockup |
+| `docs/ui-proposals/variants/x5.html` | `/projects` + `/projects/[slug]` — VS Code mockup |
+| `docs/ui-proposals/variants/x9.html` | `/now` — TUI dashboard mockup |
+| `docs/ui-proposals/variants/x1.html` | `/about` — terminal session mockup |
+| `docs/ui-proposals/variants/x3.html` | `/writing` + `/writing/[slug]` — sidebar mockup |
 | `docs/ui-proposals/variants/design-tokens.html` | All palettes + font pairings |
 | `docs/ui-proposals/variants/theme-switcher-demo.html` | Live theme + font switcher demo |
