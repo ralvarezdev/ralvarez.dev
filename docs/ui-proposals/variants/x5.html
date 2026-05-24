@@ -2,206 +2,284 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>x5 · Code file aesthetic</title>
+<title>x5 · VS Code — Projects</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:#0b0c15;--editor:#0f1019;--sidebar:#090a12;--tab:#13141f;--tab-act:#0f1019;
-  --fg:#c0caf5;--fgm:#7982b0;--fgf:#3a3f62;--bd:#1a1c30;
-  --ac:#7aa2f7;--ac2:#bb9af7;--ac3:#7dcfff;
-  --warn:#e0af68;--ok:#9ece6a;--dan:#f7768e;--str:#9ece6a;
-  --kw:#bb9af7;--fn:#7aa2f7;--type:#7dcfff;--num:#ff9e64;--comment:#565f89;
+  --bg:#1e1e2e;--sb:#181825;--ed:#1e1e2e;--titlebar:#11111b;
+  --tab-inactive:#1e1e2e;--tab-active:#313244;
+  --fg:#cdd6f4;--fgm:#a6adc8;--fgf:#585b70;--bd:#313244;
+  --ac:#89b4fa;--ac2:#cba6f7;--ac3:#89dceb;
+  --green:#a6e3a1;--yellow:#f9e2af;--red:#f38ba8;--peach:#fab387;--teal:#94e2d5;
+  --sb-w:260px;--act-w:48px;
 }
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
-body{background:var(--bg);color:var(--fg);font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.85;-webkit-font-smoothing:antialiased;min-height:100vh;display:flex;flex-direction:column;}
-a{color:var(--ac);text-decoration:none;}
+html,body{height:100%;overflow:hidden;}
+body{background:var(--bg);color:var(--fg);font-family:'JetBrains Mono',monospace;font-size:13px;line-height:1.6;-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;}
 
-/* ── editor chrome ── */
-.editor-frame{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.titlebar{height:32px;background:var(--titlebar);display:flex;align-items:center;padding:0 16px;flex-shrink:0;border-bottom:1px solid rgba(0,0,0,.3);user-select:none;}
+.win-dots{display:flex;gap:7px;margin-right:16px;}
+.wd{width:12px;height:12px;border-radius:50%;}
+.wdr{background:#ff5f57;}.wdy{background:#febc2e;}.wdg{background:#28c840;}
+.win-title{flex:1;text-align:center;font-size:12px;color:var(--fgf);font-family:'Inter',sans-serif;}
 
-/* window controls */
-.window-bar{background:var(--sidebar);border-bottom:1px solid var(--bd);padding:10px 16px;display:flex;align-items:center;gap:8px;}
-.dot{width:12px;height:12px;border-radius:50%;}
-.r{background:#f7768e;opacity:.75;}.y{background:#e0af68;opacity:.75;}.g{background:#9ece6a;opacity:.75;}
-.window-title{flex:1;text-align:center;font-size:12px;color:var(--fgf);margin-left:-56px;}
+.tabbar{height:36px;background:var(--titlebar);display:flex;align-items:flex-end;flex-shrink:0;border-bottom:1px solid var(--bd);overflow-x:auto;overflow-y:hidden;}
+.tabbar::-webkit-scrollbar{height:2px;}
+.tabbar::-webkit-scrollbar-thumb{background:var(--bd);}
+.tab{display:flex;align-items:center;gap:8px;padding:0 16px;height:35px;font-size:12px;font-family:'Inter',sans-serif;white-space:nowrap;cursor:pointer;border-right:1px solid var(--bd);flex-shrink:0;position:relative;color:var(--fgf);background:var(--tab-inactive);}
+.tab.active{background:var(--tab-active);color:var(--fg);}
+.tab.active::after{content:'';position:absolute;top:0;left:0;right:0;height:1px;background:var(--ac2);}
+.tab-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.tab-x{color:var(--fgf);font-size:11px;margin-left:4px;opacity:.5;}
+.tab.active .tab-x{opacity:.7;}
 
-/* tab bar */
-.tabs{background:var(--sidebar);border-bottom:1px solid var(--bd);display:flex;overflow-x:auto;}
-.tab{
-  padding:8px 18px;font-size:12px;color:var(--fgf);
-  border-right:1px solid var(--bd);white-space:nowrap;
-  display:flex;align-items:center;gap:7px;cursor:default;
-  transition:color .15s,background .15s;
-}
-.tab.active{background:var(--tab-act);color:var(--fg);border-top:1px solid var(--ac2);}
-.tab-dot{width:6px;height:6px;border-radius:50%;}
-.td-ts{background:#7aa2f7;}
-.td-md{background:#9ece6a;}
-.td-go{background:#7dcfff;}
+.layout{display:flex;flex:1;overflow:hidden;}
 
-/* breadcrumb */
-.breadcrumb{padding:6px 16px;font-size:11px;color:var(--fgf);background:var(--editor);border-bottom:1px solid var(--bd);display:flex;align-items:center;gap:4px;}
-.bc-sep{color:var(--fgf);}
-.bc-item{color:var(--fgm);}
-.bc-item.current{color:var(--ac2);}
+.actbar{width:var(--act-w);background:var(--titlebar);display:flex;flex-direction:column;align-items:center;padding:8px 0;gap:4px;flex-shrink:0;border-right:1px solid rgba(0,0,0,.2);}
+.ab-icon{width:36px;height:36px;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--fgf);font-size:16px;position:relative;}
+.ab-icon:hover{color:var(--fgm);}
+.ab-icon.active{color:var(--fg);}
+.ab-icon.active::before{content:'';position:absolute;left:0;top:4px;bottom:4px;width:2px;background:var(--fg);border-radius:0 2px 2px 0;}
 
-/* editor body */
-.editor-body{display:flex;flex:1;background:var(--editor);}
+.sidebar{width:var(--sb-w);background:var(--sb);display:flex;flex-direction:column;flex-shrink:0;overflow:hidden;border-right:1px solid var(--bd);}
+.sb-header{padding:10px 16px 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fgf);font-family:'Inter',sans-serif;font-weight:600;flex-shrink:0;}
+.sb-search{padding:4px 12px 8px;flex-shrink:0;}
+.sb-search input{width:100%;background:rgba(0,0,0,.25);border:1px solid var(--bd);border-radius:5px;padding:5px 10px;font-size:12px;font-family:'Inter',sans-serif;color:var(--fgm);outline:none;transition:border-color .15s;}
+.sb-search input::placeholder{color:var(--fgf);}
+.sb-search input:focus{border-color:rgba(137,180,250,.4);}
 
-/* line numbers gutter */
-.gutter{
-  min-width:56px;padding:20px 12px 20px 16px;
-  background:var(--editor);
-  color:var(--fgf);font-size:12.5px;
-  text-align:right;
-  user-select:none;
-  border-right:1px solid var(--bd);
-  line-height:1.85;
-  flex-shrink:0;
-}
-.ln{display:block;}
-.ln.hl{color:var(--fgm);}
+.tree{flex:1;overflow-y:auto;padding:0 0 20px;}
+.tree::-webkit-scrollbar{width:4px;}
+.tree::-webkit-scrollbar-thumb{background:var(--bd);border-radius:2px;}
 
-/* code content */
-.code-content{flex:1;padding:20px 0 60px 32px;overflow-x:auto;}
+.group-head{display:flex;align-items:center;gap:6px;padding:4px 12px 2px;font-size:11px;font-family:'Inter',sans-serif;font-weight:700;color:var(--fgf);cursor:pointer;user-select:none;text-transform:uppercase;letter-spacing:.08em;}
+.group-head:hover{color:var(--fgm);}
+.gh-arr{font-size:9px;}
+.status-badge{font-size:9px;padding:1px 5px;border-radius:3px;font-family:'JetBrains Mono',monospace;margin-left:auto;}
+.g-active .status-badge{background:rgba(166,227,161,.1);color:var(--green);border:1px solid rgba(166,227,161,.2);}
+.g-wip    .status-badge{background:rgba(249,226,175,.1);color:var(--yellow);border:1px solid rgba(249,226,175,.2);}
+.g-arch   .status-badge{background:rgba(88,91,112,.12);color:var(--fgf);border:1px solid rgba(88,91,112,.2);}
 
-/* syntax colors */
-.c{color:var(--comment);}
-.kw{color:var(--kw);}
-.fn{color:var(--fn);}
-.type{color:var(--type);}
-.str{color:var(--str);}
-.num{color:var(--num);}
-.prop{color:var(--ac3);}
-.val{color:var(--fg);}
-.punc{color:var(--fgm);}
-.link{color:var(--ac);}
+.cat-head{display:flex;align-items:center;gap:5px;padding:2px 12px 2px 24px;font-size:11px;font-family:'Inter',sans-serif;color:var(--fgf);cursor:pointer;user-select:none;}
+.cat-head:hover{color:var(--fgm);}
 
-/* code lines */
-.line{display:block;min-height:1.85em;padding-right:40px;}
-.line.hl-line{background:rgba(122,162,247,.05);}
+.file{display:flex;align-items:center;gap:7px;padding:3px 12px 3px 36px;font-size:12.5px;cursor:pointer;color:var(--fgm);border-left:2px solid transparent;transition:background .1s,color .1s;}
+.file:hover{background:rgba(255,255,255,.04);color:var(--fg);}
+.file.active{background:rgba(137,180,250,.1);color:var(--fg);border-left-color:var(--ac);}
+.fi{font-size:10px;flex-shrink:0;line-height:1;}
+.fi-go{color:#00acd7;}.fi-ts{color:#3178c6;}.fi-yaml{color:var(--yellow);}.fi-sh{color:var(--green);}.fi-py{color:#f7c948;}.fi-md{color:var(--fgm);}.fi-rs{color:#ce422b;}.fi-astro{color:#ff5d01;}
 
-/* minimap placeholder */
-.minimap{width:80px;background:var(--sidebar);border-left:1px solid var(--bd);position:relative;overflow:hidden;}
-.minimap::before{content:'';position:absolute;inset:0;background:repeating-linear-gradient(0deg,transparent,transparent 3px,rgba(122,162,247,.03) 3px,rgba(122,162,247,.03) 4px);}
-.mm-highlight{position:absolute;right:0;width:80px;height:120px;top:80px;background:rgba(122,162,247,.06);border-left:1px solid rgba(122,162,247,.15);}
+.editor{flex:1;display:flex;flex-direction:column;overflow:hidden;}
+.breadcrumb{height:26px;padding:0 16px;background:var(--ed);display:flex;align-items:center;gap:6px;font-size:12px;font-family:'Inter',sans-serif;color:var(--fgf);border-bottom:1px solid rgba(0,0,0,.2);flex-shrink:0;}
+.bc-sep{opacity:.4;}
 
-/* status bar */
-.statusbar{
-  background:var(--ac2);padding:3px 16px;
-  display:flex;justify-content:space-between;align-items:center;
-  font-size:11.5px;color:#0d0e17;font-weight:500;
-}
-.sb-left{display:flex;gap:16px;align-items:center;}
-.sb-right{display:flex;gap:16px;align-items:center;}
+.ed-body{flex:1;overflow:auto;display:flex;background:var(--ed);}
+.ed-body::-webkit-scrollbar{width:8px;height:8px;}
+.ed-body::-webkit-scrollbar-thumb{background:#3d3f53;border-radius:4px;}
 
-.badge{position:fixed;top:16px;right:16px;z-index:200;background:rgba(15,16,32,.92);backdrop-filter:blur(8px);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;padding:5px 14px;border-radius:20px;color:var(--ac2);border:1px solid rgba(187,154,247,.3);box-shadow:0 0 16px rgba(187,154,247,.1);}
+.gutter{padding:20px 0;min-width:52px;text-align:right;background:var(--ed);color:var(--fgf);font-size:13px;line-height:1.7;user-select:none;flex-shrink:0;border-right:1px solid rgba(88,91,112,.15);}
+.ln{display:block;padding:0 14px 0 8px;min-height:22px;}
+.ln.hl{background:rgba(137,180,250,.06);color:var(--fgm);}
+
+.code{padding:20px 24px;line-height:1.7;font-size:13px;flex:1;white-space:pre;}
+.kw{color:var(--ac2);}.kw2{color:var(--ac);}.ty{color:var(--teal);}.st{color:var(--green);}.cm{color:var(--fgf);font-style:italic;}.nu{color:var(--peach);}.fn{color:var(--ac);}.prop{color:var(--ac3);}.op{color:var(--fgm);}.pkg{color:var(--red);}
+
+.minimap{width:80px;background:var(--ed);border-left:1px solid rgba(0,0,0,.2);flex-shrink:0;overflow:hidden;padding:20px 8px;opacity:.35;font-size:3.5px;line-height:1.6;font-family:'JetBrains Mono',monospace;color:var(--fgm);white-space:pre;pointer-events:none;}
+
+.statusbar{height:24px;background:#6c6f85;display:flex;align-items:center;padding:0 16px;gap:20px;flex-shrink:0;}
+.sb-item{font-size:11.5px;font-family:'Inter',sans-serif;color:rgba(30,30,46,.85);display:flex;align-items:center;gap:5px;}
+.sb-right{margin-left:auto;display:flex;gap:16px;}
+
+.badge{position:fixed;top:14px;right:14px;z-index:200;background:rgba(17,17,27,.95);backdrop-filter:blur(8px);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;padding:5px 14px;border-radius:20px;color:var(--ac2);border:1px solid rgba(203,166,247,.3);box-shadow:0 0 16px rgba(203,166,247,.1);}
 </style>
 </head>
 <body>
-<div class="badge">x5 · Code file aesthetic</div>
+<div class="badge">x5 · VS Code — /projects</div>
 
-<div class="editor-frame">
-  <div class="window-bar">
-    <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-    <span class="window-title">ralvarez.dev — VS Code</span>
-  </div>
-  <div class="tabs">
-    <div class="tab active"><span class="tab-dot td-ts"></span>portfolio.ts</div>
-    <div class="tab"><span class="tab-dot td-md"></span>README.md</div>
-    <div class="tab"><span class="tab-dot td-go"></span>rsk/main.go</div>
-    <div class="tab"><span class="tab-dot td-md"></span>now.md</div>
-  </div>
-  <div class="breadcrumb">
-    <span class="bc-item">ralvarez.dev</span>
-    <span class="bc-sep">›</span>
-    <span class="bc-item current">portfolio.ts</span>
-  </div>
+<div class="titlebar">
+  <div class="win-dots"><span class="wd wdr"></span><span class="wd wdy"></span><span class="wd wdg"></span></div>
+  <div class="win-title">ralvarez.dev — projects</div>
+  <div style="width:60px;"></div>
+</div>
 
-  <div class="editor-body">
-    <div class="gutter">
-      <span class="ln">1</span><span class="ln">2</span><span class="ln">3</span><span class="ln">4</span>
-      <span class="ln">5</span><span class="ln">6</span><span class="ln">7</span><span class="ln">8</span>
-      <span class="ln hl">9</span><span class="ln hl">10</span><span class="ln hl">11</span>
-      <span class="ln">12</span><span class="ln">13</span><span class="ln">14</span><span class="ln">15</span>
-      <span class="ln">16</span><span class="ln">17</span><span class="ln">18</span><span class="ln">19</span><span class="ln">20</span>
-      <span class="ln">21</span><span class="ln">22</span><span class="ln">23</span><span class="ln">24</span><span class="ln">25</span>
-      <span class="ln">26</span><span class="ln">27</span><span class="ln">28</span><span class="ln">29</span><span class="ln">30</span>
-      <span class="ln">31</span><span class="ln">32</span><span class="ln">33</span><span class="ln">34</span><span class="ln">35</span>
-      <span class="ln">36</span><span class="ln">37</span><span class="ln">38</span><span class="ln">39</span><span class="ln">40</span>
-      <span class="ln">41</span><span class="ln">42</span><span class="ln">43</span><span class="ln">44</span><span class="ln">45</span>
-      <span class="ln">46</span><span class="ln">47</span><span class="ln">48</span><span class="ln">49</span><span class="ln">50</span>
-    </div>
-    <div class="code-content">
-<span class="line"><span class="c">/**</span></span>
-<span class="line"><span class="c"> * ralvarez.dev — portfolio</span></span>
-<span class="line"><span class="c"> * @author Ramon Alvarez &lt;<a href="#" style="color:var(--comment);">ralvarez5g@gmail.com</a>&gt;</span></span>
-<span class="line"><span class="c"> */</span></span>
-<span class="line"></span>
-<span class="line"><span class="kw">import type</span> <span class="punc">{</span> <span class="type">Developer</span><span class="punc">,</span> <span class="type">Project</span><span class="punc">,</span> <span class="type">Activity</span> <span class="punc">}</span> <span class="kw">from</span> <span class="str">'./types'</span></span>
-<span class="line"></span>
-<span class="line"><span class="c">// ── Identity ────────────────────────────────────────────────</span></span>
-<span class="line hl-line"></span>
-<span class="line hl-line"><span class="kw">export const</span> <span class="fn">me</span><span class="punc">:</span> <span class="type">Developer</span> <span class="punc">= {</span></span>
-<span class="line hl-line">  <span class="prop">name</span><span class="punc">:</span>  <span class="str">"Ramon Alvarez"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">  role</span><span class="punc">:</span>  <span class="str">"Backend developer · CLI tools · developer tooling"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">  email</span><span class="punc">:</span> <span class="str">"<a href="#" style="color:var(--str);">ralvarez5g@gmail.com</a>"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">  github</span><span class="punc">:</span> <span class="str">"<a href="#" style="color:var(--str);">github.com/ralvarez</a>"</span><span class="punc">,</span></span>
-<span class="line"><span class="punc">}</span></span>
-<span class="line"></span>
-<span class="line"><span class="c">// ── Projects ─────────────────────────────────────────────────</span></span>
-<span class="line"></span>
-<span class="line"><span class="kw">export const</span> <span class="fn">projects</span><span class="punc">:</span> <span class="type">Project</span><span class="punc">[] = [</span></span>
-<span class="line"><span class="punc">  {</span></span>
-<span class="line"><span class="prop">    name</span><span class="punc">:</span>    <span class="str">"rsk"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    version</span><span class="punc">:</span> <span class="str">"0.3.1"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    lang</span><span class="punc">:</span>    <span class="str">"go"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    stars</span><span class="punc">:</span>   <span class="num">42</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    updated</span><span class="punc">:</span> <span class="kw">new</span> <span class="type">Date</span><span class="punc">(</span><span class="str">"2026-05-22"</span><span class="punc">),</span></span>
-<span class="line"><span class="prop">    desc</span><span class="punc">:</span>    <span class="str">"Skill registry CLI for Claude Code"</span><span class="punc">,</span></span>
-<span class="line"><span class="punc">  },</span></span>
-<span class="line"><span class="punc">  {</span></span>
-<span class="line"><span class="prop">    name</span><span class="punc">:</span>    <span class="str">"ralvaskills"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    version</span><span class="punc">:</span> <span class="str">"0.2.0"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    lang</span><span class="punc">:</span>    <span class="str">"yaml"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    stars</span><span class="punc">:</span>   <span class="num">18</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">    updated</span><span class="punc">:</span> <span class="kw">new</span> <span class="type">Date</span><span class="punc">(</span><span class="str">"2026-05-18"</span><span class="punc">),</span></span>
-<span class="line"><span class="prop">    desc</span><span class="punc">:</span>    <span class="str">"Personal AI skills toolkit"</span><span class="punc">,</span></span>
-<span class="line"><span class="punc">  },</span></span>
-<span class="line"><span class="punc">]</span></span>
-<span class="line"></span>
-<span class="line"><span class="c">// ── Now ──────────────────────────────────────────────────────</span></span>
-<span class="line"></span>
-<span class="line"><span class="kw">export const</span> <span class="fn">now</span> <span class="punc">= {</span></span>
-<span class="line"><span class="prop">  focus</span><span class="punc">:</span>   <span class="str">"rsk v1.0"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">  details</span><span class="punc">:</span> <span class="str">"registry caching + worktree support"</span><span class="punc">,</span></span>
-<span class="line"><span class="prop">  date</span><span class="punc">:</span>    <span class="kw">new</span> <span class="type">Date</span><span class="punc">(</span><span class="str">"2026-05-24"</span><span class="punc">),</span></span>
-<span class="line"><span class="punc">}</span></span>
-<span class="line"></span>
-<span class="line"><span class="c">// ── Activity ─────────────────────────────────────────────────</span></span>
-<span class="line"></span>
-<span class="line"><span class="kw">export const</span> <span class="fn">activity</span><span class="punc">:</span> <span class="type">Activity</span><span class="punc">[] = [</span></span>
-<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-05-22"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"rsk"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"v0.3.1"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"patch release"</span> <span class="punc">},</span></span>
-<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-05-18"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"ralvaskills"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"commit"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"add skill"</span> <span class="punc">},</span></span>
-<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-05-10"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"rsk"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"v0.3.0"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"registry caching"</span> <span class="punc">},</span></span>
-<span class="line">  <span class="punc">{</span> <span class="prop">date</span><span class="punc">:</span> <span class="str">"2026-04-28"</span><span class="punc">,</span> <span class="prop">repo</span><span class="punc">:</span> <span class="str">"rsk"</span><span class="punc">,</span> <span class="prop">tag</span><span class="punc">:</span> <span class="str">"commit"</span><span class="punc">,</span> <span class="prop">msg</span><span class="punc">:</span> <span class="str">"cache fix"</span> <span class="punc">},</span></span>
-<span class="line"><span class="punc">]</span></span>
-    </div>
-    <div class="minimap"><div class="mm-highlight"></div></div>
+<div class="tabbar">
+  <div class="tab active"><span class="tab-dot" style="background:#00acd7;"></span>rsk.go<span class="tab-x">×</span></div>
+  <div class="tab"><span class="tab-dot" style="background:#f9e2af;"></span>ralvaskills.yaml<span class="tab-x">×</span></div>
+  <div class="tab"><span class="tab-dot" style="background:#f7c948;"></span>llm-bench.py<span class="tab-x">×</span></div>
+  <div class="tab"><span class="tab-dot" style="background:#ce422b;"></span>devkit.rs<span class="tab-x">×</span></div>
+  <div class="tab"><span class="tab-dot" style="background:#ff5d01;"></span>ralvarez.dev.astro<span class="tab-x">×</span></div>
+</div>
+
+<div class="layout">
+
+  <div class="actbar">
+    <div class="ab-icon active">⊞</div>
+    <div class="ab-icon">⌕</div>
+    <div class="ab-icon">⎇</div>
+    <div class="ab-icon">⬡</div>
+    <div class="ab-icon" style="margin-top:auto;">⚙</div>
   </div>
 
-  <div class="statusbar">
-    <div class="sb-left">
-      <span>⎇ main</span>
-      <span>✓ 0 errors</span>
-      <span>TypeScript 5.4</span>
+  <div class="sidebar">
+    <div class="sb-header">Explorer</div>
+    <div class="sb-search"><input type="text" placeholder="Filter projects…"></div>
+    <div class="tree">
+
+      <div class="group-head g-active">
+        <span class="gh-arr">▾</span> active
+        <span class="status-badge">12</span>
+      </div>
+      <div class="cat-head"><span>▾</span> cli-tools</div>
+      <div class="file active"><span class="fi fi-go">●</span>rsk.go</div>
+      <div class="file"><span class="fi fi-yaml">●</span>ralvaskills.yaml</div>
+      <div class="file"><span class="fi fi-go">●</span>clikit.go</div>
+      <div class="file"><span class="fi fi-go">●</span>envcrypt.go</div>
+      <div class="cat-head"><span>▾</span> web</div>
+      <div class="file"><span class="fi fi-astro">●</span>ralvarez.dev.astro</div>
+      <div class="file"><span class="fi fi-ts">●</span>dashboard.ts</div>
+      <div class="file"><span class="fi fi-ts">●</span>api-proxy.ts</div>
+      <div class="cat-head"><span>▾</span> experiments</div>
+      <div class="file"><span class="fi fi-py">●</span>llm-bench.py</div>
+      <div class="file"><span class="fi fi-go">●</span>agent-runner.go</div>
+      <div class="file"><span class="fi fi-rs">●</span>devkit.rs</div>
+      <div class="file"><span class="fi fi-sh">●</span>dotfiles.sh</div>
+
+      <div class="group-head g-wip" style="margin-top:6px;">
+        <span class="gh-arr">▾</span> wip
+        <span class="status-badge">6</span>
+      </div>
+      <div class="cat-head"><span>▾</span> cli-tools</div>
+      <div class="file"><span class="fi fi-go">●</span>rsk-v2.go</div>
+      <div class="file"><span class="fi fi-go">●</span>logpipe.go</div>
+      <div class="cat-head"><span>▾</span> web</div>
+      <div class="file"><span class="fi fi-ts">●</span>skills-ui.ts</div>
+      <div class="cat-head"><span>▾</span> experiments</div>
+      <div class="file"><span class="fi fi-py">●</span>synthgen.py</div>
+      <div class="file"><span class="fi fi-rs">●</span>fast-parse.rs</div>
+      <div class="file"><span class="fi fi-ts">●</span>agent-kit.ts</div>
+
+      <div class="group-head g-arch" style="margin-top:6px;">
+        <span class="gh-arr">▾</span> archived
+        <span class="status-badge">8</span>
+      </div>
+      <div class="cat-head"><span>▾</span> cli-tools</div>
+      <div class="file"><span class="fi fi-go">●</span>old-cli.go</div>
+      <div class="file"><span class="fi fi-sh">●</span>setup-scripts.sh</div>
+      <div class="cat-head"><span>▾</span> web</div>
+      <div class="file"><span class="fi fi-ts">●</span>portfolio-v1.ts</div>
+      <div class="file"><span class="fi fi-md">●</span>old-blog.md</div>
+      <div class="cat-head"><span>▾</span> experiments</div>
+      <div class="file"><span class="fi fi-py">●</span>ml-scratch.py</div>
+      <div class="file"><span class="fi fi-go">●</span>proto-registry.go</div>
+      <div class="file"><span class="fi fi-rs">●</span>toy-vm.rs</div>
+      <div class="file"><span class="fi fi-py">●</span>data-pipeline.py</div>
+
     </div>
-    <div class="sb-right">
-      <span>portfolio.ts</span>
-      <span>Ln 9, Col 1</span>
-      <span>UTF-8</span>
+  </div>
+
+  <div class="editor">
+    <div class="breadcrumb">
+      <span>projects</span><span class="bc-sep">›</span>
+      <span>active</span><span class="bc-sep">›</span>
+      <span>cli-tools</span><span class="bc-sep">›</span>
+      <span style="color:var(--fg);">rsk.go</span>
     </div>
+    <div class="ed-body">
+      <div class="gutter">
+        <span class="ln">1</span><span class="ln">2</span><span class="ln">3</span><span class="ln">4</span>
+        <span class="ln">5</span><span class="ln">6</span><span class="ln">7</span><span class="ln">8</span>
+        <span class="ln">9</span><span class="ln hl">10</span><span class="ln hl">11</span><span class="ln hl">12</span>
+        <span class="ln hl">13</span><span class="ln hl">14</span><span class="ln hl">15</span><span class="ln hl">16</span>
+        <span class="ln hl">17</span><span class="ln">18</span><span class="ln">19</span><span class="ln">20</span>
+        <span class="ln">21</span><span class="ln">22</span><span class="ln">23</span><span class="ln">24</span>
+        <span class="ln">25</span><span class="ln">26</span><span class="ln">27</span><span class="ln">28</span>
+        <span class="ln">29</span><span class="ln">30</span><span class="ln">31</span><span class="ln">32</span>
+        <span class="ln">33</span><span class="ln">34</span><span class="ln">35</span><span class="ln">36</span>
+        <span class="ln">37</span><span class="ln">38</span><span class="ln">39</span><span class="ln">40</span>
+      </div>
+      <div class="code"><span class="cm">// rsk — skill registry CLI for Claude Code</span>
+<span class="cm">// status: active  ·  lang: Go  ·  version: v0.3.1</span>
+<span class="cm">// github.com/ralvarez/rsk  ·  ⭐ 42 stars</span>
+<span class="cm">// updated: 2026-05-22</span>
+
+<span class="pkg">package</span> <span class="fn">main</span>
+
+<span class="kw">import</span> <span class="op">(</span>
+	<span class="st">"github.com/ralvarez/rsk/registry"</span>
+	<span class="st">"github.com/ralvarez/rsk/cache"</span>
+<span class="op">)</span>
+
+<span class="kw2">type</span> <span class="ty">Project</span> <span class="kw">struct</span> <span class="op">{</span>
+	<span class="prop">Name</span>        <span class="ty">string</span>
+	<span class="prop">Description</span> <span class="ty">string</span>
+	<span class="prop">Version</span>     <span class="ty">string</span>
+	<span class="prop">Stars</span>       <span class="ty">int</span>
+	<span class="prop">Tags</span>        <span class="op">[]</span><span class="ty">string</span>
+<span class="op">}</span>
+
+<span class="kw2">var</span> <span class="prop">rsk</span> <span class="op">=</span> <span class="ty">Project</span><span class="op">{</span>
+	<span class="prop">Name</span><span class="op">:</span>    <span class="st">"rsk"</span><span class="op">,</span>
+	<span class="prop">Description</span><span class="op">:</span> <span class="st">"Skill registry CLI for Claude Code.</span>
+<span class="st">	              Cache, version, and share reusable</span>
+<span class="st">	              AI skills across machines."</span><span class="op">,</span>
+	<span class="prop">Version</span><span class="op">:</span> <span class="st">"v0.3.1"</span><span class="op">,</span>
+	<span class="prop">Stars</span><span class="op">:</span>   <span class="nu">42</span><span class="op">,</span>
+	<span class="prop">Tags</span><span class="op">:</span>    <span class="op">[]</span><span class="ty">string</span><span class="op">{</span>
+		<span class="st">"go"</span><span class="op">,</span> <span class="st">"cli"</span><span class="op">,</span>
+		<span class="st">"claude-code"</span><span class="op">,</span> <span class="st">"ai-tooling"</span><span class="op">,</span>
+	<span class="op">},</span>
+<span class="op">}</span>
+
+<span class="kw2">func</span> <span class="fn">main</span><span class="op">()</span> <span class="op">{</span>
+	registry<span class="op">.</span><span class="fn">Init</span><span class="op">()</span>
+	cache<span class="op">.</span><span class="fn">Warm</span><span class="op">()</span>
+<span class="op">}</span>
+</div>
+      <div class="minimap">// rsk — skill registry
+// status: active
+// lang: Go · v0.3.1
+// ⭐ 42 stars
+
+package main
+
+import (
+  "registry"
+  "cache"
+)
+
+type Project struct {
+  Name        string
+  Description string
+  Version     string
+  Stars       int
+  Tags        []string
+}
+
+var rsk = Project{
+  Name:    "rsk",
+  Version: "v0.3.1",
+  Stars:   42,
+}
+
+func main() {
+  registry.Init()
+  cache.Warm()
+}</div>
+    </div>
+  </div>
+
+</div>
+
+<div class="statusbar">
+  <div class="sb-item">⎇ main</div>
+  <div class="sb-item">● Go</div>
+  <div class="sb-item" style="color:rgba(30,30,46,.6);">26 projects · 12 active · 6 wip · 8 archived</div>
+  <div class="sb-right">
+    <div class="sb-item">Ln 10, Col 1</div>
+    <div class="sb-item">UTF-8</div>
+    <div class="sb-item">Go 1.22</div>
   </div>
 </div>
+
 </body></html>

@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>x9 · TUI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#06060e;--bg2:#0b0b16;--bg3:#10101e;
+  --fg:#c0caf5;--fgm:#8892c8;--fgd:#5a6090;--fgf:#2e3154;
+  --ac:#7aa2f7;--ac2:#bb9af7;--ac3:#7dcfff;
+  --ok:#9ece6a;--warn:#e0af68;--err:#f7768e;
+  --sel:#1e2240;--sel2:#242848;
+  --border:#1c1e35;--border-ac:#7aa2f7;--border-ac2:#bb9af7;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;overflow:hidden;}
+body{
+  background:var(--bg);color:var(--fg);
+  font-family:'JetBrains Mono',monospace;
+  font-size:13px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  display:flex;flex-direction:column;
+}
+
+/* ── TUI titlebar ── */
+.tui-title{
+  height:24px;background:var(--bg2);
+  display:flex;align-items:center;
+  padding:0 16px;gap:0;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  font-size:12px;
+}
+.tt-name{color:var(--ac);font-weight:700;margin-right:4px;}
+.tt-sep{color:var(--fgf);margin:0 10px;}
+.tt-item{color:var(--fgd);}
+.tt-val{color:var(--fgm);margin-left:4px;}
+.tt-right{margin-left:auto;display:flex;align-items:center;gap:0;}
+
+/* ── main area ── */
+.tui-main{
+  flex:1;overflow:hidden;
+  display:flex;flex-direction:column;
+  padding:10px 12px 6px;
+  gap:8px;
+}
+
+/* middle row: list + detail */
+.tui-row{
+  flex:1;overflow:hidden;
+  display:flex;gap:8px;
+}
+
+/* ── panels ── */
+.panel{
+  border:1px solid var(--border);
+  position:relative;
+  display:flex;flex-direction:column;
+  overflow:hidden;
+}
+.panel.focused{border-color:var(--border-ac);}
+.panel.focused2{border-color:var(--border-ac2);}
+
+.panel-label{
+  position:absolute;top:-8px;left:10px;
+  background:var(--bg);padding:0 6px;
+  font-size:11px;color:var(--fgf);
+  letter-spacing:.04em;white-space:nowrap;z-index:1;
+}
+.panel.focused .panel-label{color:var(--ac);}
+.panel.focused2 .panel-label{color:var(--ac2);}
+
+.panel-body{flex:1;overflow:hidden;}
+
+/* ── project list panel ── */
+.panel-list{width:320px;flex-shrink:0;}
+.panel-list .panel-body{overflow-y:auto;padding:8px 0;}
+.panel-list .panel-body::-webkit-scrollbar{width:3px;}
+.panel-list .panel-body::-webkit-scrollbar-thumb{background:var(--border);}
+
+.proj-row{
+  display:grid;
+  grid-template-columns:14px 1fr 36px 52px;
+  align-items:center;gap:0 8px;
+  padding:3px 10px 3px 8px;
+  cursor:pointer;
+  transition:background .08s;
+}
+.proj-row:hover{background:rgba(122,162,247,.05);}
+.proj-row.selected{background:var(--sel);}
+.proj-row.selected .pr-name{color:var(--fg);}
+
+.pr-cur{color:var(--ac);font-size:11px;text-align:center;}
+.pr-name{color:var(--fgm);font-size:12.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.pr-lang{color:var(--fgd);font-size:11px;text-align:right;}
+.pr-status{font-size:10px;text-align:right;white-space:nowrap;}
+.ps-active{color:var(--ok);}
+.ps-wip{color:var(--warn);}
+.ps-arch{color:var(--fgf);}
+
+.group-sep{
+  display:flex;align-items:center;
+  padding:6px 10px 3px;
+  font-size:10px;color:var(--fgf);
+  letter-spacing:.08em;
+  gap:6px;
+}
+.group-sep::after{content:'';flex:1;height:1px;background:var(--fgf);opacity:.2;}
+
+/* ── detail panel ── */
+.panel-detail{flex:1;}
+.panel-detail .panel-body{padding:14px 20px;overflow-y:auto;}
+.panel-detail .panel-body::-webkit-scrollbar{width:3px;}
+.panel-detail .panel-body::-webkit-scrollbar-thumb{background:var(--border);}
+
+.det-grid{
+  display:grid;grid-template-columns:96px 1fr;
+  gap:6px 0;margin-bottom:20px;font-size:12.5px;
+}
+.det-key{color:var(--fgd);}
+.det-val{color:var(--fgm);}
+.det-val.hl{color:var(--fg);font-weight:600;}
+.det-val.ok{color:var(--ok);}
+.det-val.warn{color:var(--warn);}
+.det-val.ac{color:var(--ac);}
+.det-val.ac2{color:var(--ac2);}
+
+.det-rule{border:none;border-top:1px solid var(--border);margin:16px 0;}
+
+.det-desc{
+  color:var(--fgm);font-size:12.5px;line-height:1.7;
+  margin-bottom:20px;max-width:60ch;
+}
+
+.det-actions{
+  display:flex;gap:16px;flex-wrap:wrap;
+  font-size:11.5px;
+}
+.da{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--fgd);
+  padding:3px 10px 3px 8px;
+  border:1px solid var(--border);
+  border-radius:3px;
+  transition:border-color .15s,color .15s;
+}
+.da:hover{border-color:var(--ac);color:var(--ac);}
+.da-key{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:16px;height:16px;border-radius:2px;
+  background:var(--bg3);border:1px solid var(--border);
+  font-size:10px;color:var(--fgd);margin-right:2px;
+}
+
+/* tags */
+.det-tags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:4px;}
+.dtag{
+  font-size:10px;padding:1px 7px;border-radius:3px;border:1px solid;
+}
+.dtag-go{color:#00acd7;border-color:rgba(0,172,215,.2);background:rgba(0,172,215,.06);}
+.dtag-ts{color:#3178c6;border-color:rgba(49,120,198,.2);background:rgba(49,120,198,.06);}
+.dtag-yaml{color:var(--warn);border-color:rgba(224,175,104,.2);background:rgba(224,175,104,.06);}
+.dtag-rust{color:#ce422b;border-color:rgba(206,66,43,.2);background:rgba(206,66,43,.06);}
+.dtag-py{color:#f7c948;border-color:rgba(247,201,72,.2);background:rgba(247,201,72,.06);}
+.dtag-cli{color:var(--ac3);border-color:rgba(125,207,255,.2);background:rgba(125,207,255,.06);}
+
+/* ── activity panel ── */
+.panel-act{height:96px;flex-shrink:0;}
+.panel-act .panel-body{padding:6px 0 4px;overflow:hidden;}
+
+.act-row{
+  display:grid;
+  grid-template-columns:96px 130px 68px 1fr;
+  gap:0 10px;padding:3px 12px;
+  font-size:12px;
+  transition:background .08s;
+}
+.act-row:hover{background:rgba(122,162,247,.04);}
+.act-date{color:var(--fgf);}
+.act-repo{color:var(--ac3);}
+.act-ver{
+  font-size:10px;padding:1px 6px;border-radius:3px;
+  width:fit-content;align-self:center;
+}
+.av-release{background:rgba(158,206,106,.07);color:var(--ok);border:1px solid rgba(158,206,106,.18);}
+.av-commit{background:rgba(122,162,247,.07);color:var(--ac);border:1px solid rgba(122,162,247,.15);}
+.act-msg{color:var(--fgm);}
+
+/* cursor blink */
+.cur{display:inline-block;width:7px;height:11px;background:var(--ac);border-radius:1px;vertical-align:middle;margin-left:2px;animation:blink 1.1s step-end infinite;}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+
+/* ── statusbar / keybindings ── */
+.tui-status{
+  height:22px;background:var(--bg2);
+  display:flex;align-items:center;
+  padding:0 12px;gap:0;
+  border-top:1px solid var(--border);
+  flex-shrink:0;
+  font-size:11px;color:var(--fgd);
+  overflow:hidden;
+}
+.kb{display:inline-flex;align-items:center;gap:3px;margin-right:14px;}
+.kbd{
+  display:inline-flex;align-items:center;justify-content:center;
+  min-width:18px;height:15px;padding:0 4px;
+  background:var(--bg3);border:1px solid var(--fgf);border-bottom-width:2px;
+  border-radius:2px;font-size:10px;color:var(--fgm);
+}
+.kb-label{color:var(--fgd);}
+.kb-sep{width:1px;height:12px;background:var(--border);margin:0 8px 0 6px;}
+.tui-mode{margin-left:auto;color:var(--ac2);font-size:11px;}
+
+.badge{position:fixed;top:10px;right:14px;z-index:200;background:rgba(6,6,14,.95);backdrop-filter:blur(8px);font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:500;letter-spacing:.05em;padding:4px 12px;border-radius:3px;color:var(--ac);border:1px solid rgba(122,162,247,.2);}
+</style>
+</head>
+<body>
+<div class="badge">x9 · TUI</div>
+
+<!-- titlebar -->
+<div class="tui-title">
+  <span class="tt-name">ralvarez.dev</span>
+  <span class="tt-sep">─</span>
+  <span class="tt-item">projects<span class="tt-val">26</span></span>
+  <span class="tt-sep">·</span>
+  <span class="tt-item">active<span class="tt-val">12</span></span>
+  <span class="tt-sep">·</span>
+  <span class="tt-item">wip<span class="tt-val">6</span></span>
+  <span class="tt-sep">·</span>
+  <span class="tt-item">archived<span class="tt-val">8</span></span>
+  <div class="tt-right">
+    <span class="tt-item">shipping<span class="tt-val" style="color:var(--ok);">rsk v1.0</span></span>
+  </div>
+</div>
+
+<div class="tui-main">
+
+  <!-- middle row -->
+  <div class="tui-row">
+
+    <!-- project list -->
+    <div class="panel panel-list focused">
+      <div class="panel-label">Projects (26)</div>
+      <div class="panel-body">
+
+        <div class="group-sep">active</div>
+        <div class="proj-row selected">
+          <span class="pr-cur">▶</span>
+          <span class="pr-name" style="color:var(--fg);font-weight:600;">rsk</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">ralvaskills</span>
+          <span class="pr-lang" style="color:var(--warn);">YAML</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">devkit</span>
+          <span class="pr-lang" style="color:#ce422b;">Rust</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">llm-bench</span>
+          <span class="pr-lang" style="color:#f7c948;">Py</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">agent-runner</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">clikit</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">envcrypt</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">ralvarez.dev</span>
+          <span class="pr-lang" style="color:#ff5d01;">Astro</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">dashboard</span>
+          <span class="pr-lang" style="color:#3178c6;">TS</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">api-proxy</span>
+          <span class="pr-lang" style="color:#3178c6;">TS</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">dotfiles</span>
+          <span class="pr-lang" style="color:var(--ok);">Sh</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">llm-eval</span>
+          <span class="pr-lang" style="color:#f7c948;">Py</span>
+          <span class="pr-status ps-active">● active</span>
+        </div>
+
+        <div class="group-sep">wip</div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">rsk-v2</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-wip">◐ wip</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">logpipe</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-wip">◐ wip</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">skills-ui</span>
+          <span class="pr-lang" style="color:#3178c6;">TS</span>
+          <span class="pr-status ps-wip">◐ wip</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">synthgen</span>
+          <span class="pr-lang" style="color:#f7c948;">Py</span>
+          <span class="pr-status ps-wip">◐ wip</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">fast-parse</span>
+          <span class="pr-lang" style="color:#ce422b;">Rust</span>
+          <span class="pr-status ps-wip">◐ wip</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">agent-kit</span>
+          <span class="pr-lang" style="color:#3178c6;">TS</span>
+          <span class="pr-status ps-wip">◐ wip</span>
+        </div>
+
+        <div class="group-sep">archived</div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">old-cli</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">setup-scripts</span>
+          <span class="pr-lang" style="color:var(--ok);">Sh</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">portfolio-v1</span>
+          <span class="pr-lang" style="color:#3178c6;">TS</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">ml-scratch</span>
+          <span class="pr-lang" style="color:#f7c948;">Py</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">proto-registry</span>
+          <span class="pr-lang" style="color:#00acd7;">Go</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">toy-vm</span>
+          <span class="pr-lang" style="color:#ce422b;">Rust</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">data-pipeline</span>
+          <span class="pr-lang" style="color:#f7c948;">Py</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+        <div class="proj-row">
+          <span class="pr-cur"></span>
+          <span class="pr-name">old-blog</span>
+          <span class="pr-lang" style="color:var(--fgm);">MD</span>
+          <span class="pr-status ps-arch">○ arch</span>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- project detail -->
+    <div class="panel panel-detail focused2">
+      <div class="panel-label">rsk</div>
+      <div class="panel-body">
+
+        <div class="det-grid">
+          <span class="det-key">name</span>     <span class="det-val hl">rsk</span>
+          <span class="det-key">language</span> <span class="det-val" style="color:#00acd7;">Go</span>
+          <span class="det-key">version</span>  <span class="det-val warn">v0.3.1</span>
+          <span class="det-key">stars</span>    <span class="det-val ok">⭐ 42</span>
+          <span class="det-key">updated</span>  <span class="det-val">2026-05-22</span>
+          <span class="det-key">status</span>   <span class="det-val ok">● active</span>
+          <span class="det-key">category</span> <span class="det-val">cli-tools</span>
+          <span class="det-key">tags</span>
+          <span class="det-val">
+            <div class="det-tags">
+              <span class="dtag dtag-go">go</span>
+              <span class="dtag dtag-cli">cli</span>
+              <span class="dtag dtag-cli">claude-code</span>
+              <span class="dtag dtag-cli">ai-tooling</span>
+            </div>
+          </span>
+        </div>
+
+        <hr class="det-rule">
+
+        <p class="det-desc">A skill registry CLI for Claude Code. Cache, version, and share reusable AI skills across machines and teams. Supports worktree isolation, local caching, and remote registry sync.</p>
+
+        <hr class="det-rule">
+
+        <div style="font-size:11px;color:var(--fgf);margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;">actions</div>
+        <div class="det-actions">
+          <div class="da"><span class="da-key">r</span> readme</div>
+          <div class="da"><span class="da-key">c</span> case study</div>
+          <div class="da"><span class="da-key">g</span> github</div>
+          <div class="da"><span class="da-key">y</span> copy url</div>
+        </div>
+
+        <hr class="det-rule">
+
+        <div style="font-size:11px;color:var(--fgf);margin-bottom:10px;letter-spacing:.06em;text-transform:uppercase;">recent commits</div>
+        <div style="font-size:12px;display:flex;flex-direction:column;gap:4px;">
+          <div><span style="color:var(--fgf);">2026-05-22</span> <span style="color:var(--warn);margin:0 8px;">v0.3.1</span><span style="color:var(--fgm);">patch release — bug fixes</span></div>
+          <div><span style="color:var(--fgf);">2026-05-10</span> <span style="color:var(--warn);margin:0 8px;">v0.3.0</span><span style="color:var(--fgm);">registry caching</span></div>
+          <div><span style="color:var(--fgf);">2026-04-28</span> <span style="color:var(--ac);margin:0 8px;">commit</span><span style="color:var(--fgm);">cache invalidation fix</span></div>
+          <div><span style="color:var(--fgf);">2026-04-15</span> <span style="color:var(--warn);margin:0 8px;">v0.2.0</span><span style="color:var(--fgm);">worktree support<span class="cur"></span></span></div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- activity panel -->
+  <div class="panel panel-act" style="flex-shrink:0;">
+    <div class="panel-label">Activity</div>
+    <div class="panel-body">
+      <div class="act-row">
+        <span class="act-date">2026-05-22</span>
+        <span class="act-repo">rsk</span>
+        <span class="act-ver av-release">v0.3.1</span>
+        <span class="act-msg">patch release · bug fixes</span>
+      </div>
+      <div class="act-row">
+        <span class="act-date">2026-05-18</span>
+        <span class="act-repo">ralvaskills</span>
+        <span class="act-ver av-commit">commit</span>
+        <span class="act-msg">add go-refactor skill</span>
+      </div>
+      <div class="act-row">
+        <span class="act-date">2026-05-10</span>
+        <span class="act-repo">rsk</span>
+        <span class="act-ver av-release">v0.3.0</span>
+        <span class="act-msg">registry caching</span>
+      </div>
+      <div class="act-row">
+        <span class="act-date">2026-04-28</span>
+        <span class="act-repo">rsk</span>
+        <span class="act-ver av-commit">commit</span>
+        <span class="act-msg">cache invalidation fix</span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- keybindings bar -->
+<div class="tui-status">
+  <span class="kb"><span class="kbd">j</span><span class="kbd">k</span><span class="kb-label">navigate</span></span>
+  <span class="kb"><span class="kbd">↵</span><span class="kb-label">open</span></span>
+  <span class="kb"><span class="kbd">/</span><span class="kb-label">filter</span></span>
+  <span class="kb"><span class="kbd">tab</span><span class="kb-label">focus</span></span>
+  <span class="kb"><span class="kbd">g</span><span class="kb-label">github</span></span>
+  <span class="kb"><span class="kbd">c</span><span class="kb-label">case study</span></span>
+  <span class="kb-sep"></span>
+  <span class="kb"><span class="kbd">?</span><span class="kb-label">help</span></span>
+  <span class="kb"><span class="kbd">q</span><span class="kb-label">quit</span></span>
+  <span class="tui-mode">NORMAL</span>
+</div>
+
+</body></html>

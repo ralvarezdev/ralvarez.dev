@@ -85,6 +85,15 @@ main { max-width: 1100px; margin: 0 auto; padding: 48px 48px 80px; }
 </header>
 <main>
 
+  <div style="margin-bottom:32px;display:flex;gap:10px;flex-wrap:wrap;">
+    <a href="design-tokens.html" style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);background:var(--bg-elev);border:1px solid var(--border);padding:8px 16px;border-radius:6px;text-decoration:none;">
+      ◈ Design tokens — palettes &amp; typography →
+    </a>
+    <a href="theme-switcher-demo.html" style="display:inline-flex;align-items:center;gap:8px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent-2, #bb9af7);background:var(--bg-elev);border:1px solid var(--border);padding:8px 16px;border-radius:6px;text-decoration:none;">
+      ● Theme switcher — live demo →
+    </a>
+  </div>
+
   <div class="group">
     <div class="group-title">Concept α — Editorial Restrained (terminal hero only)</div>
     <div class="grid">
@@ -259,6 +268,12 @@ main { max-width: 1100px; margin: 0 auto; padding: 48px 48px 80px; }
         <div class="card-name">Synthwave</div>
         <p class="card-desc">Deep #02020a base, vivid neon pink/purple/cyan palette. Perspective horizon grid, scanline texture, glowing borders, neon text-shadow, pulsing status dot.</p>
         <a class="card-link" href="x8.html">Open →</a>
+      </div>
+      <div class="card" onclick="location.href='x9.html'">
+        <div class="card-header"><span class="card-id" style="background:rgba(125,207,255,.1);color:#7dcfff;border-color:rgba(125,207,255,.2);">x9</span></div>
+        <div class="card-name">TUI — lazygit style</div>
+        <p class="card-desc">Full-viewport TUI. Three panels: project list (all 26, grouped by status→category), detail pane with metadata and actions, activity strip. Keybinding bar at bottom. Inspired by lazygit/k9s.</p>
+        <a class="card-link" href="x9.html">Open →</a>
       </div>
     </div>
   </div>

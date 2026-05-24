@@ -58,6 +58,18 @@ a:hover{color:#a8c4ff;}
 .sb-name{font-size:15px;font-weight:600;color:var(--fg);padding:0 28px;margin-bottom:4px;}
 .sb-role{font-size:12px;color:var(--fgf);padding:0 28px;margin-bottom:32px;line-height:1.5;}
 
+/* search */
+.sb-search{padding:0 16px 16px;}
+.sb-search input{
+  width:100%;background:rgba(0,0,0,.2);border:1px solid var(--bd);border-radius:6px;
+  padding:7px 10px 7px 30px;font-size:12.5px;font-family:'Inter',sans-serif;
+  color:var(--fgm);outline:none;transition:border-color .15s;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%233a3f62' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cline x1='21' y1='21' x2='16.65' y2='16.65'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:9px center;
+}
+.sb-search input::placeholder{color:var(--fgf);}
+.sb-search input:focus{border-color:rgba(122,162,247,.3);color:var(--fg);}
+
 /* nav */
 .sb-nav{display:flex;flex-direction:column;gap:1px;padding:0 16px;margin-bottom:auto;}
 .sb-nav a{
@@ -148,6 +160,7 @@ section{margin-bottom:64px;}
     <div class="sb-avatar">R</div>
     <div class="sb-name">Ramon Alvarez</div>
     <div class="sb-role">Backend developer · CLI tools · developer tooling</div>
+    <div class="sb-search"><input type="text" placeholder="Search writing…"></div>
     <nav class="sb-nav">
       <a href="#" class="active">
         <svg class="sb-nav-icon" viewBox="0 0 14 14" fill="none"><rect x="1" y="1" width="5" height="5" rx="1" fill="currentColor"/><rect x="8" y="1" width="5" height="5" rx="1" fill="currentColor"/><rect x="1" y="8" width="5" height="5" rx="1" fill="currentColor"/><rect x="8" y="8" width="5" height="5" rx="1" fill="currentColor"/></svg>
@@ -198,7 +211,28 @@ section{margin-bottom:64px;}
     </section>
     <section>
       <div class="sh">Writing</div>
-      <p style="color:var(--fgf);font-size:14px;font-style:italic;">Essays coming soon.</p>
+      <div style="display:flex;flex-direction:column;gap:1px;">
+        <div style="padding:16px 0;border-bottom:1px solid var(--bd);">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fgf);margin-bottom:6px;">2026-05-20 · 8 min read</div>
+          <div style="font-size:15px;font-weight:600;color:var(--fg);margin-bottom:6px;"><a href="#" style="color:inherit;">Building a skill registry in Go: lessons from rsk</a></div>
+          <p style="font-size:13.5px;color:var(--fgm);line-height:1.6;">How I designed the caching layer and versioning model for a CLI tool used daily across multiple machines.</p>
+        </div>
+        <div style="padding:16px 0;border-bottom:1px solid var(--bd);">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fgf);margin-bottom:6px;">2026-04-12 · 5 min read</div>
+          <div style="font-size:15px;font-weight:600;color:var(--fg);margin-bottom:6px;"><a href="#" style="color:inherit;">Why I switched from Bash scripts to Go for dev tooling</a></div>
+          <p style="font-size:13.5px;color:var(--fgm);line-height:1.6;">The tipping point where the ergonomics of a compiled binary started to outweigh the convenience of a shell script.</p>
+        </div>
+        <div style="padding:16px 0;border-bottom:1px solid var(--bd);">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fgf);margin-bottom:6px;">2026-03-28 · 6 min read</div>
+          <div style="font-size:15px;font-weight:600;color:var(--fg);margin-bottom:6px;"><a href="#" style="color:inherit;">Claude Code as a development primitive</a></div>
+          <p style="font-size:13.5px;color:var(--fgm);line-height:1.6;">Skills, agents, and the shift from "AI assistant" to "AI substrate" — what that means for how I structure projects.</p>
+        </div>
+        <div style="padding:16px 0;">
+          <div style="font-size:10px;font-family:'JetBrains Mono',monospace;color:var(--fgf);margin-bottom:6px;">2026-02-15 · 4 min read</div>
+          <div style="font-size:15px;font-weight:600;color:var(--fg);margin-bottom:6px;"><a href="#" style="color:inherit;">On worktree-based development workflows</a></div>
+          <p style="font-size:13.5px;color:var(--fgm);line-height:1.6;">How using multiple git worktrees changed the way I think about parallel feature work and context switching.</p>
+        </div>
+      </div>
     </section>
   </main>
 </div>
