@@ -94,10 +94,20 @@ select{
   </label>
   <label>palette
     <select id="theme">
-      <option value="tokyo-night">Tokyo Night</option>
-      <option value="dracula">Dracula</option>
-      <option value="gruvbox-dark">Gruvbox</option>
-      <option value="monochrome">Monochrome</option>
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
     </select>
   </label>
   <span class="stat" id="stat">—</span>
@@ -129,11 +139,27 @@ const canvas = document.getElementById('torus');
 const ctx = canvas.getContext('2d', { alpha: true });
 
 const CHARS = '.,-~:;=!*#$@';          // 11 luminance tiers, dark to bright
+
+/**
+ * Torus colours per theme: five bands from shadow to highlight.
+ *
+ * The point of listing them is that the torus follows the palette rather than
+ * imposing one. Swap to Synthwave and the animation recolours with the rest of
+ * the page; it is drawn in the same tokens as everything else. That is the
+ * whole difference between "cyberpunk palette" and "cyberpunk site" — the
+ * first is a choice in a menu, the second overrides everything.
+ */
 const PALETTES = {
   'tokyo-night': ['#1e2440', '#2f3a63', '#4b5a94', '#7aa2f7', '#bb9af7'],
-  dracula:      ['#282a36', '#44475a', '#6272a4', '#8be9fd', '#bd93f9'],
+  'catppuccin-mocha': ['#45475a', '#585b70', '#6c7086', '#89b4fa', '#f5c2e7'],
+  nord:          ['#3b4252', '#4c566a', '#616e88', '#81a1c1', '#88c0d0'],
+  dracula:       ['#282a36', '#44475a', '#6272a4', '#8be9fd', '#bd93f9'],
   'gruvbox-dark':['#3c3836', '#504945', '#83a598', '#fabd2f', '#fe8019'],
-  monochrome:   ['#1c1c26', '#333344', '#888899', '#ccccdd', '#ffffff'],
+  monochrome:    ['#1c1c26', '#333344', '#888899', '#ccccdd', '#ffffff'],
+  'everforest-dark':['#374247', '#4f585e', '#7fbbb3', '#a7c080', '#dbbc7f'],
+  'blade-runner':['#263050', '#6b6355', '#b6ab94', '#ff9b3d', '#2ee6c8'],
+  synthwave:     ['#3a2263', '#6b5490', '#bda6e0', '#ff4d9d', '#2ee5ff'],
+  'cyberpunk-2077':['#23303f', '#4a5c6b', '#9fb3c0', '#fcee0a', '#ff2a6d'],
 };
 
 // Torus geometry. R is the ring radius, r the tube radius, C the camera

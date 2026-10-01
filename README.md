@@ -62,11 +62,18 @@ pnpm astro dev stop
 - **Themes are CSS custom properties** swapped by a `data-theme` attribute on
   `<html>`, with a pre-paint guard that reads `localStorage` before the font
   stylesheet loads.
-- **All 7 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`, plus
-  the inverted pairs where an accent surface carries `--bg` text (the primary
-  CTA and the /projects statusbar). Two tokens were substituted from the
-  mockup values to get there. Re-run `task tokens:audit` if you change a
-  palette — the script is the only thing keeping that claim honest.
+- **All 10 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`,
+  plus the inverted pairs where an accent surface carries `--bg` text (the
+  primary CTA and the /projects statusbar), plus a non-text check at 3:1 for
+  control boundaries. Two tokens were substituted from the mockup values to get
+  there, and two 12-digit hex values were invalid CSS that the browser was
+  silently discarding. Re-run `task tokens:audit` if you change a palette — the
+  script is the only thing keeping that claim honest.
+- **Palettes are grouped.** Seven real editor themes under "Editor", three
+  cinematic ones (Blade Runner 2049, Synthwave, Cyberpunk 2077) under
+  "Cinematic". Grouping them keeps the original proposition intact — put this
+  site in the theme you work in — instead of diluting it into a generic
+  neon list.
 - **Projects come from a content collection**, not the GitHub API. Three public
   projects, hand-curated, with a Zod schema that fails the build on a bad
   entry. Never add anything that is not public.

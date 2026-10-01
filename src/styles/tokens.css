@@ -126,7 +126,7 @@
   --fg-faint: #333344;
   /* Control boundaries, not hairlines. --border is ~1.2:1 here — fine for a
      divider, a 1.4.11 failure for an input you have to see to click.
-     --fg-muted clears 3:1 on all seven palettes. */
+     --fg-muted clears 3:1 on all ten palettes. */
   --accent: #ffffff;
   --accent-2: #aaaacc;
   /* #5555aa fails AA at 3.22:1. Lightened to #8888dd to hold the pure-grey
@@ -153,6 +153,70 @@
   --warn: #dbbc7f;
   --danger: #e67e80;
   /* The mockup's 4th accent (#7ec2ce) is dropped for the same reason. */
+}
+
+/* ── Cinematic palettes ──────────────────────────────────────────────────
+ * These three are not editor themes. They are grouped separately in the
+ * picker ("Cinematic") so the "put this in your editor's theme" idea stays
+ * intact rather than being diluted — you can have both your editor and Blade
+ * Runner, and the picker says which is which.
+ *
+ * The torus reads from whichever is active, so a neon palette recolours the
+ * animation rather than fighting it.
+ */
+
+/* Blade Runner 2049 — amber haze on blue-black, teal in the shadows, magenta
+ * practicals. The warm one. Note --fg is warm off-white: the film's palette
+ * is lit by sodium vapour, and a neutral white would read as a different film. */
+[data-theme='blade-runner'] {
+  --bg: #0a0d16;
+  --bg-elev: #121729;
+  --bg-elev2: #1a2138;
+  --border: #263050;
+  --fg: #e9e3d5;
+  --fg-muted: #b6ab94;
+  --fg-faint: #6b6355;
+  --accent: #ff9b3d;
+  --accent-2: #2ee6c8;
+  --accent-3: #ff5e8a;
+  --success: #7ed957;
+  --warn: #ffd166;
+  --danger: #ff4d4d;
+}
+
+/* Synthwave — the 80s canonical. Magenta and cyan on deep indigo. */
+[data-theme='synthwave'] {
+  --bg: #120b26;
+  --bg-elev: #1c1038;
+  --bg-elev2: #271650;
+  --border: #3a2263;
+  --fg: #f0e6ff;
+  --fg-muted: #bda6e0;
+  --fg-faint: #6b5490;
+  --accent: #ff4d9d;
+  --accent-2: #2ee5ff;
+  --accent-3: #ffe14d;
+  --success: #3ef0a0;
+  --warn: #ffb03a;
+  --danger: #ff4d6d;
+}
+
+/* Cyberpunk 2077 — the game's actual palette. Acid yellow as the primary,
+ * which is why it is not just "bright neon": the signature colour is yellow. */
+[data-theme='cyberpunk-2077'] {
+  --bg: #05070a;
+  --bg-elev: #0b0f16;
+  --bg-elev2: #131a26;
+  --border: #23303f;
+  --fg: #e6f0f5;
+  --fg-muted: #9fb3c0;
+  --fg-faint: #4a5c6b;
+  --accent: #fcee0a;
+  --accent-2: #ff2a6d;
+  --accent-3: #00f0ff;
+  --success: #38e07b;
+  --warn: #ffa724;
+  --danger: #ff3b30;
 }
 
 /* ── Font pairings ─────────────────────────────────────────────────────────

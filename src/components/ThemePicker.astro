@@ -11,9 +11,14 @@
  * the page never reflows mid-transition. See src/lib/fonts.ts.
  */
 
+import tokensCss from '../styles/tokens.css?raw';
 import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
 
-const themes = [
+/**
+ * Editor palettes — real themes a developer already has open. The picker's
+ * original proposition: put this site in the theme you work in.
+ */
+const EDITOR_THEMES = [
   { id: 'tokyo-night', label: 'Tokyo Night' },
   { id: 'catppuccin-mocha', label: 'Catppuccin Mocha' },
   { id: 'nord', label: 'Nord' },
@@ -22,6 +27,52 @@ const themes = [
   { id: 'monochrome', label: 'Monochrome' },
   { id: 'everforest-dark', label: 'Everforest Dark' },
 ] as const;
+
+/**
+ * Cinematic palettes — not editor themes, grouped separately so the
+ * proposition above is not diluted. You can have both.
+ */
+const CINEMATIC_THEMES = [
+  { id: 'blade-runner', label: 'Blade Runner 2049' },
+  { id: 'synthwave', label: 'Synthwave' },
+  { id: 'cyberpunk-2077', label: 'Cyberpunk 2077' },
+] as const;
+
+const THEME_GROUPS = [
+  { caption: 'Editor', items: EDITOR_THEMES },
+  { caption: 'Cinematic', items: CINEMATIC_THEMES },
+] as const;
+
+const themes = [...EDITOR_THEMES, ...CINEMATIC_THEMES];
+
+/**
+ * Preview chips, generated from tokens.css at build time.
+ *
+ * These were seven hardcoded hex pairs, which is a duplicate copy of the
+ * palette — the exact shape of drift that let Nord and Monochrome ship 12-digit
+ * hex values for a week while the audit reported them as passing. Reading the
+ * token file here means a swatch cannot disagree with the palette it previews,
+ * and a new palette gets its chip for free.
+ *
+ * The chip declares literal colours deliberately: it must NOT inherit the
+ * active theme's tokens, or every swatch would render in the palette you are
+ * currently looking at.
+ */
+const swatchCss = (() => {
+  const rules: string[] = [];
+  for (const [, selector, body] of tokensCss.matchAll(
+    /(\[data-theme='[\w-]+'\])\s*\{([^}]*)\}/g,
+  )) {
+    const id = selector.match(/data-theme='([\w-]+)'/)?.[1];
+    if (!id) continue;
+    const token = (name: string) => body.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
+    const bg = token('bg');
+    const ring = token('accent-2') ?? token('accent');
+    if (!bg || !ring) continue;
+    rules.push(`.swatch[data-preview='${id}'] { background: ${bg}; box-shadow: inset 0 0 0 3px ${ring}; }`);
+  }
+  return rules.join('\n  ');
+})();
 
 const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label, spec: p.spec }));
 const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
@@ -40,22 +91,25 @@ const { compact = false } = Astro.props;
   </button>
 
   <div class="panel" data-panel hidden>
-    <div class="group" role="group" aria-label="Palette">
-      <p class="label" id="theme-label">Palette</p>
-      {themes.map((t) => (
-        <button
-          type="button"
-          class="opt"
-          role="menuitemradio"
-          data-set-theme={t.id}
-          aria-checked="false"
-          aria-labelledby="theme-label"
-        >
-          <span class="swatch" data-preview={t.id} aria-hidden="true"></span>
-          <span>{t.label}</span>
-        </button>
-      ))}
-    </div>
+    {
+      THEME_GROUPS.map((g) => (
+        <div class="group" role="group" aria-label={`${g.caption} palettes`}>
+          <p class="label">{g.caption}</p>
+          {g.items.map((t) => (
+            <button
+              type="button"
+              class="opt"
+              role="menuitemradio"
+              data-set-theme={t.id}
+              aria-checked="false"
+            >
+              <span class="swatch" data-preview={t.id} aria-hidden="true" />
+              <span>{t.label}</span>
+            </button>
+          ))}
+        </div>
+      ))
+    }
 
     <div class="group" role="group" aria-label="Type pairing">
       <p class="label" id="font-label">Type pairing</p>
@@ -182,13 +236,8 @@ const { compact = false } = Astro.props;
     border: var(--hairline);
     border-radius: var(--r-inline);
   }
-  .swatch[data-preview='tokyo-night'] { background: #07080f; box-shadow: inset 0 0 0 3px #7aa2f7; }
-  .swatch[data-preview='catppuccin-mocha'] { background: #11111b; box-shadow: inset 0 0 0 3px #89b4fa; }
-  .swatch[data-preview='nord'] { background: #191d24; box-shadow: inset 0 0 0 3px #81a1c1; }
-  .swatch[data-preview='dracula'] { background: #0d0f18; box-shadow: inset 0 0 0 3px #bd93f9; }
-  .swatch[data-preview='gruvbox-dark'] { background: #1d2021; box-shadow: inset 0 0 0 3px #83a598; }
-  .swatch[data-preview='monochrome'] { background: #020204; box-shadow: inset 0 0 0 3px #ffffff; }
-  .swatch[data-preview='everforest-dark'] { background: #1b1e1c; box-shadow: inset 0 0 0 3px #7fbbb3; }
+  /* Preview chip fill and ring are GENERATED from tokens.css below, not written
+     here. This rule keeps the box itself. */
 
   /* Compact variant for the terminal titlebar and the sticky masthead. */
   .picker.is-compact .trigger {
@@ -196,6 +245,8 @@ const { compact = false } = Astro.props;
     font-size: var(--fs-micro);
   }
 </style>
+
+<style is:global set:html={swatchCss}></style>
 
 <script>
   // A processed <script> is its own module: frontmatter variables are NOT in
@@ -244,6 +295,9 @@ const { compact = false } = Astro.props;
     'gruvbox-dark': 'Gruvbox Dark',
     monochrome: 'Monochrome',
     'everforest-dark': 'Everforest Dark',
+    'blade-runner': 'Blade Runner 2049',
+    synthwave: 'Synthwave',
+    'cyberpunk-2077': 'Cyberpunk 2077',
   };
   function applyTheme(id: string) {
     document.documentElement.setAttribute('data-theme', id);

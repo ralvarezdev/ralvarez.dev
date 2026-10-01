@@ -18,7 +18,7 @@ Mapped to routes in `../site-architecture.md`.
 | `x9.html` | `/now` | TUI dashboard — lazygit/k9s, project list + detail + activity strip |
 | `x1.html` | `/about` | Full terminal session — scanlines, pure mono, no nav chrome |
 | `x3.html` | `/writing` + `/writing/[slug]` | Sticky sidebar — index and article |
-| `design-tokens.html` | — | All 7 palettes, all 6 font pairings |
+| `design-tokens.html` | — | Palettes and font pairings (reference; the site has since added three cinematic palettes) |
 | `theme-switcher-demo.html` | — | Live theme + font switching reference |
 | `index.html` | — | Gallery of the above |
 

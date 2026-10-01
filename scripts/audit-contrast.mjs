@@ -4,7 +4,7 @@
  *
  *   task tokens:audit
  *
- * The README claims all seven palettes clear 4.5:1 for text on both --bg and
+ * The README claims all ten palettes clear 4.5:1 for text on both --bg and
  * --bg-elev. This is what keeps that claim honest — two mockup values already
  * failed it (Nord and Monochrome --accent-3) and were substituted.
  *
@@ -88,7 +88,7 @@ const blocks = [...css.matchAll(/(?::root\s*,\s*)?(\[data-theme='[\w-]+'\])\s*\{
 
 /**
  * A token may be declared as `var(--other)` in the shared :root fallback rather
- * than repeated in all seven palettes. Resolve those aliases against each
+ * than repeated in all ten palettes. Resolve those aliases against each
  * palette's own values now that all blocks are known, so an alias is audited as
  * what it renders as rather than skipped.
  */

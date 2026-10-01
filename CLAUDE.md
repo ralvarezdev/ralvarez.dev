@@ -47,7 +47,7 @@ pnpm preview   # serve dist/ — what E2E should target
   first.
 - **Themes are CSS custom properties** swapped by a `data-theme` attribute on
   `<html>`, with a pre-paint `is:inline` guard reading `localStorage`.
-- **All 7 palettes pass WCAG AA** for text on `--bg` and `--bg-elev`. Two
+- **All 10 palettes pass WCAG AA** for text on `--bg` and `--bg-elev`. Two
   tokens were substituted from the mockup values to get there. Re-run the
   contrast audit if you change a palette — see README § Architecture notes.
 
