@@ -34,6 +34,11 @@ const projects = (await getCollection('projects', ({ data }) => data.public))
 const activity = projects.slice(0, 5);
 const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
 
+/** Readout values. All derived, never written by hand — the moment a project
+ *  is archived the number moves without anyone editing this file. */
+const activeCount = projects.filter((p) => p.data.status === 'active').length;
+const latest = projects[0];
+
 const navLinks = [
   { href: '/projects', label: 'projects' },
   { href: '/now', label: 'now' },
@@ -58,51 +63,70 @@ const navLinks = [
 
   <main>
     <!-- ── hero ──
-         Left-aligned, not centred. A centred block with a gradient headline is
-         the shape every landing page converges on; an editorial page starts at
-         a margin and runs to a measure. -->
+         Two columns, deliberately not one. The left is the statement in type;
+         the right is the site reporting on itself in monospace. That pairing is
+         the whole idea — an engineer's page should look like an instrument, not
+         like a picture of an instrument. -->
     <section class="hero">
-      <p class="sig">
-        <span class="prompt">$</span> whoami
-      </p>
+      <div class="hero-lede">
+        <p class="sig">
+          <span class="prompt">$</span> whoami
+        </p>
 
-      <h1 class="hero-name">
-        Ramón<br />Álvarez
-      </h1>
+        <h1 class="hero-name">Ramón Álvarez</h1>
 
-      <p class="hero-role">
-        {identity.role} at {identity.company}. {identity.location}.<br />
-        Distributed systems, clean architecture, developer tooling. I build the
-        backend and the CLI that wraps it.
-      </p>
+        <p class="hero-role">
+          {identity.role} at {identity.company}, {identity.location}. Distributed
+          systems, clean architecture, developer tooling — I build the backend and
+          the CLI that wraps it.
+        </p>
 
-      <div class="hero-actions">
-        <a class="btn" href="/projects">See the work</a>
-        <a class="btn btn-quiet" href="/about">More about me</a>
+        <div class="hero-actions">
+          <a class="btn" href="/projects">See the work</a>
+          <a class="btn btn-quiet" href="/about">More about me</a>
+        </div>
       </div>
 
-      <!-- Status row. A definition list rather than a middle-dot string:
-           each pair has a name and a value, and middot-joined text reads as a
-           label list pretending to be data. -->
-      <dl class="specs">
-        <div class="spec">
-          <dt>based</dt>
-          <dd>{identity.location}</dd>
+      <!-- The readout. Every value below is derived from src/content — the
+           counts, the languages, the date. Nothing here is a placeholder, which
+           is the point: the site is reporting, not performing. -->
+      <div class="readout">
+        <div class="readout-bar">
+          <span class="live" aria-hidden="true"></span>
+          <span>site.status</span>
+          <span class="grow"></span>
+          <ThemePicker compact />
         </div>
-        <div class="spec">
-          <dt>writing</dt>
-          <dd>{identity.coding.join(' · ')}</dd>
-        </div>
-        <div class="spec">
-          <dt>shipping</dt>
-          <dd><a href="/projects/ralvaskills">rsk</a></dd>
-        </div>
-        <div class="spec">
-          <dt>projects</dt>
-          <dd>{projects.length}</dd>
-        </div>
-      </dl>
+        <dl class="readout-body">
+          <div class="line">
+            <dt>role</dt>
+            <dd><b>{identity.role}</b> · {identity.company}</dd>
+          </div>
+          <div class="line">
+            <dt>based</dt>
+            <dd>{identity.location}</dd>
+          </div>
+          <div class="line">
+            <dt>languages</dt>
+            <dd class="cy">{identity.coding.join(' · ')}</dd>
+          </div>
+          <div class="line">
+            <dt>projects</dt>
+            <dd><b>{projects.length}</b> public, <span class="ok">{activeCount} active</span></dd>
+          </div>
+          <div class="line">
+            <dt>shipping</dt>
+            <dd><a href="/projects/ralvaskills"><b>rsk</b></a> — the CLI for ralvaskills</dd>
+          </div>
+          <div class="line">
+            <dt>last</dt>
+            <dd>{latest ? isoDate(latest.data.updated) : '—'} · {latest?.id ?? '—'}</dd>
+          </div>
+        </dl>
+      </div>
     </section>
+
+    <div class="seam" aria-hidden="true"></div>
 
     <!-- ── projects ──
          A table, not a card grid. Three projects do not need three boxes; a
@@ -209,6 +233,129 @@ const navLinks = [
 </Base>
 
 <style>
+    /* ── the seam ──
+     One strong rule, same position on every route. It is structural rather
+     than decorative: everything above it is the statement, everything below
+     is the evidence. Because it recurs, it becomes a fingerprint without ever
+     being noticed — which is the only way a signature works. */
+  .seam {
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--fg-faint) 0%,
+      var(--fg-faint) 12%,
+      var(--border) 12%,
+      var(--border) 100%
+    );
+    opacity: 0.55;
+  }
+
+  /* ── the readout ──
+     The one thing on this site that runs instead of depicting. Every value is
+     real and comes from the collection: counts, languages, dates, the newest
+     commit. An engineer's portfolio made of convincing fake tool chrome is
+     self-defeating; this is the site admitting it is a real thing. */
+  .readout {
+    border: 1px solid var(--control-border);
+    border-radius: var(--r-window);
+    background: var(--bg-elev);
+    overflow: hidden;
+  }
+  .readout-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    background: var(--bg-elev2);
+    border-bottom: var(--hairline);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--fg-faint);
+  }
+  .live {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--success);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
+    animation: pulse 2.4s var(--ease) infinite;
+  }
+  @keyframes pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent); }
+    70%, 100% { box-shadow: 0 0 0 7px transparent; }
+  }
+  .readout-bar .grow {
+    margin-left: auto;
+  }
+
+  .readout-body {
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+  }
+  .line {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    padding: 3px 0;
+    color: var(--fg-muted);
+  }
+  .line dt {
+    color: var(--fg-faint);
+  }
+  .line dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .line dd b {
+    color: var(--fg);
+    font-weight: 500;
+  }
+  .ok {
+    color: var(--success);
+  }
+  .cy {
+    color: var(--accent-3);
+  }
+
+  /* ── one orchestrated entrance ──
+     The site's only load animation. Lines resolve in sequence, once, and the
+     cursor settles on the last one. Everything else on every other route
+     stays still until touched — a single moment lands; scattered effects read
+     as generated. Delays are cumulative so the sequence reads top to bottom. */
+  .readout-body .line {
+    animation: resolve var(--dur-enter) var(--ease) both;
+  }
+  .readout-body .line:nth-child(1) { animation-delay: 60ms; }
+  .readout-body .line:nth-child(2) { animation-delay: 130ms; }
+  .readout-body .line:nth-child(3) { animation-delay: 200ms; }
+  .readout-body .line:nth-child(4) { animation-delay: 270ms; }
+  .readout-body .line:nth-child(5) { animation-delay: 340ms; }
+  .readout-body .line:nth-child(6) { animation-delay: 410ms; }
+  @keyframes resolve {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Reduced motion removes the sequence, not the content: the lines are simply
+     present. `both` would otherwise hold them at opacity 0 if the animation
+     were merely shortened rather than cancelled. */
+  @media (prefers-reduced-motion: reduce) {
+    .readout-body .line {
+      animation: none;
+    }
+    .live {
+      animation: none;
+    }
+  }
+
   /* ── the one decorative mark ──
      A hairline across the top of the viewport and a hairline under the
      masthead. Everything else on this page is text and rules; the previous
@@ -239,7 +386,7 @@ const navLinks = [
   }
   .wordmark {
     font-family: var(--font-mono);
-    font-size: 13px;
+    font-size: var(--fs-meta);
     font-weight: 600;
     color: var(--fg);
     letter-spacing: -0.01em;
@@ -258,8 +405,8 @@ const navLinks = [
   }
   .mast-nav a {
     color: var(--fg-faint);
-    font-size: 13px;
-    transition: color 0.15s;
+    font-size: var(--fs-meta);
+    transition: color var(--dur-instant) var(--ease);
   }
   .mast-nav a:hover {
     color: var(--fg);
@@ -270,14 +417,24 @@ const navLinks = [
     padding: 0 clamp(var(--s-4), 5vw, var(--s-7));
   }
 
-  /* ── hero ── */
+  /* ── hero ──
+     Asymmetric: the statement gets 1.15fr, the readout takes a fixed measure.
+     The readout does not stretch, because a monospace column that stretches
+     reads as a table someone forgot to size. */
   .hero {
     max-width: var(--shell);
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 380px);
+    gap: clamp(var(--s-5), 5vw, var(--s-7));
+    align-items: end;
     padding: var(--s-8) 0 var(--s-7);
+  }
+  .hero-lede {
+    min-width: 0;
   }
   .sig {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-meta);
     color: var(--fg-faint);
     margin-bottom: var(--s-5);
   }
@@ -285,21 +442,21 @@ const navLinks = [
     color: var(--accent-2);
   }
 
-  /* The display size is a type-scale step, not a viewport max. Clamped between
-     40 and 64px — the brief rules out a monster hero, and the previous 104px
-     was one. */
+  /* Display tracking is negative because the step is large; the same value
+     applied at body size would look broken, which is why tracking is set per
+     step rather than inherited. */
   .hero-name {
-    font-size: clamp(40px, 6.4vw, 64px);
+    font-size: var(--fs-display);
     font-weight: 600;
     line-height: 1.02;
     letter-spacing: -0.035em;
     margin-bottom: var(--s-5);
   }
   .hero-role {
-    max-width: 54ch;
+    max-width: 46ch;
     color: var(--fg-muted);
-    font-size: clamp(16px, 1.6vw, 18px);
-    line-height: 1.7;
+    font-size: var(--fs-lead);
+    line-height: 1.6;
     margin-bottom: var(--s-6);
   }
 
@@ -307,7 +464,6 @@ const navLinks = [
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-3);
-    margin-bottom: var(--s-7);
   }
   .btn {
     display: inline-flex;
@@ -315,11 +471,11 @@ const navLinks = [
     height: 42px;
     padding: 0 var(--s-5);
     border-radius: var(--r-control);
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 600;
     background: var(--accent);
     color: var(--bg);
-    transition: filter 0.15s;
+    transition: filter var(--dur-instant) var(--ease);
   }
   .btn:hover {
     filter: brightness(1.1);
@@ -334,33 +490,6 @@ const navLinks = [
     border-color: var(--fg);
     color: var(--fg);
     filter: none;
-  }
-
-  /* Spec row. Four cells on one baseline rule — a table of facts, aligned. */
-  .specs {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-    gap: var(--s-4) var(--s-5);
-    padding-top: var(--s-4);
-    border-top: var(--hairline);
-  }
-  .spec dt {
-    font-family: var(--font-mono);
-    font-size: 10.5px;
-    letter-spacing: 0.06em;
-    color: var(--fg-faint);
-    margin-bottom: 2px;
-  }
-  .spec dd {
-    font-family: var(--font-mono);
-    font-size: 12.5px;
-    color: var(--fg-muted);
-  }
-  .spec dd a {
-    color: var(--fg-muted);
-  }
-  .spec dd a:hover {
-    color: var(--accent);
   }
 
   /* ── bands ──
@@ -379,14 +508,14 @@ const navLinks = [
     margin-bottom: var(--s-5);
   }
   .band-head h2 {
-    font-size: 18px;
+    font-size: var(--fs-lead);
     font-weight: 600;
     letter-spacing: -0.015em;
   }
   .band-link {
     margin-left: auto;
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: var(--fs-meta);
     color: var(--fg-faint);
   }
   .band-link:hover {
@@ -413,7 +542,6 @@ const navLinks = [
     margin: 0 calc(var(--s-2) * -1);
     border-left: 2px solid transparent;
     color: inherit;
-    transition: border-color 0.15s, background 0.15s;
   }
   .entry-link:hover {
     border-left-color: var(--accent);
@@ -425,18 +553,18 @@ const navLinks = [
     align-items: baseline;
     gap: var(--s-2);
     font-family: var(--font-mono);
-    font-size: 14px;
+    font-size: var(--fs-body);
     font-weight: 500;
     color: var(--fg);
   }
   .entry-cli {
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
     font-weight: 400;
     color: var(--accent-3);
   }
   .entry-desc {
     color: var(--fg-muted);
-    font-size: 14px;
+    font-size: var(--fs-body);
     line-height: 1.6;
     max-width: 56ch;
   }
@@ -444,7 +572,7 @@ const navLinks = [
     display: flex;
     gap: var(--s-4);
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: var(--fs-meta);
     color: var(--fg-faint);
     white-space: nowrap;
   }
@@ -469,12 +597,12 @@ const navLinks = [
   }
   .now-key {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-meta);
     color: var(--accent-3);
   }
   .now-val {
     color: var(--fg-muted);
-    font-size: 14.5px;
+    font-size: var(--fs-body);
     line-height: 1.6;
   }
   .now-tail {
@@ -483,7 +611,7 @@ const navLinks = [
     padding-top: var(--s-4);
     border-top: var(--hairline);
     color: var(--fg-faint);
-    font-size: 14px;
+    font-size: var(--fs-body);
     line-height: 1.65;
   }
 
@@ -504,13 +632,13 @@ const navLinks = [
   }
   .tb-name {
     font-family: var(--font-mono);
-    font-size: 11px;
+    font-size: var(--fs-micro);
     color: var(--fg-faint);
   }
   .term-body {
     padding: var(--s-4) var(--s-5) var(--s-5);
     font-family: var(--font-mono);
-    font-size: 12.5px;
+    font-size: var(--fs-meta);
   }
   .term-cmd {
     color: var(--fg-muted);
@@ -553,13 +681,13 @@ const navLinks = [
     justify-content: space-between;
   }
   .foot-id {
-    font-size: 14px;
+    font-size: var(--fs-body);
     color: var(--fg-muted);
     line-height: 1.6;
   }
   .foot-loc {
     color: var(--fg-faint);
-    font-size: 13px;
+    font-size: var(--fs-meta);
   }
   .foot-nav {
     display: flex;
@@ -567,23 +695,38 @@ const navLinks = [
   }
   .foot-nav a {
     font-family: var(--font-mono);
-    font-size: 12px;
+    font-size: var(--fs-meta);
     color: var(--fg-faint);
   }
   .foot-nav a:hover {
     color: var(--accent);
   }
 
-  /* ── mobile ── */
+  /* ── mobile ──
+     Below 960px the hero stacks: the statement first, the readout under it.
+     The readout keeps its monospace grid rather than collapsing to key/value
+     pairs, because a two-column dl at 320px wraps the values badly. */
+  @media (max-width: 960px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      align-items: start;
+      gap: var(--s-6);
+    }
+  }
+
   @media (max-width: 760px) {
     .hero {
-      padding: var(--s-6) 0 var(--s-6);
+      padding: var(--s-6) 0;
     }
     .mast-nav {
       gap: var(--s-3);
     }
-    .specs {
-      grid-template-columns: repeat(2, 1fr);
+    /* The readout's 92px key column is the widest fixed thing on the page. At
+       320px that leaves ~180px of value, so the key column collapses and the
+       key sits above its value instead. */
+    .line {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
     }
     .entry-link {
       grid-template-columns: minmax(0, 1fr);

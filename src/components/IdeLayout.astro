@@ -109,7 +109,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
   .win-title {
     flex: 1;
     text-align: center;
-    font-size: 11.5px;
+    font-size: var(--fs-meta);
     color: var(--fg-faint);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -146,7 +146,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
     height: 38px;
     border-radius: var(--r-control);
     color: var(--fg-faint);
-    font-size: 15px;
+    font-size: var(--fs-body);
   }
   .ab:hover {
     color: var(--fg-muted);
@@ -195,7 +195,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
     padding: 5px 12px;
     background: var(--accent);
     color: var(--bg);
-    font-size: 11.5px;
+    font-size: var(--fs-meta);
     flex-wrap: wrap;
   }
   .item {
@@ -231,7 +231,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
     }
     .statusbar {
       gap: 12px;
-      font-size: 11px;
+      font-size: var(--fs-micro);
     }
   }
 

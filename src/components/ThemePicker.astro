@@ -5,7 +5,13 @@
  *
  * Deliberately a disclosure rather than two <select>s: the palette list needs
  * to show color, which a native select cannot.
+ *
+ * Font pairings load on demand — only the active pairing is in the document.
+ * When one is chosen the stylesheet is injected and the swap waits for it, so
+ * the page never reflows mid-transition. See src/lib/fonts.ts.
  */
+
+import { PAIRINGS } from '../lib/fonts';
 
 const themes = [
   { id: 'tokyo-night', label: 'Tokyo Night' },
@@ -17,14 +23,11 @@ const themes = [
   { id: 'everforest-dark', label: 'Everforest Dark' },
 ] as const;
 
-const fonts = [
-  { id: 'inter', label: 'Inter + JetBrains Mono' },
-  { id: 'ibm', label: 'IBM Plex Sans + IBM Plex Mono' },
-  { id: 'space', label: 'Space Grotesk + Space Mono' },
-  { id: 'dm', label: 'DM Sans + Fira Code' },
-  { id: 'outfit', label: 'Outfit + JetBrains Mono' },
-  { id: 'mono', label: 'JetBrains Mono only' },
-] as const;
+const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label }));
+
+/** Serialised into the picker script by define:vars, so the font-loading map
+ *  has one source of truth with the <link> in Base.astro. */
+const pairings = PAIRINGS.map((p) => ({ id: p.id, spec: p.spec }));
 
 interface Props {
   /** Terminal routes pass a compact variant that fits the titlebar. */
@@ -79,7 +82,7 @@ const { compact = false } = Astro.props;
   .picker {
     position: relative;
     font-family: var(--font-mono);
-    font-size: 11.5px;
+    font-size: var(--fs-meta);
   }
 
   /* --control-border: this is a button, so its boundary is required to be
@@ -94,7 +97,7 @@ const { compact = false } = Astro.props;
     padding: 5px 10px;
     color: var(--fg-muted);
     cursor: pointer;
-    transition: border-color 0.15s, color 0.15s;
+    transition: border-color var(--dur-instant) var(--ease), color var(--dur-instant) var(--ease);
   }
   .trigger:hover {
     border-color: var(--accent);
@@ -107,7 +110,7 @@ const { compact = false } = Astro.props;
 
   .chev {
     color: var(--fg-faint);
-    font-size: 9px;
+    font-size: var(--fs-micro);
   }
 
   .panel {
@@ -137,7 +140,7 @@ const { compact = false } = Astro.props;
   /* Not an uppercase tracked eyebrow: this is a control inside a dropdown, so
      it reads as part of the form rather than as a section label. */
   .label {
-    font-size: 9.5px;
+    font-size: var(--fs-micro);
     letter-spacing: 0.06em;
     color: var(--fg-faint);
     margin-bottom: 6px;
@@ -154,7 +157,7 @@ const { compact = false } = Astro.props;
     padding: 5px 7px;
     color: var(--fg-muted);
     font-family: inherit;
-    font-size: 11.5px;
+    font-size: var(--fs-meta);
     text-align: left;
     cursor: pointer;
   }
@@ -192,14 +195,46 @@ const { compact = false } = Astro.props;
   /* Compact variant for the terminal titlebar and the sticky masthead. */
   .picker.is-compact .trigger {
     padding: 3px 8px;
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
   }
 </style>
 
-<script>
+<script define:vars={{ pairings }}>
+  // define:vars marks this script is:inline, so it is NOT processed as
+  // TypeScript. Plain JS only — annotations here are a syntax error, not a
+  // type error, and astro check reports them as such.
+
   // Delegated on document: this script is hoisted and runs once per page, so
   // binding directly to a trigger would break if the picker rendered twice.
-  const LABELS: Record<string, string> = {
+
+  /**
+   * Font loading, on demand. Only the active pairing is in the document; this
+   * injects the rest when someone picks one.
+   *
+   * The swap waits on the stylesheet before flipping data-font. Without that,
+   * the attribute changes first, the new family is not there yet, and the whole
+   * page renders in the fallback before snapping — which is precisely the
+   * reflow the --dur-swap transition would then animate.
+   */
+  const loadedPairings = new Set();
+  function loadPairing(id) {
+    if (loadedPairings.has(id)) return Promise.resolve();
+    const p = pairings.find((x) => x.id === id);
+    if (!p) return Promise.resolve();
+    loadedPairings.add(id);
+    return new Promise((resolve) => {
+      const link = document.createElement('link');
+      link.rel = 'stylesheet';
+      link.href = `https://fonts.googleapis.com/css2?family=${p.spec}&display=swap`;
+      // Resolve on load, and on error too: a font that never arrives must not
+      // leave the picker stuck with a pending swap.
+      link.onload = () => resolve();
+      link.onerror = () => resolve();
+      document.head.append(link);
+    });
+  }
+
+  const LABELS = {
     'tokyo-night': 'Tokyo Night',
     'catppuccin-mocha': 'Catppuccin Mocha',
     nord: 'Nord',
@@ -208,7 +243,7 @@ const { compact = false } = Astro.props;
     monochrome: 'Monochrome',
     'everforest-dark': 'Everforest Dark',
   };
-  function applyTheme(id: string) {
+  function applyTheme(id) {
     document.documentElement.setAttribute('data-theme', id);
     try {
       localStorage.setItem('theme', id);
@@ -216,44 +251,63 @@ const { compact = false } = Astro.props;
       /* storage unavailable — the attribute still applies for this page */
     }
     document
-      .querySelectorAll<HTMLElement>('[data-current-theme]')
+      .querySelectorAll('[data-current-theme]')
       .forEach((el) => (el.textContent = LABELS[id] ?? id));
     document
-      .querySelectorAll<HTMLElement>('[data-set-theme]')
+      .querySelectorAll('[data-set-theme]')
       .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setTheme === id)));
   }
 
-  function applyFont(id: string) {
-    document.documentElement.setAttribute('data-font', id);
+  function applyFont(id, immediate = false) {
+    const commit = () => {
+      document.documentElement.setAttribute('data-font', id);
+      document
+        .querySelectorAll('[data-set-font]')
+        .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setFont === id)));
+    };
+    if (immediate) {
+      commit();
+    } else {
+      void loadPairing(id).then(commit);
+    }
     try {
       localStorage.setItem('font', id);
     } catch {
       /* see above */
     }
-    document
-      .querySelectorAll<HTMLElement>('[data-set-font]')
-      .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setFont === id)));
   }
 
   function closeAll() {
-    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = true));
+    document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = true));
     document
-      .querySelectorAll<HTMLElement>('[data-trigger]')
+      .querySelectorAll('[data-trigger]')
       .forEach((t) => t.setAttribute('aria-expanded', 'false'));
   }
 
   // Reflect persisted state into the trigger and radio options. Runs on every
   // navigation, not just first load.
+  //
+  // A stored pairing other than the default needs its stylesheet fetched. The
+  // pre-paint guard in Base.astro already set data-font, so the page renders
+  // in the fallback for a moment; fetching here and letting document.fonts
+  // settle is the cost of not shipping all nine families to everyone.
   {
     const root = document.documentElement;
     applyTheme(root.getAttribute('data-theme') ?? 'tokyo-night');
-    applyFont(root.getAttribute('data-font') ?? 'inter');
+    const stored = root.getAttribute('data-font') ?? 'inter';
+    if (stored === 'inter') {
+      applyFont(stored, true);
+    } else {
+      // Keep the attribute as the guard set it so nothing flashes, and mark the
+      // pairing loaded once its CSS arrives so a later pick back to it is free.
+      void loadPairing(stored);
+    }
   }
 
   document.addEventListener('click', (e) => {
-    const target = e.target as HTMLElement;
+    const target = e.target;
 
-    const trigger = target.closest<HTMLElement>('[data-trigger]');
+    const trigger = target.closest('[data-trigger]');
     if (trigger) {
       const panel = trigger.parentElement?.querySelector<HTMLElement>('[data-panel]');
       if (panel) {
@@ -265,14 +319,14 @@ const { compact = false } = Astro.props;
       return;
     }
 
-    const themeBtn = target.closest<HTMLElement>('[data-set-theme]');
+    const themeBtn = target.closest('[data-set-theme]');
     if (themeBtn?.dataset.setTheme) {
       applyTheme(themeBtn.dataset.setTheme);
       closeAll();
       return;
     }
 
-    const fontBtn = target.closest<HTMLElement>('[data-set-font]');
+    const fontBtn = target.closest('[data-set-font]');
     if (fontBtn?.dataset.setFont) {
       applyFont(fontBtn.dataset.setFont);
       return;

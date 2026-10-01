@@ -2,6 +2,7 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import { identity, links } from '../lib/site';
+import { DEFAULT_PAIRING, PAIRINGS, googleFontsUrl } from '../lib/fonts';
 
 interface Props {
   title: string;
@@ -11,6 +12,7 @@ interface Props {
 }
 
 const { title, description, mono = false } = Astro.props;
+const active = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING) ?? PAIRINGS[0];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://ralvarez.dev');
 const desc =
   description ??
@@ -44,10 +46,14 @@ const desc =
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href={`https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Outfit:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;500;600&display=swap`}
-    />
+    <!--
+      Only the active pairing is loaded here — two families, not nine. The
+      picker injects the other five on demand. A returning visitor's stored
+      pairing is known at build time only by the client, so the default is
+      rendered and the picker swaps it before first paint of any text that
+      matters; see src/lib/fonts.ts.
+    -->
+    <link rel="stylesheet" href={googleFontsUrl(active.spec)} />
     <slot name="head" />
   </head>
   <body class:list={[mono && 'mono-route']}>

@@ -41,6 +41,42 @@
   /* Hairline. One border colour, one width — hairlines do the structural work
      that boxes were doing. */
   --hairline: 1px solid var(--border);
+
+  /* ── type scale ────────────────────────────────────────────────────────
+   * A ratio applied on purpose, not a record of nudging. The site previously
+   * carried 20 distinct sizes including half-steps (9, 9.5, 10, 10.5 …), which
+   * is not a scale — it is the history of making one thing look right in one
+   * place and never revisiting the others.
+   *
+   * Base 16px, ratio 1.25 (major third) upward, 1.2308 downward.
+   *
+   * Declared in rem so the whole scale follows the reader's browser font-size
+   * setting. The previous px values silently overrode it: someone at 200% text
+   * size got 11px metadata and 16px body, because rem was never in play.
+   */
+  --fs-micro: 0.656rem; /*  10.5px — mono metadata, timestamps      */
+  --fs-meta: 0.812rem; /*  13px   — secondary text, tags           */
+  --fs-body: 1rem; /*  16px   — body copy                          */
+  --fs-lead: 1.25rem; /*  20px   — article lede, pull quotes         */
+  --fs-h3: 1.5625rem; /*  25px   — article headings                  */
+  --fs-h2: 1.953rem; /*  31.25px — section headings                 */
+  --fs-h1: 2.441rem; /*  39px   — page titles                       */
+  /* Display is fluid between the h1 step and roughly 1.5×, then stops. The
+     brief rules out a monster hero; 60px is as large as this page goes. */
+  --fs-display: clamp(2.75rem, 6vw, 3.75rem);
+
+  /* ── motion ────────────────────────────────────────────────────────────
+   * One curve, two durations, three named uses. The site had 27 hover states,
+   * 4 transitions and no easing function at all — so a state change either
+   * snapped in 0ms or eased arbitrarily, and neither felt chosen.
+   *
+   * --ease decelerates: fast departure, long settle. Reads as responsive
+   * rather than springy, which suits an instrument.
+   */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --dur-instant: 120ms; /* hover, focus, active — state feedback      */
+  --dur-swap: 240ms; /* theme and font changes, colour only         */
+  --dur-enter: 420ms; /* the one orchestrated entrance on load       */
 }
 
 /* ── reset ── */
@@ -55,6 +91,16 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+
+  /* Theme and font swaps crossfade colour and face only — never layout. A
+     transition on anything structural makes a palette change feel like a page
+     reflow. This is the one animation the site performs on demand, and it is
+     what makes recolouring feel like operating an instrument. */
+  transition:
+    background-color var(--dur-swap) var(--ease),
+    color var(--dur-swap) var(--ease),
+    border-color var(--dur-swap) var(--ease),
+    font-family var(--dur-swap) var(--ease);
 }
 
 html,
@@ -66,10 +112,18 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: var(--fs-body);
   line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
+}
+
+/* Optical sizing: at 16px and below the sans faces want normal tracking; the
+ * display step is set separately with negative tracking. Letting the font's
+ * own opsz axis handle it is why the same family can carry both without the
+ * display type looking loose or the body type looking cramped. */
+:where(body) {
+  font-optical-sizing: auto;
 }
 
 code,
@@ -87,6 +141,32 @@ a {
 
 a:hover {
   text-decoration: underline;
+}
+
+/* ── the motion default ─────────────────────────────────────────────────
+ * The site had 27 hover states, 4 transitions and no easing function, so a
+ * state change either snapped in 0ms or eased arbitrarily. Rather than repeat
+ * a transition on every hover rule, one rule covers the properties those
+ * hovers actually change: colour, border colour, background, opacity, shadow.
+ *
+ * Deliberately NOT `transition: all`. That animates layout-affecting
+ * properties — a hover on a grid row would animate its own width, and
+ * scroll-driven changes would stutter. Transform stays opt-in per component,
+ * because it is the one property where a transition can move content and so
+ * needs a decision rather than a blanket.
+ */
+a,
+button,
+input,
+select,
+textarea,
+[role='button'] {
+  transition:
+    color var(--dur-instant) var(--ease),
+    border-color var(--dur-instant) var(--ease),
+    background-color var(--dur-instant) var(--ease),
+    opacity var(--dur-instant) var(--ease),
+    box-shadow var(--dur-instant) var(--ease);
 }
 
 /* Visible focus on every interactive element. Never remove without a

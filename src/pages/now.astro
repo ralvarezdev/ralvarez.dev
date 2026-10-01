@@ -193,7 +193,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     display: flex;
     flex-direction: column;
     min-height: 100vh;
-    font-size: 13px;
+    font-size: var(--fs-meta);
   }
 
   /* ── bars ── */
@@ -204,7 +204,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     padding: 6px 14px;
     background: var(--bg-elev);
     border-bottom: 1px solid var(--border);
-    font-size: 12px;
+    font-size: var(--fs-meta);
     flex-wrap: wrap;
   }
   .brand {
@@ -257,7 +257,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     z-index: 1;
     padding: 0 6px;
     background: var(--bg);
-    font-size: 11px;
+    font-size: var(--fs-micro);
     font-weight: 400;
     color: var(--fg-faint);
     letter-spacing: 0.04em;
@@ -281,7 +281,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     align-items: center;
     gap: 8px;
     padding: 8px 12px 4px;
-    font-size: 10px;
+    font-size: var(--fs-micro);
     color: var(--fg-faint);
     letter-spacing: 0.08em;
     text-transform: uppercase;
@@ -310,7 +310,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   }
   .cur {
     color: var(--accent);
-    font-size: 11px;
+    font-size: var(--fs-micro);
     text-align: center;
     visibility: hidden;
   }
@@ -321,12 +321,12 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     white-space: nowrap;
   }
   .lang {
-    font-size: 11px;
+    font-size: var(--fs-micro);
     white-space: nowrap;
   }
 
   .status {
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
     white-space: nowrap;
     color: var(--fg-faint);
   }
@@ -382,7 +382,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   }
   .tag {
     padding: 1px 7px;
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
     color: var(--accent-3);
     background: color-mix(in srgb, var(--accent-3) 9%, transparent);
     border: 1px solid color-mix(in srgb, var(--accent-3) 20%, transparent);

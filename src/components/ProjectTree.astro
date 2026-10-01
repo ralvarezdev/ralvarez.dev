@@ -91,7 +91,7 @@ const total = projects.length;
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px 6px;
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
     font-weight: 600;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -116,7 +116,7 @@ const total = projects.length;
     border-radius: var(--r-control);
     padding: 5px 9px;
     font-family: var(--font-sans);
-    font-size: 12px;
+    font-size: var(--fs-meta);
     color: var(--fg);
   }
   .filter input::placeholder {
@@ -139,7 +139,7 @@ const total = projects.length;
     align-items: center;
     gap: 8px;
     padding: 6px 14px 4px;
-    font-size: 10.5px;
+    font-size: var(--fs-micro);
     font-weight: 700;
     letter-spacing: 0.09em;
     text-transform: uppercase;
@@ -149,7 +149,7 @@ const total = projects.length;
   .status-badge {
     margin-left: auto;
     font-family: var(--font-mono);
-    font-size: 9.5px;
+    font-size: var(--fs-micro);
     font-weight: 500;
     letter-spacing: 0;
     padding: 1px 5px;
@@ -173,7 +173,7 @@ const total = projects.length;
 
   .cat-head {
     padding: 3px 14px 2px 22px;
-    font-size: 11px;
+    font-size: var(--fs-micro);
     color: var(--fg-faint);
   }
 
@@ -191,7 +191,7 @@ const total = projects.length;
     gap: 7px;
     padding: 4px 14px 4px 34px;
     border-left: 2px solid transparent;
-    font-size: 12.5px;
+    font-size: var(--fs-meta);
     color: var(--fg-muted);
   }
   .file:hover {
@@ -221,13 +221,13 @@ const total = projects.length;
 
   .file-cli {
     margin-left: auto;
-    font-size: 10px;
+    font-size: var(--fs-micro);
     color: var(--fg-faint);
   }
 
   .empty {
     padding: 14px;
-    font-size: 12px;
+    font-size: var(--fs-meta);
     color: var(--fg-faint);
   }
 </style>
