@@ -1,0 +1,70 @@
+# Task runner. Thin wrapper over pnpm scripts — `task --list` is the
+# discoverable entry point rather than a stale README table.
+#
+# Deliberately minimal: the repo is single-language and single-service, so this
+# exists for discoverability and the few multi-step commands, not to wrap npm.
+# See .claude/skills/repo-tooling-architect §4.
+
+version: '3'
+
+tasks:
+  default:
+    desc: List all tasks
+    cmds:
+      - task --list
+
+  install:
+    desc: Install dependencies (mise install first)
+    cmds:
+      - pnpm install
+
+  dev:
+    desc: Start the dev server in background mode
+    cmds:
+      - pnpm astro dev --background
+
+  dev:status:
+    desc: Show dev server status
+    cmds:
+      - pnpm astro dev status
+
+  dev:logs:
+    desc: Tail dev server logs
+    cmds:
+      - pnpm astro dev logs
+
+  dev:stop:
+    desc: Stop the dev server
+    cmds:
+      - pnpm astro dev stop
+
+  check:
+    desc: Type-check Astro and TypeScript files
+    cmds:
+      - pnpm check
+
+  build:
+    desc: Build static output to dist/
+    cmds:
+      - pnpm build
+
+  preview:
+    desc: Serve dist/ locally
+    cmds:
+      - pnpm preview
+
+  verify:
+    desc: Type-check then build — run before every commit
+    cmds:
+      - task: check
+      - task: build
+
+  clean:
+    desc: Remove build output and Astro's type cache
+    cmds:
+      - rm -rf dist .astro
+
+  tokens:audit:
+    desc: Audit all palettes for WCAG AA contrast
+    cmds:
+      - nodenode scripts/audit-contrast.mjsmjs

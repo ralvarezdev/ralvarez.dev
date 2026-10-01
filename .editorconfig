@@ -1,0 +1,29 @@
+# EditorConfig — https://editorconfig.org
+# Keeps indentation and line endings consistent across editors so diffs stay
+# readable. Astro's scaffold does not generate one.
+
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# Prettier-style override: JS and friends are indented to column 0
+[*.{js,mjs,cjs,jsx,ts,mts,cts,tsx}]
+indent_size = 2
+
+[*.{json,jsonc,yaml,yml}]
+indent_size = 2
+
+[*.md]
+# Markdown uses two trailing spaces for a hard line break; trimming them
+# silently changes rendered output.
+trim_trailing_whitespace = false
+
+# Astro components keep HTML-style indentation
+[*.astro]
+indent_size = 2

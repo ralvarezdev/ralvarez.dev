@@ -1,0 +1,14 @@
+# Tool version pinning.
+#
+#   mise install
+#
+# Node is pinned because astro check refuses TypeScript 7 and the build
+# breaks on a Node without native fetch. pnpm is pinned because the build-script
+# policy (allowBuilds in pnpm-workspace.yaml) is a pnpm 11 feature.
+
+[tools]
+node = "22"
+pnpm = "11.11.0"
+# Anything older than ~3.20 does not understand `version: '3'` in a Taskfile
+# and silently reports "No matches" for every task.
+task = "3.53.1"

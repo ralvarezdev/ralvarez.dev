@@ -1,0 +1,38 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import IdeLayout from '../../components/IdeLayout.astro';
+import CaseStudy from '../../components/CaseStudy.astro';
+import type { ProjectEntry } from '../../lib/projects';
+
+/**
+ * /projects/[slug] — the case study for one project, in the VS Code editor pane.
+ * Shares the layout with /projects; only the open file differs.
+ */
+
+export async function getStaticPaths() {
+  const projects = await getCollection('projects', ({ data }) => data.public);
+  return projects.map((project) => ({
+    params: { slug: project.id },
+    props: { project },
+  }));
+}
+
+const { project } = Astro.props;
+const projects = (await getCollection('projects'))
+  .filter((p) => p.data.public)
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+
+const { Content } = await render(project);
+---
+
+<Base
+  title={`${project.data.name} — projects — ralvarez.dev`}
+  description={project.data.summary.replace(/\s+/g, ' ').trim()}
+>
+  <IdeLayout projects={projects} activeSlug={project.id} title={project.id}>
+    <CaseStudy project={project as unknown as ProjectEntry}>
+      <Content />
+    </CaseStudy>
+  </IdeLayout>
+</Base>

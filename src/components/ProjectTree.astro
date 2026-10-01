@@ -1,0 +1,262 @@
+---
+/**
+ * Project tree for the /projects IDE layout (x5).
+ *
+ * Groups by status → category to match /now. Filter is a processed script
+ * with DOM filtering, not an island — no framework runtime for hiding rows.
+ */
+
+import { groupProjects, langColor, type ProjectEntry } from '../lib/projects';
+
+interface Props {
+  projects: ProjectEntry[];
+  /** Slug of the currently open project, if any. */
+  activeSlug?: string;
+}
+const { projects, activeSlug } = Astro.props;
+const groups = groupProjects(projects);
+const total = projects.length;
+---
+
+<div class="tree-pane">
+  <div class="pane-head">
+    <span>Explorer</span>
+    <span class="count">{total}</span>
+  </div>
+
+  <div class="filter">
+    <input
+      type="search"
+      id="project-filter"
+      placeholder="Filter projects…"
+      autocomplete="off"
+      spellcheck="false"
+      aria-label="Filter projects"
+      data-filter
+    />
+  </div>
+
+  <nav class="tree" aria-label="Projects">
+    {
+      groups.map((group) => (
+        <section class="status-group" data-status={group.status}>
+          <h2 class="group-head">
+            <span class="group-name">{group.status}</span>
+            <span class:list={['status-badge', `s-${group.status}`]}>{group.count}</span>
+          </h2>
+
+          {group.categories.map((cat) => (
+            <div class="category">
+              <p class="cat-head">{cat.label}</p>
+              <ul>
+                {cat.projects.map((p) => (
+                  <li>
+                    <a
+                      class:list={['file', p.id === activeSlug && 'active']}
+                      href={`/projects/${p.id}`}
+                      data-entry
+                      data-search={`${p.id} ${p.data.name} ${p.data.cli ?? ''} ${p.data.lang} ${p.data.tags.join(' ')} ${p.data.summary}`.toLowerCase()}
+                      aria-current={p.id === activeSlug ? 'page' : undefined}
+                    >
+                      <span class="dot" style={`background:${langColor(p.data.lang)}`} aria-hidden="true" />
+                      <span class="file-name">{p.id}</span>
+                      {p.data.cli && <span class="file-cli">{p.data.cli}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </section>
+      ))
+    }
+
+    <p class="empty" data-empty hidden>No projects match that filter.</p>
+  </nav>
+</div>
+
+<style>
+  .tree-pane {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    background: var(--bg-elev);
+    border-right: 1px solid var(--border);
+  }
+
+  .pane-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 14px 6px;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+
+  .count {
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+  }
+
+  .filter {
+    padding: 4px 10px 8px;
+  }
+  .filter input {
+    width: 100%;
+    background: color-mix(in srgb, var(--bg) 55%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 9px;
+    font-family: var(--font-sans);
+    font-size: 12px;
+    color: var(--fg-muted);
+  }
+  .filter input::placeholder {
+    color: var(--fg-faint);
+  }
+  .filter input:focus-visible {
+    border-color: var(--accent);
+    outline: none;
+  }
+
+  .tree {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 16px;
+  }
+
+  .group-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 4px;
+    font-size: 10.5px;
+    font-weight: 700;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+  }
+
+  .status-badge {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+    font-weight: 500;
+    letter-spacing: 0;
+    padding: 1px 5px;
+    border-radius: 3px;
+  }
+  .s-active {
+    color: var(--success);
+    background: color-mix(in srgb, var(--success) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--success) 22%, transparent);
+  }
+  .s-wip {
+    color: var(--warn);
+    background: color-mix(in srgb, var(--warn) 10%, transparent);
+    border: 1px solid color-mix(in srgb, var(--warn) 22%, transparent);
+  }
+  .s-archived {
+    color: var(--fg-faint);
+    background: color-mix(in srgb, var(--fg-faint) 12%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fg-faint) 22%, transparent);
+  }
+
+  .cat-head {
+    padding: 3px 14px 2px 22px;
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+
+  .cat-head::before {
+    content: '▾ ';
+  }
+
+  ul {
+    list-style: none;
+  }
+
+  .file {
+    display: flex;
+    align-items: baseline;
+    gap: 7px;
+    padding: 4px 14px 4px 34px;
+    border-left: 2px solid transparent;
+    font-size: 12.5px;
+    color: var(--fg-muted);
+  }
+  .file:hover {
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .file.active {
+    background: color-mix(in srgb, var(--accent) 12%, transparent);
+    border-left-color: var(--accent);
+    color: var(--fg);
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    align-self: center;
+  }
+
+  .file-name {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .file-cli {
+    margin-left: auto;
+    font-size: 10px;
+    color: var(--fg-faint);
+  }
+
+  .empty {
+    padding: 14px;
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+</style>
+
+<script>
+  // DOM filtering, not an island. Three projects do not need a framework.
+  const input = document.querySelector<HTMLInputElement>('[data-filter]');
+  const entries = Array.from(document.querySelectorAll<HTMLElement>('[data-entry]'));
+  const empty = document.querySelector<HTMLElement>('[data-empty]');
+
+  function apply() {
+    const q = (input?.value ?? '').trim().toLowerCase();
+    let visible = 0;
+
+    for (const entry of entries) {
+      // The whole group (status head, category head, its <ul>) is an ancestor
+      // of every entry it contains, so hiding non-matches hides empty groups.
+      const match = !q || (entry.dataset.search ?? '').includes(q);
+      entry.closest('li')!.style.display = match ? '' : 'none';
+      if (match) visible += 1;
+    }
+
+    if (empty) empty.hidden = visible > 0;
+  }
+
+  input?.addEventListener('input', apply);
+
+  // "/" focuses the filter, matching the Ctrl+P affordance in the mockup.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== '/' || !input) return;
+    const t = e.target as HTMLElement;
+    if (t.matches('input, textarea, [contenteditable]')) return;
+    e.preventDefault();
+    input.focus();
+    input.select();
+  });
+</script>

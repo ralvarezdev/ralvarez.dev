@@ -59,4 +59,4 @@ pnpm preview   # serve dist/ — what E2E should target
   [styling](https://docs.astro.build/en/guides/styling/),
   [i18n](https://docs.astro.build/en/guides/internationalization/)
 - `astro-architect` skill — rendering model, collections, deployment
-- `ui-ux-architect` skill — tokens, component states, WCAG
+- `ui-ux-architect` skill — tokens, component states, WCAG@.rsk/CLAUDE.md
