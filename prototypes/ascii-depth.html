@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prototype E — ASCII depth field</title>
+<style>
+/*
+  PROTOTYPE E. ASCII depth field — the canonical ASCII-art technique.
+
+  Distance maps to character density: far regions render as sparse '.', ','
+  and near regions as dense '#' and '$'. That single mapping is what makes
+  ASCII art read as ASCII art rather than as a font choice.
+
+  THE PROBLEM WITH THIS IDEA, stated up front:
+
+  A depth field that ignores the page is wallpaper with extra steps — the
+  same failure as the mesh-gradient-plus-perspective-grid background this
+  site removed. So there are two modes here and they are NOT equal:
+
+    mode = "field"    static wallpaper. Built to be compared against.
+    mode = "depth"    driven by real scroll distance, so it parallaxes and
+                      the movement is a fact about where you are.
+
+  The toggle is in the toolbar. Judge mode "field" first: if it looks like
+  a texture you would scroll past, no amount of scroll response rescues it.
+*/
+:root{
+  --bg:#07080f; --bg-elev:#0c0e1a; --bg-elev2:#121420; --border:#181a2c;
+  --fg:#c0caf5; --fg-muted:#8892c8; --fg-faint:#3a3f62;
+  --accent:#7aa2f7; --accent-2:#bb9af7; --accent-3:#7dcfff; --warn:#e0af68;
+  --font-sans:Inter,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-sans)}
+
+/* ── the layer ── */
+#field{
+  position:fixed;inset:0;z-index:0;width:100%;height:100%;
+  display:block;pointer-events:none;opacity:.55;
+}
+
+/* ── a tall page so scroll distance is real ── */
+main{position:relative;z-index:1;min-height:340vh}
+section{
+  max-width:660px;margin:0 auto;padding:22vh 24px;
+}
+h2{font-size:20px;font-weight:600;margin-bottom:14px;letter-spacing:-.02em}
+p{color:var(--fg-muted);font-size:15.5px;line-height:1.7}
+.marker{
+  font-family:var(--font-mono);font-size:12px;color:var(--accent-3);
+  border-left:2px solid var(--accent);padding-left:10px;margin-bottom:18px;
+}
+.card{
+  background:color-mix(in srgb,var(--bg-elev) 88%,transparent);
+  border:1px solid var(--border);border-radius:10px;padding:20px 22px;
+  backdrop-filter:blur(6px);
+}
+
+/* ── toolbar ── */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  display:flex;flex-wrap:wrap;gap:14px;align-items:center;
+  padding:12px 18px;background:rgba(7,8,15,.94);
+  border-top:1px solid var(--border);
+  font-family:var(--font-mono);font-size:12px;color:var(--fg-muted);
+}
+.bar label{display:flex;gap:6px;align-items:center}
+input[type=range]{width:104px;accent-color:var(--accent)}
+select,button{
+  background:var(--bg-elev2);color:var(--fg-muted);
+  border:1px solid var(--fg-muted);border-radius:4px;padding:4px 9px;
+  font-family:var(--font-mono);font-size:12px;cursor:pointer;
+}
+.stat{margin-left:auto;color:var(--fg-faint);white-space:nowrap}
+.stat b{color:var(--success);font-weight:500}
+.mode-note{
+  position:fixed;top:14px;left:18px;z-index:20;max-width:340px;
+  font-family:var(--font-mono);font-size:11.5px;line-height:1.55;
+  color:var(--warn);background:rgba(7,8,15,.9);padding:8px 11px;
+  border:1px solid color-mix(in srgb,var(--warn) 35%,transparent);
+  border-radius:5px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="field" aria-hidden="true"></canvas>
+<p class="mode-note" id="note"></p>
+
+<main>
+  <section>
+    <p class="marker">01 — scroll to drive depth</p>
+    <div class="card">
+      <h2>Depth from distance</h2>
+      <p>
+        Each cell projects a ray and steps through a height field. Where the ray
+        is close to the surface, the glyph is dense; where it is far, the glyph
+        thins out to a comma. That mapping — depth to character density — is the
+        whole trick, and it predates every demoscene effect built on top of it.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <p class="marker">02 — the field is analytic, not random</p>
+    <div class="card">
+      <h2>Nothing here is random</h2>
+      <p>
+        The height field is a sum of sine terms, so it is identical on every load
+        and on every machine — no Math.random anywhere. That matters: a random
+        background re-rolls on each visit, which means nobody ever sees the same
+        page twice. Deterministic content is a property worth keeping.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <p class="marker">03 — how far the layers move</p>
+    <div class="card">
+      <h2>Parallax, tied to real scroll</h2>
+      <p>
+        Scroll position drives the camera, so the near ridges travel faster than
+        the far ones. That movement is a fact about where you are on the page
+        rather than an animation playing at you — which is the difference between
+        this and a looping video of the same idea.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <p class="marker">04 — the honest question</p>
+    <div class="card">
+      <h2>Is this wallpaper?</h2>
+      <p>
+        Switch the toolbar to <code>field</code> mode and it stops responding to
+        scroll. That is the version worth judging first. If it reads as a texture
+        you scroll past, then scroll response is decoration with a better story
+        attached, and the answer is no.
+      </p>
+    </div>
+  </section>
+</main>
+
+<div class="bar">
+  <label>mode
+    <select id="mode">
+      <option value="depth">depth (scroll-driven)</option>
+      <option value="field">field (static)</option>
+    </select>
+  </label>
+  <label>opacity
+    <input type="range" id="op" min="0" max="100" value="55">
+    <span id="opv">0.55</span>
+  </label>
+  <label>density
+    <input type="range" id="cell" min="4" max="18" value="10">
+    <span id="cellv">10px</span>
+  </label>
+  <label>relief
+    <input type="range" id="amp" min="0" max="150" value="80">
+    <span id="ampv">0.80</span>
+  </label>
+  <label>palette
+    <select id="theme">
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <span class="stat" id="stat">—</span>
+</div>
+
+<script>
+/**
+ * ASCII depth field.
+ *
+ * Per character cell: march a ray through a summed-sine height field with a
+ * fixed number of steps, and pick a glyph from the density ramp by how close the
+ * ray came to the surface. No raymarching sign tests and no bisection — this is
+ * a cheap linear scan, because it runs over thousands of cells per frame.
+ *
+ * Nothing is random. The same field is produced on every load, on every
+ * machine. A re-rolled background means no visitor ever sees the same page
+ * twice, which is a property worth not having.
+ */
+const canvas = document.getElementById('field');
+const ctx = canvas.getContext('2d');
+
+// Sparse to dense. Index by "how near the surface", so index 0 is far.
+const RAMP = '.,:;*+=x#%@';
+const PALETTES = {
+  'tokyo-night': ['#3a3f62', '#4b5a94', '#7aa2f7', '#bb9af7', '#7dcfff'],
+  'catppuccin-mocha': ['#585b70', '#6c7086', '#89b4fa', '#f5c2e7', '#a6e3a1'],
+  nord: ['#4c566a', '#616e88', '#81a1c1', '#88c0d0', '#a3be8c'],
+  dracula: ['#44475a', '#6272a4', '#8be9fd', '#bd93f9', '#50fa7b'],
+  'gruvbox-dark': ['#504945', '#83a598', '#fabd2f', '#d3869b', '#b8bb26'],
+  monochrome: ['#333344', '#888899', '#ccccdd', '#ffffff', '#888899'],
+  'everforest-dark': ['#4f585e', '#7fbbb3', '#a7c080', '#d699b6', '#dbbc7f'],
+  'blade-runner': ['#6b6355', '#b6ab94', '#ff9b3d', '#2ee6c8', '#ff5e8a'],
+  synthwave: ['#6b5490', '#bda6e0', '#ff4d9d', '#2ee5ff', '#ffe14d'],
+  'cyberpunk-2077': ['#4a5c6b', '#9fb3c0', '#fcee0a', '#ff2a6d', '#00f0ff'],
+};
+
+let W = 0, H = 0, cols = 0, rows = 0, cellW = 10;
+let scrollY = 0, mode = 'depth', amp = 0.8, targetFps = 30;
+let lastT = 0, acc = 0, running = true, cellCount = 0;
+
+/** Summed-sine height field. Deterministic, cheap, and smooth enough that the
+ *  silhouette reads as terrain rather than as noise. */
+function height(x, z) {
+  return (
+    Math.sin(x * 0.55 + z * 0.21) * 1.0 +
+    Math.sin(z * 0.47 - x * 0.13) * 0.62 +
+    Math.sin((x + z) * 0.31) * 0.38 +
+    Math.sin(x * 1.13 + z * 0.87) * 0.17
+  );
+}
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = r.width; H = r.height;
+  const cellH = cellW * 1.7;         // mono glyphs are taller than wide
+  cols = Math.max(1, Math.floor(W / cellW));
+  rows = Math.max(1, Math.floor(H / cellH));
+  cellCount = cols * rows;
+}
+
+function draw() {
+  const pal = PALETTES[document.documentElement.dataset.theme] ?? PALETTES['tokyo-night'];
+  const mono = getComputedStyle(document.body).getPropertyValue('--font-mono').trim() || 'monospace';
+  const cellH = cellW * 1.7;
+  ctx.clearRect(0, 0, W, H);
+  ctx.font = `${(cellH * 0.8).toFixed(1)}px ${mono}`;
+  ctx.textBaseline = 'top';
+
+  const STEPS = 30;                  // linear scan depth per ray
+  const TMAX = 9;
+  const CAM_Y = 3.4;                 // camera sits ABOVE the terrain
+  const camZ = mode === 'depth' ? 3.2 + scrollY * 0.006 : 3.2;
+  const horizon = H * 0.4;
+  const last = RAMP.length - 1;
+
+  for (let cy = 0; cy < rows; cy++) {
+    for (let cx = 0; cx < cols; cx++) {
+      const sx = (cx + 0.5) / cols;
+      const dx = (sx - 0.5) * 2.4;
+      // Negative below the horizon, so the ray descends. Above it, the ray
+      // ascends and can never reach the ground — that is the sky.
+      const dy = (horizon - cy * cellH) / H * 2.6;
+      if (dy >= 0) continue;
+
+      let near = 0;
+      for (let s = 1; s <= STEPS; s++) {
+        const t = (s / STEPS) * TMAX;
+        const rayY = CAM_Y + dy * t;
+        const terrainY = height(dx * t, camZ + t * 1.4) * amp;
+        if (rayY < terrainY) {
+          // Density maps to DISTANCE, not to step index. Tying it to the step
+          // index saturates every ray at the brightest glyph, because almost
+          // every ray hits on the first step.
+          near = 1 - (t / TMAX) * 0.85;
+          break;
+        }
+      }
+      if (!near) continue;
+
+      const idx = Math.min(last, Math.max(0, Math.round(near * last)));
+      ctx.fillStyle = pal[idx >= 4 ? 4 : idx >= 3 ? 3 : idx >= 2 ? 2 : idx >= 1 ? 1 : 0];
+      ctx.fillText(RAMP[idx], cx * cellW, cy * cellH);
+    }
+  }
+}
+
+function loop(t) {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  const dt = Math.min(t - lastT, 100);
+  lastT = t;
+  acc += dt;
+  if (acc < 1000 / targetFps) return;
+  acc = 0;
+  draw();
+  document.getElementById('stat').innerHTML =
+    `<b>${cols}×${rows}</b> cells · ${cellCount.toLocaleString()} fillText @30fps`;
+}
+
+function start() { if (running) return; running = true; lastT = performance.now(); acc = 0; requestAnimationFrame(loop); }
+function stop() { running = false; }
+
+document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+addEventListener('scroll', () => { scrollY = window.scrollY; }, { passive: true });
+
+const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+const note = document.getElementById('note');
+function applyMotionPref() {
+  if (reduced.matches) {
+    stop();
+    draw();                          // one static frame, not none
+    note.textContent = 'prefers-reduced-motion — rendering a single static frame, no scroll response.';
+  } else {
+    note.textContent = mode === 'depth'
+      ? 'depth mode: the field is driven by real scroll position.'
+      : 'field mode: static wallpaper. This is the version worth judging first.';
+    start();
+  }
+}
+reduced.addEventListener('change', applyMotionPref);
+
+/* controls */
+const modeSel = document.getElementById('mode');
+modeSel.onchange = () => { mode = modeSel.value; applyMotionPref(); };
+document.getElementById('op').oninput = (e) => {
+  canvas.style.opacity = e.target.value / 100;
+  document.getElementById('opv').textContent = (e.target.value / 100).toFixed(2);
+};
+document.getElementById('cell').oninput = (e) => {
+  cellW = +e.target.value;
+  document.getElementById('cellv').textContent = cellW + 'px';
+  resize();
+};
+document.getElementById('amp').oninput = (e) => {
+  amp = e.target.value / 100;
+  document.getElementById('ampv').textContent = amp.toFixed(2);
+};
+document.getElementById('theme').onchange = (e) => {
+  document.documentElement.dataset.theme = e.target.value;
+};
+
+addEventListener('resize', resize);
+resize();
+applyMotionPref();
+</script>
+</body>
+</html>

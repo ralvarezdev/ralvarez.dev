@@ -96,6 +96,26 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
       </div>
     </a>
 
+    <a class="card" href="ascii-depth.html">
+      <span class="tag">E</span>
+      <div>
+        <h2>ASCII depth field</h2>
+        <p class="sub">ascii-depth.html</p>
+        <p>
+          The canonical ASCII technique: distance maps to character density, so
+          far ground renders as <code>.,:</code> and near ground as
+          <code>#%@</code>. Summed-sine height field, no randomness, so it is
+          identical on every load. Two modes — scroll-driven depth, and a static
+          field you can toggle to.
+        </p>
+        <p class="cost">
+          <span><b>~1.7K</b> fillText calls at 1100×620</span>
+          <span><b>Deterministic</b>, no Math.random</span>
+          <span><b>The honest test:</b> toggle to <code>field</code> mode</span>
+        </p>
+      </div>
+    </a>
+
     <a class="card" href="css-only.html">
       <span class="tag">D</span>
       <div>
@@ -157,6 +177,12 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
         being visible, not a bug.
       </li>
       <li>
+        <b>For E, judge the static mode first.</b> Toggle it to
+        <code>field</code> before scrolling. That is the version with no scroll
+        response — a texture you either want behind the content or you don't.
+        Scroll response only rescues it if the static version holds up.
+      </li>
+      <li>
         <b>Does it respect the theme?</b> In A, change the palette — including
         Blade Runner, Synthwave and Cyberpunk 2077. The figure is drawn in
         palette colours rather than fixed ones, so it belongs to whichever theme
@@ -182,15 +208,15 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
     <h3>THE TRADE, IN ONE TABLE</h3>
     <table>
       <thead>
-        <tr><th></th><th>A · torus</th><th>B · cyberpunk</th><th>D · css only</th></tr>
+        <tr><th></th><th>A · 3D figures</th><th>B · cyberpunk</th><th>E · depth field</th><th>D · css only</th></tr>
       </thead>
       <tbody>
-        <tr><td>Added JS</td><td>2–3KB</td><td>~1KB + canvas</td><td><b>0</b></td></tr>
-        <tr><td>Continuous CPU</td><td>Yes, when in view</td><td>Yes, always</td><td><b>No</b></td></tr>
-        <tr><td>Works with the 7 palettes</td><td>Yes</td><td><b>No</b></td><td>Yes</td></tr>
-        <tr><td>Breaks the brief's tone</td><td>No</td><td><b>Yes</b></td><td>No</td></tr>
-        <tr><td>Forces README "zero JS" rewrite</td><td>Yes</td><td>Yes</td><td><b>No</b></td></tr>
-        <tr><td>Improves after 2nd look</td><td>Yes</td><td>Diminishes</td><td>Neutral</td></tr>
+        <tr><td>Added JS</td><td>2–3KB</td><td>~1KB + canvas</td><td>~2KB</td><td><b>0</b></td></tr>
+        <tr><td>Continuous CPU</td><td>Yes, when in view</td><td>Yes, always</td><td>Yes, page-wide</td><td><b>No</b></td></tr>
+        <tr><td>Works with the 10 palettes</td><td>Yes</td><td><b>No</b></td><td>Yes</td><td>Yes</td></tr>
+        <tr><td>Breaks the brief's tone</td><td>No</td><td><b>Yes</b></td><td>Borderline</td><td>No</td></tr>
+        <tr><td>Forces README "zero JS" rewrite</td><td>Yes</td><td>Yes</td><td>Yes</td><td><b>No</b></td></tr>
+        <tr><td>Improves after 2nd look</td><td>Yes</td><td>Diminishes</td><td>Unclear</td><td>Neutral</td></tr>
       </tbody>
     </table>
   </section>
