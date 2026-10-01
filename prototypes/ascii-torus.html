@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prototype A — ASCII torus</title>
+<style>
+/* Self-contained. Tokens copied verbatim from src/styles/tokens.css so what
+   you see here is what the site would render. */
+:root{
+  --bg:#07080f; --bg-elev:#0c0e1a; --bg-elev2:#121420; --border:#181a2c;
+  --fg:#c0caf5; --fg-muted:#8892c8; --fg-faint:#3a3f62;
+  --accent:#7aa2f7; --accent-2:#bb9af7; --accent-3:#7dcfff;
+  --success:#9ece6a; --warn:#e0af68; --danger:#f7768e;
+  --font-sans:Inter,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,0,0,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--fg); font-family:var(--font-sans);
+  min-height:100vh; display:flex; flex-direction:column;
+}
+
+/* ── the layer under test ─────────────────────────────────────────────── */
+.stage{position:relative;flex:1;min-height:520px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* The torus sits BEHIND the type. Opacity is the whole argument for
+   "subtle" — at 1.0 it fights the name, at ~0.5 it reads as texture. */
+#torus{opacity:.5;pointer-events:none}
+
+/* ── the hero it would sit behind, copied from src/pages/index.astro ──── */
+.hero{
+  position:absolute;inset:0;display:flex;flex-direction:column;
+  justify-content:center;padding:0 clamp(24px,6vw,72px);
+  pointer-events:none;
+}
+.sig{font-family:var(--font-mono);font-size:13px;color:var(--fg-faint);margin-bottom:20px}
+.sig .p{color:var(--accent-2)}
+h1{
+  font-size:clamp(40px,6vw,60px);font-weight:600;line-height:1.02;
+  letter-spacing:-.035em;margin-bottom:20px;
+}
+p.role{font-size:20px;color:var(--fg-muted);line-height:1.6;max-width:34ch}
+
+/* ── controls ─────────────────────────────────────────────────────────── */
+.bar{
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  padding:12px clamp(24px,6vw,72px);
+  border-top:1px solid var(--border);background:var(--bg-elev);
+  font-family:var(--font-mono);font-size:12px;color:var(--fg-muted);
+}
+.bar label{display:flex;gap:6px;align-items:center}
+input[type=range]{width:110px;accent-color:var(--accent)}
+select{
+  background:var(--bg-elev2);color:var(--fg-muted);
+  border:1px solid var(--fg-muted);border-radius:4px;padding:4px 8px;
+  font-family:var(--font-mono);font-size:12px;
+}
+.stat{margin-left:auto;color:var(--fg-faint);white-space:nowrap}
+.stat b{color:var(--success);font-weight:500}
+.stat .warnv{color:var(--warn)}
+</style>
+</head>
+<body>
+
+<div class="stage">
+  <canvas id="torus" aria-hidden="true"></canvas>
+  <div class="hero">
+    <p class="sig"><span class="p">$</span> whoami</p>
+    <h1>Ramón Álvarez</h1>
+    <p class="role">Backend Engineer at Automation Labs, Maracaibo. Distributed systems, clean architecture, developer tooling.</p>
+  </div>
+</div>
+
+<div class="bar">
+  <label>opacity
+    <input type="range" id="op" min="0" max="100" value="50">
+    <span id="opv">0.50</span>
+  </label>
+  <label>speed
+    <input type="range" id="sp" min="0" max="100" value="45">
+    <span id="spv">0.45</span>
+  </label>
+  <label>cell
+    <input type="range" id="cell" min="4" max="16" value="8">
+    <span id="cellv">8px</span>
+  </label>
+  <label>fps
+    <select id="fps">
+      <option value="30" selected>30</option>
+      <option value="60">60</option>
+    </select>
+  </label>
+  <label>palette
+    <select id="theme">
+      <option value="tokyo-night">Tokyo Night</option>
+      <option value="dracula">Dracula</option>
+      <option value="gruvbox-dark">Gruvbox</option>
+      <option value="monochrome">Monochrome</option>
+    </select>
+  </label>
+  <span class="stat" id="stat">—</span>
+</div>
+
+<script>
+/**
+ * ASCII 3D torus — the demoscene donut.c algorithm.
+ *
+ * A torus is parameterised by two angles. For each cell the surface point is
+ * rotated about X then Z, projected with a divide-by-z for perspective, and the
+ * z is compared against a depth buffer so the near half wins.
+ *
+ * Shading is Lambert against the ANALYTIC surface normal, not the depth value.
+ * Depth shading was tried first and is the common mistake: the near face of a
+ * torus is nearly flat, so every one of its cells lands in the top character
+ * tier and the form reads as a solid blob. The torus normal at (u,v) is
+ * (cos v cos u, cos v sin u, sin v) — no differencing of neighbours needed.
+ *
+ * Note the sign convention: the visible surface has normals pointing toward the
+ * camera, which is NEGATIVE z once ooz = 1/(C+z) has been applied. A light
+ * vector with a positive z sits behind the object and shades everything dark.
+ *
+ * It is real graphics code rather than decoration imitating tech, which is the
+ * argument for it. It is also why this prototype measures itself: the expensive
+ * part is one fillText per lit cell per frame.
+ */
+const canvas = document.getElementById('torus');
+const ctx = canvas.getContext('2d', { alpha: true });
+
+const CHARS = '.,-~:;=!*#$@';          // 11 luminance tiers, dark to bright
+const PALETTES = {
+  'tokyo-night': ['#1e2440', '#2f3a63', '#4b5a94', '#7aa2f7', '#bb9af7'],
+  dracula:      ['#282a36', '#44475a', '#6272a4', '#8be9fd', '#bd93f9'],
+  'gruvbox-dark':['#3c3836', '#504945', '#83a598', '#fabd2f', '#fe8019'],
+  monochrome:   ['#1c1c26', '#333344', '#888899', '#ccccdd', '#ffffff'],
+};
+
+// Torus geometry. R is the ring radius, r the tube radius, C the camera
+// distance.
+const R = 1.0, r = 0.42, C = 5, STEP = 0.10;
+
+// Light in view space: upper-left, and toward the camera (negative z — see the
+// sign-convention note above).
+const LX = -0.42, LY = 0.55, LZ = -0.72;
+
+let W = 0, H = 0, cols = 0, rows = 0;
+let cellW = 8, cellH = 14;
+let zbuf = null, shade = null;
+let A = 0, B = 0;
+let opacity = 0.5, speed = 0.45, targetFps = 30;
+let lastT = 0, acc = 0;
+let fpsCount = 0, fpsT = performance.now();
+let running = true;
+
+function resize() {
+  const r = canvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(r.width * dpr);
+  canvas.height = Math.round(r.height * dpr);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  W = r.width; H = r.height;
+
+  // Character cells are not square. A mono glyph is roughly 0.6em wide and
+  // 1.0em tall, so the cell is taller than wide — otherwise the torus renders
+  // as a squashed ellipse.
+  cellH = cellW * 1.75;
+  cols = Math.max(1, Math.floor(W / cellW));
+  rows = Math.max(1, Math.floor(H / cellH));
+  zbuf = new Float32Array(cols * rows);
+  shade = new Float32Array(cols * rows);
+}
+
+function draw() {
+  const pal = PALETTES[document.documentElement.dataset.theme] ?? PALETTES['tokyo-night'];
+  ctx.clearRect(0, 0, W, H);
+  const mono = getComputedStyle(document.body).getPropertyValue('--font-mono').trim() || 'monospace';
+  ctx.font = `${(cellH * 0.82).toFixed(1)}px ${mono}`;
+  ctx.textBaseline = 'top';
+
+  zbuf.fill(0);
+  shade.fill(0);
+
+  // Uniform pixel scale. ooz already carries the 1/(C+z) perspective divide, so
+  // this must NOT divide by (R+r) as well — that double-shrinks the torus to a
+  // few pixels across.
+  //
+  // Offset to the right and down rather than centred. Two reasons: the name is
+  // the one thing a visitor came to read and a centred torus sits directly
+  // behind it, and off-centre placement cuts the lit-cell count by roughly a
+  // third, which is the number that actually costs anything.
+  const S = Math.min(W, H) * 1.45;
+  const OX = W * 0.68;
+  const OY = H * 0.52;
+
+  const cosA = Math.cos(A), sinA = Math.sin(A);
+  const cosB = Math.cos(B), sinB = Math.sin(B);
+
+  for (let j = 0; j < Math.PI * 2; j += STEP) {   // j: around the tube
+    const cj = Math.cos(j), sj = Math.sin(j);
+    for (let i = 0; i < Math.PI * 2; i += STEP) { // i: around the ring
+      const ci = Math.cos(i), si = Math.sin(i);
+
+      // Point on the torus surface.
+      const x = (R + r * cj) * ci;
+      const y = (R + r * cj) * si;
+      const z = r * sj;
+
+      // Rotate the point about X, then about Z.
+      const y2 = y * cosA - z * sinA;
+      const z2 = y * sinA + z * cosA;
+      const x3 = x * cosB - y2 * sinB;
+      const y3 = x * sinB + y2 * cosB;
+
+      // Analytic normal, rotated identically.
+      const nx0 = cj * ci, ny0 = cj * si, nz0 = sj;
+      const ny2 = ny0 * cosA - nz0 * sinA;
+      const nz2 = ny0 * sinA + nz0 * cosA;
+      const nx3 = nx0 * cosB - ny2 * sinB;
+      const ny3 = nx0 * sinB + ny2 * cosB;
+
+      let lambert = nx3 * LX + ny3 * LY + nz2 * LZ;
+      lambert = lambert < 0 ? 0 : lambert > 1 ? 1 : lambert;
+
+      const ooz = 1 / (C + z2);
+      const px = Math.round(OX + S * ooz * x3);
+      const py = Math.round(OY - S * ooz * y3);
+
+      const cxi = (px / cellW) | 0;
+      const cyi = (py / cellH) | 0;
+      if (cxi < 0 || cxi >= cols || cyi < 0 || cyi >= rows) continue;
+
+      const idx = cyi * cols + cxi;
+      // Depth buffer: closest wins. Without it the back half draws over the
+      // front and the result looks like a flat lattice.
+      if (ooz > zbuf[idx]) {
+        zbuf[idx] = ooz;
+        shade[idx] = lambert;
+      }
+    }
+  }
+
+  let lit = 0;
+  const last = CHARS.length - 1;
+  for (let c = 0; c < cols * rows; c++) {
+    if (!zbuf[c]) continue;
+    const tier = Math.round(shade[c] * last);
+    const x = (c % cols) * cellW;
+    const y = ((c / cols) | 0) * cellH;
+    // Colour by tier band so the form reads even in the dim characters.
+    ctx.fillStyle = pal[tier >= 7 ? 4 : tier >= 5 ? 3 : tier >= 3 ? 2 : tier >= 1 ? 1 : 0];
+    ctx.fillText(CHARS[tier], x, y);
+    lit++;
+  }
+  return lit;
+}
+
+function loop(t) {
+  if (!running) return;
+  requestAnimationFrame(loop);
+  const dt = Math.min(t - lastT, 100);
+  lastT = t;
+  acc += dt;
+  if (acc < 1000 / targetFps) return;
+  acc = 0;
+
+  A += 0.021 * speed;
+  B += 0.013 * speed;
+  const lit = draw();
+
+  fpsCount++;
+  if (t - fpsT > 1000) {
+    const fps = Math.round((fpsCount * 1000) / (t - fpsT));
+    fpsCount = 0; fpsT = t;
+    // The fillText count is the real cost of this idea, so surface it.
+    document.getElementById('stat').innerHTML =
+      `<b>${fps} fps</b> · ${cols}×${rows} cells · ` +
+      `<b>${lit}</b> lit · ~${lit} fillText/frame · ${((100 * lit) / (cols * rows)).toFixed(0)}% fill`;
+  }
+}
+
+function start() {
+  if (running) return;
+  running = true; lastT = performance.now(); acc = 0;
+  requestAnimationFrame(loop);
+}
+function stop() { running = false; }
+
+// Do not burn frames on a hidden tab or an off-screen canvas. On a laptop this
+// is the difference between "smooth" and "the fan spins up".
+document.addEventListener('visibilitychange', () => {
+  document.hidden ? stop() : start();
+});
+new IntersectionObserver(([e]) => (e.isIntersecting ? start() : stop()), { threshold: 0.01 })
+  .observe(canvas);
+
+const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+function applyMotionPref() {
+  if (reduced.matches) {
+    stop();
+    // One static frame, not none: the shape is still worth showing.
+    A = 0.6; B = 0.9;
+    const lit = draw();
+    document.getElementById('stat').innerHTML =
+      `reduced motion — single static frame · ${cols}×${rows} cells · ${lit} lit`;
+  } else start();
+}
+reduced.addEventListener('change', applyMotionPref);
+
+/* ── controls ── */
+const op = document.getElementById('op'), sp = document.getElementById('sp'),
+      cell = document.getElementById('cell'), fps = document.getElementById('fps'),
+      theme = document.getElementById('theme');
+op.oninput = () => { opacity = op.value / 100; canvas.style.opacity = opacity;
+  document.getElementById('opv').textContent = opacity.toFixed(2); };
+sp.oninput = () => { speed = sp.value / 100; document.getElementById('spv').textContent = speed.toFixed(2); };
+cell.oninput = () => { cellW = +cell.value; document.getElementById('cellv').textContent = cellW + 'px'; resize(); };
+fps.onchange = () => { targetFps = +fps.value; };
+theme.onchange = () => { document.documentElement.dataset.theme = theme.value; };
+
+window.addEventListener('resize', resize);
+resize();
+applyMotionPref();
+</script>
+</body>
+</html>

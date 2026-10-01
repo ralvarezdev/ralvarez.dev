@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>prototype D — CSS only, no canvas</title>
+<style>
+/*
+  PROTOTYPE D. Zero added JavaScript.
+
+  Every effect below is CSS: an animation, a transform, a clip-path, a
+  custom property, or the :has() selector. No canvas, no renderer, no frame
+  loop, no IntersectionObserver, no fonts loaded on demand.
+
+  The argument for it is not that it is fancier than the torus. It is that it
+  costs nothing the site's stated principles are built on — "zero JS by
+  default" is currently a true claim in README.md and CLAUDE.md, and a canvas
+  renderer forces that claim to be rewritten.
+*/
+:root{
+  --bg:#07080f; --bg-elev:#0c0e1a; --bg-elev2:#121420; --border:#181a2c;
+  --fg:#c0caf5; --fg-muted:#8892c8; --fg-faint:#3a3f62;
+  --accent:#7aa2f7; --accent-2:#bb9af7; --accent-3:#7dcfff;
+  --success:#9ece6a; --warn:#e0af68;
+  --font-sans:Inter,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,0,0,1);
+  --dur-enter:420ms;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  background:var(--bg);color:var(--fg);font-family:var(--font-sans);
+  min-height:100vh;display:flex;flex-direction:column;
+}
+
+.hero{
+  flex:1;display:grid;
+  grid-template-columns:minmax(0,1.15fr) minmax(320px,380px);
+  gap:clamp(24px,5vw,72px);align-items:end;
+  padding:72px clamp(24px,6vw,72px);
+  max-width:1100px;margin:0 auto;width:100%;
+}
+.sig{font-family:var(--font-mono);font-size:13px;color:var(--fg-faint);margin-bottom:20px}
+.sig .p{color:var(--accent-2)}
+
+/* The name resolves per line. Two elements rather than a <br> so each line
+   can carry its own delay — the stagger is the whole effect. */
+h1{
+  font-size:clamp(40px,6vw,60px);font-weight:600;line-height:1.02;
+  letter-spacing:-.035em;margin-bottom:20px;
+}
+h1 span{display:block;overflow:hidden}
+h1 span>span{display:block;animation:rise var(--dur-enter) var(--ease) both}
+h1 span:nth-child(2)>span{animation-delay:90ms}
+@keyframes rise{
+  from{transform:translateY(105%);opacity:0}
+  to{transform:none;opacity:1}
+}
+p.role{font-size:20px;color:var(--fg-muted);line-height:1.6;max-width:46ch;margin-bottom:32px}
+
+/* The rule draws itself from the left. Uses transform: scaleX so it does not
+   trigger layout, which is the whole reason to animate a rule with a
+   transform rather than width. */
+.rule{
+  height:1px;background:var(--fg-faint);opacity:.55;margin-bottom:32px;
+  transform-origin:left;animation:draw 640ms var(--ease) 260ms both;
+}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.actions{display:flex;gap:12px;flex-wrap:wrap}
+.btn{
+  display:inline-flex;align-items:center;height:42px;padding:0 24px;
+  border-radius:4px;font-size:16px;font-weight:600;
+  background:var(--accent);color:var(--bg);
+}
+.btn.q{background:none;border:1px solid var(--fg-muted);color:var(--fg-muted)}
+a{text-decoration:none}
+
+/* The readout, copied from src/pages/index.astro. */
+.readout{
+  border:1px solid var(--fg-muted);border-radius:10px;
+  background:var(--bg-elev);overflow:hidden;
+}
+.rbar{
+  display:flex;align-items:center;gap:8px;padding:8px 12px;
+  background:var(--bg-elev2);border-bottom:1px solid var(--border);
+  font-family:var(--font-mono);font-size:10.5px;color:var(--fg-faint);
+}
+/* The live dot pulses via box-shadow spread — no layout, no repaint of
+   surrounding content. */
+.live{
+  width:6px;height:6px;border-radius:50%;background:var(--success);
+  animation:pulse 2.4s var(--ease) infinite;
+}
+@keyframes pulse{
+  0%{box-shadow:0 0 0 0 rgba(158,206,106,.5)}
+  70%,100%{box-shadow:0 0 0 7px rgba(158,206,106,0)}
+}
+.rbody{padding:12px 16px 16px;font-family:var(--font-mono);font-size:13px}
+.line{
+  display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;
+  align-items:baseline;padding:3px 0;color:var(--fg-muted);
+  animation:resolve var(--dur-enter) var(--ease) both;
+}
+.line:nth-child(1){animation-delay:380ms}
+.line:nth-child(2){animation-delay:450ms}
+.line:nth-child(3){animation-delay:520ms}
+.line:nth-child(4){animation-delay:590ms}
+.line:nth-child(5){animation-delay:660ms}
+.line:nth-child(6){animation-delay:730ms}
+@keyframes resolve{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.line dt{color:var(--fg-faint)}
+.line dd b{color:var(--fg);font-weight:500}
+.line dd .cy{color:var(--accent-3)}
+.line dd .ok{color:var(--success)}
+
+.bar{
+  padding:12px clamp(24px,6vw,72px);border-top:1px solid var(--border);
+  font-family:var(--font-sans);font-size:13px;line-height:1.6;
+  color:#9d8fc0;max-width:none;background:rgba(5,1,10,0);
+}
+.bar b{color:var(--warn);font-family:var(--font-mono);font-size:12px}
+
+/* Hover on the rule-drawing is pure CSS too: re-run the draw on the parent
+   when a sibling gains :focus-within, which is a real accessibility nicety
+   for free. */
+.hero:has(.btn:focus-visible) .rule{animation:draw 640ms var(--ease) both}
+
+@media (max-width:960px){
+  .hero{grid-template-columns:minmax(0,1fr);align-items:start}
+}
+@media (prefers-reduced-motion:reduce){
+  /* Cancel, do not shorten: h1 span>span uses `both`, so a shortened
+     animation would hold the line at opacity 0 if it never ran. */
+  h1 span>span,.line,.rule,.live{animation:none}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div>
+    <p class="sig"><span class="p">$</span> whoami</p>
+    <h1>
+      <span><span>Ramón</span></span>
+      <span><span>Álvarez</span></span>
+    </h1>
+    <p class="role">
+      Backend Engineer at Automation Labs, Maracaibo. Distributed systems,
+      clean architecture, developer tooling — I build the backend and the CLI
+      that wraps it.
+    </p>
+    <div class="rule"></div>
+    <div class="actions">
+      <a class="btn" href="#">See the work</a>
+      <a class="btn q" href="#">More about me</a>
+    </div>
+  </div>
+
+  <div class="readout">
+    <div class="rbar"><span class="live"></span> site.status</div>
+    <dl class="rbody">
+      <div class="line"><dt>role</dt><dd><b>Backend Engineer</b> · Automation Labs</dd></div>
+      <div class="line"><dt>based</dt><dd>Maracaibo, Venezuela</dd></div>
+      <div class="line"><dt>languages</dt><dd class="cy">Go · Python · JavaScript · C++</dd></div>
+      <div class="line"><dt>projects</dt><dd><b>3</b> public, <span class="ok">3 active</span></dd></div>
+      <div class="line"><dt>shipping</dt><dd><b>rsk</b> — the CLI for ralvaskills</dd></div>
+      <div class="line"><dt>last</dt><dd>2026-09-30 · ralvaskills</dd></div>
+    </dl>
+  </div>
+</div>
+
+<p class="bar">
+  <b>0 bytes of added JavaScript.</b> Every effect here is a CSS animation, a
+  transform, or :has(). No canvas, no renderer, no frame loop, no
+  IntersectionObserver. Reduced-motion cancels the animations outright rather
+  than shortening them, because the name and readout lines use
+  <code>animation-fill-mode: both</code> and would otherwise stay at opacity 0.
+  Every value in the readout is real.
+</p>
+
+</body>
+</html>

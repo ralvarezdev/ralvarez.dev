@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ralvarez.dev — animation prototypes</title>
+<style>
+:root{
+  --bg:#07080f; --bg-elev:#0c0e1a; --bg-elev2:#121420; --border:#181a2c;
+  --fg:#c0caf5; --fg-muted:#8892c8; --fg-faint:#3a3f62;
+  --accent:#7aa2f7; --accent-2:#bb9af7; --accent-3:#7dcfff; --warn:#e0af68;
+  --font-sans:Inter,system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.65}
+.wrap{max-width:940px;margin:0 auto;padding:64px 24px 80px}
+h1{font-size:clamp(28px,4vw,40px);font-weight:600;letter-spacing:-.03em;margin-bottom:16px}
+.lede{color:var(--fg-muted);font-size:17px;max-width:60ch;margin-bottom:40px}
+
+.grid{display:grid;gap:16px}
+.card{
+  display:grid;grid-template-columns:auto 1fr;gap:20px;align-items:start;
+  padding:24px;border:1px solid var(--border);border-radius:10px;
+  background:var(--bg-elev);color:inherit;
+}
+.card:hover{border-color:var(--accent);text-decoration:none}
+.card.rec{border-color:color-mix(in srgb,var(--success) 45%,var(--border))}
+.tag{
+  display:inline-flex;align-items:center;justify-content:center;
+  width:44px;height:44px;border-radius:8px;
+  font-family:var(--font-mono);font-size:20px;font-weight:700;
+  background:var(--bg-elev2);border:1px solid var(--border);color:var(--accent);
+}
+.card.rec .tag{color:var(--success);border-color:color-mix(in srgb,var(--success) 40%,var(--border))}
+h2{font-size:17px;font-weight:600;margin-bottom:4px}
+.sub{font-family:var(--font-mono);font-size:12px;color:var(--fg-faint);margin-bottom:10px}
+.card p{font-size:14px;color:var(--fg-muted);max-width:64ch}
+.cost{
+  display:flex;flex-wrap:wrap;gap:16px;margin-top:12px;
+  font-family:var(--font-mono);font-size:11.5px;color:var(--fg-faint);
+}
+.cost b{color:var(--fg-muted);font-weight:500}
+.badge{
+  display:inline-block;margin-left:8px;padding:1px 7px;border-radius:3px;
+  font-family:var(--font-mono);font-size:10px;letter-spacing:.05em;
+  color:var(--success);background:rgba(158,206,106,.1);
+  border:1px solid rgba(158,206,106,.25);vertical-align:middle;
+}
+.warn{border-color:rgba(224,175,104,.3)}
+.warn .tag{color:var(--warn);border-color:rgba(224,175,104,.3)}
+
+section{margin-top:52px;padding-top:28px;border-top:1px solid var(--border)}
+section h3{font-size:13px;font-family:var(--font-mono);color:var(--fg-faint);margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-family:var(--font-mono);font-size:11px;color:var(--fg-faint);font-weight:400}
+td{color:var(--fg-muted)}
+td b{color:var(--fg);font-weight:500}
+ol,ul{padding-left:20px;color:var(--fg-muted);font-size:14.5px}
+li{margin-bottom:7px}
+code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);background:var(--bg-elev);padding:1px 5px;border-radius:3px;border:1px solid var(--border)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>Animation prototypes</h1>
+  <p class="lede">
+    Four self-contained files. No build step, no dependencies — open them
+    directly in a browser. Each one renders the <em>real</em> site hero with a
+    different motion treatment so the tradeoffs can be judged by eye instead of
+    argued about in a commit message.
+  </p>
+
+  <div class="grid">
+
+    <a class="card rec" href="ascii-torus.html">
+      <span class="tag">A</span>
+      <div>
+        <h2>ASCII 3D torus, in-palette <span class="badge">recommended</span></h2>
+        <p class="sub">ascii-torus.html</p>
+        <p>
+          The demoscene <code>donut.c</code> algorithm: a torus parameterised by
+          two angles, rotated, projected, depth-buffered, and mapped to
+          characters by luminance. Real graphics code rather than decoration
+          imitating tech. Drawn in the active palette, so it recolours with the
+          theme — switch palettes in the toolbar and watch it change.
+        </p>
+        <p class="cost">
+          <span><b>~2–3KB</b> canvas JS</span>
+          <span><b>1 fillText</b> per lit cell per frame</span>
+          <span><b>Live meter</b> for fps and cell count</span>
+          <span><b>Controls</b> opacity · speed · cell size · fps</span>
+        </p>
+      </div>
+    </a>
+
+    <a class="card" href="css-only.html">
+      <span class="tag">D</span>
+      <div>
+        <h2>CSS only, no canvas</h2>
+        <p class="sub">css-only.html</p>
+        <p>
+          The name resolves line by line behind a mask, the rule draws itself
+          via <code>scaleX</code>, the readout rows resolve in sequence, the
+          live dot pulses on a <code>box-shadow</code> spread. No canvas, no
+          frame loop, no fonts loaded on demand.
+        </p>
+        <p class="cost">
+          <span><b>0 bytes</b> added JS</span>
+          <span><b>6</b> keyframes</span>
+          <span><b>Every existing claim</b> stays true</span>
+        </p>
+      </div>
+    </a>
+
+    <a class="card warn" href="cyberpunk.html">
+      <span class="tag">B</span>
+      <div>
+        <h2>Full cyberpunk <span class="badge" style="color:var(--warn);background:rgba(224,175,104,.1);border-color:rgba(224,175,104,.25)">counter-example</span></h2>
+        <p class="sub">cyberpunk.html</p>
+        <p>
+          Built deliberately, as the thing to compare against. Scanlines,
+          vignette, chromatic fringing, two simultaneous glitch animations on
+          the visitor's name, Matrix rain, clipped-corner button, neon on
+          near-black. Included so the cost is visible rather than asserted.
+        </p>
+        <p class="cost">
+          <span><b>~1KB</b> JS + a full-viewport canvas</span>
+          <span><b>Palette system</b> replaced, not extended</span>
+          <span><b>Copy</b> thinned to slogans to fit the effects</span>
+        </p>
+      </div>
+    </a>
+
+  </div>
+
+  <section>
+    <h3>WHAT TO LOOK FOR</h3>
+    <ol>
+      <li>
+        <b>Does the animation fight the name?</b> Open A and turn the opacity
+        slider to 0. Default is 0.5. Above ~0.7 it starts competing with the
+        one thing a visitor came to read.
+      </li>
+      <li>
+        <b>Does it survive a second look?</b> The whole test for this kind of
+        thing. If it's only impressive for the first two seconds it is a
+        novelty; if it holds up as texture it is a signature.
+      </li>
+      <li>
+        <b>Does it respect the theme?</b> In A, change the palette. The torus
+        is drawn in palette colours rather than fixed ones, so it belongs to
+        whichever theme you pick. That is the difference between A and B.
+      </li>
+      <li>
+        <b>Turn on reduced motion.</b> In every file that respects it, the
+        animation is <em>cancelled</em>, not shortened — because
+        <code>animation-fill-mode: both</code> would otherwise hold content at
+        opacity 0. A still frame is worth more than a blank one.
+      </li>
+      <li>
+        <b>Read the fps meter in A.</b> Drag cell size to 4px and watch the
+        per-frame fillText count. That number is the actual cost of the idea,
+        and it is why the default is 8px at 30fps.
+      </li>
+    </ol>
+  </section>
+
+  <section>
+    <h3>THE TRADE, IN ONE TABLE</h3>
+    <table>
+      <thead>
+        <tr><th></th><th>A · torus</th><th>B · cyberpunk</th><th>D · css only</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Added JS</td><td>2–3KB</td><td>~1KB + canvas</td><td><b>0</b></td></tr>
+        <tr><td>Continuous CPU</td><td>Yes, when in view</td><td>Yes, always</td><td><b>No</b></td></tr>
+        <tr><td>Works with the 7 palettes</td><td>Yes</td><td><b>No</b></td><td>Yes</td></tr>
+        <tr><td>Breaks the brief's tone</td><td>No</td><td><b>Yes</b></td><td>No</td></tr>
+        <tr><td>Forces README "zero JS" rewrite</td><td>Yes</td><td>Yes</td><td><b>No</b></td></tr>
+        <tr><td>Improves after 2nd look</td><td>Yes</td><td>Diminishes</td><td>Neutral</td></tr>
+      </tbody>
+    </table>
+  </section>
+
+  <section>
+    <h3>WHERE THESE FILES LIVE</h3>
+    <p>
+      <code>prototypes/</code> at the repo root, deliberately outside
+      <code>docs/ui-proposals/</code> — those are the chosen set, and these are
+      throwaway comparisons. Delete the whole directory with
+      <code>rm -rf prototypes</code> once a direction is picked; nothing in
+      <code>src/</code> references it.
+    </p>
+  </section>
+
+</div>
+</body>
+</html>
