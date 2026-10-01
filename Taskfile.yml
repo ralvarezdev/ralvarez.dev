@@ -54,10 +54,11 @@ tasks:
       - pnpm preview
 
   verify:
-    desc: Type-check then build — run before every commit
+    desc: Type-check, build, and audit tokens — the full pre-commit gate
     cmds:
       - task: check
       - task: build
+      - task: tokens:audit
 
   clean:
     desc: Remove build output and Astro's type cache
@@ -67,4 +68,4 @@ tasks:
   tokens:audit:
     desc: Audit all palettes for WCAG AA contrast
     cmds:
-      - nodenode scripts/audit-contrast.mjsmjs
+      - node scripts/audit-contrast.mjs

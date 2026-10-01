@@ -58,11 +58,36 @@ audience posture, project inventory.
 
 **Not decided:**
 - Deployment target (Vercel / Cloudflare Pages / other)
-- Component library — the five layouts share no primitives yet, and that is a
-  real risk, not a detail
-- Mobile behavior for any layout. VS Code chrome and TUI keybinding bars are
-  desktop concepts and none of the mockups solve mobile
+- Component library — see below; the drift is now measured, not hypothetical
 - Whether `/writing` ships at all
 - `/uses` route, currently dropped
 
-**Not started:** the Astro site itself, CI, deployment.
+**Not started:** CI, deployment.
+
+## Built so far
+
+Routes live in `src/pages/`, components in `src/components/`, the projects
+collection in `src/content/projects/`. `pnpm check` and `pnpm build` are clean;
+`pnpm tokens:audit` gates the palette claims.
+
+| Route | Layout | Source |
+|-------|--------|--------|
+| `/` | Startup landing | x7 |
+| `/projects`, `/projects/[slug]` | VS Code explorer + case study | x5 |
+| `/now` | TUI dashboard | x9 |
+| `/about` | Terminal session | x1 |
+
+`/writing` stays unrouted until there is a post.
+
+**On the component-library question.** Four layouts are now built and only one
+primitive has been extracted (`ProjectCard`, shared by `/` and `/projects`).
+That is the honest signal: the layouts genuinely do not want the same components
+— a nav bar on a terminal session is a different object from a nav bar on a
+startup landing, and forcing a shared `Nav` would produce a component with six
+optional props. The drift risk is narrower than it looked. `/about` and `/now`
+both being terminal layouts is the one case where extraction is still
+outstanding, and it is a two-line move if the markup keeps agreeing.
+
+**On mobile.** `/projects` drops its activity bar below 900px and `/now`
+collapses its index into a horizontal scroller. Both are designed, not verified
+on a device.

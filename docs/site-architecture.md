@@ -23,11 +23,11 @@
 
 | Route | Layout | Source mockup | Status |
 |-------|--------|---------------|--------|
-| `/` | Startup landing | x7 | build |
-| `/projects` | VS Code — file explorer + case study | x5 | build |
-| `/projects/[slug]` | VS Code — case study (same layout) | x5 | build |
-| `/now` | TUI dashboard — status, focus, activity | x9 | build |
-| `/about` | Full terminal session — bio | x1 | build — start here |
+| `/` | Startup landing | x7 | built |
+| `/projects` | VS Code — file explorer + case study | x5 | built |
+| `/projects/[slug]` | VS Code — case study (same layout) | x5 | built |
+| `/now` | TUI dashboard — status, focus, activity | x9 | built |
+| `/about` | Full terminal session — bio | x1 | built |
 | `/writing` | Sticky sidebar — index | x3 | deferred, no content |
 | `/writing/[slug]` | Sticky sidebar — article | x3 | deferred, no content |
 
@@ -113,29 +113,34 @@ A live-feeling status dashboard. Answers the question "what is Ramon working on 
 ```
 titlebar   3 projects · 3 active · shipping rsk
 ────────────────────────────────────────────────────────────────────────────
-left panel (project list)     right panel (current focus)
+left panel (index)             right column (one focus panel per project)
 ──────────────────────────    ──────────────────────────────────────────────
-▶ ralvaskills  Go  active     name     ralvaskills
-  vtitan       Py  active     lang     Go + Python
-  klevor       Py  active     status   ● active
-                                Working on registry caching and
-                                version pinning across machines.
+  ralvaskills  Go  active      # ralvaskills
+  vtitan       Python, Go      name     ralvaskills
+  klevor       Python          lang     Go
+                               status   ● active
+                               focus    Registry caching and version
+                                        pinning across machines.
+                               ── next project ──
 ────────────────────────────────────────────────────────────────────────────
-activity strip   latest releases and commits, from the collection
+activity strip   latest work, from the collection's updated dates
 ────────────────────────────────────────────────────────────────────────────
-[j/k] navigate  [/] filter  [enter] → /projects/[slug]  [q] quit
+3 in flight                     home · projects · about
 ```
 
-The right panel on `/now` shows narrative focus text rather than a full case study — that lives on `/projects/[slug]`. Clicking a project navigates there.
+Each focus panel shows narrative text rather than a full case study — that lives on `/projects/[slug]`, linked from the panel's action row.
+
+**Built differently from this sketch.** The left list is an anchor nav and all three focus panels are shown stacked, rather than one panel swapping in and out. A single-swap panel means `display: none` on the others, which hides the focus narrative from keyboard and screen-reader users — the one thing the page exists to convey. With three projects, showing all three also beats making a visitor click to see two thirds of the page. `:target` marks the panel a row jumped to.
+
+The status bar advertises no keybindings. `[j] [k] [/] [?] [q]` are keys for a process that is not running behind a URL, and a hint bar that lies about its own behaviour is worse than no bar.
 
 > `x9.html` invents 26 projects across four statuses. The real count is 3, all
 > `active`. Keep `wip` and `archived` in the schema so the first archived
 > project needs no migration — but render the `── wip ──` separator only when
 > that bucket has entries, or the panel shows a dangling header.
 >
-> **Open question:** the focus narrative is hand-written per project, so
-> changing what you are working on means editing two files. Prefer a `focus:`
-> frontmatter field over a separate prose file.
+> **Resolved:** the focus narrative is a `focus:` frontmatter field, one line per
+> project. It falls back to `summary:` when absent, so the panel is never empty.
 
 ---
 

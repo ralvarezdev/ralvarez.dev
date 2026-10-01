@@ -24,10 +24,9 @@ const projects = (await getCollection('projects', ({ data }) => data.public))
 const featured = projects.filter((p) => p.data.pinned);
 const activity = projects.slice(0, 5);
 
-// /now is a build target but the route does not exist yet; a dead link is
-// worse than a missing one, so it is omitted until it ships.
 const navLinks = [
   { href: '/projects', label: 'projects' },
+  { href: '/now', label: 'now' },
   { href: '/about', label: 'about' },
 ];
 ---
@@ -126,6 +125,9 @@ const navLinks = [
         <p class="now-line">
           Building this site in <strong>Astro</strong>. Distributed systems and
           clean architecture at work; robotics on the side.
+        </p>
+        <p class="now-more">
+          <a href="/now">now →</a>
         </p>
       </div>
     </section>
@@ -418,6 +420,11 @@ const navLinks = [
     font-weight: 600;
     font-family: var(--font-mono);
     font-size: 0.94em;
+  }
+  .now-more {
+    margin-top: 14px;
+    font-family: var(--font-mono);
+    font-size: 13px;
   }
 
   /* ── footer ── */

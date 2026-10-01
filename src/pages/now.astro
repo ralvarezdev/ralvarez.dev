@@ -1,0 +1,520 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ThemePicker from '../components/ThemePicker.astro';
+import { groupProjects, isoDate, langColor, repoPath, type ProjectEntry } from '../lib/projects';
+
+/**
+ * /now — TUI dashboard (x9).
+ *
+ * Per docs/site-architecture.md § /now: titlebar · project list · focus panel ·
+ * activity strip · keybinding bar.
+ *
+ * Deviations from x9.html, all recorded in docs/ui-proposals/README.md:
+ *   - 26 projects / 4 statuses → the 3 real ones. groupProjects() drops empty
+ *     buckets, so no `── wip ──` header can render with nothing under it.
+ *   - no stars, no version numbers, no fabricated commit messages. The activity
+ *     strip is built from the collection's `updated` dates, like /about and /.
+ *   - no `[q] quit` / `[/] filter` — there is no process to quit and no list
+ *     long enough to filter.
+ *   - the left list is an anchor nav, not a selector. x9.html swaps one detail
+ *     panel for another; doing that in CSS means `display: none` on the others,
+ *     which puts their content — the focus narrative, the entire point of the
+ *     page — out of reach for keyboard and screen-reader users. With three
+ *     projects every panel is shown instead. See "No hidden content" below.
+ */
+
+const projects = (await getCollection('projects', ({ data }) => data.public))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+
+const groups = groupProjects(projects);
+const activity = projects.slice(0, 5);
+
+/** "shipping rsk" in the titlebar. Falls back to the repo name when no project
+ *  has a CLI of its own — never a version number, which nothing tracks. */
+const shipping = projects.find((p) => p.data.cli)?.data.cli ?? projects[0]?.id;
+
+const counts = projects.reduce<Record<string, number>>((acc, p) => {
+  acc[p.data.status] = (acc[p.data.status] ?? 0) + 1;
+  return acc;
+}, {});
+
+const summary = [
+  `${projects.length} project${projects.length === 1 ? '' : 's'}`,
+  ...Object.entries(counts).map(([s, n]) => `${n} ${s}`),
+].join(' · ');
+
+const anchor = (p: ProjectEntry) => `now-${p.id}`;
+const STATUS_GLYPH: Record<string, string> = { active: '●', wip: '◐', archived: '○' };
+const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
+---
+
+<Base
+  title="now — ralvarez.dev"
+  description={`What Ramón Álvarez is working on right now: active projects, current focus, and recent activity.`}
+  mono
+>
+  <div class="tui">
+    <!-- ── titlebar ── -->
+    <header class="bar">
+      <span class="brand">ralvarez.dev</span>
+      <span class="sep" aria-hidden="true">─</span>
+      <span class="item">{summary}</span>
+      <span class="ship">
+        shipping<span class="val">{shipping}</span>
+      </span>
+      <span class="picker"><ThemePicker compact /></span>
+    </header>
+
+    <div class="grid">
+      <!-- ── index ── -->
+      <nav class="panel list" aria-labelledby="list-h">
+        <h2 class="panel-label" id="list-h">Projects</h2>
+        <div class="panel-body">
+          {
+            groups.map((g) => (
+              <>
+                <p class="group">{g.status} <span class="count">{g.count}</span></p>
+                {g.categories.map((c) =>
+                  c.projects.map((p) => (
+                    <a class="row" href={`#${anchor(p)}`} data-for={p.id}>
+                      <span class="cur" aria-hidden="true">▶</span>
+                      <span class="name">{p.id}</span>
+                      <span class="lang" style={`color:${langColor(p.data.lang)}`}>
+                        {p.data.lang}
+                      </span>
+                      <span class="status" data-status={p.data.status}>
+                        {glyph(p.data.status)} {p.data.status}
+                      </span>
+                    </a>
+                  )),
+                )}
+              </>
+            ))
+          }
+        </div>
+      </nav>
+
+      <!-- ── focus panels, one per project, all present ── -->
+      <main class="panels">
+        {
+          projects.map((p) => (
+            <article class="panel focus" id={anchor(p)} data-for={p.id} aria-labelledby={`${anchor(p)}-h`}>
+              <h2 class="panel-label" id={`${anchor(p)}-h`}>{p.data.name}</h2>
+              <div class="panel-body detail">
+                <dl class="meta">
+                  <dt>name</dt>
+                  <dd class="hl">{p.data.name}</dd>
+                  {p.data.cli && (
+                    <>
+                      <dt>cli</dt>
+                      <dd class="hl">{p.data.cli}</dd>
+                    </>
+                  )}
+                  <dt>lang</dt>
+                  <dd style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</dd>
+                  <dt>status</dt>
+                  <dd>
+                    <span class="status" data-status={p.data.status}>
+                      {glyph(p.data.status)} {p.data.status}
+                    </span>
+                  </dd>
+                  <dt>category</dt>
+                  <dd>{p.data.category}</dd>
+                  <dt>updated</dt>
+                  <dd>{isoDate(p.data.updated)}</dd>
+                  <dt>focus</dt>
+                  <dd class="narrative">{p.data.focus ?? p.data.summary}</dd>
+                  <dt>tags</dt>
+                  <dd class="tags">
+                    {p.data.tags.map((t) => (
+                      <span class="tag">{t}</span>
+                    ))}
+                  </dd>
+                </dl>
+
+                <p class="summary">{p.data.summary}</p>
+
+                <p class="actions">
+                  <a href={`/projects/${p.id}`}>case study</a>
+                  <a href={p.data.github} rel="noopener noreferrer" target="_blank">
+                    github.com/{repoPath(p.data.github)}
+                  </a>
+                  {p.data.demo && (
+                    <a href={p.data.demo} rel="noopener noreferrer" target="_blank">
+                      demo
+                    </a>
+                  )}
+                </p>
+              </div>
+            </article>
+          ))
+        }
+      </main>
+    </div>
+
+    <!-- ── activity strip ── -->
+    <section class="panel act" aria-labelledby="act-h">
+      <h2 class="panel-label" id="act-h">Activity</h2>
+      <div class="panel-body">
+        {
+          activity.map((p) => (
+            <a class="act-row" href={`/projects/${p.id}`}>
+              <span class="act-date">{isoDate(p.data.updated)}</span>
+              <span class="act-repo">{p.id}</span>
+              <span class="status" data-status={p.data.status}>
+                {p.data.status}
+              </span>
+              <span class="act-msg">{p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.</span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <!-- ── status bar ──
+         Only real affordances. x9.html's [j] [k] [/] [?] [q] are keys for a
+         process that is not running behind a URL. -->
+    <footer class="bar keys">
+      <span class="kb">{projects.length} in flight</span>
+      <span class="spacer"></span>
+      <nav class="kb nav" aria-label="Site">
+        <a href="/">home</a>
+        <a href="/projects">projects</a>
+        <a href="/about">about</a>
+      </nav>
+    </footer>
+  </div>
+</Base>
+
+<style>
+  .tui {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    font-size: 13px;
+  }
+
+  /* ── bars ── */
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    padding: 6px 14px;
+    background: var(--bg-elev);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    color: var(--accent);
+    font-weight: 700;
+  }
+  .sep {
+    color: var(--fg-faint);
+    margin: 0 10px;
+  }
+  .item {
+    color: var(--fg-faint);
+  }
+  .ship {
+    margin-left: auto;
+    color: var(--fg-faint);
+  }
+  .ship .val {
+    color: var(--success);
+    margin-left: 5px;
+  }
+  .picker {
+    margin-left: 14px;
+  }
+
+  /* ── panels ── */
+  .grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: minmax(240px, 300px) 1fr;
+    gap: 10px;
+    padding: 18px 14px 10px;
+    align-items: start;
+    min-height: 0;
+  }
+
+  .panel {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    min-width: 0;
+    scroll-margin-top: 20px;
+  }
+  .panel-label {
+    position: absolute;
+    top: -8px;
+    left: 10px;
+    z-index: 1;
+    padding: 0 6px;
+    background: var(--bg);
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--fg-faint);
+    letter-spacing: 0.04em;
+  }
+  .panel-body {
+    padding: 12px;
+  }
+
+  /* ── index list ── */
+  .list {
+    position: sticky;
+    top: 18px;
+  }
+  .list .panel-body {
+    padding: 8px 0;
+  }
+  .group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px 4px;
+    font-size: 10px;
+    color: var(--fg-faint);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .group:first-child {
+    padding-top: 2px;
+  }
+  .group .count {
+    opacity: 0.7;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 14px 1fr auto auto;
+    align-items: center;
+    gap: 0 10px;
+    padding: 4px 12px 4px 8px;
+    color: inherit;
+  }
+  .row:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    text-decoration: none;
+  }
+  .row:hover .name {
+    color: var(--fg);
+  }
+  .cur {
+    color: var(--accent);
+    font-size: 11px;
+    text-align: center;
+    visibility: hidden;
+  }
+  .name {
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lang {
+    font-size: 11px;
+    white-space: nowrap;
+  }
+
+  .status {
+    font-size: 10.5px;
+    white-space: nowrap;
+    color: var(--fg-faint);
+  }
+  .status[data-status='active'] {
+    color: var(--success);
+  }
+  .status[data-status='wip'] {
+    color: var(--warn);
+  }
+
+  /* Anchor target: the panel you jumped to marks itself. */
+  .focus:target {
+    border-color: var(--accent);
+  }
+  .focus:target .panel-label {
+    color: var(--accent);
+  }
+
+  /* ── detail ── */
+  .panels {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-width: 0;
+  }
+  .detail {
+    padding: 16px 20px;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 7px 0;
+    margin-bottom: 18px;
+  }
+  .meta dt {
+    color: var(--fg-faint);
+  }
+  .meta dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .hl {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .narrative {
+    color: var(--fg-muted);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .tag {
+    padding: 1px 7px;
+    font-size: 10.5px;
+    color: var(--accent-3);
+    background: color-mix(in srgb, var(--accent-3) 9%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent-3) 20%, transparent);
+  }
+  .summary {
+    color: var(--fg-muted);
+    line-height: 1.65;
+    max-width: 62ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+  }
+  .actions a {
+    padding: 4px 10px;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    color: var(--fg-muted);
+  }
+  .actions a:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  /* ── activity strip ── */
+  .act {
+    flex-shrink: 0;
+    margin: 0 14px 10px;
+  }
+  .act .panel-body {
+    padding: 4px 0;
+  }
+  .act-row {
+    display: grid;
+    grid-template-columns: 96px 110px 62px 1fr;
+    gap: 12px;
+    align-items: baseline;
+    padding: 3px 12px;
+    color: inherit;
+  }
+  .act-row:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    text-decoration: none;
+  }
+  .act-date {
+    color: var(--fg-faint);
+  }
+  .act-repo {
+    color: var(--accent-2);
+  }
+  .act-msg {
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── status bar ── */
+  .keys {
+    border-bottom: 0;
+    border-top: 1px solid var(--border);
+    gap: 18px;
+    color: var(--fg-faint);
+  }
+  .kb {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .spacer {
+    margin-left: auto;
+  }
+  .nav {
+    gap: 14px;
+  }
+  .nav a {
+    color: var(--fg-faint);
+  }
+  .nav a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* ── mobile ──
+     A two-column TUI has no phone equivalent. The index becomes a horizontal
+     scroller and the panels stack beneath it. */
+  @media (max-width: 860px) {
+    .grid {
+      grid-template-columns: 1fr;
+      padding: 14px 10px 8px;
+    }
+    .list {
+      position: static;
+    }
+    .list .panel-body {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 10px 8px;
+    }
+    .group {
+      display: none;
+    }
+    .row {
+      grid-template-columns: 14px auto;
+      gap: 0 8px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      padding: 6px 10px;
+      flex-shrink: 0;
+    }
+    .row .lang,
+    .row .status {
+      display: none;
+    }
+    .detail {
+      padding: 14px 16px;
+    }
+    .act {
+      margin: 0 10px 8px;
+    }
+    .act-row {
+      grid-template-columns: 96px 1fr;
+    }
+    .act-row .status,
+    .act-msg {
+      display: none;
+    }
+    .ship {
+      display: none;
+    }
+  }
+</style>
