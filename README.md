@@ -27,6 +27,13 @@ pnpm build     # static output to dist/
 pnpm preview   # serve dist/ locally
 ```
 
+Or through the task runner, which is the discoverable entry point:
+
+```sh
+task            # list all tasks
+task verify     # check + build + tokens:audit — the pre-commit gate
+```
+
 The dev server runs in background mode per `CLAUDE.md`:
 
 ```sh
@@ -40,12 +47,13 @@ pnpm astro dev stop
 
 | Route | Layout | Mockup | Status |
 |-------|--------|--------|--------|
-| `/` | Startup landing | x7 | builtbuilt |
+| `/` | Startup landing | x7 | built |
 | `/about` | Full terminal session | x1 | built |
-| `/projects` | VS Code | x5 | builtbuilt |
-| `/projects/[slug]` | VS Code | x5 | builtbuilt |
-| `/now` | TUI dashboard | x9 | nextnext |
-| `/writing` | Sticky sidebar | x3 | deferred, no content |
+| `/projects` | VS Code | x5 | built |
+| `/projects/[slug]` | VS Code | x5 | built |
+| `/now` | TUI dashboard | x9 | built |
+| `/writing` | Sticky sidebar | x3 | built, empty state |
+| `/writing/[slug]` | Sticky sidebar | x3 | built, no posts yet |
 
 ## Architecture notes
 
@@ -54,23 +62,33 @@ pnpm astro dev stop
 - **Themes are CSS custom properties** swapped by a `data-theme` attribute on
   `<html>`, with a pre-paint guard that reads `localStorage` before the font
   stylesheet loads.
-- **All 7 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`, plus, plus
+- **All 7 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`, plus
   the inverted pairs where an accent surface carries `--bg` text (the primary
   CTA and the /projects statusbar). Two tokens were substituted from the
-  
-  mockup values to get there.  Re-run `task`task tokens:audit` if you change a
-  
+  mockup values to get there. Re-run `task tokens:audit` if you change a
   palette — the script is the only thing keeping that claim honest.
 - **Projects come from a content collection**, not the GitHub API. Three public
   projects, hand-curated, with a Zod schema that fails the build on a bad
   entry. Never add anything that is not public.
+- **`/writing` ships an empty state on purpose.** The mockup's four articles
+  were invented and were not reproduced. Add `src/content/writing/<slug>.md` to
+  publish; the index, sidebar and table of contents all read from the
+  collection.
 - **Conflicting content rules:** Automation Labs work is confidential and must
   not appear anywhere in this repo. The thesis is not public. Some socials are
   deliberately unlinked. See `docs/profile.md`.
 
+## Not done
+
+Deployment target is unchosen and there is no CI. No post has been written for
+`/writing`, and the three case studies are structurally sound but generic.
+
 ## Skills
 
-The project pins skills via rsk — see `.rsk/rsk.mod`:
+The project pins skills via rsk — see `.rsk/rsk.mod`. Skill content is vendored
+as real files rather than symlinked into the rsk cache, because `rsk install`
+writes absolute local paths and a clone would otherwise carry dangling links.
+The cost: skill updates do not flow in automatically.
 
 - `ui-ux-architect` — tokens, component states, WCAG
 - `website-concept-architect` — design walkthrough
