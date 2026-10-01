@@ -1,0 +1,285 @@
+---
+/**
+ * Theme + font switcher. Not an island — a processed <script> with event
+ * delegation. Switching is an attribute write on <html>; CSS does the rest.
+ *
+ * Deliberately a disclosure rather than two <select>s: the palette list needs
+ * to show color, which a native select cannot.
+ */
+
+const themes = [
+  { id: 'tokyo-night', label: 'Tokyo Night' },
+  { id: 'catppuccin-mocha', label: 'Catppuccin Mocha' },
+  { id: 'nord', label: 'Nord' },
+  { id: 'dracula', label: 'Dracula' },
+  { id: 'gruvbox-dark', label: 'Gruvbox Dark' },
+  { id: 'monochrome', label: 'Monochrome' },
+  { id: 'everforest-dark', label: 'Everforest Dark' },
+] as const;
+
+const fonts = [
+  { id: 'inter', label: 'Inter + JetBrains Mono' },
+  { id: 'ibm', label: 'IBM Plex Sans + IBM Plex Mono' },
+  { id: 'space', label: 'Space Grotesk + Space Mono' },
+  { id: 'dm', label: 'DM Sans + Fira Code' },
+  { id: 'outfit', label: 'Outfit + JetBrains Mono' },
+  { id: 'mono', label: 'JetBrains Mono only' },
+] as const;
+
+interface Props {
+  /** Terminal routes pass a compact variant that fits the titlebar. */
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<div class:list={['picker', compact && 'is-compact']} data-picker>
+  <button type="button" class="trigger" data-trigger aria-expanded="false" aria-haspopup="true">
+    <span data-current-theme>Tokyo Night</span>
+    <span class="chev" aria-hidden="true">▾</span>
+  </button>
+
+  <div class="panel" data-panel hidden>
+    <div class="group" role="group" aria-label="Palette">
+      <p class="label" id="theme-label">Palette</p>
+      {themes.map((t) => (
+        <button
+          type="button"
+          class="opt"
+          role="menuitemradio"
+          data-set-theme={t.id}
+          aria-checked="false"
+          aria-labelledby="theme-label"
+        >
+          <span class="swatch" data-preview={t.id} aria-hidden="true"></span>
+          <span>{t.label}</span>
+        </button>
+      ))}
+    </div>
+
+    <div class="group" role="group" aria-label="Type pairing">
+      <p class="label" id="font-label">Type pairing</p>
+      {fonts.map((f) => (
+        <button
+          type="button"
+          class="opt"
+          role="menuitemradio"
+          data-set-font={f.id}
+          aria-checked="false"
+          aria-labelledby="font-label"
+        >
+          <span>{f.label}</span>
+        </button>
+      ))}
+    </div>
+  </div>
+</div>
+
+<style>
+  .picker {
+    position: relative;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+  }
+
+  .trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--bg-elev2);
+    border: 1px solid var(--border);
+    border-radius: 5px;
+    padding: 5px 10px;
+    color: var(--fg-muted);
+    cursor: pointer;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .trigger:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+  .trigger[aria-expanded='true'] {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+
+  .chev {
+    color: var(--fg-faint);
+    font-size: 9px;
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    z-index: 60;
+    min-width: 232px;
+    max-height: 70vh;
+    overflow-y: auto;
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    box-shadow: 0 16px 40px rgb(0 0 0 / 0.5);
+  }
+  .panel[hidden] {
+    display: none;
+  }
+
+  .group + .group {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .label {
+    font-size: 9.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--fg-faint);
+    margin-bottom: 6px;
+  }
+
+  .opt {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: 100%;
+    background: none;
+    border: 0;
+    border-radius: 5px;
+    padding: 5px 7px;
+    color: var(--fg-muted);
+    font-family: inherit;
+    font-size: 11.5px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .opt:hover {
+    background: var(--bg-elev2);
+    color: var(--fg);
+  }
+  .opt[aria-checked='true'] {
+    color: var(--fg);
+  }
+  .opt[aria-checked='true']::after {
+    content: '·';
+    margin-left: auto;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Preview chips. Each declares the colors it previews inline — they must
+     not inherit the active theme's tokens. */
+  .swatch {
+    width: 14px;
+    height: 14px;
+    flex-shrink: 0;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+  }
+  .swatch[data-preview='tokyo-night'] { background: #07080f; box-shadow: inset 0 0 0 3px #7aa2f7; }
+  .swatch[data-preview='catppuccin-mocha'] { background: #11111b; box-shadow: inset 0 0 0 3px #89b4fa; }
+  .swatch[data-preview='nord'] { background: #191d24; box-shadow: inset 0 0 0 3px #81a1c1; }
+  .swatch[data-preview='dracula'] { background: #0d0f18; box-shadow: inset 0 0 0 3px #bd93f9; }
+  .swatch[data-preview='gruvbox-dark'] { background: #1d2021; box-shadow: inset 0 0 0 3px #83a598; }
+  .swatch[data-preview='monochrome'] { background: #020204; box-shadow: inset 0 0 0 3px #ffffff; }
+  .swatch[data-preview='everforest-dark'] { background: #1b1e1c; box-shadow: inset 0 0 0 3px #7fbbb3; }
+
+  /* Compact variant for the terminal titlebar. */
+  .picker.is-compact .trigger {
+    padding: 3px 8px;
+    font-size: 10.5px;
+  }
+</style>
+
+<script>
+  // Delegated on document: this script is hoisted and runs once per page, so
+  // binding directly to a trigger would break if the picker rendered twice.
+  const LABELS: Record<string, string> = {
+    'tokyo-night': 'Tokyo Night',
+    'catppuccin-mocha': 'Catppuccin Mocha',
+    nord: 'Nord',
+    dracula: 'Dracula',
+    'gruvbox-dark': 'Gruvbox Dark',
+    monochrome: 'Monochrome',
+    'everforest-dark': 'Everforest Dark',
+  };
+  function applyTheme(id: string) {
+    document.documentElement.setAttribute('data-theme', id);
+    try {
+      localStorage.setItem('theme', id);
+    } catch {
+      /* storage unavailable — the attribute still applies for this page */
+    }
+    document
+      .querySelectorAll<HTMLElement>('[data-current-theme]')
+      .forEach((el) => (el.textContent = LABELS[id] ?? id));
+    document
+      .querySelectorAll<HTMLElement>('[data-set-theme]')
+      .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setTheme === id)));
+  }
+
+  function applyFont(id: string) {
+    document.documentElement.setAttribute('data-font', id);
+    try {
+      localStorage.setItem('font', id);
+    } catch {
+      /* see above */
+    }
+    document
+      .querySelectorAll<HTMLElement>('[data-set-font]')
+      .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setFont === id)));
+  }
+
+  function closeAll() {
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = true));
+    document
+      .querySelectorAll<HTMLElement>('[data-trigger]')
+      .forEach((t) => t.setAttribute('aria-expanded', 'false'));
+  }
+
+  // Reflect persisted state into the trigger and radio options. Runs on every
+  // navigation, not just first load.
+  {
+    const root = document.documentElement;
+    applyTheme(root.getAttribute('data-theme') ?? 'tokyo-night');
+    applyFont(root.getAttribute('data-font') ?? 'inter');
+  }
+
+  document.addEventListener('click', (e) => {
+    const target = e.target as HTMLElement;
+
+    const trigger = target.closest<HTMLElement>('[data-trigger]');
+    if (trigger) {
+      const panel = trigger.parentElement?.querySelector<HTMLElement>('[data-panel]');
+      if (panel) {
+        const willOpen = panel.hidden;
+        closeAll();
+        panel.hidden = !willOpen;
+        trigger.setAttribute('aria-expanded', String(willOpen));
+      }
+      return;
+    }
+
+    const themeBtn = target.closest<HTMLElement>('[data-set-theme]');
+    if (themeBtn?.dataset.setTheme) {
+      applyTheme(themeBtn.dataset.setTheme);
+      closeAll();
+      return;
+    }
+
+    const fontBtn = target.closest<HTMLElement>('[data-set-font]');
+    if (fontBtn?.dataset.setFont) {
+      applyFont(fontBtn.dataset.setFont);
+      return;
+    }
+
+    // Click outside, or on a scroll container that moved under the cursor.
+    if (!target.closest('[data-picker]')) closeAll();
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeAll();
+  });
+</script>

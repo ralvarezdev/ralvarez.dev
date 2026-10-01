@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import ThemePicker from '../components/ThemePicker.astro';
+import { getCollection } from 'astro:content';
+
+const projects = (await getCollection('projects')).filter((p) => p.data.public);
+---
+
+<Base title="ralvarez.dev — coming soon">
+  <main class="placeholder">
+    <h1>ralvarez.dev</h1>
+    <p>
+      Home is not built yet. <a href="/about">about</a> is live.
+    </p>
+    <p class="count">{projects.length} projects in the collection.</p>
+    <ThemePicker />
+  </main>
+</Base>
+
+<style>
+  .placeholder {
+    max-width: 640px;
+    margin: 0 auto;
+    padding: 96px 24px;
+  }
+  h1 {
+    font-size: 32px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    margin-bottom: 12px;
+  }
+  .count {
+    margin-top: 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+</style>
