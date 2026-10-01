@@ -3,12 +3,19 @@
 #   mise install
 #
 # Node is pinned because astro check refuses TypeScript 7 and the build
-# breaks on a Node without native fetch. pnpm is pinned because the build-script
-# policy (allowBuilds in pnpm-workspace.yaml) is a pnpm 11 feature.
+# breaks on a Node without native fetch.
+#
+# pnpm is pinned to what actually runs, not to what the pin used to claim. It
+# was declared as 11.11.0 while Node 22's corepack shim shadowed the mise
+# binary on PATH, so every build used corepack's bundled pnpm and the pin was
+# decorative. The shim still wins the PATH lookup — `mise which pnpm` reports
+# the corepack path — so this entry documents the intended version rather than
+# enforcing it. A `packageManager` field in package.json is what would make it
+# binding.
 
 [tools]
 node = "22"
-pnpm = "11.11.0"
+pnpm = "12.5.1"
 # Anything older than ~3.20 does not understand `version: '3'` in a Taskfile
 # and silently reports "No matches" for every task.
 task = "3.53.1"

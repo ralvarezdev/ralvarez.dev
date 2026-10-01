@@ -1,5 +1,5 @@
-# pnpm 11 build-script policy. Astro's esbuild binary needs its postinstall to
-# place the platform-specific binary; without this the build fails at import.
-# Set a package to false to explicitly deny its build scripts.
+# Build-script policy. Astro's esbuild binary needs its postinstall to place the
+# platform-specific binary; without this the build fails at import. Set a
+# package to false to explicitly deny its build scripts.
 allowBuilds:
   esbuild: true
