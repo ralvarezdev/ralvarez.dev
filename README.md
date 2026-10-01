@@ -40,11 +40,11 @@ pnpm astro dev stop
 
 | Route | Layout | Mockup | Status |
 |-------|--------|--------|--------|
-| `/` | Startup landing | x7 | placeholder |
+| `/` | Startup landing | x7 | builtbuilt |
 | `/about` | Full terminal session | x1 | built |
-| `/projects` | VS Code | x5 | next |
-| `/projects/[slug]` | VS Code | x5 | next |
-| `/now` | TUI dashboard | x9 | planned |
+| `/projects` | VS Code | x5 | builtbuilt |
+| `/projects/[slug]` | VS Code | x5 | builtbuilt |
+| `/now` | TUI dashboard | x9 | nextnext |
 | `/writing` | Sticky sidebar | x3 | deferred, no content |
 
 ## Architecture notes
@@ -54,10 +54,13 @@ pnpm astro dev stop
 - **Themes are CSS custom properties** swapped by a `data-theme` attribute on
   `<html>`, with a pre-paint guard that reads `localStorage` before the font
   stylesheet loads.
-- **All 7 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`.
-  Two tokens were substituted from the mockup values to get there (Nord and
-  Monochrome `--accent-3`); the reasoning is in `src/styles/tokens.css`.
-  Re-run the audit if you change a palette.
+- **All 7 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`, plus, plus
+  the inverted pairs where an accent surface carries `--bg` text (the primary
+  CTA and the /projects statusbar). Two tokens were substituted from the
+  
+  mockup values to get there.  Re-run `task`task tokens:audit` if you change a
+  
+  palette — the script is the only thing keeping that claim honest.
 - **Projects come from a content collection**, not the GitHub API. Three public
   projects, hand-curated, with a Zod schema that fails the build on a bad
   entry. Never add anything that is not public.

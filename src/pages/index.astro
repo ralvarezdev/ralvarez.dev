@@ -1,38 +1,479 @@
 ---
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
+import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
+import { identity, links } from '../lib/site';
+import { isoDate, type ProjectEntry } from '../lib/projects';
 
-const projects = (await getCollection('projects')).filter((p) => p.data.public);
+/**
+ * / — startup landing (x7).
+ *
+ * Per docs/site-architecture.md § /:
+ *   nav · hero · featured projects · activity · now · footer
+ *
+ * Three deviations from x7.html, all recorded in docs/ui-proposals/README.md:
+ *   - no "open to work" badge (profile.md says the opposite)
+ *   - no "see all 26" link (there are 3 projects, not 26)
+ *   - no "Let's build something" CTA (same reason as the badge)
+ */
+
+const projects = (await getCollection('projects', ({ data }) => data.public))
+  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+
+const featured = projects.filter((p) => p.data.pinned);
+const activity = projects.slice(0, 5);
+
+// /now is a build target but the route does not exist yet; a dead link is
+// worse than a missing one, so it is omitted until it ships.
+const navLinks = [
+  { href: '/projects', label: 'projects' },
+  { href: '/about', label: 'about' },
+];
 ---
 
-<Base title="ralvarez.dev — coming soon">
-  <main class="placeholder">
-    <h1>ralvarez.dev</h1>
-    <p>
-      Home is not built yet. <a href="/about">about</a> is live.
-    </p>
-    <p class="count">{projects.length} projects in the collection.</p>
-    <ThemePicker />
+<Base
+  title="ralvarez.dev — Ramón Álvarez"
+  description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
+>
+  <div class="mesh" aria-hidden="true"></div>
+
+  <nav>
+    <a class="logo" href="/">ralvarez.dev</a>
+    <div class="links">
+      {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
+    </div>
+    <div class="right">
+      <ThemePicker compact />
+    </div>
+  </nav>
+
+  <main>
+    <!-- ── hero ── -->
+    <section class="hero">
+      <h1 class="hero-name">Ramón<br />Álvarez</h1>
+      <p class="hero-role">
+        {identity.role} at {identity.company}, building <strong>backend systems</strong>
+        and <strong>developer tooling</strong>.<br />
+        Currently shipping <strong>rsk</strong> — the CLI for
+        <a href="/projects/ralvaskills">ralvaskills</a>.
+      </p>
+      <div class="hero-actions">
+        <a class="btn-primary" href="/projects">View projects</a>
+        <a class="btn-secondary" href="/projects/ralvaskills">Read case study</a>
+      </div>
+      <div class="hero-meta">
+        <span class="meta-item"><span>lang</span><span class="val">{identity.coding.join(' · ')}</span></span>
+        <span class="meta-sep" aria-hidden="true"></span>
+        <span class="meta-item"><span>based</span><span class="val">{identity.location}</span></span>
+        <span class="meta-sep" aria-hidden="true"></span>
+        <span class="meta-item"><span>projects</span><span class="val">{projects.length}</span></span>
+      </div>
+    </section>
+
+    <!-- ── featured projects ── -->
+    <section class="strip">
+      <header class="strip-head">
+        <p class="strip-label">Featured projects</p>
+        <h2 class="strip-title">What I've shipped</h2>
+      </header>
+      <div class="proj-grid">
+        {featured.map((p) => <ProjectCard project={p} />)}
+      </div>
+    </section>
+
+    <!-- ── activity ── -->
+    <section class="strip">
+      <header class="strip-head">
+        <p class="strip-label">Activity</p>
+        <h2 class="strip-title">Latest work</h2>
+      </header>
+      <div class="term">
+        <div class="tb">
+          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
+          <span class="ttl">~/activity.log</span>
+        </div>
+        <div class="tbody">
+          <p class="tc"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
+          {
+            activity.map((p) => (
+              <div class="tr">
+                <span class="td">{isoDate(p.data.updated)}</span>
+                <span class="tn">{p.id}</span>
+                <span class="tv">{p.data.status}</span>
+                <span class="tm">{p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.</span>
+              </div>
+            ))
+          }
+        </div>
+      </div>
+    </section>
+
+    <!-- ── now ── -->
+    <section class="strip">
+      <header class="strip-head">
+        <p class="strip-label">Now</p>
+        <h2 class="strip-title">Currently</h2>
+      </header>
+      <div class="now">
+        {
+          projects.slice(0, 2).filter((p) => p.data.focus).map((p) => (
+            <p class="now-line">
+              <strong>{p.id}</strong> — {p.data.focus}
+            </p>
+          ))
+        }
+        <p class="now-line">
+          Building this site in <strong>Astro</strong>. Distributed systems and
+          clean architecture at work; robotics on the side.
+        </p>
+      </div>
+    </section>
   </main>
+
+  <footer class="foot">
+    <p class="foot-line">
+      {identity.namePlain} · {identity.location}
+    </p>
+    <nav class="foot-links" aria-label="Elsewhere">
+      <a href={`mailto:${links.email}`}>email</a>
+      <a href={links.github} rel="noopener noreferrer" target="_blank">github</a>
+      <a href={links.linkedin} rel="noopener noreferrer" target="_blank">linkedin</a>
+    </nav>
+  </footer>
 </Base>
 
 <style>
-  .placeholder {
-    max-width: 640px;
-    margin: 0 auto;
-    padding: 96px 24px;
+  /* ── background ── */
+  .mesh {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse 90% 70% at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 55%),
+      radial-gradient(ellipse 60% 50% at 85% 30%, color-mix(in srgb, var(--accent-2) 12%, transparent) 0%, transparent 45%),
+      radial-gradient(ellipse 50% 60% at 10% 60%, color-mix(in srgb, var(--accent-3) 8%, transparent) 0%, transparent 50%);
   }
-  h1 {
-    font-size: 32px;
-    font-weight: 700;
-    letter-spacing: -0.02em;
-    margin-bottom: 12px;
+  .mesh::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(color-mix(in srgb, var(--accent) 3%, transparent) 1px, transparent 1px),
+      linear-gradient(90deg, color-mix(in srgb, var(--accent) 3%, transparent) 1px, transparent 1px);
+    background-size: 80px 80px;
+    mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 10%, transparent 80%);
   }
-  .count {
-    margin-top: 8px;
+
+  /* ── nav ── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    height: 58px;
+    padding: 0 clamp(16px, 5vw, 60px);
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid color-mix(in srgb, var(--accent) 8%, transparent);
+  }
+  .logo {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .links {
+    display: flex;
+    gap: 4px;
+  }
+  .links a {
+    color: var(--fg-faint);
+    font-size: 13px;
+    padding: 5px 11px;
+    border-radius: 6px;
+  }
+  .links a:hover {
+    color: var(--fg-muted);
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    text-decoration: none;
+  }
+  .right {
+    margin-left: auto;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+  }
+
+  /* ── hero ── */
+  .hero {
+    min-height: calc(100vh - 58px);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 80px 24px 72px;
+  }
+
+  .hero-name {
+    font-size: clamp(56px, 9vw, 104px);
+    font-weight: 900;
+    letter-spacing: -0.05em;
+    line-height: 0.92;
+    margin-bottom: 28px;
+    background: linear-gradient(160deg, var(--fg) 0%, var(--fg) 30%, var(--accent) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .hero-role {
+    font-size: clamp(16px, 2.4vw, 19px);
+    color: var(--fg-muted);
+    line-height: 1.65;
+    max-width: 54ch;
+    margin-bottom: 40px;
+  }
+  .hero-role strong {
+    color: var(--fg);
+    font-weight: 600;
+  }
+
+  .hero-actions {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 64px;
+  }
+
+  .btn-primary,
+  .btn-secondary {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 600;
+    padding: 12px 26px;
+    border-radius: 9px;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 25%, transparent);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+  .btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 14px 44px color-mix(in srgb, var(--accent) 34%, transparent);
+    text-decoration: none;
+  }
+  .btn-secondary {
+    background: color-mix(in srgb, var(--fg) 5%, transparent);
+    border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+    color: var(--fg-muted);
+  }
+  .btn-secondary:hover {
+    border-color: color-mix(in srgb, var(--fg) 22%, transparent);
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
     font-family: var(--font-mono);
     font-size: 12px;
     color: var(--fg-faint);
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .meta-item {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .val {
+    color: var(--fg-muted);
+  }
+  .meta-sep {
+    width: 1px;
+    height: 14px;
+    background: var(--border);
+  }
+
+  /* ── sections ── */
+  .strip {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 0 clamp(16px, 4vw, 40px) 96px;
+  }
+
+  .strip-head {
+    margin-bottom: 28px;
+  }
+  .strip-label {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.11em;
+    text-transform: uppercase;
+    color: var(--fg-faint);
+    margin-bottom: 6px;
+  }
+  .strip-title {
+    font-size: clamp(24px, 3.4vw, 32px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+
+  .proj-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(288px, 1fr));
+    gap: 16px;
+  }
+
+  /* ── terminal ── */
+  .term {
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .tb {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 9px 14px;
+    background: var(--bg-elev2);
+    border-bottom: 1px solid var(--border);
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    opacity: 0.85;
+  }
+  .dot.r { background: var(--danger); }
+  .dot.y { background: var(--warn); }
+  .dot.g { background: var(--success); }
+  .ttl {
+    margin-left: 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-faint);
+  }
+
+  .tbody {
+    padding: 14px 18px 18px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+  }
+  .tc {
+    color: var(--fg-muted);
+    margin-bottom: 10px;
+  }
+  .prompt {
+    color: var(--fg-faint);
+    margin-right: 7px;
+  }
+  .tr {
+    display: grid;
+    grid-template-columns: 92px 118px 74px minmax(0, 1fr);
+    gap: 0 10px;
+    padding: 2px 0;
+  }
+  .td { color: var(--fg-faint); }
+  .tn { color: var(--accent-3); }
+  .tv {
+    color: var(--success);
+    font-size: 11px;
+    align-self: center;
+  }
+  .tm {
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: 12.5px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  /* ── now ── */
+  .now {
+    max-width: 68ch;
+  }
+  .now-line {
+    color: var(--fg-muted);
+    line-height: 1.7;
+    margin-bottom: 8px;
+  }
+  .now-line strong {
+    color: var(--fg);
+    font-weight: 600;
+    font-family: var(--font-mono);
+    font-size: 0.94em;
+  }
+
+  /* ── footer ── */
+  .foot {
+    position: relative;
+    z-index: 1;
+    border-top: 1px solid var(--border);
+    padding: 32px clamp(16px, 5vw, 60px) 40px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .foot-line {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+  .foot-links {
+    display: flex;
+    gap: 18px;
+  }
+  .foot-links a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+  .foot-links a:hover {
+    color: var(--fg-muted);
+  }
+
+  /* ── mobile ── */
+  @media (max-width: 640px) {
+    .hero {
+      min-height: auto;
+      padding: 64px 18px 56px;
+    }
+    .hero-meta {
+      gap: 12px;
+      font-size: 11px;
+    }
+    .meta-sep {
+      display: none;
+    }
+    .tr {
+      grid-template-columns: 84px minmax(0, 1fr);
+      row-gap: 1px;
+      padding: 4px 0;
+    }
+    .tv {
+      grid-column: 2;
+    }
+    .tm {
+      grid-column: 1 / -1;
+      white-space: normal;
+    }
   }
 </style>

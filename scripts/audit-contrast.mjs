@@ -66,12 +66,23 @@ const CHECKS = [
   ['accent-3', 'bg-elev'],
 ];
 
+/**
+ * Inverted pairs: surfaces that paint an accent background with --bg text.
+ * The primary CTA and the /projects statusbar both do this, so the foreground
+ * is the page background rather than --fg. Checked separately because a token
+ * can pass as foreground and fail as background.
+ */
+const INVERTED = [
+  ['bg', 'accent'],
+  ['bg', 'accent-2'],
+  ['bg', 'success'],
+];
+
 let failures = 0;
 
 for (const { name, tokens } of blocks) {
-  const missing = CHECKS.flatMap(([f, b]) =>
-    tokens[f] && tokens[b] ? [] : [`${f}/${b}`],
-  );
+  const all = [...CHECKS, ...INVERTED];
+  const missing = all.flatMap(([f, b]) => (tokens[f] && tokens[b] ? [] : [`${f}/${b}`]));
   if (missing.length) {
     console.error(`\n✗ ${name} — missing tokens: ${missing.join(', ')}`);
     failures += 1;
@@ -79,7 +90,7 @@ for (const { name, tokens } of blocks) {
   }
 
   console.log(`\n${name}`);
-  for (const [fgKey, bgKey] of CHECKS) {
+  for (const [fgKey, bgKey] of all) {
     const ratio = contrast(tokens[fgKey], tokens[bgKey]);
     const ok = ratio >= MIN;
     if (!ok) failures += 1;
