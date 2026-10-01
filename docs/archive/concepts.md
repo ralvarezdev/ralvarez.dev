@@ -1,4 +1,21 @@
-# ralvarez.dev — concept proposals
+# ralvarez.dev — concept proposals (SUPERSEDED)
+
+> **Archived. Do not build from this file.** These three directions were
+> explored and not chosen. The shipped decision is the **x-series**, recorded in
+> [`../concept.md`](../concept.md). See
+> [`README.md`](README.md) for what replaced what.
+>
+> Kept for design history. All copy below predates `profile.md` and is wrong
+> (wrong name spelling, Madrid, 26 projects).
+# ralvarez.dev — concept proposals (SUPERSEDED)
+
+> **Archived. Do not build from this file.** These three directions were
+> explored and not chosen. The shipped decision is the **x-series**, recorded in
+> [`../concept.md`](../concept.md). See
+> [`README.md`](README.md) for what replaced what.
+>
+> Kept for design history. All copy below predates `profile.md` and is wrong
+> (wrong name spelling, Madrid, 26 projects).
 
 Three concept directions built on the locked brief (`brief.md`). Each one varies
 on **how much terminal motif** is used and **where it lands** in the editorial

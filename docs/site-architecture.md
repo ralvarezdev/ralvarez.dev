@@ -1,5 +1,15 @@
 # ralvarez.dev — Site Architecture
 
+> **Scope.** Source of truth for routes, layouts, the data model, and the
+> theme/font system. Visual direction is in `concept.md`; personal content is
+> in `profile.md`; design rationale is in `brief.md`.
+>
+> **Reconciled against `profile.md`.** Earlier drafts described 26 projects, a
+> Madrid-based freelance persona, and a GitHub-API content feed. All three were
+> wrong. Real state: 3 public projects, a Maracaibo-based backend engineer at
+> Automation Labs, hand-written content collections. Specifics are noted inline
+> wherever a mockup still disagrees.
+
 ## Stack
 
 - **Framework**: Astro
@@ -11,15 +21,20 @@
 
 ## Route map
 
-| Route | Layout | Source mockup |
-|-------|--------|---------------|
-| `/` | Startup landing | x7 |
-| `/projects` | VS Code — file explorer + case study | x5 |
-| `/projects/[slug]` | VS Code — case study (same layout) | x5 |
-| `/now` | TUI dashboard — status, focus, activity | x9 |
-| `/about` | Full terminal session — bio | x1 |
-| `/writing` | Sticky sidebar — index | x3 |
-| `/writing/[slug]` | Sticky sidebar — article | x3 |
+| Route | Layout | Source mockup | Status |
+|-------|--------|---------------|--------|
+| `/` | Startup landing | x7 | build |
+| `/projects` | VS Code — file explorer + case study | x5 | build |
+| `/projects/[slug]` | VS Code — case study (same layout) | x5 | build |
+| `/now` | TUI dashboard — status, focus, activity | x9 | build |
+| `/about` | Full terminal session — bio | x1 | build — start here |
+| `/writing` | Sticky sidebar — index | x3 | deferred, no content |
+| `/writing/[slug]` | Sticky sidebar — article | x3 | deferred, no content |
+
+`/uses` is not routed. It was deferred in `brief.md`'s content inventory;
+`profile.md` already holds the content, but a uses page is nice-to-have and not
+worth a route before the five above ship. Reinstating it is a one-entry
+addition.
 
 ---
 
@@ -31,9 +46,11 @@ First impression. One job: communicate who you are and direct visitors to the ri
 
 **Sections (top to bottom):**
 1. **Nav** — logo, links (`projects · now · about · writing`), theme picker, font picker
-2. **Hero** — name, role, "currently shipping rsk", two CTAs (`View projects` → `/projects`, `Read case study` → `/projects/rsk`)
-3. **Featured projects** — 3–4 pinned cards + "see all 26 →" link to `/projects`
-4. **Activity** — 5-row terminal log of latest commits across all repos
+2. **Hero** — name, role, "currently shipping rsk". Two CTAs: `View projects` → `/projects`, plus a secondary link into the strongest case study.
+   - **No "open to work" badge.** `x7.html` carries an `open to work · backend / infra` pill; `profile.md` says the opposite. Remove it.
+   - The role line should read computer engineer / backend engineer, not the generic "backend developer building CLI tools".
+3. **Featured projects** — the 3 public projects. The `pinned` filter is not needed at this count, and the "see all N" link is **dropped**: sending someone to `/projects` to find 3 of 3 projects is worse than showing all 3 here.
+4. **Activity** — release/commit log built from the collection's `updated` dates
 5. **Now** — 1-paragraph blurb with a link to `/now`
 6. **Footer** — email · github · linkedin · rss
 
@@ -49,25 +66,26 @@ On `/projects/[slug]`, that project's case study is the open file.
 **Layout:**
 ```
 titlebar   ralvarez.dev — [project name]
-tab bar    [rsk.go ×]  [README.md ×]  [bench_test.go ×]
+tab bar    [main.go ×]  [README.md ×]  [docs ×]
 ────────────────────────────────────────────────────────────────────────────
-file tree (all 26 projects)    editor pane
-─────────────────────────────  ─────────────────────────────────────────────
-▶ active                       // rsk — case study
-  ▾ cli-tools                  // lang: Go · v0.3.1 · ⭐ 42
-  → rsk.go        ← active
-    ralvaskills.yaml            The problem I was solving,
-    clikit.go                   the architecture, caching
-  ▾ web                        layer design, benchmarks,
-    ralvarez.dev.astro          and lessons learned.
-    ...
-  ── wip ──
-  ...
+file tree (3 projects)        editor pane
+──────────────────────────  ──────────────────────────────────────────────
+▾ active                       // ralvaskills — case study
+  → main.go        ← active
+    skills/                      The problem I was solving,
+▾ robotics                      the architecture, caching
+  → vtitan/                      layer design, benchmarks,
+  → klevor/                      and lessons learned.
 ────────────────────────────────────────────────────────────────────────────
-statusbar   ⎇ main  ● Go  ·  active  ·  Ln 1  UTF-8  ·  26 projects
+statusbar   ⎇ main  ● Go  ·  active  ·  Ln 1  UTF-8  ·  3 projects
 ```
 
 **Grouping:** `status → category` (same as TUI, consistent data source)
+
+> `x5.html` shows 26 invented repos (`devkit`, `llm-bench`, `agent-runner`, …)
+> and lists `rsk` as separate from `ralvaskills` — it is the CLI *for* that
+> project, not a fourth entry. The real tree is `ralvaskills`, `vtitan`,
+> `klevor`.
 
 **Interactions:**
 - Clicking a file in the tree opens that project's case study in the editor
@@ -93,59 +111,69 @@ A live-feeling status dashboard. Answers the question "what is Ramon working on 
 
 **Layout:**
 ```
-titlebar   26 projects · 12 active · 6 wip · 8 archived · shipping rsk v1.0
+titlebar   3 projects · 3 active · shipping rsk
 ────────────────────────────────────────────────────────────────────────────
 left panel (project list)     right panel (current focus)
 ──────────────────────────    ──────────────────────────────────────────────
-▶ rsk          Go   active    name     rsk
-  ralvaskills  YAML active    lang     Go
-  devkit       Rust active    version  v0.3.1
-  ...                         status   ● active — shipping v1.0
-  ── wip ──
-  rsk-v2       Go   wip       Currently working on registry caching
-  ...                         and worktree support. Target: v1.0
-                              by end of May.
+▶ ralvaskills  Go  active     name     ralvaskills
+  vtitan       Py  active     lang     Go + Python
+  klevor       Py  active     status   ● active
+                                Working on registry caching and
+                                version pinning across machines.
 ────────────────────────────────────────────────────────────────────────────
-activity strip   latest commits across all projects
+activity strip   latest releases and commits, from the collection
 ────────────────────────────────────────────────────────────────────────────
 [j/k] navigate  [/] filter  [enter] → /projects/[slug]  [q] quit
 ```
 
 The right panel on `/now` shows narrative focus text rather than a full case study — that lives on `/projects/[slug]`. Clicking a project navigates there.
 
+> `x9.html` invents 26 projects across four statuses. The real count is 3, all
+> `active`. Keep `wip` and `archived` in the schema so the first archived
+> project needs no migration — but render the `── wip ──` separator only when
+> that bucket has entries, or the panel shows a dangling header.
+>
+> **Open question:** the focus narrative is hand-written per project, so
+> changing what you are working on means editing two files. Prefer a `focus:`
+> frontmatter field over a separate prose file.
+
 ---
 
 ### `/about` — Terminal session (x1)
 
----
-
-### `/about` — Terminal session (x1)
-
-Personal / bio page. The terminal IS the page — no nav chrome. Static, updated when things change.
+Personal / bio page. The terminal IS the page — no nav chrome. Static, updated when things change. Copy is generated from `profile.md`; the block structure below is the layout, not the final wording.
 
 **Terminal session:**
 ```
 $ whoami
-Ramon Alvarez — backend developer, Go · Rust · TypeScript
-Madrid · open to remote work
+Ramón Álvarez — computer engineer · Maracaibo, Venezuela
+Backend Engineer at Automation Labs (remote)
+Go · Python · TypeScript · C++
 
 $ cat about.md
-I build CLI tools and developer tooling for the AI-native era.
-Background in backend systems. Obsessed with ergonomics,
-discoverability, and zero-to-useful time.
+I build backend systems and developer tooling for the AI-native era.
+Interested in distributed systems, clean architecture, and
+zero-to-useful time. Have led teams to national robotics
+competitions: architecture, robot code, model training.
+
+$ cat thesis.md
+Distributed architecture with NATS for industrial telemetry.
+OPC UA · Modbus · MQTT in; MCP · REST · gRPC out.
+Universidad Rafael Urdaneta — graduating Cum Laude.
 
 $ cat now.md
-Shipping rsk v1.0 — registry caching and worktree support.
 Building this site in Astro.
-Next: public registry at registry.rsk.dev.
+Shipping rsk — the CLI for ralvaskills.
+Next: public registry.
 
 $ tail -n 5 ~/activity.log
-2026-05-22  rsk         v0.3.1  patch release
-2026-05-18  ralvaskills commit  add go-refactor skill
-2026-05-10  rsk         v0.3.0  registry caching
-2026-04-28  rsk         commit  cache invalidation fix
-2026-04-15  rsk         v0.2.0  worktree support▌
+▌
 ```
+
+The activity log renders from the collection's `updated` dates. It must not
+describe Automation Labs work beyond the role title — that work is confidential
+(`profile.md`). Rust is listed as limited in the profile and should not appear
+in the `whoami` language line.
 
 ---
 
@@ -227,26 +255,50 @@ All color and font tokens are CSS custom properties on `[data-theme]` and `[data
 | `/about` | x1 | No nav — terminal fills the viewport |
 | `/writing`, `/writing/[slug]` | x3 | Sidebar contains logo + nav + pickers |
 
+`/writing` is deferred with no content, so its nav link must not render until
+the first post exists — an empty index is worse than a missing link. x3 is the
+most expensive layout in the set; do not build it before there is an article to
+put in it.
+
 ### Data source
 
-All project data lives in **Astro content collections** (`src/content/projects/`). One `.md` or `.mdx` file per project, with frontmatter:
+All project data lives in **Astro content collections** (`src/content/projects/`). One `.md` file per project, with frontmatter.
+
+**Decision: content collections, not the GitHub API.** `brief.md` originally
+specified a live GitHub fetch at build time. Rejected: there are 3 public
+projects, each with a hand-written description that reads better than generated
+metadata, and a live fetch risks exposing private repos and unreviewed commits.
 
 ```yaml
 ---
-name: rsk
+name: ralvaskills
+cli: rsk                    # the CLI is named differently from the repo
 lang: Go
-version: v0.3.1
-stars: 42
-status: active          # active | wip | archived
-category: cli-tools     # cli-tools | web | experiments
-tags: [go, cli, claude-code, ai-tooling]
-updated: 2026-05-22
-github: https://github.com/ralvarez/rsk
-pinned: true            # shows on home page featured section
+summary: >-
+  Ever-growing collection of AI skills for OpenCode and Claude Code,
+  enforcing strict clean architecture and professional standards.
+status: active              # active | wip | archived
+category: tooling           # tooling | robotics
+tags: [go, cli, ai-tooling, skills]
+updated: 2026-09-30
+github: https://github.com/ralvarezdev/ralvaskills
+demo: https://skills.ralvarez.dev
+focus: >-                  # shown in the /now right panel
+  Registry caching and version pinning across machines.
+pinned: true                # home page featured section
 ---
 ```
 
-The same collection feeds `/projects` (TUI list), `/projects/[slug]` (VS Code case study), and the home page featured section — no duplication.
+The same collection feeds `/projects` (tree), `/projects/[slug]` (case study),
+`/now` (list + focus panel), and the home page featured section — no
+duplication. With 3 projects `pinned` is currently all of them; keep the field
+so it means something if the list grows.
+
+**Authoring constraints:**
+- Never add a project that is not public. Automation Labs work and personal
+  apps stay off the site entirely.
+- `updated` is hand-maintained, not fetched. Treat it as "last time this was
+  worth writing about", not a commit timestamp.
 
 ---
 
@@ -254,8 +306,10 @@ The same collection feeds `/projects` (TUI list), `/projects/[slug]` (VS Code ca
 
 | File | Purpose |
 |------|---------|
+| `docs/README.md` | Doc map and source-of-truth rules |
 | `docs/brief.md` | Design brief — palette, tone, content inventory |
-| `docs/concepts.md` | Three concept directions α / β / γ |
+| `docs/concept.md` | The chosen direction (x-series) |
+| `docs/profile.md` | Personal content source of truth |
 | `docs/site-architecture.md` | This file |
 | `docs/ui-proposals/variants/x7.html` | `/` — Home mockup |
 | `docs/ui-proposals/variants/x5.html` | `/projects` + `/projects/[slug]` — VS Code mockup |
@@ -264,3 +318,4 @@ The same collection feeds `/projects` (TUI list), `/projects/[slug]` (VS Code ca
 | `docs/ui-proposals/variants/x3.html` | `/writing` + `/writing/[slug]` — sidebar mockup |
 | `docs/ui-proposals/variants/design-tokens.html` | All palettes + font pairings |
 | `docs/ui-proposals/variants/theme-switcher-demo.html` | Live theme + font switcher demo |
+| `docs/archive/` | Superseded α/β/γ exploration — reference only, do not build |

@@ -1,11 +1,14 @@
 # ralvarez.dev — design brief
 
-Locked output of the website-concept-architect walkthrough.
-This file is the durable design rationale and the brief for the
-implementation skill (`ui-ux-architect` / `frontend-design`).
+> **Scope.** Durable design *rationale*: purpose, tone, palette, typography,
+> layout discipline. It does **not** hold the visual direction (see
+> `concept.md`) or the routes (see `site-architecture.md`).
+>
+> **Sections 2 and 3 are superseded** and carry inline notes about what changed.
+> Read them for the reasoning, not for the specification.
 
-It does **not** specify a single concept — see `concepts.md` for proposals.
-This file holds only the decisions that are shared across all proposals.
+Locked output of the website-concept-architect walkthrough. This file is the
+brief for the implementation skill (`ui-ux-architect` / `frontend-design`).
 
 ---
 
@@ -17,38 +20,48 @@ This file holds only the decisions that are shared across all proposals.
 The site exists to (a) prove what the owner ships and (b) host long-form writing
 that compounds over time. Portfolio is the primary; writing is the growth bet.
 
-## 2. Audience (Stage 2)
+## 2. Audience (Stage 2) — superseded, kept for history
+
+Originally specified as:
 
 - **Primary: Recruiters / clients** — fast skim, credentials-first, low jargon,
   contact obvious. The homepage is optimized for this audience.
 - **Secondary: Fellow devs / peers** — assumes shared vocab, tolerates density,
   code samples land. Accommodated on subpages and through tone.
 
-Implication: 30-second scan must convey "this person ships polished tooling and
-can be hired." Peer-flavored signals (mono accents, terminal motifs, RSS feed,
-uses page) are layered *over* the recruiter-first skeleton, not in place of it.
+**The decision that shipped is inverted: peers are primary.** Per `profile.md`,
+the owner is not looking for work; the site's job is to build and expose the
+portfolio. Consequences:
+
+- Density and dev vocabulary lead. Nothing is softened for a non-technical reader.
+- The contact path stays (`inquiries@ralvarez.dev`) but is not a hero CTA.
+- No "open to work" or "available for hire" language anywhere on the site.
+- Credentials still appear — thesis, robotics competitions, Automation Labs role
+  — as evidence of what has been shipped, not as an application.
 
 ## 3. Content inventory (Stage 3)
 
-| # | Section                  | Source / status                                            |
-|---|--------------------------|------------------------------------------------------------|
-| 1 | About / bio              | **GitHub-sourced** (use GH profile bio + README)           |
-| 2 | Projects index           | **GitHub-sourced** via GitHub API token (filter by topic / pin) |
-| 3 | Project case studies     | `[deferred]` — case studies for `rsk`, `ralvaskills` to be written |
-| 4 | Essays / blog            | `[deferred]` — no posts at launch                          |
-| 5 | Resume / CV PDF          | `[deferred]` — link out to PDF when available              |
-| 6 | Contact                  | Email + GitHub + LinkedIn — no contact form                |
-| 7 | RSS / Atom feed          | Plumbing — auto-generated when essays exist                |
-| 8 | Now page                 | **Hybrid** — hand-written paragraph + GitHub activity feed |
-| 9 | Uses page                | `[deferred]`                                               |
+| # | Section              | Source / status                                            |
+|---|----------------------|------------------------------------------------------------|
+| 1 | About / bio          | **Hand-written** from `profile.md` (EN + ES)               |
+| 2 | Projects index       | **Content collection** — 3 public projects, hand-curated   |
+| 3 | Project case studies | `[deferred]` — to be written for `ralvaskills`, `vtitan`, `klevor` |
+| 4 | Essays / blog        | `[deferred]` — no posts at launch                          |
+| 5 | Resume / CV PDF      | `[deferred]` — link out to PDF when available              |
+| 6 | Contact              | `inquiries@ralvarez.dev` + GitHub + LinkedIn — no form      |
+| 7 | RSS / Atom feed      | Plumbing — auto-generated when essays exist                |
+| 8 | Now page             | **Hand-written** paragraph + activity log                  |
+| 9 | Uses page            | `[deferred]` — content already exists in `profile.md` § Uses |
 
 Notes:
-- "GitHub-sourced" means the site fetches live from the GitHub API at build time
-  (or via ISR / edge cache). A token is required for higher rate limits.
-- "Hybrid" Now page: one human sentence at the top, an auto-rendered activity
-  log below.
+- **Superseded:** rows 1, 2 and 8 originally specified GitHub API fetching at
+  build time. Rejected — see `concept.md` § Posture corrections. The site
+  carries 3 hand-vetted public projects; a live GitHub fetch would expose
+  private repos and unreviewed metadata. Automation Labs work never appears.
 - Deferred sections are routed but not linked from the homepage until they have
-  content — empty pages are worse than missing pages.
+  content — empty pages are worse than missing pages. `/writing` and `/uses`
+  both fall in this bucket, which is a live risk: two of the five chosen
+  layouts (x3, plus the nav slot for uses) may have nothing to render at launch.
 
 ## 4. Tone & personality (Stage 4)
 
@@ -118,10 +131,8 @@ varies by concept (see `concepts.md`). Common rules across proposals:
 ## 6. Out of scope for this brief
 
 - Specific component library (shadcn, Radix, headless components) — `ui-ux-architect` picks
-- Framework (Next.js, Astro, SvelteKit, etc.) — `frontend-design` picks
 - Deployment (Vercel, Cloudflare Pages, etc.)
-- CMS or content-source decisions beyond "GitHub API + Markdown files"
-- Specific GitHub API endpoints / caching strategy
+- GitHub API endpoints and caching — **moot**, the API is no longer a content source
 
 ## 7. Hand-off
 
@@ -129,5 +140,7 @@ This brief feeds:
 - `ui-ux-architect` — for design tokens, components, the four required states (default, hover, active, disabled), accessibility decisions
 - `frontend-design` / built-in equivalents — for production code
 
-The chosen concept (one of α/β/γ in `concepts.md`) becomes `docs/concept.md`
-and is the spec the implementer builds against.
+**Resolved since this brief was locked:** the framework is **Astro** (chosen in
+`site-architecture.md`), and the visual direction is the **x-series**, recorded
+in `concept.md`. Those two files plus `profile.md` are the implementer's spec.
+This brief is the rationale behind them, not the spec.

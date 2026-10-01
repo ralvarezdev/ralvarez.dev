@@ -1,5 +1,12 @@
 # Profile
 
+> **Highest-precedence doc in this repo.** All site content is generated from
+> this file — never from a mockup. The mockups in `ui-proposals/` contain
+> invented copy that contradicts this file (wrong city, 26 fictional projects,
+> an "open to work" claim). Where they disagree, this file wins.
+>
+> See `README.md` for the full precedence order.
+
 Source of truth for personal content on ralvarez.dev. Filled in via interview.
 
 ## Identity
