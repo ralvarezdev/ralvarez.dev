@@ -41,11 +41,19 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} �
   </header>
 
   <div class="workspace">
+    <!-- The mockup's fourth icon is a gear pointing at Settings. There are no
+         settings on this site — the theme picker lives in the titlebar — so it
+         is replaced by a real destination rather than kept as a dead control.
+
+         Glyphs are restricted to characters already proven to render in this
+         stack (⊞ ⌘ ⌂), the same Unicode block as ⊞, and Latin-1. A Dingbats
+         arrow looked better and fell back to tofu on at least one platform. -->
     <nav class="actbar" aria-label="Sections">
       <a href="/projects" class="ab active" title="Explorer" aria-current="page">⊞</a>
+      <a href="/now" class="ab" title="Now">≡</a>
+      <a href="/writing" class="ab" title="Writing">¶</a>
       <a href="/about" class="ab" title="About">⌘</a>
-      <a href="/" class="ab" title="Home">⌂</a>
-      <a href="/projects" class="ab bottom" title="Settings">⚙</a>
+      <a href="/" class="ab bottom" title="Home">⌂</a>
     </nav>
 
     <div class="sidebar" data-sidebar>

@@ -17,13 +17,13 @@ Mapped to routes in `../site-architecture.md`.
 | `x5.html` | `/projects` + `/projects/[slug]` | VS Code — titlebar, tab strip, file tree, editor pane, statusbar |
 | `x9.html` | `/now` | TUI dashboard — lazygit/k9s, project list + detail + activity strip |
 | `x1.html` | `/about` | Full terminal session — scanlines, pure mono, no nav chrome |
-| `x3.html` | `/writing` + `/writing/[slug]` | Sticky sidebar docs layout |
+| `x3.html` | `/writing` + `/writing/[slug]` | Sticky sidebar — index and article |
 | `design-tokens.html` | — | All 7 palettes, all 6 font pairings |
 | `theme-switcher-demo.html` | — | Live theme + font switching reference |
 | `index.html` | — | Gallery of the above |
 
-`x3.html` is deferred — `/writing` has no content. Do not build it until there
-is an article to put in it.
+`x3.html` supplies the sidebar layout for `/writing`. Its four articles are
+invented and were not reproduced — see below.
 
 ## Layout decisions taken during the build
 
@@ -45,6 +45,14 @@ mockup lost. Each of these is reversible; each has a reason.
 - **`/projects` drops the activity bar below 900px.** IDE chrome has no phone
   equivalent; the explorer becomes a disclosure above the editor. Designed, not
   verified on a device.
+- **`/writing` keeps the sidebar's table of contents on mobile but drops the
+  post list.** Below 860px the rail becomes a header. The index already lists
+  every post in the content column, so repeating it is noise; a long article
+  has no other way to be navigated.
+- **`/writing/[slug]` has no scroll-spy.** The table of contents is a static
+  list of the headings Astro extracts at build time. Highlighting the current
+  section needs JavaScript to be correct, and a static anchor list is right
+  every time.
 
 ## Known content errors in the mockups
 
@@ -64,6 +72,16 @@ Do not carry these into production:
   Its single-swap detail panel became three stacked panels — see below.
 - **`x1.html`** — `whoami` says "Madrid · open to remote work". Real location
   is Maracaibo, Venezuela.
+- **`x3.html`** — four articles with titles, excerpts, reading times and dates.
+  None were ever written. The built `/writing` renders an empty state instead:
+  inventing prose in someone's voice is the one failure this site cannot
+  afford, and an archive of posts that do not exist says nothing true about
+  whoever made it. The sidebar's search box is also gone — filtering an empty
+  collection is a dead control. Its `shipping rsk v1.0` chip is dropped too;
+  nothing tracks a version number. Dropped for the same reason as x9's
+  fabricated releases.
+- **`x5.html`** — the activity bar's gear icon points at `Settings`, which does
+  not exist. Replaced with real destinations rather than kept as a dead link.
 
 ## Archived
 

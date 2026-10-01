@@ -1,0 +1,227 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import WritingLayout from '../../components/WritingLayout.astro';
+import { isoDate, monthYear, readingTime, sortPosts } from '../../lib/writing';
+import { links } from '../../lib/site';
+
+/**
+ * /writing — article index (x3).
+ *
+ * The collection is empty. x3.html ships four posts with titles, excerpts and
+ * reading times; all of it is invented, and inventing writing in someone's
+ * voice is the one thing this site must not do. So the index renders its empty
+ * state and says where posts come from.
+ *
+ * Adding a post: drop `src/content/writing/<slug>.md` in. The index, the
+ * sidebar and /writing/[slug] all read from the collection.
+ */
+
+const posts = sortPosts(await getCollection('writing'));
+---
+
+<Base
+  title="writing — ralvarez.dev"
+  description="Long-form posts on distributed systems, developer tooling, and robotics."
+>
+  <WritingLayout title="Writing">
+    <div class="sb-list" data-kind="list" slot="sidebar">
+      {
+        posts.length > 0 && (
+          <>
+            <p class="sb-cap">Posts</p>
+            <ul class="sb-posts">
+              {posts.map((p) => (
+                <li>
+                  <a href={`/writing/${p.id}`}>{p.data.title}</a>
+                </li>
+              ))}
+            </ul>
+          </>
+        )
+      }
+    </div>
+
+    <header class="head">
+      <p class="kicker">Writing</p>
+      <h2>Notes on distributed systems, tooling, and robotics</h2>
+    </header>
+
+    {
+      posts.length === 0 ? (
+        <div class="empty">
+          <p class="empty-lead">Nothing published yet.</p>
+          <p>
+            Posts will appear here once they exist. There is no archive of old
+            writing and no placeholder entries — an index of posts that were
+            never written tells you nothing true about the person who made it.
+          </p>
+          <p class="empty-foot">
+            In the meantime: <a href="/projects">projects</a> have case studies,
+            <a href="/now">now</a> tracks what is in flight, and{' '}
+            <a href="/about">about</a> covers the rest. Or write to{' '}
+            <a href={`mailto:${links.email}`}>{links.email}</a>.
+          </p>
+        </div>
+      ) : (
+        <ol class="posts">
+          {posts.map((p) => (
+            <li class="post">
+              <p class="meta">
+                <time datetime={isoDate(p.data.date)}>{monthYear(p.data.date)}</time>
+                <span class="sep" aria-hidden="true">·</span>
+                <span>{readingTime(p.data.minutes)}</span>
+              </p>
+              <h3 class="title">
+                <a href={`/writing/${p.id}`}>{p.data.title}</a>
+              </h3>
+              <p class="desc">{p.data.description}</p>
+              {p.data.tags.length > 0 && (
+                <p class="tags">
+                  {p.data.tags.map((t) => (
+                    <span class="tag">{t}</span>
+                  ))}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+  </WritingLayout>
+</Base>
+
+<style>
+  .head {
+    margin-bottom: 40px;
+  }
+  .kicker {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-faint);
+    margin-bottom: 12px;
+  }
+  .head h2 {
+    font-size: clamp(24px, 3.4vw, 32px);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    max-width: 22ch;
+  }
+
+  /* ── post list ── */
+  .posts {
+    list-style: none;
+  }
+  .post {
+    padding: 22px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .post:last-child {
+    border-bottom: 0;
+  }
+  .meta {
+    display: flex;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--fg-faint);
+    margin-bottom: 8px;
+  }
+  .sep {
+    opacity: 0.6;
+  }
+  .title {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    margin-bottom: 7px;
+  }
+  .title a {
+    color: var(--fg);
+  }
+  .title a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .desc {
+    color: var(--fg-muted);
+    font-size: 14.5px;
+    line-height: 1.65;
+    max-width: 62ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    color: var(--accent-3);
+    background: color-mix(in srgb, var(--accent-3) 8%, transparent);
+    border: 1px solid color-mix(in srgb, var(--accent-3) 18%, transparent);
+  }
+
+  /* ── empty state ── */
+  .empty {
+    max-width: 58ch;
+    color: var(--fg-muted);
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .empty p + p {
+    margin-top: 14px;
+  }
+  .empty-lead {
+    font-size: 19px;
+    color: var(--fg);
+    font-weight: 600;
+  }
+  .empty-foot {
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+
+  /* ── sidebar slot ──
+     Styles live here, not in the layout, because this is the index's content;
+     the layout only supplies the box. Astro scopes both to this file, so the
+     rules reach the slotted markup. */
+  .sb-list {
+    padding: 0 16px;
+  }
+  .sb-cap {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--fg-faint);
+    margin-bottom: 8px;
+    padding-left: 12px;
+  }
+  .sb-posts {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .sb-posts a {
+    display: block;
+    padding: 6px 12px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--fg-faint);
+    line-height: 1.4;
+  }
+  .sb-posts a:hover {
+    color: var(--fg-muted);
+    background: var(--bg-elev);
+    text-decoration: none;
+  }
+</style>

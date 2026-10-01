@@ -28,8 +28,8 @@
 | `/projects/[slug]` | VS Code — case study (same layout) | x5 | built |
 | `/now` | TUI dashboard — status, focus, activity | x9 | built |
 | `/about` | Full terminal session — bio | x1 | built |
-| `/writing` | Sticky sidebar — index | x3 | deferred, no content |
-| `/writing/[slug]` | Sticky sidebar — article | x3 | deferred, no content |
+| `/writing` | Sticky sidebar — index | x3 | built, empty state |
+| `/writing/[slug]` | Sticky sidebar — article | x3 | built, no posts yet |
 
 `/uses` is not routed. It was deferred in `brief.md`'s content inventory;
 `profile.md` already holds the content, but a uses page is nice-to-have and not
@@ -184,7 +184,28 @@ in the `whoami` language line.
 
 ### `/writing` — Article index (x3)
 
-Sidebar fixed, content scrolls. Sidebar shows search + nav + article list.
+Sidebar fixed, content scrolls. Sidebar shows identity + nav + article list.
+
+**The collection is empty.** `x3.html` ships four articles with titles,
+excerpts, dates and reading times; all of it is invented, and writing fabricated
+prose in someone's voice is not a trade this site should make to fill a page.
+The index therefore renders an empty state that points at `/projects` and
+`/now` instead.
+
+**Content:** one `writing` collection, glob-loaded from
+`src/content/writing/*.md`. Schema: `title`, `description`, `date`, `tags`,
+`minutes`. `minutes` is hand-maintained — a computed reading time needs the
+rendered body and would put a counter in the build for a number nobody checks.
+Adding a post is one file; the index, the sidebar and the table of contents all
+derive from the collection.
+
+The mockup's search box is dropped: filtering an empty collection is a dead
+control. Reinstate it once there are enough posts for it to do something.
+
+**Mobile:** below 860px the sidebar becomes a header block and the post list is
+dropped (the index already lists everything in the content column). The
+article's table of contents is kept — a long article has no other way to be
+navigated.
 
 **Layout:**
 ```
@@ -207,6 +228,13 @@ Sidebar fixed, content scrolls. Sidebar shows search + nav + article list.
 ### `/writing/[slug]` — Article (x3)
 
 Same layout. Sidebar switches from article list to **table of contents** for the current article.
+
+The TOC is built from the `headings` Astro extracts at build time — no scroll
+spy. Highlighting the current section needs JavaScript and an
+`IntersectionObserver` to be correct; a static anchor list is right every time,
+and this is a page with one already-deliberate piece of client JS (the theme
+guard). Reinstate a scroll-spy only if an article is long enough to feel lost
+in.
 
 **Layout:**
 ```

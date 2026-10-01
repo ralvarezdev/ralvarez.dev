@@ -40,4 +40,30 @@ const projects = defineCollection({
   }),
 });
 
-export const collections = { projects };
+/**
+ * Long-form posts. Empty on purpose — x3.html's four articles are invented, and
+ * writing fabricated posts in someone else's voice is worse than shipping an
+ * empty index. Add `src/content/writing/<slug>.md` to publish; the route, the
+ * sidebar and the table of contents all derive from whatever is here.
+ *
+ * Nothing may describe Automation Labs work. See docs/profile.md.
+ */
+const writing = defineCollection({
+  loader: glob({ base: './src/content/writing', pattern: '**/*.md' }),
+  schema: z.object({
+    title: z.string(),
+    /** One or two sentences. Used for the index entry and the meta description. */
+    description: z.string(),
+    /** Publication date. Drives index order — newest first. */
+    date: z.coerce.date(),
+    tags: z.array(z.string()).default([]),
+    /**
+     * Reading time in minutes. Hand-maintained rather than computed, because a
+     * computed estimate needs the rendered body and would put a counter in the
+     * build for a number nobody verifies.
+     */
+    minutes: z.number().int().positive(),
+  }),
+});
+
+export const collections = { projects, writing };

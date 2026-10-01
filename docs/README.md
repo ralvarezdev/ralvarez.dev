@@ -59,7 +59,6 @@ audience posture, project inventory.
 **Not decided:**
 - Deployment target (Vercel / Cloudflare Pages / other)
 - Component library — see below; the drift is now measured, not hypothetical
-- Whether `/writing` ships at all
 - `/uses` route, currently dropped
 
 **Not started:** CI, deployment.
@@ -76,18 +75,26 @@ collection in `src/content/projects/`. `pnpm check` and `pnpm build` are clean;
 | `/projects`, `/projects/[slug]` | VS Code explorer + case study | x5 |
 | `/now` | TUI dashboard | x9 |
 | `/about` | Terminal session | x1 |
+| `/writing` | Sticky sidebar — index | x3 |
+| `/writing/[slug]` | Sticky sidebar — article | x3 |
 
-`/writing` stays unrouted until there is a post.
+All six routes exist. `/writing` renders an empty state: the mockup's four
+articles were invented and were not reproduced. Add a file to
+`src/content/writing/` to publish.
 
-**On the component-library question.** Four layouts are now built and only one
-primitive has been extracted (`ProjectCard`, shared by `/` and `/projects`).
-That is the honest signal: the layouts genuinely do not want the same components
-— a nav bar on a terminal session is a different object from a nav bar on a
-startup landing, and forcing a shared `Nav` would produce a component with six
-optional props. The drift risk is narrower than it looked. `/about` and `/now`
-both being terminal layouts is the one case where extraction is still
-outstanding, and it is a two-line move if the markup keeps agreeing.
+**On the component-library question.** Six layouts are built and two primitives
+have been extracted: `ProjectCard` (`/` and `/projects`) and `WritingLayout`
+(`/writing` and `/writing/[slug]`). That is the honest signal: the layouts
+genuinely do not want the same components. A nav bar on a terminal session is a
+different object from a nav bar on a startup landing, and forcing a shared `Nav`
+would produce a component with six optional props.
 
-**On mobile.** `/projects` drops its activity bar below 900px and `/now`
-collapses its index into a horizontal scroller. Both are designed, not verified
-on a device.
+What is still duplicated: the site nav appears in three shapes — `/` and `/now`
+as text links, `/about` as a footnote line, `/projects` as VS Code activity-bar
+glyphs. Each matches its layout's metaphor, which is the point. The one that
+should be revisited is the pair of text-link navs, which agree closely enough
+that extraction would be honest rather than tidy.
+
+**On mobile.** `/projects` drops its activity bar below 900px, `/now` collapses
+its index into a horizontal scroller, and `/writing` turns its sidebar into a
+header. All three are designed, not verified on a device.
