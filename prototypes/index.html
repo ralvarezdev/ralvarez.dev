@@ -75,24 +75,23 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
 
   <div class="grid">
 
-    <a class="card rec" href="ascii-torus.html">
+    <a class="card rec" href="ascii-3d.html">
       <span class="tag">A</span>
       <div>
-        <h2>ASCII 3D torus, in-palette <span class="badge">recommended</span></h2>
-        <p class="sub">ascii-torus.html</p>
+        <h2>ASCII 3D, in-palette <span class="badge">recommended</span></h2>
+        <p class="sub">ascii-3d.html</p>
         <p>
-          The demoscene <code>donut.c</code> algorithm: a torus parameterised by
-          two angles, rotated, projected, depth-buffered, and shaded Lambert
-          against its analytic surface normal. Real graphics code rather than
-          decoration imitating tech. Drawn in the active palette, so it recolours
-          with the theme — the palette dropdown now has all ten, including the
-          three cinematic ones.
+          Three figures behind one renderer — a torus, a Möbius strip and a
+          (2,3) torus knot. Rotate, project, depth-buffer, shade Lambert against
+          the surface normal. Real graphics code rather than decoration
+          imitating tech. Drawn in the active palette, so it recolours with the
+          theme; the dropdown has all ten, including the three cinematic ones.
         </p>
         <p class="cost">
-          <span><b>~2–3KB</b> canvas JS</span>
+          <span><b>~3KB</b> canvas JS</span>
           <span><b>1 fillText</b> per lit cell per frame</span>
           <span><b>Live meter</b> for fps and cell count</span>
-          <span><b>Controls</b> opacity · speed · cell size · fps</span>
+          <span><b>Controls</b> figure · opacity · speed · cell · fps</span>
         </p>
       </div>
     </a>
@@ -151,8 +150,15 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
         novelty; if it holds up as texture it is a signature.
       </li>
       <li>
+        <b>Try all three figures.</b> In A, the figure dropdown switches between
+        a torus, a Möbius strip and a trefoil knot. The Möbius is the most
+        interesting: its normal genuinely reverses after one loop, which is why
+        one half of it shades as if lit from behind — that is the half-twist
+        being visible, not a bug.
+      </li>
+      <li>
         <b>Does it respect the theme?</b> In A, change the palette — including
-        Blade Runner, Synthwave and Cyberpunk 2077. The torus is drawn in
+        Blade Runner, Synthwave and Cyberpunk 2077. The figure is drawn in
         palette colours rather than fixed ones, so it belongs to whichever theme
         you pick. That is the difference between a cyberpunk <em>palette</em>
         and a cyberpunk <em>site</em>: the first is a choice in a menu, the

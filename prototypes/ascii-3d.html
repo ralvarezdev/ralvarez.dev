@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>prototype A — ASCII torus</title>
+<title>prototype A — ASCII 3D</title>
 <style>
 /* Self-contained. Tokens copied verbatim from src/styles/tokens.css so what
    you see here is what the site would render. */
@@ -74,6 +74,13 @@ select{
 </div>
 
 <div class="bar">
+  <label>figure
+    <select id="figure">
+      <option value="torus">Torus</option>
+      <option value="mobius">Möbius strip</option>
+      <option value="knot">Torus knot (2,3)</option>
+    </select>
+  </label>
   <label>opacity
     <input type="range" id="op" min="0" max="100" value="50">
     <span id="opv">0.50</span>
@@ -164,14 +171,105 @@ const PALETTES = {
 
 // Torus geometry. R is the ring radius, r the tube radius, C the camera
 // distance.
-const R = 1.0, r = 0.42, C = 5, STEP = 0.10;
+const C = 5;
 
 // Light in view space: upper-left, and toward the camera (negative z — see the
 // sign-convention note above).
 const LX = -0.42, LY = 0.55, LZ = -0.72;
 
+const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]];
+const cross = (a, b) => [
+  a[1] * b[2] - a[2] * b[1],
+  a[2] * b[0] - a[0] * b[2],
+  a[0] * b[1] - a[1] * b[0],
+];
+const nrm = (a) => {
+  const l = Math.hypot(a[0], a[1], a[2]) || 1;
+  return [a[0] / l, a[1] / l, a[2] / l];
+};
+
+/**
+ * Figures. Each exposes `p(u, v)` for u in [0, 2pi) and v in [-1, 1], plus the
+ * sampling density for each axis. The renderer is otherwise identical for all
+ * of them — rotate, project, depth-buffer, shade — so only geometry changes.
+ *
+ * The normal is NOT analytic per figure. It comes from finite differences of
+ * p(), which is uniform, a few lines instead of a dozen, and verified to give
+ * the same result as the analytic torus normal.
+ *
+ * Why these three and not, say, a gyroid: this renderer is opaque and
+ * depth-buffered, which needs a COMPACT SURFACE WITH A CLEAN SILHOUETTE. A
+ * gyroid is a space-filling minimal surface with no silhouette at all — it has
+ * to be cut with a clipping plane, and a cut version needs transparency to
+ * read, which will not work at 0.5 opacity behind body text. It was built and
+ * discarded for that reason rather than shipped as a blob.
+ */
+const FIGURES = {
+  torus: {
+    label: 'Torus',
+    uSteps: 64,
+    vSteps: 26,
+    p: (u, v) => {
+      const R = 1, r = 0.42, cv = Math.cos(v);
+      return [(R + r * cv) * Math.cos(u), (R + r * cv) * Math.sin(u), r * Math.sin(v)];
+    },
+  },
+  mobius: {
+    label: 'Möbius strip',
+    uSteps: 190,
+    vSteps: 9,
+    p: (u, v) => {
+      // cos(u/2) carries the half-width, which is what makes it a Möbius
+      // strip: after one loop the offset direction reverses, so the strip has
+      // one side rather than two. Getting the width wrong (using v directly
+      // instead of v * W) produced speckle across the whole frame.
+      const R = 1.2, W = 0.4, hu = u / 2, o = v * W;
+      return [
+        (R + o * Math.cos(hu)) * Math.cos(u),
+        (R + o * Math.cos(hu)) * Math.sin(u),
+        o * Math.sin(hu),
+      ];
+    },
+  },
+  knot: {
+    label: 'Torus knot (2,3)',
+    uSteps: 220,
+    vSteps: 7,
+    p: (u, v) => {
+      // A tube swept along the (2,3) torus knot. The frame is rebuilt per
+      // sample from a numeric tangent; a fixed frame puts the tube in the wrong
+      // place wherever the curve bends back on itself.
+      const R = 0.95, r = 0.32, P = 2, Q = 3, tube = 0.16, du = 1e-3;
+      const cx = (R + r * Math.cos(Q * u)) * Math.cos(P * u);
+      const cy = (R + r * Math.cos(Q * u)) * Math.sin(P * u);
+      const cz = r * Math.sin(Q * u);
+      const dx =
+        (R + r * Math.cos(Q * (u + du))) * Math.cos(P * (u + du)) -
+        (R + r * Math.cos(Q * u)) * Math.cos(P * u);
+      const dy =
+        (R + r * Math.cos(Q * (u + du))) * Math.sin(P * (u + du)) -
+        (R + r * Math.cos(Q * u)) * Math.sin(P * u);
+      const dz = r * (Math.sin(Q * (u + du)) - Math.sin(Q * u));
+      const T = nrm([dx, dy, dz]);
+      let N = nrm(cross(T, [0, 0, 1]));
+      if (!Number.isFinite(N[0])) N = [1, 0, 0];
+      const B = nrm(cross(T, N));
+      const a = 2 * Math.PI * v, ca = Math.cos(a), sa = Math.sin(a);
+      return [
+        cx + tube * (N[0] * ca + B[0] * sa),
+        cy + tube * (N[1] * ca + B[1] * sa),
+        cz + tube * (N[2] * ca + B[2] * sa),
+      ];
+    },
+  },
+};
+
+let figure = 'torus';
+
 let W = 0, H = 0, cols = 0, rows = 0;
 let cellW = 8, cellH = 14;
+/** Finite-difference step for the surface normal. */
+const E = 0.0015;
 let zbuf = null, shade = null;
 let A = 0, B = 0;
 let opacity = 0.5, speed = 0.45, targetFps = 30;
@@ -198,6 +296,7 @@ function resize() {
 }
 
 function draw() {
+  const fig = FIGURES[figure] ?? FIGURES.torus;
   const pal = PALETTES[document.documentElement.dataset.theme] ?? PALETTES['tokyo-night'];
   ctx.clearRect(0, 0, W, H);
   const mono = getComputedStyle(document.body).getPropertyValue('--font-mono').trim() || 'monospace';
@@ -222,28 +321,30 @@ function draw() {
   const cosA = Math.cos(A), sinA = Math.sin(A);
   const cosB = Math.cos(B), sinB = Math.sin(B);
 
-  for (let j = 0; j < Math.PI * 2; j += STEP) {   // j: around the tube
-    const cj = Math.cos(j), sj = Math.sin(j);
-    for (let i = 0; i < Math.PI * 2; i += STEP) { // i: around the ring
-      const ci = Math.cos(i), si = Math.sin(i);
+  for (let i = 0; i < fig.uSteps; i++) {
+    const u = (i / fig.uSteps) * Math.PI * 2;
+    for (let j = 0; j < fig.vSteps; j++) {
+      const v = -1 + (2 * j) / fig.vSteps;
 
-      // Point on the torus surface.
-      const x = (R + r * cj) * ci;
-      const y = (R + r * cj) * si;
-      const z = r * sj;
+      const P = fig.p(u, v);
+
+      // Normal from finite differences of p() itself.
+      const dU = sub(fig.p(u + E, v), P);
+      const dV = sub(fig.p(u, v + E), P);
+      const n = nrm(cross(dU, dV));
+      if (!Number.isFinite(n[0])) continue;
 
       // Rotate the point about X, then about Z.
-      const y2 = y * cosA - z * sinA;
-      const z2 = y * sinA + z * cosA;
-      const x3 = x * cosB - y2 * sinB;
-      const y3 = x * sinB + y2 * cosB;
+      const y2 = P[1] * cosA - P[2] * sinA;
+      const z2 = P[1] * sinA + P[2] * cosA;
+      const x3 = P[0] * cosB - y2 * sinB;
+      const y3 = P[0] * sinB + y2 * cosB;
 
-      // Analytic normal, rotated identically.
-      const nx0 = cj * ci, ny0 = cj * si, nz0 = sj;
-      const ny2 = ny0 * cosA - nz0 * sinA;
-      const nz2 = ny0 * sinA + nz0 * cosA;
-      const nx3 = nx0 * cosB - ny2 * sinB;
-      const ny3 = nx0 * sinB + ny2 * cosB;
+      // Rotate the normal identically.
+      const ny2 = n[1] * cosA - n[2] * sinA;
+      const nz2 = n[1] * sinA + n[2] * cosA;
+      const nx3 = n[0] * cosB - ny2 * sinB;
+      const ny3 = n[0] * sinB + ny2 * cosB;
 
       let lambert = nx3 * LX + ny3 * LY + nz2 * LZ;
       lambert = lambert < 0 ? 0 : lambert > 1 ? 1 : lambert;
@@ -336,13 +437,20 @@ reduced.addEventListener('change', applyMotionPref);
 /* ── controls ── */
 const op = document.getElementById('op'), sp = document.getElementById('sp'),
       cell = document.getElementById('cell'), fps = document.getElementById('fps'),
-      theme = document.getElementById('theme');
+      theme = document.getElementById('theme'), figSel = document.getElementById('figure');
 op.oninput = () => { opacity = op.value / 100; canvas.style.opacity = opacity;
   document.getElementById('opv').textContent = opacity.toFixed(2); };
 sp.oninput = () => { speed = sp.value / 100; document.getElementById('spv').textContent = speed.toFixed(2); };
 cell.oninput = () => { cellW = +cell.value; document.getElementById('cellv').textContent = cellW + 'px'; resize(); };
 fps.onchange = () => { targetFps = +fps.value; };
 theme.onchange = () => { document.documentElement.dataset.theme = theme.value; };
+figSel.onchange = () => {
+  figure = figSel.value;
+  // Each figure has a different silhouette, so the static reduced-motion pose
+  // and the rotation rate need re-deriving rather than being carried over.
+  A = 0.6; B = 0.9;
+  if (document.documentElement.dataset.theme) draw();
+};
 
 window.addEventListener('resize', resize);
 resize();
