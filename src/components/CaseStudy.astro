@@ -181,8 +181,8 @@ const tags = ['---', ...header, '---'];
     font-size: 11px;
     color: var(--fg-muted);
     background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 4px;
+    border: var(--hairline);
+    border-radius: var(--r-inline);
     padding: 2px 8px;
   }
   .dot {
@@ -244,16 +244,16 @@ const tags = ['---', ...header, '---'];
   }
   .prose :global(code) {
     background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 3px;
+    border: 1px solid var(--control-border);
+    border-radius: var(--r-inline);
     padding: 1px 5px;
     font-size: 0.87em;
     color: var(--accent-3);
   }
   .prose :global(pre) {
     background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 6px;
+    border: var(--hairline);
+    border-radius: var(--r-control);
     padding: 13px 16px;
     overflow-x: auto;
     margin-bottom: 16px;

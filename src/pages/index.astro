@@ -1,28 +1,38 @@
 ---
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
-import ProjectCard from '../components/ProjectCard.astro';
 import { getCollection } from 'astro:content';
 import { identity, links } from '../lib/site';
 import { isoDate, type ProjectEntry } from '../lib/projects';
 
 /**
- * / — startup landing (x7).
+ * / — Editorial (Swiss).
  *
- * Per docs/site-architecture.md § /:
- *   nav · hero · featured projects · activity · now · footer
+ * The brief's archetype, taken literally: type does the work. Left-aligned on
+ * a measure, generous whitespace, monospace as the accent voice. See
+ * docs/brief.md § 5.
  *
- * Three deviations from x7.html, all recorded in docs/ui-proposals/README.md:
- *   - no "open to work" badge (profile.md says the opposite)
- *   - no "see all 26" link (there are 3 projects, not 26)
- *   - no "Let's build something" CTA (same reason as the badge)
+ * x7.html was a startup landing — centred display name, mesh gradient, 104px
+ * gradient-filled headline. That is the generic treatment the brief rules out
+ * ("modest type scale… no monster heroes", references rauno.me / paco.me /
+ * linear.app). The layout is rebuilt rather than restyled; the deviations are
+ * recorded in docs/ui-proposals/README.md.
+ *
+ * Three of the previous elements are gone:
+ *   - the "open to work" badge, the "see all 26 projects" link, the hiring
+ *     CTA (profile.md says the opposite of all three)
+ *   - the gradient-filled headline and the mesh/perspective-grid background
+ *   - the uppercase tracked eyebrows above every section
+ *
+ * What replaces them: a baseline rule and a type scale that does the work the
+ * gradient was doing.
  */
 
 const projects = (await getCollection('projects', ({ data }) => data.public))
   .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
 
-const featured = projects.filter((p) => p.data.pinned);
 const activity = projects.slice(0, 5);
+const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
 
 const navLinks = [
   { href: '/projects', label: 'projects' },
@@ -36,452 +46,585 @@ const navLinks = [
   title="ralvarez.dev — Ramón Álvarez"
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
-  <div class="mesh" aria-hidden="true"></div>
+  <div class="rule-top" aria-hidden="true"></div>
 
-  <nav>
-    <a class="logo" href="/">ralvarez.dev</a>
-    <div class="links">
+  <header class="masthead">
+    <a class="wordmark" href="/">ralvarez<span class="dot">.</span>dev</a>
+    <nav class="mast-nav" aria-label="Site">
       {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-    </div>
-    <div class="right">
-      <ThemePicker compact />
-    </div>
-  </nav>
+    </nav>
+    <ThemePicker compact />
+  </header>
 
   <main>
-    <!-- ── hero ── -->
+    <!-- ── hero ──
+         Left-aligned, not centred. A centred block with a gradient headline is
+         the shape every landing page converges on; an editorial page starts at
+         a margin and runs to a measure. -->
     <section class="hero">
-      <h1 class="hero-name">Ramón<br />Álvarez</h1>
-      <p class="hero-role">
-        {identity.role} at {identity.company}, building <strong>backend systems</strong>
-        and <strong>developer tooling</strong>.<br />
-        Currently shipping <strong>rsk</strong> — the CLI for
-        <a href="/projects/ralvaskills">ralvaskills</a>.
+      <p class="sig">
+        <span class="prompt">$</span> whoami
       </p>
+
+      <h1 class="hero-name">
+        Ramón<br />Álvarez
+      </h1>
+
+      <p class="hero-role">
+        {identity.role} at {identity.company}. {identity.location}.<br />
+        Distributed systems, clean architecture, developer tooling. I build the
+        backend and the CLI that wraps it.
+      </p>
+
       <div class="hero-actions">
-        <a class="btn-primary" href="/projects">View projects</a>
-        <a class="btn-secondary" href="/projects/ralvaskills">Read case study</a>
+        <a class="btn" href="/projects">See the work</a>
+        <a class="btn btn-quiet" href="/about">More about me</a>
       </div>
-      <div class="hero-meta">
-        <span class="meta-item"><span>lang</span><span class="val">{identity.coding.join(' · ')}</span></span>
-        <span class="meta-sep" aria-hidden="true"></span>
-        <span class="meta-item"><span>based</span><span class="val">{identity.location}</span></span>
-        <span class="meta-sep" aria-hidden="true"></span>
-        <span class="meta-item"><span>projects</span><span class="val">{projects.length}</span></span>
-      </div>
+
+      <!-- Status row. A definition list rather than a middle-dot string:
+           each pair has a name and a value, and middot-joined text reads as a
+           label list pretending to be data. -->
+      <dl class="specs">
+        <div class="spec">
+          <dt>based</dt>
+          <dd>{identity.location}</dd>
+        </div>
+        <div class="spec">
+          <dt>writing</dt>
+          <dd>{identity.coding.join(' · ')}</dd>
+        </div>
+        <div class="spec">
+          <dt>shipping</dt>
+          <dd><a href="/projects/ralvaskills">rsk</a></dd>
+        </div>
+        <div class="spec">
+          <dt>projects</dt>
+          <dd>{projects.length}</dd>
+        </div>
+      </dl>
     </section>
 
-    <!-- ── featured projects ── -->
-    <section class="strip">
-      <header class="strip-head">
-        <p class="strip-label">Featured projects</p>
-        <h2 class="strip-title">What I've shipped</h2>
+    <!-- ── projects ──
+         A table, not a card grid. Three projects do not need three boxes; a
+         row per project with a hairline between them reads as an index, which
+         is what this is. -->
+    <section class="band" aria-labelledby="work-h">
+      <header class="band-head">
+        <h2 id="work-h">Work</h2>
+        <a class="band-link" href="/projects">All projects</a>
       </header>
-      <div class="proj-grid">
-        {featured.map((p) => <ProjectCard project={p} />)}
-      </div>
-    </section>
 
-    <!-- ── activity ── -->
-    <section class="strip">
-      <header class="strip-head">
-        <p class="strip-label">Activity</p>
-        <h2 class="strip-title">Latest work</h2>
-      </header>
-      <div class="term">
-        <div class="tb">
-          <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-          <span class="ttl">~/activity.log</span>
-        </div>
-        <div class="tbody">
-          <p class="tc"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
-          {
-            activity.map((p) => (
-              <div class="tr">
-                <span class="td">{isoDate(p.data.updated)}</span>
-                <span class="tn">{p.id}</span>
-                <span class="tv">{p.data.status}</span>
-                <span class="tm">{p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.</span>
-              </div>
-            ))
-          }
-        </div>
-      </div>
+      <ul class="entries">
+        {
+          projects.map((p) => (
+            <li class="entry">
+              <a class="entry-link" href={`/projects/${p.id}`}>
+                <span class="entry-name">
+                  {p.id}
+                  {p.data.cli && <code class="entry-cli">{p.data.cli}</code>}
+                </span>
+                <span class="entry-desc">{p.data.summary}</span>
+                <span class="entry-meta">
+                  <span class="entry-lang">{p.data.lang}</span>
+                  <time class="entry-date" datetime={isoDate(p.data.updated)}>
+                    {isoDate(p.data.updated)}
+                  </time>
+                </span>
+              </a>
+            </li>
+          ))
+        }
+      </ul>
     </section>
 
     <!-- ── now ── -->
-    <section class="strip">
-      <header class="strip-head">
-        <p class="strip-label">Now</p>
-        <h2 class="strip-title">Currently</h2>
+    {
+      nowItems.length > 0 && (
+        <section class="band band-split" aria-labelledby="now-h">
+          <header class="band-head">
+            <h2 id="now-h">Now</h2>
+            <a class="band-link" href="/now">Dashboard</a>
+          </header>
+          <ul class="now-list">
+            {nowItems.map((p) => (
+              <li>
+                <span class="now-key">{p.id}</span>
+                <span class="now-val">{p.data.focus}</span>
+              </li>
+            ))}
+          </ul>
+          <p class="now-tail">
+            Building this site in Astro. Distributed systems and clean
+            architecture at work; robotics on the side.
+          </p>
+        </section>
+      )
+    }
+
+    <!-- ── activity ──
+         The one place the terminal metaphor earns its keep: a log is
+         something a terminal actually shows. -->
+    <section class="band" aria-labelledby="activity-h">
+      <header class="band-head">
+        <h2 id="activity-h">Activity</h2>
       </header>
-      <div class="now">
-        {
-          projects.slice(0, 2).filter((p) => p.data.focus).map((p) => (
-            <p class="now-line">
-              <strong>{p.id}</strong> — {p.data.focus}
-            </p>
-          ))
-        }
-        <p class="now-line">
-          Building this site in <strong>Astro</strong>. Distributed systems and
-          clean architecture at work; robotics on the side.
-        </p>
-        <p class="now-more">
-          <a href="/now">now →</a>
-        </p>
+
+      <div class="term">
+        <div class="term-bar">
+          <span class="tb-name">activity.log</span>
+        </div>
+        <div class="term-body">
+          <p class="term-cmd"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
+          <ul class="log">
+            {
+              activity.map((p) => (
+                <li class="log-row">
+                  <time class="log-date" datetime={isoDate(p.data.updated)}>
+                    {isoDate(p.data.updated)}
+                  </time>
+                  <span class="log-name">{p.id}</span>
+                  <span class="log-note">
+                    {p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="foot">
-    <p class="foot-line">
-      {identity.namePlain} · {identity.location}
+    <p class="foot-id">
+      {identity.namePlain}<br />
+      <span class="foot-loc">{identity.location}</span>
     </p>
-    <nav class="foot-links" aria-label="Elsewhere">
-      <a href={`mailto:${links.email}`}>email</a>
-      <a href={links.github} rel="noopener noreferrer" target="_blank">github</a>
-      <a href={links.linkedin} rel="noopener noreferrer" target="_blank">linkedin</a>
+    <nav class="foot-nav" aria-label="Elsewhere">
+      <a href={`mailto:${links.email}`}>{links.email}</a>
+      <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+      <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
     </nav>
   </footer>
 </Base>
 
 <style>
-  /* ── background ── */
-  .mesh {
-    position: fixed;
-    inset: 0;
-    z-index: 0;
-    pointer-events: none;
-    background:
-      radial-gradient(ellipse 90% 70% at 50% -10%, color-mix(in srgb, var(--accent) 18%, transparent) 0%, transparent 55%),
-      radial-gradient(ellipse 60% 50% at 85% 30%, color-mix(in srgb, var(--accent-2) 12%, transparent) 0%, transparent 45%),
-      radial-gradient(ellipse 50% 60% at 10% 60%, color-mix(in srgb, var(--accent-3) 8%, transparent) 0%, transparent 50%);
-  }
-  .mesh::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(color-mix(in srgb, var(--accent) 3%, transparent) 1px, transparent 1px),
-      linear-gradient(90deg, color-mix(in srgb, var(--accent) 3%, transparent) 1px, transparent 1px);
-    background-size: 80px 80px;
-    mask-image: radial-gradient(ellipse 90% 70% at 50% 30%, black 10%, transparent 80%);
+  /* ── the one decorative mark ──
+     A hairline across the top of the viewport and a hairline under the
+     masthead. Everything else on this page is text and rules; the previous
+     mesh-gradient-plus-perspective-grid background was decoration standing in
+     for structure. */
+  .rule-top {
+    height: 2px;
+    background: linear-gradient(
+      90deg,
+      var(--accent) 0%,
+      var(--accent-2) 34%,
+      transparent 72%
+    );
   }
 
-  /* ── nav ── */
-  nav {
+  /* ── masthead ── */
+  .masthead {
     position: sticky;
     top: 0;
     z-index: 100;
     display: flex;
     align-items: center;
-    gap: 16px;
-    height: 58px;
-    padding: 0 clamp(16px, 5vw, 60px);
-    background: color-mix(in srgb, var(--bg) 72%, transparent);
-    backdrop-filter: blur(20px);
-    border-bottom: 1px solid color-mix(in srgb, var(--accent) 8%, transparent);
+    gap: var(--s-5);
+    padding: var(--s-3) clamp(var(--s-4), 5vw, var(--s-7));
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: var(--hairline);
   }
-  .logo {
+  .wordmark {
     font-family: var(--font-mono);
     font-size: 13px;
     font-weight: 600;
+    color: var(--fg);
+    letter-spacing: -0.01em;
+  }
+  .wordmark:hover {
+    text-decoration: none;
     color: var(--accent);
   }
-  .links {
-    display: flex;
-    gap: 4px;
+  .dot {
+    color: var(--accent);
   }
-  .links a {
+  .mast-nav {
+    display: flex;
+    gap: var(--s-4);
+    margin-left: auto;
+  }
+  .mast-nav a {
     color: var(--fg-faint);
     font-size: 13px;
-    padding: 5px 11px;
-    border-radius: 6px;
+    transition: color 0.15s;
   }
-  .links a:hover {
-    color: var(--fg-muted);
-    background: color-mix(in srgb, var(--fg) 5%, transparent);
+  .mast-nav a:hover {
+    color: var(--fg);
     text-decoration: none;
-  }
-  .right {
-    margin-left: auto;
   }
 
   main {
-    position: relative;
-    z-index: 1;
+    padding: 0 clamp(var(--s-4), 5vw, var(--s-7));
   }
 
   /* ── hero ── */
   .hero {
-    min-height: calc(100vh - 58px);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    text-align: center;
-    padding: 80px 24px 72px;
+    max-width: var(--shell);
+    padding: var(--s-8) 0 var(--s-7);
+  }
+  .sig {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+    margin-bottom: var(--s-5);
+  }
+  .prompt {
+    color: var(--accent-2);
   }
 
+  /* The display size is a type-scale step, not a viewport max. Clamped between
+     40 and 64px — the brief rules out a monster hero, and the previous 104px
+     was one. */
   .hero-name {
-    font-size: clamp(56px, 9vw, 104px);
-    font-weight: 900;
-    letter-spacing: -0.05em;
-    line-height: 0.92;
-    margin-bottom: 28px;
-    background: linear-gradient(160deg, var(--fg) 0%, var(--fg) 30%, var(--accent) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-  }
-
-  .hero-role {
-    font-size: clamp(16px, 2.4vw, 19px);
-    color: var(--fg-muted);
-    line-height: 1.65;
-    max-width: 54ch;
-    margin-bottom: 40px;
-  }
-  .hero-role strong {
-    color: var(--fg);
+    font-size: clamp(40px, 6.4vw, 64px);
     font-weight: 600;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
+    margin-bottom: var(--s-5);
+  }
+  .hero-role {
+    max-width: 54ch;
+    color: var(--fg-muted);
+    font-size: clamp(16px, 1.6vw, 18px);
+    line-height: 1.7;
+    margin-bottom: var(--s-6);
   }
 
   .hero-actions {
     display: flex;
-    gap: 12px;
-    justify-content: center;
     flex-wrap: wrap;
-    margin-bottom: 64px;
+    gap: var(--s-3);
+    margin-bottom: var(--s-7);
   }
-
-  .btn-primary,
-  .btn-secondary {
+  .btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
+    height: 42px;
+    padding: 0 var(--s-5);
+    border-radius: var(--r-control);
     font-size: 14px;
     font-weight: 600;
-    padding: 12px 26px;
-    border-radius: 9px;
-  }
-  .btn-primary {
     background: var(--accent);
     color: var(--bg);
-    box-shadow: 0 8px 30px color-mix(in srgb, var(--accent) 25%, transparent);
-    transition: transform 0.15s, box-shadow 0.15s;
+    transition: filter 0.15s;
   }
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 14px 44px color-mix(in srgb, var(--accent) 34%, transparent);
+  .btn:hover {
+    filter: brightness(1.1);
     text-decoration: none;
   }
-  .btn-secondary {
-    background: color-mix(in srgb, var(--fg) 5%, transparent);
-    border: 1px solid color-mix(in srgb, var(--fg) 12%, transparent);
+  .btn-quiet {
+    background: none;
+    border: 1px solid var(--control-border);
     color: var(--fg-muted);
   }
-  .btn-secondary:hover {
-    border-color: color-mix(in srgb, var(--fg) 22%, transparent);
+  .btn-quiet:hover {
+    border-color: var(--fg);
     color: var(--fg);
-    text-decoration: none;
+    filter: none;
   }
 
-  .hero-meta {
-    display: flex;
-    align-items: center;
-    gap: 20px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--fg-faint);
-    flex-wrap: wrap;
-    justify-content: center;
+  /* Spec row. Four cells on one baseline rule — a table of facts, aligned. */
+  .specs {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: var(--s-4) var(--s-5);
+    padding-top: var(--s-4);
+    border-top: var(--hairline);
   }
-  .meta-item {
-    display: inline-flex;
-    gap: 6px;
-  }
-  .val {
-    color: var(--fg-muted);
-  }
-  .meta-sep {
-    width: 1px;
-    height: 14px;
-    background: var(--border);
-  }
-
-  /* ── sections ── */
-  .strip {
-    max-width: 1100px;
-    margin: 0 auto;
-    padding: 0 clamp(16px, 4vw, 40px) 96px;
-  }
-
-  .strip-head {
-    margin-bottom: 28px;
-  }
-  .strip-label {
+  .spec dt {
     font-family: var(--font-mono);
     font-size: 10.5px;
-    letter-spacing: 0.11em;
-    text-transform: uppercase;
+    letter-spacing: 0.06em;
     color: var(--fg-faint);
-    margin-bottom: 6px;
+    margin-bottom: 2px;
   }
-  .strip-title {
-    font-size: clamp(24px, 3.4vw, 32px);
-    font-weight: 700;
-    letter-spacing: -0.02em;
+  .spec dd {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--fg-muted);
+  }
+  .spec dd a {
+    color: var(--fg-muted);
+  }
+  .spec dd a:hover {
+    color: var(--accent);
   }
 
-  .proj-grid {
+  /* ── bands ──
+     A band is a section with a hairline above it and a heading flush left.
+     The heading is 18px, not 32px: the page has one display element and it is
+     the name. */
+  .band {
+    max-width: var(--shell);
+    padding: var(--s-6) 0;
+    border-top: var(--hairline);
+  }
+  .band-head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    margin-bottom: var(--s-5);
+  }
+  .band-head h2 {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+  }
+  .band-link {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-faint);
+  }
+  .band-link:hover {
+    color: var(--accent);
+  }
+
+  /* ── project entries ──
+     A row, not a card. The name is monospace because these are repos; the
+     summary sits in a readable measure; the meta column right-aligns. Hover
+     moves a 2px accent rule rather than lifting the whole block, which is what
+     a card grid does and why a grid of three never suited three items. */
+  .entries {
+    list-style: none;
+  }
+  .entry + .entry {
+    border-top: var(--hairline);
+  }
+  .entry-link {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(288px, 1fr));
-    gap: 16px;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto;
+    gap: var(--s-5);
+    align-items: baseline;
+    padding: var(--s-4) var(--s-2);
+    margin: 0 calc(var(--s-2) * -1);
+    border-left: 2px solid transparent;
+    color: inherit;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .entry-link:hover {
+    border-left-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    text-decoration: none;
+  }
+  .entry-name {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--fg);
+  }
+  .entry-cli {
+    font-size: 10.5px;
+    font-weight: 400;
+    color: var(--accent-3);
+  }
+  .entry-desc {
+    color: var(--fg-muted);
+    font-size: 14px;
+    line-height: 1.6;
+    max-width: 56ch;
+  }
+  .entry-meta {
+    display: flex;
+    gap: var(--s-4);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--fg-faint);
+    white-space: nowrap;
+  }
+  .entry-date {
+    min-width: 88px;
+    text-align: right;
   }
 
-  /* ── terminal ── */
+  /* ── now ── */
+  .now-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    max-width: var(--measure);
+  }
+  .now-list li {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: baseline;
+  }
+  .now-key {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent-3);
+  }
+  .now-val {
+    color: var(--fg-muted);
+    font-size: 14.5px;
+    line-height: 1.6;
+  }
+  .now-tail {
+    max-width: var(--measure);
+    margin-top: var(--s-4);
+    padding-top: var(--s-4);
+    border-top: var(--hairline);
+    color: var(--fg-faint);
+    font-size: 14px;
+    line-height: 1.65;
+  }
+
+  /* ── terminal ──
+     The one rounded surface on the page, because it is a window. */
   .term {
+    border: var(--hairline);
+    border-radius: var(--r-window);
     background: var(--bg-elev);
-    border: 1px solid var(--border);
-    border-radius: 10px;
     overflow: hidden;
   }
-  .tb {
+  .term-bar {
     display: flex;
     align-items: center;
-    gap: 7px;
-    padding: 9px 14px;
+    padding: var(--s-2) var(--s-4);
     background: var(--bg-elev2);
-    border-bottom: 1px solid var(--border);
+    border-bottom: var(--hairline);
   }
-  .dot {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    opacity: 0.85;
-  }
-  .dot.r { background: var(--danger); }
-  .dot.y { background: var(--warn); }
-  .dot.g { background: var(--success); }
-  .ttl {
-    margin-left: 10px;
+  .tb-name {
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--fg-faint);
   }
-
-  .tbody {
-    padding: 14px 18px 18px;
+  .term-body {
+    padding: var(--s-4) var(--s-5) var(--s-5);
     font-family: var(--font-mono);
     font-size: 12.5px;
   }
-  .tc {
+  .term-cmd {
     color: var(--fg-muted);
-    margin-bottom: 10px;
+    margin-bottom: var(--s-3);
   }
-  .prompt {
-    color: var(--fg-faint);
-    margin-right: 7px;
+  .log {
+    list-style: none;
   }
-  .tr {
+  .log-row {
     display: grid;
-    grid-template-columns: 92px 118px 74px minmax(0, 1fr);
-    gap: 0 10px;
+    grid-template-columns: 92px 108px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
     padding: 2px 0;
   }
-  .td { color: var(--fg-faint); }
-  .tn { color: var(--accent-3); }
-  .tv {
-    color: var(--success);
-    font-size: 11px;
-    align-self: center;
+  .log-date {
+    color: var(--fg-faint);
   }
-  .tm {
-    color: var(--fg-muted);
+  .log-name {
+    color: var(--accent-3);
+  }
+  .log-note {
     font-family: var(--font-sans);
-    font-size: 12.5px;
+    color: var(--fg-muted);
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  /* ── now ── */
-  .now {
-    max-width: 68ch;
-  }
-  .now-line {
-    color: var(--fg-muted);
-    line-height: 1.7;
-    margin-bottom: 8px;
-  }
-  .now-line strong {
-    color: var(--fg);
-    font-weight: 600;
-    font-family: var(--font-mono);
-    font-size: 0.94em;
-  }
-  .now-more {
-    margin-top: 14px;
-    font-family: var(--font-mono);
-    font-size: 13px;
-  }
-
   /* ── footer ── */
   .foot {
-    position: relative;
-    z-index: 1;
-    border-top: 1px solid var(--border);
-    padding: 32px clamp(16px, 5vw, 60px) 40px;
+    max-width: var(--shell);
+    margin: var(--s-6) auto 0;
+    padding: var(--s-5) clamp(var(--s-4), 5vw, var(--s-7)) var(--s-7);
+    border-top: var(--hairline);
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
     flex-wrap: wrap;
+    gap: var(--s-5);
+    align-items: flex-end;
+    justify-content: space-between;
   }
-  .foot-line {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--fg-faint);
-  }
-  .foot-links {
-    display: flex;
-    gap: 18px;
-  }
-  .foot-links a {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--fg-faint);
-  }
-  .foot-links a:hover {
+  .foot-id {
+    font-size: 14px;
     color: var(--fg-muted);
+    line-height: 1.6;
+  }
+  .foot-loc {
+    color: var(--fg-faint);
+    font-size: 13px;
+  }
+  .foot-nav {
+    display: flex;
+    gap: var(--s-5);
+  }
+  .foot-nav a {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--fg-faint);
+  }
+  .foot-nav a:hover {
+    color: var(--accent);
   }
 
   /* ── mobile ── */
-  @media (max-width: 640px) {
+  @media (max-width: 760px) {
     .hero {
-      min-height: auto;
-      padding: 64px 18px 56px;
+      padding: var(--s-6) 0 var(--s-6);
     }
-    .hero-meta {
-      gap: 12px;
-      font-size: 11px;
+    .mast-nav {
+      gap: var(--s-3);
     }
-    .meta-sep {
+    .specs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .entry-link {
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-2);
+    }
+    .entry-meta {
+      gap: var(--s-3);
+    }
+    .entry-date {
+      min-width: 0;
+      text-align: left;
+    }
+    .now-list li {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 2px;
+    }
+    .log-row {
+      grid-template-columns: 84px minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .log-note {
       display: none;
     }
-    .tr {
-      grid-template-columns: 84px minmax(0, 1fr);
-      row-gap: 1px;
-      padding: 4px 0;
+    .foot {
+      align-items: flex-start;
     }
-    .tv {
-      grid-column: 2;
+  }
+
+  /* Below 480px the nav has four items plus a picker and stops fitting on one
+     line with the wordmark. Two rows is better than a horizontal scroller. */
+  @media (max-width: 480px) {
+    .masthead {
+      flex-wrap: wrap;
+      row-gap: var(--s-2);
     }
-    .tm {
-      grid-column: 1 / -1;
-      white-space: normal;
+    .mast-nav {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+      padding-top: var(--s-2);
+      border-top: var(--hairline);
     }
   }
 </style>

@@ -41,16 +41,72 @@ function contrast(fg, bg) {
 
 const css = readFileSync(TOKENS, 'utf8');
 
-// Each [data-theme='x'] block. The bare :root block is the default palette and
-// carries no theme name, so it is matched by the selector prefix instead.
-const blocks = [...css.matchAll(/(\[data-theme='[\w-]+'\]|:root),?\s*\{([^}]*)\}/g)].map(
-  ([, selector, body]) => ({
-    name: selector.match(/data-theme='([\w-]+)'/)?.[1] ?? 'tokyo-night (default :root)',
-    tokens: Object.fromEntries(
-      [...body.matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})/g)].map(([, k, v]) => [k, v]),
-    ),
-  }),
+/**
+ * Palette blocks only: `[data-theme='x'] { … }`, including the default palette
+ * written as `:root, [data-theme='tokyo-night'] { … }`.
+ *
+ * The shared bare `:root { … }` fallback is deliberately NOT matched here — it
+ * holds no hex of its own, and treating it as a palette produced a phantom
+ * "tokyo-night (default :root)" with every token missing. It is parsed
+ * separately as SHARED below.
+ */
+const blocks = [...css.matchAll(/(?::root\s*,\s*)?(\[data-theme='[\w-]+'\])\s*\{([^}]*)\}/g)].map(
+  ([, selector, body]) => {
+    const declared = Object.fromEntries(
+      [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()]),
+    );
+    const tokens = {};
+    const aliases = {};
+    const malformed = [];
+    for (const [k, v] of Object.entries(declared)) {
+      if (v.startsWith('#')) {
+        // A hex must be 3, 4, 6 or 8 digits. Anything else is invalid CSS: the
+        // browser drops the declaration and the token silently renders as
+        // nothing. Two palettes shipped 12-digit values that an older regex
+        // truncated to their first 6 chars and reported as passing, so this
+        // is a hard failure rather than a skipped token.
+        if (!/^#(?:[0-9a-fA-F]{3,4}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/.test(v)) {
+          malformed.push(`${k}: ${v} (${v.length - 1} digits)`);
+          continue;
+        }
+        tokens[k] = v;
+      } else {
+        aliases[k] = v;
+      }
+    }
+    return {
+      name: selector.match(/data-theme='([\w-]+)'/)?.[1] ?? 'unnamed',
+      tokens,
+      malformed,
+      /** Deferred alias, e.g. control-border → fg-muted. Resolved after every
+       *  palette is parsed, since the referenced token may live in a block
+       *  that appears later in the file. */
+      aliases,
+    };
+  },
 );
+
+/**
+ * A token may be declared as `var(--other)` in the shared :root fallback rather
+ * than repeated in all seven palettes. Resolve those aliases against each
+ * palette's own values now that all blocks are known, so an alias is audited as
+ * what it renders as rather than skipped.
+ */
+// The shared fallback block: a bare `:root { … }`. Distinguished from the
+// default palette (`:root,\n[data-theme='tokyo-night'] { … }`) by requiring no
+// comma before the brace. Only its var() aliases are used.
+const SHARED = [...css.matchAll(/:root\s*\{([^}]*)\}/g)]
+  .map(([, body]) => body)
+  .find((body) => /var\(/.test(body)) ?? '';
+const sharedAliases = Object.fromEntries(
+  [...SHARED.matchAll(/--([\w-]+):\s*var\(--([\w-]+)\)\s*;/g)].map(([, k, v]) => [k, v]),
+);
+
+for (const block of blocks) {
+  for (const [key, target] of Object.entries({ ...sharedAliases, ...block.aliases })) {
+    if (block.tokens[key] === undefined) block.tokens[key] = block.tokens[target];
+  }
+}
 
 /** Pairs that render as text at normal size. fg-faint is deliberately absent:
  *  it is metadata and decoration only — it fails AA on most of these palettes
@@ -67,6 +123,18 @@ const CHECKS = [
 ];
 
 /**
+ * Non-text contrast, WCAG 1.4.11. A token can clear 4.5:1 as text and still
+ * fail 3:1 as a graphic — and the home page's 2px top rule is a graphic that
+ * must be perceivable against --bg to count as a boundary or ornament at all.
+ * Separate threshold, separate list, because the requirement is different.
+ */
+const GRAPHIC_MIN = 3;
+const GRAPHIC = [
+  ['accent', 'bg'],
+  ['control-border', 'bg'],
+];
+
+/**
  * Inverted pairs: surfaces that paint an accent background with --bg text.
  * The primary CTA and the /projects statusbar both do this, so the foreground
  * is the page background rather than --fg. Checked separately because a token
@@ -80,7 +148,14 @@ const INVERTED = [
 
 let failures = 0;
 
-for (const { name, tokens } of blocks) {
+for (const { name, tokens, malformed } of blocks) {
+  if (malformed.length) {
+    console.error(`\n✗ ${name} — invalid hex values: ${malformed.join(', ')}`);
+    console.error('  The browser discards these declarations, so the tokens do not exist.');
+    failures += 1;
+    continue;
+  }
+
   const all = [...CHECKS, ...INVERTED];
   const missing = all.flatMap(([f, b]) => (tokens[f] && tokens[b] ? [] : [`${f}/${b}`]));
   if (missing.length) {
@@ -100,11 +175,31 @@ for (const { name, tokens } of blocks) {
         .padStart(6)}:1   ${tokens[fgKey]} on ${tokens[bgKey]}`,
     );
   }
+
+  console.log(`  -- non-text (WCAG 1.4.11, ${GRAPHIC_MIN}:1) --`);
+  for (const [fgKey, bgKey] of GRAPHIC) {
+    const fg = tokens[fgKey];
+    if (!fg) {
+      // The alias did not resolve to a hex literal. Report it rather than
+      // crashing on undefined — an unresolvable token is a token problem.
+      console.error(`  ✗ ${fgKey} — unresolvable, expected a hex or a var() alias`);
+      failures += 1;
+      continue;
+    }
+    const ratio = contrast(fg, tokens[bgKey]);
+    const ok = ratio >= GRAPHIC_MIN;
+    if (!ok) failures += 1;
+    console.log(
+      `  ${ok ? '✓' : '✗'} ${(fgKey + '/' + bgKey).padEnd(20)} ${ratio
+        .toFixed(2)
+        .padStart(6)}:1   ${fg} on ${tokens[bgKey]}`,
+    );
+  }
 }
 
 console.log(
   failures === 0
-    ? `\nAll ${blocks.length} palettes pass AA (${MIN}:1) on every checked pair.\n`
+    ? `\nAll ${blocks.length} palettes pass AA (${MIN}:1) for text and ${GRAPHIC_MIN}:1 for non-text.\n`
     : `\n${failures} failure(s). Fix the tokens or relax the claim in README.md.\n`,
 );
 

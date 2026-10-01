@@ -1,13 +1,26 @@
 /* Design tokens.
  *
- * Every color in the site resolves to one of these 13 custom properties. Theme
+ * Every color in the site resolves to one of these custom properties. Theme
  * switching is a `data-theme` attribute on <html> — no JS framework, no
- * re-render. A theme block MUST define all 13; the contract is uniform on
+ * re-render. A theme block MUST define all of them; the contract is uniform on
  * purpose so components never branch on which palette is active.
  *
- * Contract: bg, bg-elev, bg-elev2, border, fg, fg-muted, fg-faint,
- *           accent, accent-2, accent-3, success, warn, danger
+ * Contract: bg, bg-elev, bg-elev2, border, control-border, fg, fg-muted,
+ *           fg-faint, accent, accent-2, accent-3, success, warn, danger
+ *
+ * `border` is for hairlines and decorative dividers, which WCAG exempts from
+ * contrast minimums. `control-border` is for the boundary of something you
+ * have to be able to see in order to interact with — inputs, buttons. Using
+ * `border` for both was a real 1.4.11 failure; the audit now checks them
+ * separately. See scripts/audit-contrast.mjs.
+ *
+ * These are declared here as fallbacks rather than repeated per theme: every
+ * palette sets --fg-muted, and the control boundary should track it. A theme
+ * that ever wants a different control colour sets this one token.
  */
+:root {
+  --control-border: var(--fg-muted);
+}
 
 /* ── Tokyo Night — default ─────────────────────────────────────────────── */
 :root,
@@ -55,9 +68,10 @@
   --fg-faint: #4c566a;
   --accent: #81a1c1;
   --accent-2: #88c0d0;
-  /* Frost 3 (#5e81ac) fails AA at 4.19:1 on --bg. Substituted a lighter frost
-     that keeps the cool-blue identity and clears 4.5:1 on both surfaces. */
-  --accent-3: #8fbcbb8fbcbb;
+  /* Frost 3 (#5e81ac) fails AA at 4.19:1 on --bg. Substituted Frost 2
+     (#8fbcbb), which keeps the cool-blue identity and clears 4.5:1 on both
+     surfaces. */
+  --accent-3: #8fbcbb;
   --success: #a3be8c;
   --warn: #ebcb8b;
   --danger: #bf616a;
@@ -110,11 +124,14 @@
   --fg: #e8e8f0;
   --fg-muted: #8888a8;
   --fg-faint: #333344;
+  /* Control boundaries, not hairlines. --border is ~1.2:1 here — fine for a
+     divider, a 1.4.11 failure for an input you have to see to click.
+     --fg-muted clears 3:1 on all seven palettes. */
   --accent: #ffffff;
   --accent-2: #aaaacc;
-  /* #5555aa fails AA at 3.22:1. Lightened to hold the pure-grey ramp while
-     clearing 4.5:1 on both surfaces. */
-  --accent-3: #8888dd8888dd;
+  /* #5555aa fails AA at 3.22:1. Lightened to #8888dd to hold the pure-grey
+     ramp while clearing 4.5:1 on both surfaces. */
+  --accent-3: #8888dd;
   --success: #888899;
   --warn: #bbbbcc;
   --danger: #444455;

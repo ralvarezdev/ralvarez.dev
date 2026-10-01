@@ -1,6 +1,49 @@
-/* Global reset + base type. Imported once from the Base layout.
- * Component styles stay scoped in their own .astro file. */
+/* Global reset, base type, and the geometry token layer.
+ *
+ * Component styles stay scoped in their own .astro file. Colour lives in
+ * tokens.css — this file owns everything that is not colour.
+ */
 
+/* ── geometry tokens ──────────────────────────────────────────────────────
+ * One scale, used everywhere. These existed as nine ad-hoc radius values and
+ * a scattering of magic numbers; the point of naming them is that a route
+ * cannot quietly invent an eleventh.
+ *
+ * The radius rule: ROUNDED MEANS A WINDOW, SQUARE MEANS PART OF THE PAGE.
+ * `/about`, `/projects` and `/now` are depictions of windows on a desktop —
+ * a terminal, an IDE, a TUI — so they keep their corners. Editorial content
+ * (headings, rules, list rows, project entries) is part of the page and goes
+ * square. That is what makes the corners on the other routes read as
+ * deliberate instead of as the default.
+ */
+:root {
+  /* Corners. Only the window surfaces use anything above 2px. */
+  --r-none: 0px;
+  --r-inline: 2px; /* tags, badges, inline code */
+  --r-control: 4px; /* buttons, picker, small interactive */
+  --r-window: 10px; /* terminal, IDE chrome, TUI panels */
+
+  /* Space. A 4px base; the named steps are the ones actually used. */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 72px;
+
+  /* Measure. Brief § Layout: ~70ch for reading, wider for grids. */
+  --measure: 68ch;
+  --measure-wide: 78ch;
+  --shell: 1100px;
+
+  /* Hairline. One border colour, one width — hairlines do the structural work
+     that boxes were doing. */
+  --hairline: 1px solid var(--border);
+}
+
+/* ── reset ── */
 *,
 *::before,
 *::after {
@@ -11,6 +54,7 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  scroll-behavior: smooth;
 }
 
 html,
@@ -23,7 +67,7 @@ body {
   color: var(--fg);
   font-family: var(--font-sans);
   font-size: 16px;
-  line-height: 1.6;
+  line-height: 1.65;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -52,6 +96,11 @@ a:hover {
   outline-offset: 2px;
 }
 
+/* Anchor targets clear the sticky nav when jumped to from a TOC. */
+[id] {
+  scroll-margin-top: 24px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -59,5 +108,6 @@ a:hover {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
