@@ -11,7 +11,7 @@
  * the page never reflows mid-transition. See src/lib/fonts.ts.
  */
 
-import { PAIRINGS } from '../lib/fonts';
+import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
 
 const themes = [
   { id: 'tokyo-night', label: 'Tokyo Night' },
@@ -23,11 +23,8 @@ const themes = [
   { id: 'everforest-dark', label: 'Everforest Dark' },
 ] as const;
 
-const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label }));
-
-/** Serialised into the picker script by define:vars, so the font-loading map
- *  has one source of truth with the <link> in Base.astro. */
-const pairings = PAIRINGS.map((p) => ({ id: p.id, spec: p.spec }));
+const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label, spec: p.spec }));
+const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
 
 interface Props {
   /** Terminal routes pass a compact variant that fits the titlebar. */
@@ -68,6 +65,7 @@ const { compact = false } = Astro.props;
           class="opt"
           role="menuitemradio"
           data-set-font={f.id}
+          data-font-spec={f.spec}
           aria-checked="false"
           aria-labelledby="font-label"
         >
@@ -199,42 +197,46 @@ const { compact = false } = Astro.props;
   }
 </style>
 
-<script define:vars={{ pairings }}>
-  // define:vars marks this script is:inline, so it is NOT processed as
-  // TypeScript. Plain JS only — annotations here are a syntax error, not a
-  // type error, and astro check reports them as such.
-
-  // Delegated on document: this script is hoisted and runs once per page, so
-  // binding directly to a trigger would break if the picker rendered twice.
+<script>
+  // A processed <script> is its own module: frontmatter variables are NOT in
+  // scope here, only its imports. That is why PAIRINGS is imported below rather
+  // than read from the component.
 
   /**
-   * Font loading, on demand. Only the active pairing is in the document; this
-   * injects the rest when someone picks one.
+   * Delegated on document, and emitted ONCE no matter how many pickers a route
+   * renders. The home page renders two — the masthead and the readout bar — and
+   * an earlier version used define:vars, which forces is:inline and therefore
+   * emits the script verbatim per instance. That registered every listener
+   * twice and doubled the bytes. The pairing specs now ride on the buttons as
+   * data attributes, so no define:vars is needed and the bundler can dedupe.
    *
-   * The swap waits on the stylesheet before flipping data-font. Without that,
+   * Font loading is on demand: only the active pairing is in the document.
+   * The swap waits on the stylesheet before flipping data-font — without that,
    * the attribute changes first, the new family is not there yet, and the whole
-   * page renders in the fallback before snapping — which is precisely the
-   * reflow the --dur-swap transition would then animate.
+   * page renders in the fallback before snapping, which is exactly the reflow
+   * --dur-swap would then animate.
    */
-  const loadedPairings = new Set();
-  function loadPairing(id) {
-    if (loadedPairings.has(id)) return Promise.resolve();
-    const p = pairings.find((x) => x.id === id);
-    if (!p) return Promise.resolve();
-    loadedPairings.add(id);
+  import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
+
+  const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
+  const loadedSpecs = new Set<string>();
+
+  function loadPairing(spec: string): Promise<void> {
+    if (loadedSpecs.has(spec)) return Promise.resolve();
+    loadedSpecs.add(spec);
     return new Promise((resolve) => {
       const link = document.createElement('link');
       link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${p.spec}&display=swap`;
-      // Resolve on load, and on error too: a font that never arrives must not
-      // leave the picker stuck with a pending swap.
+      link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
+      // Resolve on error too: a font that never arrives must not leave the
+      // picker stuck with a pending swap.
       link.onload = () => resolve();
       link.onerror = () => resolve();
       document.head.append(link);
     });
   }
 
-  const LABELS = {
+  const LABELS: Record<string, string> = {
     'tokyo-night': 'Tokyo Night',
     'catppuccin-mocha': 'Catppuccin Mocha',
     nord: 'Nord',
@@ -243,7 +245,7 @@ const { compact = false } = Astro.props;
     monochrome: 'Monochrome',
     'everforest-dark': 'Everforest Dark',
   };
-  function applyTheme(id) {
+  function applyTheme(id: string) {
     document.documentElement.setAttribute('data-theme', id);
     try {
       localStorage.setItem('theme', id);
@@ -251,24 +253,28 @@ const { compact = false } = Astro.props;
       /* storage unavailable — the attribute still applies for this page */
     }
     document
-      .querySelectorAll('[data-current-theme]')
+      .querySelectorAll<HTMLElement>('[data-current-theme]')
       .forEach((el) => (el.textContent = LABELS[id] ?? id));
     document
-      .querySelectorAll('[data-set-theme]')
+      .querySelectorAll<HTMLElement>('[data-set-theme]')
       .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setTheme === id)));
   }
 
-  function applyFont(id, immediate = false) {
+  /**
+   * @param spec Google Fonts css2 spec for the pairing. Read off the button
+   *   that was clicked, so this needs no serialised map in the bundle.
+   */
+  function applyFont(id: string, spec: string, immediate = false) {
     const commit = () => {
       document.documentElement.setAttribute('data-font', id);
       document
-        .querySelectorAll('[data-set-font]')
+        .querySelectorAll<HTMLElement>('[data-set-font]')
         .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setFont === id)));
     };
     if (immediate) {
       commit();
     } else {
-      void loadPairing(id).then(commit);
+      void loadPairing(spec).then(commit);
     }
     try {
       localStorage.setItem('font', id);
@@ -277,10 +283,14 @@ const { compact = false } = Astro.props;
     }
   }
 
+  /** The spec for a pairing id, from whichever picker rendered it. */
+  const specFor = (id: string): string | undefined =>
+    document.querySelector<HTMLElement>(`[data-set-font="${id}"]`)?.dataset.fontSpec;
+
   function closeAll() {
-    document.querySelectorAll('[data-panel]').forEach((p) => (p.hidden = true));
+    document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = true));
     document
-      .querySelectorAll('[data-trigger]')
+      .querySelectorAll<HTMLElement>('[data-trigger]')
       .forEach((t) => t.setAttribute('aria-expanded', 'false'));
   }
 
@@ -289,25 +299,25 @@ const { compact = false } = Astro.props;
   //
   // A stored pairing other than the default needs its stylesheet fetched. The
   // pre-paint guard in Base.astro already set data-font, so the page renders
-  // in the fallback for a moment; fetching here and letting document.fonts
-  // settle is the cost of not shipping all nine families to everyone.
+  // in the fallback for a moment; fetching here is the cost of not shipping
+  // all nine families to everyone.
   {
     const root = document.documentElement;
     applyTheme(root.getAttribute('data-theme') ?? 'tokyo-night');
     const stored = root.getAttribute('data-font') ?? 'inter';
-    if (stored === 'inter') {
-      applyFont(stored, true);
-    } else {
-      // Keep the attribute as the guard set it so nothing flashes, and mark the
-      // pairing loaded once its CSS arrives so a later pick back to it is free.
-      void loadPairing(stored);
+    const spec = specFor(stored);
+    if (spec) {
+      // Leave the attribute as the guard set it, so nothing flashes, and just
+      // fetch the CSS. Selecting the pairing again is then free.
+      if (spec !== DEFAULT_SPEC) void loadPairing(spec);
+      applyFont(stored, spec, true);
     }
   }
 
   document.addEventListener('click', (e) => {
-    const target = e.target;
+    const target = e.target as HTMLElement;
 
-    const trigger = target.closest('[data-trigger]');
+    const trigger = target.closest<HTMLElement>('[data-trigger]');
     if (trigger) {
       const panel = trigger.parentElement?.querySelector<HTMLElement>('[data-panel]');
       if (panel) {
@@ -319,16 +329,16 @@ const { compact = false } = Astro.props;
       return;
     }
 
-    const themeBtn = target.closest('[data-set-theme]');
+    const themeBtn = target.closest<HTMLElement>('[data-set-theme]');
     if (themeBtn?.dataset.setTheme) {
       applyTheme(themeBtn.dataset.setTheme);
       closeAll();
       return;
     }
 
-    const fontBtn = target.closest('[data-set-font]');
-    if (fontBtn?.dataset.setFont) {
-      applyFont(fontBtn.dataset.setFont);
+    const fontBtn = target.closest<HTMLElement>('[data-set-font]');
+    if (fontBtn?.dataset.setFont && fontBtn.dataset.fontSpec) {
+      applyFont(fontBtn.dataset.setFont, fontBtn.dataset.fontSpec);
       return;
     }
 
