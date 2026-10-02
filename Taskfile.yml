@@ -86,3 +86,33 @@ tasks:
     cmds:
       - node scripts/verify-ascii-arch.mjs
       - node scripts/verify-ascii-flow.mjs
+
+  # ═══ cyberpunk HUD prototypes ═══════════════════════════════════════════
+  # Separate from prototypes:verify for the same reason: everything under
+  # prototypes/ is a throwaway comparison referenced by nothing in src/. These
+  # tasks exist so the claims the pages make stay checkable for as long as the
+  # directory does.
+  hud:build:
+    desc: Regenerate the HUD dataset and palette sheet from tokens.css, profile.md and git
+    cmds:
+      - node scripts/build-hud.mjs
+      - task: hud:verify
+
+  hud:verify:
+    desc: Check the ASCII primitives, the generated dataset and each variant's claims
+    cmds:
+      - node scripts/verify-hud.mjs
+      - node scripts/render-hud.mjs --all
+
+  hud:render:
+    desc: Print one HUD variant's grid to the terminal
+    cmds:
+      - node scripts/render-hud.mjs {{.VARIANT | default "a-cockpit.html"}}
+
+  # The pages are built to open by double-clicking them, and they do. This is
+  # here for anyone who would rather serve them, and because a browser devtools
+  # panel is easier to read over http than over file://.
+  hud:serve:
+    desc: Serve prototypes/ over http (the pages also work from file://)
+    cmds:
+      - python3 -m http.server 8199 --bind 127.0.0.1

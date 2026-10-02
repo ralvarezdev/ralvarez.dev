@@ -1,0 +1,2923 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cyberpunk HUD prototypes — five variants</title>
+<link rel="stylesheet" href="hud.css">
+<style>
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 56px 24px 80px; }
+  h1 { font-size: 28px; font-weight: 600; letter-spacing: -.025em; margin-bottom: 10px; }
+  .lede { color: var(--fg-muted); font-size: 16.5px; line-height: 1.7; max-width: 68ch; margin-bottom: 12px; }
+  .lede b { color: var(--fg); font-weight: 500; }
+  .stamp {
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-faint);
+    padding-bottom: 22px; margin-bottom: 26px; border-bottom: 1px solid var(--border);
+  }
+  .cards { display: grid; gap: 14px; margin-bottom: 44px; }
+  .card {
+    display: grid; grid-template-columns: 40px 1fr; gap: 18px; align-items: start;
+    padding: 20px 22px; text-decoration: none; color: inherit;
+    background: var(--bg-elev); border: 1px solid var(--border); border-radius: 8px;
+  }
+  .card:hover { border-color: var(--accent); }
+  .card .tag {
+    font-size: 19px; font-weight: 700; color: var(--accent);
+    text-align: center; padding-top: 1px;
+  }
+  .card h2 { font-size: 15.5px; font-weight: 600; margin-bottom: 3px; color: var(--fg); }
+  .card .sub { font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-faint); margin-bottom: 10px; }
+  .card p { font-size: 14.5px; line-height: 1.65; color: var(--fg-muted); max-width: 76ch; }
+  .card p + p { margin-top: 9px; }
+  .facts {
+    display: flex; flex-wrap: wrap; gap: 7px 20px; margin-top: 12px;
+    font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-faint);
+  }
+  .facts b { color: var(--success); font-weight: 500; }
+  .facts .no { color: var(--warn); font-weight: 500; }
+  section { margin-top: 46px; padding-top: 26px; border-top: 1px solid var(--border); }
+  h3 {
+    font-size: 12px; font-family: var(--font-mono); font-weight: 400;
+    color: var(--fg-faint); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 16px;
+  }
+  .prose { max-width: 80ch; }
+  .prose p { font-size: 15px; line-height: 1.7; color: var(--fg-muted); margin-bottom: 14px; }
+  .prose b { color: var(--fg); font-weight: 500; }
+  .prose code {
+    font-family: var(--font-mono); font-size: .88em; color: var(--accent-3);
+    background: var(--bg-elev); border: 1px solid var(--border);
+    border-radius: 3px; padding: 0 4px;
+  }
+  .prose ol { padding-left: 20px; color: var(--fg-muted); font-size: 15px; line-height: 1.7; }
+  .prose li { margin-bottom: 9px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+  th, td { text-align: left; padding: 8px 11px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  th { font-family: var(--font-mono); font-size: 10.5px; color: var(--fg-faint); font-weight: 400; }
+  td { color: var(--fg-muted); }
+  td b { color: var(--fg); font-weight: 500; }
+  .bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center;
+    padding: 10px 18px; background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    font-family: var(--font-mono); font-size: 12px; color: var(--fg-muted);
+  }
+  .bar label { display: flex; gap: 7px; align-items: center; }
+  .bar a, .bar select, .bar button {
+    background: var(--bg-elev2); color: var(--fg-muted);
+    border: 1px solid var(--control-border); border-radius: 4px;
+    padding: 3px 9px; font-family: var(--font-mono); font-size: 12px;
+    cursor: pointer; text-decoration: none;
+  }
+  .bar a:hover, .bar select:hover, .bar button:hover { color: var(--fg); border-color: var(--accent); }
+  .bar a[aria-current] { color: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Cyberpunk HUD — five variants, one dataset</h1>
+  <p class="lede">
+    A HUD's native vocabulary is invented readouts on invented instruments. This
+    repository has spent weeks removing invented content, so the rule here is
+    that <b>every number is read out of this repository at build time and every
+    label names something that exists</b>. Where a dataset is genuinely thin it
+    is shown thin: commit history is 23 commits across 5 active days in a
+    329-day span, and the panel says so instead of smoothing it into a trend.
+  </p>
+  <p class="stamp" id="stamp"></p>
+
+  <div class="cards" id="cards"></div>
+
+  <section>
+    <h3>The one constraint, and why it is the interesting one</h3>
+    <div class="prose">
+      <p>
+        A fake HUD is trivial to make and tells you nothing. A real one is
+        constrained: every panel has to survive being checked against the thing
+        it claims to measure, and the panels that cannot be checked have to say
+        so on their face. That constraint is what makes the exercise worth
+        doing — it converts a question about taste into a question about
+        whether specific numbers are correct.
+      </p>
+      <p>
+        The dataset is 130 contrast ratios across ten palettes, which is
+        genuinely dense and genuinely real, plus 23 commits, 38 skills, 7 routes
+        and the architecture diagram's own measurements. 110 of the ratios are
+        cross-checked against <code>scripts/audit-contrast.mjs</code> on every
+        build, and the generator refuses to emit a value the audit would
+        contradict.
+      </p>
+    </div>
+  </section>
+
+  <section>
+    <h3>What each variant is testing</h3>
+    <div class="prose">
+      <table>
+        <thead><tr><th></th><th>Hypothesis</th><th>If it is wrong</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b>A</b> cockpit</td>
+            <td>Composition and a central instrument carry the register</td>
+            <td>It is costume, and a wall of numbers would have been better</td>
+          </tr>
+          <tr>
+            <td><b>B</b> panel wall</td>
+            <td>Density is the real ingredient, and neon is incidental</td>
+            <td>It is a spreadsheet in box-drawing characters with no atmosphere</td>
+          </tr>
+          <tr>
+            <td><b>C</b> diegetic</td>
+            <td>The register is reachable without overriding the content</td>
+            <td>The genre is genuinely hostile to prose and cannot coexist with it</td>
+          </tr>
+          <tr>
+            <td><b>D</b> scope</td>
+            <td>One well-mapped instrument beats a dozen decorative ones</td>
+            <td>The radar is a shape and the mapping is decoration</td>
+          </tr>
+          <tr>
+            <td><b>E</b> terminal</td>
+            <td>The control: what is left when all of it is removed</td>
+            <td>If E looks as good, the expensive parts were never load-bearing</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <h3>What to check, in order</h3>
+    <div class="prose">
+      <ol>
+        <li>
+          <b>Press <code>effects</code> in the bar of any variant, twice.</b>
+          Scanlines, a vignette, a phosphor glow and a sweep line appear and
+          disappear, and not one cell of the grid moves. The effects are a
+          handful of CSS declarations that would sit over a page of plain
+          English. Every variant defaults to <em>off</em>, because a prototype
+          whose default state is the decorated one cannot answer the only
+          question worth asking.
+        </li>
+        <li>
+          <b>Open E last.</b> It is the control, and it is the most informative
+          page here. If it looks like a competent terminal report, then A
+          through D are carrying the register. If it looks about as good as they
+          do, the register was in the density and in the numbers being real, and
+          a far cheaper treatment would have done the same job.
+        </li>
+        <li>
+          <b>Switch all ten palettes.</b> Every colour is a token and the palette
+          stylesheet is generated from <code>src/styles/tokens.css</code>, so the
+          whole set recolours. That is not a claim — it is the reason a hand-kept
+          second copy of a palette is treated as a bug in this repository: Nord
+          and Monochrome shipped twelve-digit hex values for a week while the
+          contrast audit reported them passing, because the audit's regex read
+          the first six characters of a value the browser had already discarded.
+        </li>
+        <li>
+          <b>Compare A's centre panel to B's, and to D's scope.</b> All three
+          show the same 130 ratios: as a bar matrix scaled against each pair's own
+          threshold, as a wall, and as a polar plot whose rings <em>are</em> the
+          thresholds. Same data, three encodings, three different questions
+          answered. If one of them is unreadable to you, that is the finding.
+        </li>
+        <li>
+          <b>Read the sparkline in A, B and E.</b> It is 23 commits over 329 days
+          and it is almost entirely flat with one spike. That is the true shape
+          of this repository's history. A sparkline that auto-scaled to its own
+          range would draw a dramatic trend out of five non-zero days, which is
+          why <code>spark()</code> is anchored at zero and why there is a check
+          that a flat series renders flat.
+        </li>
+        <li>
+          <b>Turn on reduced motion.</b> The sweep in D is removed outright
+          rather than slowed, because there is no meaningful intermediate state
+          for a rotating line and the rings and blips are a complete instrument
+          alone. Every other variant has nothing to cancel.
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <section>
+    <h3>How this is built, and how it is checked</h3>
+    <div class="prose">
+      <p>
+        <code>primitives.js</code> is two grids and five functions. The
+        interesting one is braille: a braille cell carries a 2×4 dot matrix, so a
+        grid of braille characters is a display eight times the resolution of a
+        grid of blocks — a 74×40 braille area is 148×160 individually addressed
+        dots, which is what makes the token luminance map and the scope read as
+        instrumentation rather than as charts. It has one real limitation and it
+        is worth stating: there are no braille glyphs for letters, so every
+        braille area is pure signal and every label has to live in the ordinary
+        character layer beside it.
+      </p>
+      <p>
+        <code>panels.js</code> is one builder per dataset, shared by all five
+        variants rather than copied, because five copies of a panel is five
+        things that can disagree — when the commit sparkline was wrong it was
+        wrong once. Every panel obeys two rules: it draws only what the data
+        supports and never pads, and it states its own worst case rather than an
+        average, because a gauge showing only good news is decoration.
+      </p>
+      <p>
+        <code>scripts/build-hud.mjs</code> regenerates
+        <code>hud-data.js</code> and <code>hud-palettes.css</code> from
+        <code>src/styles/tokens.css</code>, <code>docs/profile.md</code> and
+        git, and refuses to emit a palette whose hex CSS would discard.
+        <code>scripts/verify-hud.mjs</code> checks the braille dot mapping
+        against the eight known Unicode code points, checks that a flat series
+        renders flat, checks that every ratio in the dataset still matches
+        <code>tokens.css</code>, that the bio is verbatim and not mixed between
+        languages, that commit history is not smoothed, and that variant E's
+        claims about what it omits are actually true.
+        <code>scripts/render-hud.mjs</code> renders every variant headlessly and
+        prints the grid.
+      </p>
+      <p>
+        No browser was attached while these were built, so none of them has been
+        looked at. The headless renders prove the grids are aligned, that nothing
+        is clipped, and that every panel landed in the cells the layout intended.
+        They cannot tell you whether any of this is legible at 12px on a laptop,
+        which is the judgement that actually matters. Every bug described in
+        these files was found by reading output, not by seeing it.
+      </p>
+    </div>
+  </section>
+</div>
+
+<div class="bar">
+  <label>palette
+    <select id="theme">
+      <optgroup label="Editor">
+        <option value="tokyo-night" selected>Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <a href="a-cockpit.html">A</a>
+  <a href="b-panelwall.html">B</a>
+  <a href="c-diegetic.html">C</a>
+  <a href="d-scope.html">D</a>
+  <a href="e-terminal.html">E</a>
+  <a href="../index.html">← all prototypes</a>
+</div>
+
+<!-- src/index.js is bundled into this file by scripts/build-hud.mjs.
+     Opening this page over file:// must work, and ES module imports do not
+     load from file:// — a module script is fetched with CORS, and a file://
+     document has the opaque origin "null", so every import fails. Hence one
+     inlined classic script and no module graph. Edit src/, then task hud:build. -->
+<script>
+/*@bundle-start*/
+/* Bundled from src/index.js by scripts/build-hud.mjs.
+   A module script cannot be loaded over file:// — the document has the opaque
+   origin "null" and every import is refused — so each page ships as one inlined
+   classic script with no module graph. Edit src/index.js, not this block. */
+"use strict";
+(() => {
+  // prototypes/hud/hud-data.js
+  var HUD = {
+    "generated": {
+      "asOfCommit": "2026-10-01",
+      "commit": "b355ac0",
+      "note": "Every value here is read from this repository at build time. None of it is invented. Regenerate with: task hud:build"
+    },
+    "palettes": [
+      {
+        "name": "tokyo-night",
+        "label": "Tokyo Night",
+        "group": "editor",
+        "tokens": {
+          "bg": "#07080f",
+          "bg-elev": "#0c0e1a",
+          "bg-elev2": "#121420",
+          "border": "#181a2c",
+          "fg": "#c0caf5",
+          "fg-muted": "#8892c8",
+          "fg-faint": "#3a3f62",
+          "accent": "#7aa2f7",
+          "accent-2": "#bb9af7",
+          "accent-3": "#7dcfff",
+          "success": "#9ece6a",
+          "warn": "#e0af68",
+          "danger": "#f7768e",
+          "control-border": "#8892c8"
+        }
+      },
+      {
+        "name": "catppuccin-mocha",
+        "label": "Catppuccin Mocha",
+        "group": "editor",
+        "tokens": {
+          "bg": "#11111b",
+          "bg-elev": "#181825",
+          "bg-elev2": "#1e1e2e",
+          "border": "#313244",
+          "fg": "#cdd6f4",
+          "fg-muted": "#a6adc8",
+          "fg-faint": "#585b70",
+          "accent": "#89b4fa",
+          "accent-2": "#cba6f7",
+          "accent-3": "#89dceb",
+          "success": "#a6e3a1",
+          "warn": "#f9e2af",
+          "danger": "#f38ba8",
+          "control-border": "#a6adc8"
+        }
+      },
+      {
+        "name": "nord",
+        "label": "Nord",
+        "group": "editor",
+        "tokens": {
+          "bg": "#191d24",
+          "bg-elev": "#2e3440",
+          "bg-elev2": "#3b4252",
+          "border": "#434c5e",
+          "fg": "#eceff4",
+          "fg-muted": "#d8dee9",
+          "fg-faint": "#4c566a",
+          "accent": "#81a1c1",
+          "accent-2": "#88c0d0",
+          "accent-3": "#8fbcbb",
+          "success": "#a3be8c",
+          "warn": "#ebcb8b",
+          "danger": "#bf616a",
+          "control-border": "#d8dee9"
+        }
+      },
+      {
+        "name": "dracula",
+        "label": "Dracula",
+        "group": "editor",
+        "tokens": {
+          "bg": "#0d0f18",
+          "bg-elev": "#21222c",
+          "bg-elev2": "#282a36",
+          "border": "#44475a",
+          "fg": "#f8f8f2",
+          "fg-muted": "#bfc7d5",
+          "fg-faint": "#44475a",
+          "accent": "#bd93f9",
+          "accent-2": "#ff79c6",
+          "accent-3": "#8be9fd",
+          "success": "#50fa7b",
+          "warn": "#f1fa8c",
+          "danger": "#ff5555",
+          "control-border": "#bfc7d5"
+        }
+      },
+      {
+        "name": "gruvbox-dark",
+        "label": "Gruvbox Dark",
+        "group": "editor",
+        "tokens": {
+          "bg": "#1d2021",
+          "bg-elev": "#282828",
+          "bg-elev2": "#3c3836",
+          "border": "#504945",
+          "fg": "#ebdbb2",
+          "fg-muted": "#bdae93",
+          "fg-faint": "#665c54",
+          "accent": "#83a598",
+          "accent-2": "#d3869b",
+          "accent-3": "#8ec07c",
+          "success": "#b8bb26",
+          "warn": "#fabd2f",
+          "danger": "#fb4934",
+          "control-border": "#bdae93"
+        }
+      },
+      {
+        "name": "monochrome",
+        "label": "Monochrome",
+        "group": "editor",
+        "tokens": {
+          "bg": "#020204",
+          "bg-elev": "#08080e",
+          "bg-elev2": "#111118",
+          "border": "#1c1c26",
+          "fg": "#e8e8f0",
+          "fg-muted": "#8888a8",
+          "fg-faint": "#333344",
+          "accent": "#ffffff",
+          "accent-2": "#aaaacc",
+          "accent-3": "#8888dd",
+          "success": "#888899",
+          "warn": "#bbbbcc",
+          "danger": "#444455",
+          "control-border": "#8888a8"
+        }
+      },
+      {
+        "name": "everforest-dark",
+        "label": "Everforest Dark",
+        "group": "editor",
+        "tokens": {
+          "bg": "#1b1e1c",
+          "bg-elev": "#272e33",
+          "bg-elev2": "#2e383c",
+          "border": "#374247",
+          "fg": "#d3c6aa",
+          "fg-muted": "#9da9a0",
+          "fg-faint": "#4f585e",
+          "accent": "#7fbbb3",
+          "accent-2": "#d699b6",
+          "accent-3": "#83c092",
+          "success": "#a7c080",
+          "warn": "#dbbc7f",
+          "danger": "#e67e80",
+          "control-border": "#9da9a0"
+        }
+      },
+      {
+        "name": "blade-runner",
+        "label": "Blade Runner 2049",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#0a0d16",
+          "bg-elev": "#121729",
+          "bg-elev2": "#1a2138",
+          "border": "#263050",
+          "fg": "#e9e3d5",
+          "fg-muted": "#b6ab94",
+          "fg-faint": "#6b6355",
+          "accent": "#ff9b3d",
+          "accent-2": "#2ee6c8",
+          "accent-3": "#ff5e8a",
+          "success": "#7ed957",
+          "warn": "#ffd166",
+          "danger": "#ff4d4d",
+          "control-border": "#b6ab94"
+        }
+      },
+      {
+        "name": "synthwave",
+        "label": "Synthwave",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#120b26",
+          "bg-elev": "#1c1038",
+          "bg-elev2": "#271650",
+          "border": "#3a2263",
+          "fg": "#f0e6ff",
+          "fg-muted": "#bda6e0",
+          "fg-faint": "#6b5490",
+          "accent": "#ff4d9d",
+          "accent-2": "#2ee5ff",
+          "accent-3": "#ffe14d",
+          "success": "#3ef0a0",
+          "warn": "#ffb03a",
+          "danger": "#ff4d6d",
+          "control-border": "#bda6e0"
+        }
+      },
+      {
+        "name": "cyberpunk-2077",
+        "label": "Cyberpunk 2077",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#05070a",
+          "bg-elev": "#0b0f16",
+          "bg-elev2": "#131a26",
+          "border": "#23303f",
+          "fg": "#e6f0f5",
+          "fg-muted": "#9fb3c0",
+          "fg-faint": "#4a5c6b",
+          "accent": "#fcee0a",
+          "accent-2": "#ff2a6d",
+          "accent-3": "#00f0ff",
+          "success": "#38e07b",
+          "warn": "#ffa724",
+          "danger": "#ff3b30",
+          "control-border": "#9fb3c0"
+        }
+      }
+    ],
+    "matrix": [
+      {
+        "fg": "fg",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 12.38,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.97,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 14.66,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 17.93,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 11.95,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 17.01,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 9.95,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 15.17,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 15.86,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 17.43,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.9,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.14,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 10.84,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 14.81,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 10.75,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 16.39,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 8.15,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 13.91,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 14.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.59,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg-muted",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg-muted on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.66,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.42,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 12.51,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.24,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.53,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.06,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.9,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 8.54,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 9.3,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg-muted",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg-muted on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.4,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 7.89,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 9.28,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.77,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 5.83,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 5.65,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 7.83,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.21,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 8.85,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-2",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-2 on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 8.64,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 9.23,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.45,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 8.01,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 5.98,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 9.21,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.28,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 12.26,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.5,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 5.57,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-3",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-3 on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.65,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.06,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.11,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 13.81,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.79,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.53,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 6.67,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 14.64,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 14.32,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-3",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-3 on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.2,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 11.29,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 5.99,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.41,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.01,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.29,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.51,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 6.12,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 13.66,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 13.63,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "accent",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on accent",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "accent-2",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on accent-2",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 8.64,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 9.23,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.45,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 8.01,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 5.98,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 9.21,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.28,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 12.26,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.5,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 5.57,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "success",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on success",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 10.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.61,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.29,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 13.93,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 5.95,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 8.4,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 11.04,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.87,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 11.64,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "kind": "graphic",
+        "min": 3,
+        "label": "accent on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "control-border",
+        "bg": "bg",
+        "kind": "graphic",
+        "min": 3,
+        "label": "control-border on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.66,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.42,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 12.51,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.24,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.53,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.06,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.9,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 8.54,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 9.3,
+            "pass": true
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "checks": 130,
+      "worst": [
+        {
+          "palette": "cyberpunk-2077",
+          "ratio": 5.57,
+          "pass": true,
+          "pair": "accent-2 on bg",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "cyberpunk-2077",
+          "ratio": 5.57,
+          "pass": true,
+          "pair": "bg on accent-2",
+          "kind": "inverted",
+          "min": 4.5
+        },
+        {
+          "palette": "everforest-dark",
+          "ratio": 5.65,
+          "pass": true,
+          "pair": "fg-muted on bg-elev",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "monochrome",
+          "ratio": 5.83,
+          "pass": true,
+          "pair": "fg-muted on bg-elev",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "monochrome",
+          "ratio": 5.95,
+          "pass": true,
+          "pair": "bg on success",
+          "kind": "inverted",
+          "min": 4.5
+        }
+      ],
+      "failures": 0,
+      "alias": {
+        "token": "control-border",
+        "resolvesTo": "fg-muted"
+      }
+    },
+    "history": {
+      "total": 23,
+      "activeDays": 5,
+      "first": "2025-11-07",
+      "last": "2026-10-01",
+      "spanDays": 329,
+      "daily": [
+        {
+          "date": "2025-11-07",
+          "count": 1
+        },
+        {
+          "date": "2025-11-08",
+          "count": 0
+        },
+        {
+          "date": "2025-11-09",
+          "count": 0
+        },
+        {
+          "date": "2025-11-10",
+          "count": 0
+        },
+        {
+          "date": "2025-11-11",
+          "count": 0
+        },
+        {
+          "date": "2025-11-12",
+          "count": 0
+        },
+        {
+          "date": "2025-11-13",
+          "count": 0
+        },
+        {
+          "date": "2025-11-14",
+          "count": 0
+        },
+        {
+          "date": "2025-11-15",
+          "count": 0
+        },
+        {
+          "date": "2025-11-16",
+          "count": 0
+        },
+        {
+          "date": "2025-11-17",
+          "count": 0
+        },
+        {
+          "date": "2025-11-18",
+          "count": 0
+        },
+        {
+          "date": "2025-11-19",
+          "count": 0
+        },
+        {
+          "date": "2025-11-20",
+          "count": 0
+        },
+        {
+          "date": "2025-11-21",
+          "count": 0
+        },
+        {
+          "date": "2025-11-22",
+          "count": 0
+        },
+        {
+          "date": "2025-11-23",
+          "count": 0
+        },
+        {
+          "date": "2025-11-24",
+          "count": 0
+        },
+        {
+          "date": "2025-11-25",
+          "count": 0
+        },
+        {
+          "date": "2025-11-26",
+          "count": 0
+        },
+        {
+          "date": "2025-11-27",
+          "count": 0
+        },
+        {
+          "date": "2025-11-28",
+          "count": 0
+        },
+        {
+          "date": "2025-11-29",
+          "count": 0
+        },
+        {
+          "date": "2025-11-30",
+          "count": 0
+        },
+        {
+          "date": "2025-12-01",
+          "count": 0
+        },
+        {
+          "date": "2025-12-02",
+          "count": 0
+        },
+        {
+          "date": "2025-12-03",
+          "count": 0
+        },
+        {
+          "date": "2025-12-04",
+          "count": 0
+        },
+        {
+          "date": "2025-12-05",
+          "count": 0
+        },
+        {
+          "date": "2025-12-06",
+          "count": 0
+        },
+        {
+          "date": "2025-12-07",
+          "count": 0
+        },
+        {
+          "date": "2025-12-08",
+          "count": 0
+        },
+        {
+          "date": "2025-12-09",
+          "count": 0
+        },
+        {
+          "date": "2025-12-10",
+          "count": 0
+        },
+        {
+          "date": "2025-12-11",
+          "count": 0
+        },
+        {
+          "date": "2025-12-12",
+          "count": 0
+        },
+        {
+          "date": "2025-12-13",
+          "count": 0
+        },
+        {
+          "date": "2025-12-14",
+          "count": 0
+        },
+        {
+          "date": "2025-12-15",
+          "count": 0
+        },
+        {
+          "date": "2025-12-16",
+          "count": 0
+        },
+        {
+          "date": "2025-12-17",
+          "count": 0
+        },
+        {
+          "date": "2025-12-18",
+          "count": 0
+        },
+        {
+          "date": "2025-12-19",
+          "count": 0
+        },
+        {
+          "date": "2025-12-20",
+          "count": 0
+        },
+        {
+          "date": "2025-12-21",
+          "count": 0
+        },
+        {
+          "date": "2025-12-22",
+          "count": 0
+        },
+        {
+          "date": "2025-12-23",
+          "count": 0
+        },
+        {
+          "date": "2025-12-24",
+          "count": 0
+        },
+        {
+          "date": "2025-12-25",
+          "count": 0
+        },
+        {
+          "date": "2025-12-26",
+          "count": 0
+        },
+        {
+          "date": "2025-12-27",
+          "count": 0
+        },
+        {
+          "date": "2025-12-28",
+          "count": 0
+        },
+        {
+          "date": "2025-12-29",
+          "count": 0
+        },
+        {
+          "date": "2025-12-30",
+          "count": 0
+        },
+        {
+          "date": "2025-12-31",
+          "count": 0
+        },
+        {
+          "date": "2026-01-01",
+          "count": 0
+        },
+        {
+          "date": "2026-01-02",
+          "count": 0
+        },
+        {
+          "date": "2026-01-03",
+          "count": 0
+        },
+        {
+          "date": "2026-01-04",
+          "count": 0
+        },
+        {
+          "date": "2026-01-05",
+          "count": 0
+        },
+        {
+          "date": "2026-01-06",
+          "count": 0
+        },
+        {
+          "date": "2026-01-07",
+          "count": 0
+        },
+        {
+          "date": "2026-01-08",
+          "count": 0
+        },
+        {
+          "date": "2026-01-09",
+          "count": 0
+        },
+        {
+          "date": "2026-01-10",
+          "count": 0
+        },
+        {
+          "date": "2026-01-11",
+          "count": 0
+        },
+        {
+          "date": "2026-01-12",
+          "count": 0
+        },
+        {
+          "date": "2026-01-13",
+          "count": 0
+        },
+        {
+          "date": "2026-01-14",
+          "count": 0
+        },
+        {
+          "date": "2026-01-15",
+          "count": 0
+        },
+        {
+          "date": "2026-01-16",
+          "count": 0
+        },
+        {
+          "date": "2026-01-17",
+          "count": 0
+        },
+        {
+          "date": "2026-01-18",
+          "count": 0
+        },
+        {
+          "date": "2026-01-19",
+          "count": 0
+        },
+        {
+          "date": "2026-01-20",
+          "count": 0
+        },
+        {
+          "date": "2026-01-21",
+          "count": 0
+        },
+        {
+          "date": "2026-01-22",
+          "count": 0
+        },
+        {
+          "date": "2026-01-23",
+          "count": 0
+        },
+        {
+          "date": "2026-01-24",
+          "count": 0
+        },
+        {
+          "date": "2026-01-25",
+          "count": 0
+        },
+        {
+          "date": "2026-01-26",
+          "count": 0
+        },
+        {
+          "date": "2026-01-27",
+          "count": 0
+        },
+        {
+          "date": "2026-01-28",
+          "count": 0
+        },
+        {
+          "date": "2026-01-29",
+          "count": 0
+        },
+        {
+          "date": "2026-01-30",
+          "count": 0
+        },
+        {
+          "date": "2026-01-31",
+          "count": 0
+        },
+        {
+          "date": "2026-02-01",
+          "count": 0
+        },
+        {
+          "date": "2026-02-02",
+          "count": 0
+        },
+        {
+          "date": "2026-02-03",
+          "count": 0
+        },
+        {
+          "date": "2026-02-04",
+          "count": 0
+        },
+        {
+          "date": "2026-02-05",
+          "count": 0
+        },
+        {
+          "date": "2026-02-06",
+          "count": 0
+        },
+        {
+          "date": "2026-02-07",
+          "count": 0
+        },
+        {
+          "date": "2026-02-08",
+          "count": 0
+        },
+        {
+          "date": "2026-02-09",
+          "count": 0
+        },
+        {
+          "date": "2026-02-10",
+          "count": 0
+        },
+        {
+          "date": "2026-02-11",
+          "count": 0
+        },
+        {
+          "date": "2026-02-12",
+          "count": 0
+        },
+        {
+          "date": "2026-02-13",
+          "count": 0
+        },
+        {
+          "date": "2026-02-14",
+          "count": 0
+        },
+        {
+          "date": "2026-02-15",
+          "count": 0
+        },
+        {
+          "date": "2026-02-16",
+          "count": 0
+        },
+        {
+          "date": "2026-02-17",
+          "count": 0
+        },
+        {
+          "date": "2026-02-18",
+          "count": 0
+        },
+        {
+          "date": "2026-02-19",
+          "count": 0
+        },
+        {
+          "date": "2026-02-20",
+          "count": 0
+        },
+        {
+          "date": "2026-02-21",
+          "count": 0
+        },
+        {
+          "date": "2026-02-22",
+          "count": 0
+        },
+        {
+          "date": "2026-02-23",
+          "count": 0
+        },
+        {
+          "date": "2026-02-24",
+          "count": 0
+        },
+        {
+          "date": "2026-02-25",
+          "count": 0
+        },
+        {
+          "date": "2026-02-26",
+          "count": 0
+        },
+        {
+          "date": "2026-02-27",
+          "count": 0
+        },
+        {
+          "date": "2026-02-28",
+          "count": 0
+        },
+        {
+          "date": "2026-03-01",
+          "count": 0
+        },
+        {
+          "date": "2026-03-02",
+          "count": 0
+        },
+        {
+          "date": "2026-03-03",
+          "count": 0
+        },
+        {
+          "date": "2026-03-04",
+          "count": 0
+        },
+        {
+          "date": "2026-03-05",
+          "count": 0
+        },
+        {
+          "date": "2026-03-06",
+          "count": 0
+        },
+        {
+          "date": "2026-03-07",
+          "count": 0
+        },
+        {
+          "date": "2026-03-08",
+          "count": 0
+        },
+        {
+          "date": "2026-03-09",
+          "count": 0
+        },
+        {
+          "date": "2026-03-10",
+          "count": 0
+        },
+        {
+          "date": "2026-03-11",
+          "count": 0
+        },
+        {
+          "date": "2026-03-12",
+          "count": 0
+        },
+        {
+          "date": "2026-03-13",
+          "count": 0
+        },
+        {
+          "date": "2026-03-14",
+          "count": 0
+        },
+        {
+          "date": "2026-03-15",
+          "count": 0
+        },
+        {
+          "date": "2026-03-16",
+          "count": 0
+        },
+        {
+          "date": "2026-03-17",
+          "count": 0
+        },
+        {
+          "date": "2026-03-18",
+          "count": 0
+        },
+        {
+          "date": "2026-03-19",
+          "count": 0
+        },
+        {
+          "date": "2026-03-20",
+          "count": 0
+        },
+        {
+          "date": "2026-03-21",
+          "count": 0
+        },
+        {
+          "date": "2026-03-22",
+          "count": 0
+        },
+        {
+          "date": "2026-03-23",
+          "count": 0
+        },
+        {
+          "date": "2026-03-24",
+          "count": 0
+        },
+        {
+          "date": "2026-03-25",
+          "count": 0
+        },
+        {
+          "date": "2026-03-26",
+          "count": 0
+        },
+        {
+          "date": "2026-03-27",
+          "count": 0
+        },
+        {
+          "date": "2026-03-28",
+          "count": 0
+        },
+        {
+          "date": "2026-03-29",
+          "count": 0
+        },
+        {
+          "date": "2026-03-30",
+          "count": 0
+        },
+        {
+          "date": "2026-03-31",
+          "count": 0
+        },
+        {
+          "date": "2026-04-01",
+          "count": 0
+        },
+        {
+          "date": "2026-04-02",
+          "count": 0
+        },
+        {
+          "date": "2026-04-03",
+          "count": 0
+        },
+        {
+          "date": "2026-04-04",
+          "count": 0
+        },
+        {
+          "date": "2026-04-05",
+          "count": 0
+        },
+        {
+          "date": "2026-04-06",
+          "count": 0
+        },
+        {
+          "date": "2026-04-07",
+          "count": 0
+        },
+        {
+          "date": "2026-04-08",
+          "count": 0
+        },
+        {
+          "date": "2026-04-09",
+          "count": 0
+        },
+        {
+          "date": "2026-04-10",
+          "count": 0
+        },
+        {
+          "date": "2026-04-11",
+          "count": 0
+        },
+        {
+          "date": "2026-04-12",
+          "count": 0
+        },
+        {
+          "date": "2026-04-13",
+          "count": 0
+        },
+        {
+          "date": "2026-04-14",
+          "count": 0
+        },
+        {
+          "date": "2026-04-15",
+          "count": 0
+        },
+        {
+          "date": "2026-04-16",
+          "count": 0
+        },
+        {
+          "date": "2026-04-17",
+          "count": 0
+        },
+        {
+          "date": "2026-04-18",
+          "count": 0
+        },
+        {
+          "date": "2026-04-19",
+          "count": 0
+        },
+        {
+          "date": "2026-04-20",
+          "count": 0
+        },
+        {
+          "date": "2026-04-21",
+          "count": 0
+        },
+        {
+          "date": "2026-04-22",
+          "count": 0
+        },
+        {
+          "date": "2026-04-23",
+          "count": 0
+        },
+        {
+          "date": "2026-04-24",
+          "count": 0
+        },
+        {
+          "date": "2026-04-25",
+          "count": 0
+        },
+        {
+          "date": "2026-04-26",
+          "count": 0
+        },
+        {
+          "date": "2026-04-27",
+          "count": 0
+        },
+        {
+          "date": "2026-04-28",
+          "count": 0
+        },
+        {
+          "date": "2026-04-29",
+          "count": 0
+        },
+        {
+          "date": "2026-04-30",
+          "count": 0
+        },
+        {
+          "date": "2026-05-01",
+          "count": 0
+        },
+        {
+          "date": "2026-05-02",
+          "count": 0
+        },
+        {
+          "date": "2026-05-03",
+          "count": 0
+        },
+        {
+          "date": "2026-05-04",
+          "count": 0
+        },
+        {
+          "date": "2026-05-05",
+          "count": 0
+        },
+        {
+          "date": "2026-05-06",
+          "count": 0
+        },
+        {
+          "date": "2026-05-07",
+          "count": 0
+        },
+        {
+          "date": "2026-05-08",
+          "count": 0
+        },
+        {
+          "date": "2026-05-09",
+          "count": 0
+        },
+        {
+          "date": "2026-05-10",
+          "count": 0
+        },
+        {
+          "date": "2026-05-11",
+          "count": 0
+        },
+        {
+          "date": "2026-05-12",
+          "count": 0
+        },
+        {
+          "date": "2026-05-13",
+          "count": 0
+        },
+        {
+          "date": "2026-05-14",
+          "count": 0
+        },
+        {
+          "date": "2026-05-15",
+          "count": 0
+        },
+        {
+          "date": "2026-05-16",
+          "count": 0
+        },
+        {
+          "date": "2026-05-17",
+          "count": 0
+        },
+        {
+          "date": "2026-05-18",
+          "count": 0
+        },
+        {
+          "date": "2026-05-19",
+          "count": 0
+        },
+        {
+          "date": "2026-05-20",
+          "count": 0
+        },
+        {
+          "date": "2026-05-21",
+          "count": 0
+        },
+        {
+          "date": "2026-05-22",
+          "count": 0
+        },
+        {
+          "date": "2026-05-23",
+          "count": 0
+        },
+        {
+          "date": "2026-05-24",
+          "count": 4
+        },
+        {
+          "date": "2026-05-25",
+          "count": 0
+        },
+        {
+          "date": "2026-05-26",
+          "count": 0
+        },
+        {
+          "date": "2026-05-27",
+          "count": 0
+        },
+        {
+          "date": "2026-05-28",
+          "count": 0
+        },
+        {
+          "date": "2026-05-29",
+          "count": 0
+        },
+        {
+          "date": "2026-05-30",
+          "count": 0
+        },
+        {
+          "date": "2026-05-31",
+          "count": 0
+        },
+        {
+          "date": "2026-06-01",
+          "count": 0
+        },
+        {
+          "date": "2026-06-02",
+          "count": 0
+        },
+        {
+          "date": "2026-06-03",
+          "count": 0
+        },
+        {
+          "date": "2026-06-04",
+          "count": 0
+        },
+        {
+          "date": "2026-06-05",
+          "count": 0
+        },
+        {
+          "date": "2026-06-06",
+          "count": 0
+        },
+        {
+          "date": "2026-06-07",
+          "count": 0
+        },
+        {
+          "date": "2026-06-08",
+          "count": 0
+        },
+        {
+          "date": "2026-06-09",
+          "count": 0
+        },
+        {
+          "date": "2026-06-10",
+          "count": 0
+        },
+        {
+          "date": "2026-06-11",
+          "count": 0
+        },
+        {
+          "date": "2026-06-12",
+          "count": 0
+        },
+        {
+          "date": "2026-06-13",
+          "count": 0
+        },
+        {
+          "date": "2026-06-14",
+          "count": 0
+        },
+        {
+          "date": "2026-06-15",
+          "count": 0
+        },
+        {
+          "date": "2026-06-16",
+          "count": 0
+        },
+        {
+          "date": "2026-06-17",
+          "count": 0
+        },
+        {
+          "date": "2026-06-18",
+          "count": 0
+        },
+        {
+          "date": "2026-06-19",
+          "count": 0
+        },
+        {
+          "date": "2026-06-20",
+          "count": 0
+        },
+        {
+          "date": "2026-06-21",
+          "count": 0
+        },
+        {
+          "date": "2026-06-22",
+          "count": 0
+        },
+        {
+          "date": "2026-06-23",
+          "count": 0
+        },
+        {
+          "date": "2026-06-24",
+          "count": 0
+        },
+        {
+          "date": "2026-06-25",
+          "count": 0
+        },
+        {
+          "date": "2026-06-26",
+          "count": 0
+        },
+        {
+          "date": "2026-06-27",
+          "count": 0
+        },
+        {
+          "date": "2026-06-28",
+          "count": 0
+        },
+        {
+          "date": "2026-06-29",
+          "count": 0
+        },
+        {
+          "date": "2026-06-30",
+          "count": 0
+        },
+        {
+          "date": "2026-07-01",
+          "count": 0
+        },
+        {
+          "date": "2026-07-02",
+          "count": 0
+        },
+        {
+          "date": "2026-07-03",
+          "count": 0
+        },
+        {
+          "date": "2026-07-04",
+          "count": 0
+        },
+        {
+          "date": "2026-07-05",
+          "count": 0
+        },
+        {
+          "date": "2026-07-06",
+          "count": 0
+        },
+        {
+          "date": "2026-07-07",
+          "count": 0
+        },
+        {
+          "date": "2026-07-08",
+          "count": 0
+        },
+        {
+          "date": "2026-07-09",
+          "count": 0
+        },
+        {
+          "date": "2026-07-10",
+          "count": 0
+        },
+        {
+          "date": "2026-07-11",
+          "count": 0
+        },
+        {
+          "date": "2026-07-12",
+          "count": 0
+        },
+        {
+          "date": "2026-07-13",
+          "count": 0
+        },
+        {
+          "date": "2026-07-14",
+          "count": 0
+        },
+        {
+          "date": "2026-07-15",
+          "count": 0
+        },
+        {
+          "date": "2026-07-16",
+          "count": 0
+        },
+        {
+          "date": "2026-07-17",
+          "count": 0
+        },
+        {
+          "date": "2026-07-18",
+          "count": 0
+        },
+        {
+          "date": "2026-07-19",
+          "count": 0
+        },
+        {
+          "date": "2026-07-20",
+          "count": 0
+        },
+        {
+          "date": "2026-07-21",
+          "count": 0
+        },
+        {
+          "date": "2026-07-22",
+          "count": 0
+        },
+        {
+          "date": "2026-07-23",
+          "count": 0
+        },
+        {
+          "date": "2026-07-24",
+          "count": 0
+        },
+        {
+          "date": "2026-07-25",
+          "count": 0
+        },
+        {
+          "date": "2026-07-26",
+          "count": 0
+        },
+        {
+          "date": "2026-07-27",
+          "count": 0
+        },
+        {
+          "date": "2026-07-28",
+          "count": 0
+        },
+        {
+          "date": "2026-07-29",
+          "count": 0
+        },
+        {
+          "date": "2026-07-30",
+          "count": 0
+        },
+        {
+          "date": "2026-07-31",
+          "count": 0
+        },
+        {
+          "date": "2026-08-01",
+          "count": 0
+        },
+        {
+          "date": "2026-08-02",
+          "count": 0
+        },
+        {
+          "date": "2026-08-03",
+          "count": 0
+        },
+        {
+          "date": "2026-08-04",
+          "count": 0
+        },
+        {
+          "date": "2026-08-05",
+          "count": 0
+        },
+        {
+          "date": "2026-08-06",
+          "count": 0
+        },
+        {
+          "date": "2026-08-07",
+          "count": 0
+        },
+        {
+          "date": "2026-08-08",
+          "count": 0
+        },
+        {
+          "date": "2026-08-09",
+          "count": 0
+        },
+        {
+          "date": "2026-08-10",
+          "count": 0
+        },
+        {
+          "date": "2026-08-11",
+          "count": 0
+        },
+        {
+          "date": "2026-08-12",
+          "count": 0
+        },
+        {
+          "date": "2026-08-13",
+          "count": 0
+        },
+        {
+          "date": "2026-08-14",
+          "count": 0
+        },
+        {
+          "date": "2026-08-15",
+          "count": 0
+        },
+        {
+          "date": "2026-08-16",
+          "count": 0
+        },
+        {
+          "date": "2026-08-17",
+          "count": 0
+        },
+        {
+          "date": "2026-08-18",
+          "count": 0
+        },
+        {
+          "date": "2026-08-19",
+          "count": 0
+        },
+        {
+          "date": "2026-08-20",
+          "count": 0
+        },
+        {
+          "date": "2026-08-21",
+          "count": 0
+        },
+        {
+          "date": "2026-08-22",
+          "count": 0
+        },
+        {
+          "date": "2026-08-23",
+          "count": 0
+        },
+        {
+          "date": "2026-08-24",
+          "count": 0
+        },
+        {
+          "date": "2026-08-25",
+          "count": 0
+        },
+        {
+          "date": "2026-08-26",
+          "count": 0
+        },
+        {
+          "date": "2026-08-27",
+          "count": 0
+        },
+        {
+          "date": "2026-08-28",
+          "count": 0
+        },
+        {
+          "date": "2026-08-29",
+          "count": 0
+        },
+        {
+          "date": "2026-08-30",
+          "count": 0
+        },
+        {
+          "date": "2026-08-31",
+          "count": 0
+        },
+        {
+          "date": "2026-09-01",
+          "count": 0
+        },
+        {
+          "date": "2026-09-02",
+          "count": 0
+        },
+        {
+          "date": "2026-09-03",
+          "count": 0
+        },
+        {
+          "date": "2026-09-04",
+          "count": 0
+        },
+        {
+          "date": "2026-09-05",
+          "count": 0
+        },
+        {
+          "date": "2026-09-06",
+          "count": 0
+        },
+        {
+          "date": "2026-09-07",
+          "count": 0
+        },
+        {
+          "date": "2026-09-08",
+          "count": 0
+        },
+        {
+          "date": "2026-09-09",
+          "count": 0
+        },
+        {
+          "date": "2026-09-10",
+          "count": 0
+        },
+        {
+          "date": "2026-09-11",
+          "count": 0
+        },
+        {
+          "date": "2026-09-12",
+          "count": 0
+        },
+        {
+          "date": "2026-09-13",
+          "count": 0
+        },
+        {
+          "date": "2026-09-14",
+          "count": 0
+        },
+        {
+          "date": "2026-09-15",
+          "count": 0
+        },
+        {
+          "date": "2026-09-16",
+          "count": 0
+        },
+        {
+          "date": "2026-09-17",
+          "count": 0
+        },
+        {
+          "date": "2026-09-18",
+          "count": 0
+        },
+        {
+          "date": "2026-09-19",
+          "count": 0
+        },
+        {
+          "date": "2026-09-20",
+          "count": 0
+        },
+        {
+          "date": "2026-09-21",
+          "count": 0
+        },
+        {
+          "date": "2026-09-22",
+          "count": 0
+        },
+        {
+          "date": "2026-09-23",
+          "count": 1
+        },
+        {
+          "date": "2026-09-24",
+          "count": 0
+        },
+        {
+          "date": "2026-09-25",
+          "count": 0
+        },
+        {
+          "date": "2026-09-26",
+          "count": 0
+        },
+        {
+          "date": "2026-09-27",
+          "count": 0
+        },
+        {
+          "date": "2026-09-28",
+          "count": 0
+        },
+        {
+          "date": "2026-09-29",
+          "count": 0
+        },
+        {
+          "date": "2026-09-30",
+          "count": 2
+        },
+        {
+          "date": "2026-10-01",
+          "count": 15
+        }
+      ],
+      "peak": 15,
+      "recent": [
+        "feat: ASCII depth field prototype, with a mode toggle to judge it honestly",
+        "feat: three ASCII 3D figures behind one renderer",
+        "feat: add three cinematic palettes, grouped separately from editor themes",
+        "feat: add four self-contained animation prototypes for visual comparison",
+        "fix: emit the theme picker script once, not once per instance",
+        "feat: type scale, motion language, live readout, on-demand fonts",
+        "feat: rebuild home as editorial, add a geometry token layer",
+        "chore: pin pnpm to the version actually in use",
+        "docs: repair README corruption and record shipped state",
+        "feat: build the writing routes",
+        "feat: build the now route",
+        "feat: build the home route"
+      ]
+    },
+    "repo": {
+      "routes": [
+        {
+          "route": "/",
+          "file": "src/pages/index.astro",
+          "lines": 774
+        },
+        {
+          "route": "/about",
+          "file": "src/pages/about.astro",
+          "lines": 431
+        },
+        {
+          "route": "/projects",
+          "file": "src/pages/projects/index.astro",
+          "lines": 49
+        },
+        {
+          "route": "/projects/[slug]",
+          "file": "src/pages/projects/[slug].astro",
+          "lines": 38
+        },
+        {
+          "route": "/now",
+          "file": "src/pages/now.astro",
+          "lines": 525
+        },
+        {
+          "route": "/writing",
+          "file": "src/pages/writing/index.astro",
+          "lines": 230
+        },
+        {
+          "route": "/writing/[slug]",
+          "file": "src/pages/writing/[slug].astro",
+          "lines": 262
+        }
+      ],
+      "components": 5,
+      "srcFiles": 20,
+      "srcBytes": 133674,
+      "routeLoc": 2309,
+      "scripts": 7,
+      "palettes": 10,
+      "tokensEach": 13
+    },
+    "skills": {
+      "groups": [
+        {
+          "group": "Spoken languages",
+          "items": [
+            "Spanish",
+            "English"
+          ]
+        },
+        {
+          "group": "Programming languages",
+          "items": [
+            "Go",
+            "Python",
+            "JavaScript",
+            "C++",
+            "some"
+          ]
+        },
+        {
+          "group": "Go / backend",
+          "items": [
+            "Gin",
+            "SQLc",
+            "Goose",
+            "gRPC",
+            "ConnectRPC",
+            "Protobuf",
+            "REST"
+          ]
+        },
+        {
+          "group": "Messaging / data",
+          "items": [
+            "NATS",
+            "PostgreSQL",
+            "Redis"
+          ]
+        },
+        {
+          "group": "AI",
+          "items": [
+            "MCP",
+            "Google",
+            "DeepSeek",
+            "RAG",
+            "AI",
+            "AI",
+            "YOLO"
+          ]
+        },
+        {
+          "group": "Tooling / DevOps",
+          "items": [
+            "Taskfile",
+            "Mise",
+            "Docker",
+            "Docker",
+            "UV",
+            "Pixi",
+            "GitHub",
+            "Cloudflare",
+            "Cloudflare"
+          ]
+        },
+        {
+          "group": "Frontend",
+          "items": [
+            "React"
+          ]
+        },
+        {
+          "group": "Hardware",
+          "items": [
+            "Raspberry",
+            "Pi",
+            "Pi",
+            "Hailo"
+          ]
+        }
+      ],
+      "total": 38
+    },
+    "bio": {
+      "en": "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions. I recently graduated from Universidad Rafael Urdaneta and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry. I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
+      "es": "Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro. Me gradué recientemente de la Universidad Rafael Urdaneta y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria. Me interesan los sistemas distribuidos, la arquitectura limpia y las herramientas para desarrolladores, y he liderado equipos hasta competencias nacionales de robótica, diseñando la arquitectura, programando los robots y entrenando sus modelos.",
+      "words": {
+        "en": 64,
+        "es": 72
+      },
+      "name": "Ramón Álvarez",
+      "title": "Computer engineer building future solutions",
+      "location": "Maracaibo, Venezuela"
+    },
+    "diagram": {
+      "width": 86,
+      "rows": 11,
+      "journeys": 9,
+      "pathCells": 520,
+      "spans": 82
+    },
+    "projects": [
+      {
+        "id": "ralvaskills",
+        "cli": "rsk",
+        "lang": "Go",
+        "kind": "tooling",
+        "note": "AI skills collection, strict clean architecture"
+      },
+      {
+        "id": "vtitan",
+        "cli": null,
+        "lang": "Python",
+        "kind": "robotics",
+        "note": "WRO 2026 Future Engineers"
+      },
+      {
+        "id": "klevor",
+        "cli": null,
+        "lang": "Python",
+        "kind": "robotics",
+        "note": "WRO 2025 Future Engineers"
+      }
+    ]
+  };
+
+  // prototypes/hud/src/index.js
+  var VARIANTS = [
+    [
+      "a-cockpit.html",
+      "A",
+      "cockpit",
+      "symmetric instrument panel",
+      "Three columns, fixed centre, braille contrast matrix in the middle. The variant most likely to be dismissed as costume, and here so that can be judged rather than argued about.",
+      "150 × 48 cells, fits a 1280 laptop"
+    ],
+    [
+      "b-panelwall.html",
+      "B",
+      "panel wall",
+      "eleven panels, four columns, ragged bottoms",
+      "The argument that density is the real ingredient and this site is airy, taken seriously. No centre, no symmetry, no hero — the variant that tests the claim honestly, because a wall either rewards the eye or it does not.",
+      "152 × 42 cells, the densest"
+    ],
+    [
+      "c-diegetic.html",
+      "C",
+      "diegetic",
+      "chrome at the edges, prose in the middle",
+      "The objection to every other treatment is that it overrides the page. This inverts it: eleven measurements in two rails, corner brackets rather than boxes, and the real bio from docs/profile.md wrapped in the middle at an 86-column measure.",
+      "176 × 46 — the only variant that will not fit 1280 without panning"
+    ],
+    [
+      "d-scope.html",
+      "D",
+      "scope",
+      "polar plot, rings are the audit thresholds",
+      "A radar that plots something. Angle is the contrast pair, radius is the measured ratio on a log scale, and the rings are the thresholds the audit enforces. The 4.5 ring is heavy because it is the line the system must stay outside.",
+      "the only animated surface here"
+    ],
+    [
+      "e-terminal.html",
+      "E",
+      "terminal",
+      "the control — same data, none of the technique",
+      "No effects, no braille, no heavy frames, no motion, no swatches, no scope. A monospace grid and the box-drawing characters a terminal has rendered since 1963. The most informative page in the directory.",
+      "108 × 52, the only one that fits a phone"
+    ],
+    [
+      "f-vector.html",
+      "F",
+      "vector",
+      "no character draws any measurement",
+      "The scope is SVG, the bars are CSS widths, the sparkline is a polyline, the token map is rects filled with their own values. Tests the assumption the other six share — that a character grid is the medium rather than the chrome around one. Same 130 ratios, same scale and same rings as D, pulled from shared functions, so the only variable is the medium.",
+      "the controlled pair with D"
+    ],
+    [
+      "g-modern.html",
+      "G",
+      "modern terminal",
+      "no box-drawing at all",
+      "E dropped braille and heavy frames; this drops the last structural thing. No rules, no corners, no borders drawn in glyphs — a blank line and a dim heading separate groups, and the monospace grid does the aligning. The window itself is a rounded CSS container, which is the variant's whole argument: a frame is chrome, not content.",
+      "96 × 46, the second control"
+    ]
+  ];
+  document.getElementById("stamp").textContent = `dataset generated at commit ${HUD.generated.commit} · ${HUD.palettes.length} palettes × ${HUD.matrix.length} pairs = ${HUD.summary.checks} ratios · ${HUD.history.total} commits · ${HUD.skills.total} skills · ${HUD.repo.routes.length} routes · regenerate with: task hud:build`;
+  document.getElementById("cards").innerHTML = VARIANTS.map(([href, tag, name, sub, body, note]) => `
+  <a class="card" href="${href}">
+    <span class="tag">${tag}</span>
+    <div>
+      <h2>${name}</h2>
+      <p class="sub">${href} · ${sub}</p>
+      <p>${body}</p>
+      <p class="facts">
+        <span>${note}</span>
+        <span><b>${HUD.summary.checks}</b> real ratios</span>
+        <span><b>0</b> invented values</span>
+      </p>
+    </div>
+  </a>`).join("");
+  document.getElementById("theme").addEventListener("change", (e) => {
+    document.documentElement.dataset.theme = e.target.value;
+  });
+})();
+
+/*@bundle-end*/
+</script>
+</body>
+</html>

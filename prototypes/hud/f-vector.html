@@ -1,0 +1,2852 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUD F — vector (no ASCII in the instrument)</title>
+<link rel="stylesheet" href="hud.css">
+</head>
+<body>
+<!-- src/f-vector.js is bundled into this file by scripts/build-hud.mjs.
+     A module script cannot be loaded over file:// — the document has the opaque
+     origin "null" and every import is refused — so each page ships as one
+     inlined classic script. Edit src/, then task hud:build. -->
+<script>/*@bundle-start*/
+/* Bundled from src/f-vector.js by scripts/build-hud.mjs.
+   A module script cannot be loaded over file:// — the document has the opaque
+   origin "null" and every import is refused — so each page ships as one inlined
+   classic script with no module graph. Edit src/f-vector.js, not this block. */
+"use strict";
+(() => {
+  // prototypes/hud/hud-data.js
+  var HUD = {
+    "generated": {
+      "asOfCommit": "2026-10-01",
+      "commit": "b355ac0",
+      "note": "Every value here is read from this repository at build time. None of it is invented. Regenerate with: task hud:build"
+    },
+    "palettes": [
+      {
+        "name": "tokyo-night",
+        "label": "Tokyo Night",
+        "group": "editor",
+        "tokens": {
+          "bg": "#07080f",
+          "bg-elev": "#0c0e1a",
+          "bg-elev2": "#121420",
+          "border": "#181a2c",
+          "fg": "#c0caf5",
+          "fg-muted": "#8892c8",
+          "fg-faint": "#3a3f62",
+          "accent": "#7aa2f7",
+          "accent-2": "#bb9af7",
+          "accent-3": "#7dcfff",
+          "success": "#9ece6a",
+          "warn": "#e0af68",
+          "danger": "#f7768e",
+          "control-border": "#8892c8"
+        }
+      },
+      {
+        "name": "catppuccin-mocha",
+        "label": "Catppuccin Mocha",
+        "group": "editor",
+        "tokens": {
+          "bg": "#11111b",
+          "bg-elev": "#181825",
+          "bg-elev2": "#1e1e2e",
+          "border": "#313244",
+          "fg": "#cdd6f4",
+          "fg-muted": "#a6adc8",
+          "fg-faint": "#585b70",
+          "accent": "#89b4fa",
+          "accent-2": "#cba6f7",
+          "accent-3": "#89dceb",
+          "success": "#a6e3a1",
+          "warn": "#f9e2af",
+          "danger": "#f38ba8",
+          "control-border": "#a6adc8"
+        }
+      },
+      {
+        "name": "nord",
+        "label": "Nord",
+        "group": "editor",
+        "tokens": {
+          "bg": "#191d24",
+          "bg-elev": "#2e3440",
+          "bg-elev2": "#3b4252",
+          "border": "#434c5e",
+          "fg": "#eceff4",
+          "fg-muted": "#d8dee9",
+          "fg-faint": "#4c566a",
+          "accent": "#81a1c1",
+          "accent-2": "#88c0d0",
+          "accent-3": "#8fbcbb",
+          "success": "#a3be8c",
+          "warn": "#ebcb8b",
+          "danger": "#bf616a",
+          "control-border": "#d8dee9"
+        }
+      },
+      {
+        "name": "dracula",
+        "label": "Dracula",
+        "group": "editor",
+        "tokens": {
+          "bg": "#0d0f18",
+          "bg-elev": "#21222c",
+          "bg-elev2": "#282a36",
+          "border": "#44475a",
+          "fg": "#f8f8f2",
+          "fg-muted": "#bfc7d5",
+          "fg-faint": "#44475a",
+          "accent": "#bd93f9",
+          "accent-2": "#ff79c6",
+          "accent-3": "#8be9fd",
+          "success": "#50fa7b",
+          "warn": "#f1fa8c",
+          "danger": "#ff5555",
+          "control-border": "#bfc7d5"
+        }
+      },
+      {
+        "name": "gruvbox-dark",
+        "label": "Gruvbox Dark",
+        "group": "editor",
+        "tokens": {
+          "bg": "#1d2021",
+          "bg-elev": "#282828",
+          "bg-elev2": "#3c3836",
+          "border": "#504945",
+          "fg": "#ebdbb2",
+          "fg-muted": "#bdae93",
+          "fg-faint": "#665c54",
+          "accent": "#83a598",
+          "accent-2": "#d3869b",
+          "accent-3": "#8ec07c",
+          "success": "#b8bb26",
+          "warn": "#fabd2f",
+          "danger": "#fb4934",
+          "control-border": "#bdae93"
+        }
+      },
+      {
+        "name": "monochrome",
+        "label": "Monochrome",
+        "group": "editor",
+        "tokens": {
+          "bg": "#020204",
+          "bg-elev": "#08080e",
+          "bg-elev2": "#111118",
+          "border": "#1c1c26",
+          "fg": "#e8e8f0",
+          "fg-muted": "#8888a8",
+          "fg-faint": "#333344",
+          "accent": "#ffffff",
+          "accent-2": "#aaaacc",
+          "accent-3": "#8888dd",
+          "success": "#888899",
+          "warn": "#bbbbcc",
+          "danger": "#444455",
+          "control-border": "#8888a8"
+        }
+      },
+      {
+        "name": "everforest-dark",
+        "label": "Everforest Dark",
+        "group": "editor",
+        "tokens": {
+          "bg": "#1b1e1c",
+          "bg-elev": "#272e33",
+          "bg-elev2": "#2e383c",
+          "border": "#374247",
+          "fg": "#d3c6aa",
+          "fg-muted": "#9da9a0",
+          "fg-faint": "#4f585e",
+          "accent": "#7fbbb3",
+          "accent-2": "#d699b6",
+          "accent-3": "#83c092",
+          "success": "#a7c080",
+          "warn": "#dbbc7f",
+          "danger": "#e67e80",
+          "control-border": "#9da9a0"
+        }
+      },
+      {
+        "name": "blade-runner",
+        "label": "Blade Runner 2049",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#0a0d16",
+          "bg-elev": "#121729",
+          "bg-elev2": "#1a2138",
+          "border": "#263050",
+          "fg": "#e9e3d5",
+          "fg-muted": "#b6ab94",
+          "fg-faint": "#6b6355",
+          "accent": "#ff9b3d",
+          "accent-2": "#2ee6c8",
+          "accent-3": "#ff5e8a",
+          "success": "#7ed957",
+          "warn": "#ffd166",
+          "danger": "#ff4d4d",
+          "control-border": "#b6ab94"
+        }
+      },
+      {
+        "name": "synthwave",
+        "label": "Synthwave",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#120b26",
+          "bg-elev": "#1c1038",
+          "bg-elev2": "#271650",
+          "border": "#3a2263",
+          "fg": "#f0e6ff",
+          "fg-muted": "#bda6e0",
+          "fg-faint": "#6b5490",
+          "accent": "#ff4d9d",
+          "accent-2": "#2ee5ff",
+          "accent-3": "#ffe14d",
+          "success": "#3ef0a0",
+          "warn": "#ffb03a",
+          "danger": "#ff4d6d",
+          "control-border": "#bda6e0"
+        }
+      },
+      {
+        "name": "cyberpunk-2077",
+        "label": "Cyberpunk 2077",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#05070a",
+          "bg-elev": "#0b0f16",
+          "bg-elev2": "#131a26",
+          "border": "#23303f",
+          "fg": "#e6f0f5",
+          "fg-muted": "#9fb3c0",
+          "fg-faint": "#4a5c6b",
+          "accent": "#fcee0a",
+          "accent-2": "#ff2a6d",
+          "accent-3": "#00f0ff",
+          "success": "#38e07b",
+          "warn": "#ffa724",
+          "danger": "#ff3b30",
+          "control-border": "#9fb3c0"
+        }
+      }
+    ],
+    "matrix": [
+      {
+        "fg": "fg",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 12.38,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.97,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 14.66,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 17.93,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 11.95,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 17.01,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 9.95,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 15.17,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 15.86,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 17.43,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.9,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.14,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 10.84,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 14.81,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 10.75,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 16.39,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 8.15,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 13.91,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 14.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.59,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg-muted",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg-muted on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.66,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.42,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 12.51,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.24,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.53,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.06,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.9,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 8.54,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 9.3,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg-muted",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg-muted on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.4,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 7.89,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 9.28,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.77,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 5.83,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 5.65,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 7.83,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.21,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 8.85,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-2",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-2 on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 8.64,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 9.23,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.45,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 8.01,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 5.98,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 9.21,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.28,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 12.26,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.5,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 5.57,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-3",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-3 on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.65,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.06,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.11,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 13.81,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.79,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.53,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 6.67,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 14.64,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 14.32,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-3",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-3 on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.2,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 11.29,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 5.99,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.41,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.01,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.29,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.51,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 6.12,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 13.66,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 13.63,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "accent",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on accent",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "accent-2",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on accent-2",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 8.64,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 9.23,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.45,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 8.01,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 5.98,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 9.21,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.28,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 12.26,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.5,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 5.57,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "success",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on success",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 10.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.61,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.29,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 13.93,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 5.95,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 8.4,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 11.04,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.87,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 11.64,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "kind": "graphic",
+        "min": 3,
+        "label": "accent on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "control-border",
+        "bg": "bg",
+        "kind": "graphic",
+        "min": 3,
+        "label": "control-border on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.66,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.42,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 12.51,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.24,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.53,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.06,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.9,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 8.54,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 9.3,
+            "pass": true
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "checks": 130,
+      "worst": [
+        {
+          "palette": "cyberpunk-2077",
+          "ratio": 5.57,
+          "pass": true,
+          "pair": "accent-2 on bg",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "cyberpunk-2077",
+          "ratio": 5.57,
+          "pass": true,
+          "pair": "bg on accent-2",
+          "kind": "inverted",
+          "min": 4.5
+        },
+        {
+          "palette": "everforest-dark",
+          "ratio": 5.65,
+          "pass": true,
+          "pair": "fg-muted on bg-elev",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "monochrome",
+          "ratio": 5.83,
+          "pass": true,
+          "pair": "fg-muted on bg-elev",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "monochrome",
+          "ratio": 5.95,
+          "pass": true,
+          "pair": "bg on success",
+          "kind": "inverted",
+          "min": 4.5
+        }
+      ],
+      "failures": 0,
+      "alias": {
+        "token": "control-border",
+        "resolvesTo": "fg-muted"
+      }
+    },
+    "history": {
+      "total": 23,
+      "activeDays": 5,
+      "first": "2025-11-07",
+      "last": "2026-10-01",
+      "spanDays": 329,
+      "daily": [
+        {
+          "date": "2025-11-07",
+          "count": 1
+        },
+        {
+          "date": "2025-11-08",
+          "count": 0
+        },
+        {
+          "date": "2025-11-09",
+          "count": 0
+        },
+        {
+          "date": "2025-11-10",
+          "count": 0
+        },
+        {
+          "date": "2025-11-11",
+          "count": 0
+        },
+        {
+          "date": "2025-11-12",
+          "count": 0
+        },
+        {
+          "date": "2025-11-13",
+          "count": 0
+        },
+        {
+          "date": "2025-11-14",
+          "count": 0
+        },
+        {
+          "date": "2025-11-15",
+          "count": 0
+        },
+        {
+          "date": "2025-11-16",
+          "count": 0
+        },
+        {
+          "date": "2025-11-17",
+          "count": 0
+        },
+        {
+          "date": "2025-11-18",
+          "count": 0
+        },
+        {
+          "date": "2025-11-19",
+          "count": 0
+        },
+        {
+          "date": "2025-11-20",
+          "count": 0
+        },
+        {
+          "date": "2025-11-21",
+          "count": 0
+        },
+        {
+          "date": "2025-11-22",
+          "count": 0
+        },
+        {
+          "date": "2025-11-23",
+          "count": 0
+        },
+        {
+          "date": "2025-11-24",
+          "count": 0
+        },
+        {
+          "date": "2025-11-25",
+          "count": 0
+        },
+        {
+          "date": "2025-11-26",
+          "count": 0
+        },
+        {
+          "date": "2025-11-27",
+          "count": 0
+        },
+        {
+          "date": "2025-11-28",
+          "count": 0
+        },
+        {
+          "date": "2025-11-29",
+          "count": 0
+        },
+        {
+          "date": "2025-11-30",
+          "count": 0
+        },
+        {
+          "date": "2025-12-01",
+          "count": 0
+        },
+        {
+          "date": "2025-12-02",
+          "count": 0
+        },
+        {
+          "date": "2025-12-03",
+          "count": 0
+        },
+        {
+          "date": "2025-12-04",
+          "count": 0
+        },
+        {
+          "date": "2025-12-05",
+          "count": 0
+        },
+        {
+          "date": "2025-12-06",
+          "count": 0
+        },
+        {
+          "date": "2025-12-07",
+          "count": 0
+        },
+        {
+          "date": "2025-12-08",
+          "count": 0
+        },
+        {
+          "date": "2025-12-09",
+          "count": 0
+        },
+        {
+          "date": "2025-12-10",
+          "count": 0
+        },
+        {
+          "date": "2025-12-11",
+          "count": 0
+        },
+        {
+          "date": "2025-12-12",
+          "count": 0
+        },
+        {
+          "date": "2025-12-13",
+          "count": 0
+        },
+        {
+          "date": "2025-12-14",
+          "count": 0
+        },
+        {
+          "date": "2025-12-15",
+          "count": 0
+        },
+        {
+          "date": "2025-12-16",
+          "count": 0
+        },
+        {
+          "date": "2025-12-17",
+          "count": 0
+        },
+        {
+          "date": "2025-12-18",
+          "count": 0
+        },
+        {
+          "date": "2025-12-19",
+          "count": 0
+        },
+        {
+          "date": "2025-12-20",
+          "count": 0
+        },
+        {
+          "date": "2025-12-21",
+          "count": 0
+        },
+        {
+          "date": "2025-12-22",
+          "count": 0
+        },
+        {
+          "date": "2025-12-23",
+          "count": 0
+        },
+        {
+          "date": "2025-12-24",
+          "count": 0
+        },
+        {
+          "date": "2025-12-25",
+          "count": 0
+        },
+        {
+          "date": "2025-12-26",
+          "count": 0
+        },
+        {
+          "date": "2025-12-27",
+          "count": 0
+        },
+        {
+          "date": "2025-12-28",
+          "count": 0
+        },
+        {
+          "date": "2025-12-29",
+          "count": 0
+        },
+        {
+          "date": "2025-12-30",
+          "count": 0
+        },
+        {
+          "date": "2025-12-31",
+          "count": 0
+        },
+        {
+          "date": "2026-01-01",
+          "count": 0
+        },
+        {
+          "date": "2026-01-02",
+          "count": 0
+        },
+        {
+          "date": "2026-01-03",
+          "count": 0
+        },
+        {
+          "date": "2026-01-04",
+          "count": 0
+        },
+        {
+          "date": "2026-01-05",
+          "count": 0
+        },
+        {
+          "date": "2026-01-06",
+          "count": 0
+        },
+        {
+          "date": "2026-01-07",
+          "count": 0
+        },
+        {
+          "date": "2026-01-08",
+          "count": 0
+        },
+        {
+          "date": "2026-01-09",
+          "count": 0
+        },
+        {
+          "date": "2026-01-10",
+          "count": 0
+        },
+        {
+          "date": "2026-01-11",
+          "count": 0
+        },
+        {
+          "date": "2026-01-12",
+          "count": 0
+        },
+        {
+          "date": "2026-01-13",
+          "count": 0
+        },
+        {
+          "date": "2026-01-14",
+          "count": 0
+        },
+        {
+          "date": "2026-01-15",
+          "count": 0
+        },
+        {
+          "date": "2026-01-16",
+          "count": 0
+        },
+        {
+          "date": "2026-01-17",
+          "count": 0
+        },
+        {
+          "date": "2026-01-18",
+          "count": 0
+        },
+        {
+          "date": "2026-01-19",
+          "count": 0
+        },
+        {
+          "date": "2026-01-20",
+          "count": 0
+        },
+        {
+          "date": "2026-01-21",
+          "count": 0
+        },
+        {
+          "date": "2026-01-22",
+          "count": 0
+        },
+        {
+          "date": "2026-01-23",
+          "count": 0
+        },
+        {
+          "date": "2026-01-24",
+          "count": 0
+        },
+        {
+          "date": "2026-01-25",
+          "count": 0
+        },
+        {
+          "date": "2026-01-26",
+          "count": 0
+        },
+        {
+          "date": "2026-01-27",
+          "count": 0
+        },
+        {
+          "date": "2026-01-28",
+          "count": 0
+        },
+        {
+          "date": "2026-01-29",
+          "count": 0
+        },
+        {
+          "date": "2026-01-30",
+          "count": 0
+        },
+        {
+          "date": "2026-01-31",
+          "count": 0
+        },
+        {
+          "date": "2026-02-01",
+          "count": 0
+        },
+        {
+          "date": "2026-02-02",
+          "count": 0
+        },
+        {
+          "date": "2026-02-03",
+          "count": 0
+        },
+        {
+          "date": "2026-02-04",
+          "count": 0
+        },
+        {
+          "date": "2026-02-05",
+          "count": 0
+        },
+        {
+          "date": "2026-02-06",
+          "count": 0
+        },
+        {
+          "date": "2026-02-07",
+          "count": 0
+        },
+        {
+          "date": "2026-02-08",
+          "count": 0
+        },
+        {
+          "date": "2026-02-09",
+          "count": 0
+        },
+        {
+          "date": "2026-02-10",
+          "count": 0
+        },
+        {
+          "date": "2026-02-11",
+          "count": 0
+        },
+        {
+          "date": "2026-02-12",
+          "count": 0
+        },
+        {
+          "date": "2026-02-13",
+          "count": 0
+        },
+        {
+          "date": "2026-02-14",
+          "count": 0
+        },
+        {
+          "date": "2026-02-15",
+          "count": 0
+        },
+        {
+          "date": "2026-02-16",
+          "count": 0
+        },
+        {
+          "date": "2026-02-17",
+          "count": 0
+        },
+        {
+          "date": "2026-02-18",
+          "count": 0
+        },
+        {
+          "date": "2026-02-19",
+          "count": 0
+        },
+        {
+          "date": "2026-02-20",
+          "count": 0
+        },
+        {
+          "date": "2026-02-21",
+          "count": 0
+        },
+        {
+          "date": "2026-02-22",
+          "count": 0
+        },
+        {
+          "date": "2026-02-23",
+          "count": 0
+        },
+        {
+          "date": "2026-02-24",
+          "count": 0
+        },
+        {
+          "date": "2026-02-25",
+          "count": 0
+        },
+        {
+          "date": "2026-02-26",
+          "count": 0
+        },
+        {
+          "date": "2026-02-27",
+          "count": 0
+        },
+        {
+          "date": "2026-02-28",
+          "count": 0
+        },
+        {
+          "date": "2026-03-01",
+          "count": 0
+        },
+        {
+          "date": "2026-03-02",
+          "count": 0
+        },
+        {
+          "date": "2026-03-03",
+          "count": 0
+        },
+        {
+          "date": "2026-03-04",
+          "count": 0
+        },
+        {
+          "date": "2026-03-05",
+          "count": 0
+        },
+        {
+          "date": "2026-03-06",
+          "count": 0
+        },
+        {
+          "date": "2026-03-07",
+          "count": 0
+        },
+        {
+          "date": "2026-03-08",
+          "count": 0
+        },
+        {
+          "date": "2026-03-09",
+          "count": 0
+        },
+        {
+          "date": "2026-03-10",
+          "count": 0
+        },
+        {
+          "date": "2026-03-11",
+          "count": 0
+        },
+        {
+          "date": "2026-03-12",
+          "count": 0
+        },
+        {
+          "date": "2026-03-13",
+          "count": 0
+        },
+        {
+          "date": "2026-03-14",
+          "count": 0
+        },
+        {
+          "date": "2026-03-15",
+          "count": 0
+        },
+        {
+          "date": "2026-03-16",
+          "count": 0
+        },
+        {
+          "date": "2026-03-17",
+          "count": 0
+        },
+        {
+          "date": "2026-03-18",
+          "count": 0
+        },
+        {
+          "date": "2026-03-19",
+          "count": 0
+        },
+        {
+          "date": "2026-03-20",
+          "count": 0
+        },
+        {
+          "date": "2026-03-21",
+          "count": 0
+        },
+        {
+          "date": "2026-03-22",
+          "count": 0
+        },
+        {
+          "date": "2026-03-23",
+          "count": 0
+        },
+        {
+          "date": "2026-03-24",
+          "count": 0
+        },
+        {
+          "date": "2026-03-25",
+          "count": 0
+        },
+        {
+          "date": "2026-03-26",
+          "count": 0
+        },
+        {
+          "date": "2026-03-27",
+          "count": 0
+        },
+        {
+          "date": "2026-03-28",
+          "count": 0
+        },
+        {
+          "date": "2026-03-29",
+          "count": 0
+        },
+        {
+          "date": "2026-03-30",
+          "count": 0
+        },
+        {
+          "date": "2026-03-31",
+          "count": 0
+        },
+        {
+          "date": "2026-04-01",
+          "count": 0
+        },
+        {
+          "date": "2026-04-02",
+          "count": 0
+        },
+        {
+          "date": "2026-04-03",
+          "count": 0
+        },
+        {
+          "date": "2026-04-04",
+          "count": 0
+        },
+        {
+          "date": "2026-04-05",
+          "count": 0
+        },
+        {
+          "date": "2026-04-06",
+          "count": 0
+        },
+        {
+          "date": "2026-04-07",
+          "count": 0
+        },
+        {
+          "date": "2026-04-08",
+          "count": 0
+        },
+        {
+          "date": "2026-04-09",
+          "count": 0
+        },
+        {
+          "date": "2026-04-10",
+          "count": 0
+        },
+        {
+          "date": "2026-04-11",
+          "count": 0
+        },
+        {
+          "date": "2026-04-12",
+          "count": 0
+        },
+        {
+          "date": "2026-04-13",
+          "count": 0
+        },
+        {
+          "date": "2026-04-14",
+          "count": 0
+        },
+        {
+          "date": "2026-04-15",
+          "count": 0
+        },
+        {
+          "date": "2026-04-16",
+          "count": 0
+        },
+        {
+          "date": "2026-04-17",
+          "count": 0
+        },
+        {
+          "date": "2026-04-18",
+          "count": 0
+        },
+        {
+          "date": "2026-04-19",
+          "count": 0
+        },
+        {
+          "date": "2026-04-20",
+          "count": 0
+        },
+        {
+          "date": "2026-04-21",
+          "count": 0
+        },
+        {
+          "date": "2026-04-22",
+          "count": 0
+        },
+        {
+          "date": "2026-04-23",
+          "count": 0
+        },
+        {
+          "date": "2026-04-24",
+          "count": 0
+        },
+        {
+          "date": "2026-04-25",
+          "count": 0
+        },
+        {
+          "date": "2026-04-26",
+          "count": 0
+        },
+        {
+          "date": "2026-04-27",
+          "count": 0
+        },
+        {
+          "date": "2026-04-28",
+          "count": 0
+        },
+        {
+          "date": "2026-04-29",
+          "count": 0
+        },
+        {
+          "date": "2026-04-30",
+          "count": 0
+        },
+        {
+          "date": "2026-05-01",
+          "count": 0
+        },
+        {
+          "date": "2026-05-02",
+          "count": 0
+        },
+        {
+          "date": "2026-05-03",
+          "count": 0
+        },
+        {
+          "date": "2026-05-04",
+          "count": 0
+        },
+        {
+          "date": "2026-05-05",
+          "count": 0
+        },
+        {
+          "date": "2026-05-06",
+          "count": 0
+        },
+        {
+          "date": "2026-05-07",
+          "count": 0
+        },
+        {
+          "date": "2026-05-08",
+          "count": 0
+        },
+        {
+          "date": "2026-05-09",
+          "count": 0
+        },
+        {
+          "date": "2026-05-10",
+          "count": 0
+        },
+        {
+          "date": "2026-05-11",
+          "count": 0
+        },
+        {
+          "date": "2026-05-12",
+          "count": 0
+        },
+        {
+          "date": "2026-05-13",
+          "count": 0
+        },
+        {
+          "date": "2026-05-14",
+          "count": 0
+        },
+        {
+          "date": "2026-05-15",
+          "count": 0
+        },
+        {
+          "date": "2026-05-16",
+          "count": 0
+        },
+        {
+          "date": "2026-05-17",
+          "count": 0
+        },
+        {
+          "date": "2026-05-18",
+          "count": 0
+        },
+        {
+          "date": "2026-05-19",
+          "count": 0
+        },
+        {
+          "date": "2026-05-20",
+          "count": 0
+        },
+        {
+          "date": "2026-05-21",
+          "count": 0
+        },
+        {
+          "date": "2026-05-22",
+          "count": 0
+        },
+        {
+          "date": "2026-05-23",
+          "count": 0
+        },
+        {
+          "date": "2026-05-24",
+          "count": 4
+        },
+        {
+          "date": "2026-05-25",
+          "count": 0
+        },
+        {
+          "date": "2026-05-26",
+          "count": 0
+        },
+        {
+          "date": "2026-05-27",
+          "count": 0
+        },
+        {
+          "date": "2026-05-28",
+          "count": 0
+        },
+        {
+          "date": "2026-05-29",
+          "count": 0
+        },
+        {
+          "date": "2026-05-30",
+          "count": 0
+        },
+        {
+          "date": "2026-05-31",
+          "count": 0
+        },
+        {
+          "date": "2026-06-01",
+          "count": 0
+        },
+        {
+          "date": "2026-06-02",
+          "count": 0
+        },
+        {
+          "date": "2026-06-03",
+          "count": 0
+        },
+        {
+          "date": "2026-06-04",
+          "count": 0
+        },
+        {
+          "date": "2026-06-05",
+          "count": 0
+        },
+        {
+          "date": "2026-06-06",
+          "count": 0
+        },
+        {
+          "date": "2026-06-07",
+          "count": 0
+        },
+        {
+          "date": "2026-06-08",
+          "count": 0
+        },
+        {
+          "date": "2026-06-09",
+          "count": 0
+        },
+        {
+          "date": "2026-06-10",
+          "count": 0
+        },
+        {
+          "date": "2026-06-11",
+          "count": 0
+        },
+        {
+          "date": "2026-06-12",
+          "count": 0
+        },
+        {
+          "date": "2026-06-13",
+          "count": 0
+        },
+        {
+          "date": "2026-06-14",
+          "count": 0
+        },
+        {
+          "date": "2026-06-15",
+          "count": 0
+        },
+        {
+          "date": "2026-06-16",
+          "count": 0
+        },
+        {
+          "date": "2026-06-17",
+          "count": 0
+        },
+        {
+          "date": "2026-06-18",
+          "count": 0
+        },
+        {
+          "date": "2026-06-19",
+          "count": 0
+        },
+        {
+          "date": "2026-06-20",
+          "count": 0
+        },
+        {
+          "date": "2026-06-21",
+          "count": 0
+        },
+        {
+          "date": "2026-06-22",
+          "count": 0
+        },
+        {
+          "date": "2026-06-23",
+          "count": 0
+        },
+        {
+          "date": "2026-06-24",
+          "count": 0
+        },
+        {
+          "date": "2026-06-25",
+          "count": 0
+        },
+        {
+          "date": "2026-06-26",
+          "count": 0
+        },
+        {
+          "date": "2026-06-27",
+          "count": 0
+        },
+        {
+          "date": "2026-06-28",
+          "count": 0
+        },
+        {
+          "date": "2026-06-29",
+          "count": 0
+        },
+        {
+          "date": "2026-06-30",
+          "count": 0
+        },
+        {
+          "date": "2026-07-01",
+          "count": 0
+        },
+        {
+          "date": "2026-07-02",
+          "count": 0
+        },
+        {
+          "date": "2026-07-03",
+          "count": 0
+        },
+        {
+          "date": "2026-07-04",
+          "count": 0
+        },
+        {
+          "date": "2026-07-05",
+          "count": 0
+        },
+        {
+          "date": "2026-07-06",
+          "count": 0
+        },
+        {
+          "date": "2026-07-07",
+          "count": 0
+        },
+        {
+          "date": "2026-07-08",
+          "count": 0
+        },
+        {
+          "date": "2026-07-09",
+          "count": 0
+        },
+        {
+          "date": "2026-07-10",
+          "count": 0
+        },
+        {
+          "date": "2026-07-11",
+          "count": 0
+        },
+        {
+          "date": "2026-07-12",
+          "count": 0
+        },
+        {
+          "date": "2026-07-13",
+          "count": 0
+        },
+        {
+          "date": "2026-07-14",
+          "count": 0
+        },
+        {
+          "date": "2026-07-15",
+          "count": 0
+        },
+        {
+          "date": "2026-07-16",
+          "count": 0
+        },
+        {
+          "date": "2026-07-17",
+          "count": 0
+        },
+        {
+          "date": "2026-07-18",
+          "count": 0
+        },
+        {
+          "date": "2026-07-19",
+          "count": 0
+        },
+        {
+          "date": "2026-07-20",
+          "count": 0
+        },
+        {
+          "date": "2026-07-21",
+          "count": 0
+        },
+        {
+          "date": "2026-07-22",
+          "count": 0
+        },
+        {
+          "date": "2026-07-23",
+          "count": 0
+        },
+        {
+          "date": "2026-07-24",
+          "count": 0
+        },
+        {
+          "date": "2026-07-25",
+          "count": 0
+        },
+        {
+          "date": "2026-07-26",
+          "count": 0
+        },
+        {
+          "date": "2026-07-27",
+          "count": 0
+        },
+        {
+          "date": "2026-07-28",
+          "count": 0
+        },
+        {
+          "date": "2026-07-29",
+          "count": 0
+        },
+        {
+          "date": "2026-07-30",
+          "count": 0
+        },
+        {
+          "date": "2026-07-31",
+          "count": 0
+        },
+        {
+          "date": "2026-08-01",
+          "count": 0
+        },
+        {
+          "date": "2026-08-02",
+          "count": 0
+        },
+        {
+          "date": "2026-08-03",
+          "count": 0
+        },
+        {
+          "date": "2026-08-04",
+          "count": 0
+        },
+        {
+          "date": "2026-08-05",
+          "count": 0
+        },
+        {
+          "date": "2026-08-06",
+          "count": 0
+        },
+        {
+          "date": "2026-08-07",
+          "count": 0
+        },
+        {
+          "date": "2026-08-08",
+          "count": 0
+        },
+        {
+          "date": "2026-08-09",
+          "count": 0
+        },
+        {
+          "date": "2026-08-10",
+          "count": 0
+        },
+        {
+          "date": "2026-08-11",
+          "count": 0
+        },
+        {
+          "date": "2026-08-12",
+          "count": 0
+        },
+        {
+          "date": "2026-08-13",
+          "count": 0
+        },
+        {
+          "date": "2026-08-14",
+          "count": 0
+        },
+        {
+          "date": "2026-08-15",
+          "count": 0
+        },
+        {
+          "date": "2026-08-16",
+          "count": 0
+        },
+        {
+          "date": "2026-08-17",
+          "count": 0
+        },
+        {
+          "date": "2026-08-18",
+          "count": 0
+        },
+        {
+          "date": "2026-08-19",
+          "count": 0
+        },
+        {
+          "date": "2026-08-20",
+          "count": 0
+        },
+        {
+          "date": "2026-08-21",
+          "count": 0
+        },
+        {
+          "date": "2026-08-22",
+          "count": 0
+        },
+        {
+          "date": "2026-08-23",
+          "count": 0
+        },
+        {
+          "date": "2026-08-24",
+          "count": 0
+        },
+        {
+          "date": "2026-08-25",
+          "count": 0
+        },
+        {
+          "date": "2026-08-26",
+          "count": 0
+        },
+        {
+          "date": "2026-08-27",
+          "count": 0
+        },
+        {
+          "date": "2026-08-28",
+          "count": 0
+        },
+        {
+          "date": "2026-08-29",
+          "count": 0
+        },
+        {
+          "date": "2026-08-30",
+          "count": 0
+        },
+        {
+          "date": "2026-08-31",
+          "count": 0
+        },
+        {
+          "date": "2026-09-01",
+          "count": 0
+        },
+        {
+          "date": "2026-09-02",
+          "count": 0
+        },
+        {
+          "date": "2026-09-03",
+          "count": 0
+        },
+        {
+          "date": "2026-09-04",
+          "count": 0
+        },
+        {
+          "date": "2026-09-05",
+          "count": 0
+        },
+        {
+          "date": "2026-09-06",
+          "count": 0
+        },
+        {
+          "date": "2026-09-07",
+          "count": 0
+        },
+        {
+          "date": "2026-09-08",
+          "count": 0
+        },
+        {
+          "date": "2026-09-09",
+          "count": 0
+        },
+        {
+          "date": "2026-09-10",
+          "count": 0
+        },
+        {
+          "date": "2026-09-11",
+          "count": 0
+        },
+        {
+          "date": "2026-09-12",
+          "count": 0
+        },
+        {
+          "date": "2026-09-13",
+          "count": 0
+        },
+        {
+          "date": "2026-09-14",
+          "count": 0
+        },
+        {
+          "date": "2026-09-15",
+          "count": 0
+        },
+        {
+          "date": "2026-09-16",
+          "count": 0
+        },
+        {
+          "date": "2026-09-17",
+          "count": 0
+        },
+        {
+          "date": "2026-09-18",
+          "count": 0
+        },
+        {
+          "date": "2026-09-19",
+          "count": 0
+        },
+        {
+          "date": "2026-09-20",
+          "count": 0
+        },
+        {
+          "date": "2026-09-21",
+          "count": 0
+        },
+        {
+          "date": "2026-09-22",
+          "count": 0
+        },
+        {
+          "date": "2026-09-23",
+          "count": 1
+        },
+        {
+          "date": "2026-09-24",
+          "count": 0
+        },
+        {
+          "date": "2026-09-25",
+          "count": 0
+        },
+        {
+          "date": "2026-09-26",
+          "count": 0
+        },
+        {
+          "date": "2026-09-27",
+          "count": 0
+        },
+        {
+          "date": "2026-09-28",
+          "count": 0
+        },
+        {
+          "date": "2026-09-29",
+          "count": 0
+        },
+        {
+          "date": "2026-09-30",
+          "count": 2
+        },
+        {
+          "date": "2026-10-01",
+          "count": 15
+        }
+      ],
+      "peak": 15,
+      "recent": [
+        "feat: ASCII depth field prototype, with a mode toggle to judge it honestly",
+        "feat: three ASCII 3D figures behind one renderer",
+        "feat: add three cinematic palettes, grouped separately from editor themes",
+        "feat: add four self-contained animation prototypes for visual comparison",
+        "fix: emit the theme picker script once, not once per instance",
+        "feat: type scale, motion language, live readout, on-demand fonts",
+        "feat: rebuild home as editorial, add a geometry token layer",
+        "chore: pin pnpm to the version actually in use",
+        "docs: repair README corruption and record shipped state",
+        "feat: build the writing routes",
+        "feat: build the now route",
+        "feat: build the home route"
+      ]
+    },
+    "repo": {
+      "routes": [
+        {
+          "route": "/",
+          "file": "src/pages/index.astro",
+          "lines": 774
+        },
+        {
+          "route": "/about",
+          "file": "src/pages/about.astro",
+          "lines": 431
+        },
+        {
+          "route": "/projects",
+          "file": "src/pages/projects/index.astro",
+          "lines": 49
+        },
+        {
+          "route": "/projects/[slug]",
+          "file": "src/pages/projects/[slug].astro",
+          "lines": 38
+        },
+        {
+          "route": "/now",
+          "file": "src/pages/now.astro",
+          "lines": 525
+        },
+        {
+          "route": "/writing",
+          "file": "src/pages/writing/index.astro",
+          "lines": 230
+        },
+        {
+          "route": "/writing/[slug]",
+          "file": "src/pages/writing/[slug].astro",
+          "lines": 262
+        }
+      ],
+      "components": 5,
+      "srcFiles": 20,
+      "srcBytes": 133674,
+      "routeLoc": 2309,
+      "scripts": 7,
+      "palettes": 10,
+      "tokensEach": 13
+    },
+    "skills": {
+      "groups": [
+        {
+          "group": "Spoken languages",
+          "items": [
+            "Spanish",
+            "English"
+          ]
+        },
+        {
+          "group": "Programming languages",
+          "items": [
+            "Go",
+            "Python",
+            "JavaScript",
+            "C++",
+            "some"
+          ]
+        },
+        {
+          "group": "Go / backend",
+          "items": [
+            "Gin",
+            "SQLc",
+            "Goose",
+            "gRPC",
+            "ConnectRPC",
+            "Protobuf",
+            "REST"
+          ]
+        },
+        {
+          "group": "Messaging / data",
+          "items": [
+            "NATS",
+            "PostgreSQL",
+            "Redis"
+          ]
+        },
+        {
+          "group": "AI",
+          "items": [
+            "MCP",
+            "Google",
+            "DeepSeek",
+            "RAG",
+            "AI",
+            "AI",
+            "YOLO"
+          ]
+        },
+        {
+          "group": "Tooling / DevOps",
+          "items": [
+            "Taskfile",
+            "Mise",
+            "Docker",
+            "Docker",
+            "UV",
+            "Pixi",
+            "GitHub",
+            "Cloudflare",
+            "Cloudflare"
+          ]
+        },
+        {
+          "group": "Frontend",
+          "items": [
+            "React"
+          ]
+        },
+        {
+          "group": "Hardware",
+          "items": [
+            "Raspberry",
+            "Pi",
+            "Pi",
+            "Hailo"
+          ]
+        }
+      ],
+      "total": 38
+    },
+    "bio": {
+      "en": "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions. I recently graduated from Universidad Rafael Urdaneta and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry. I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
+      "es": "Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro. Me gradué recientemente de la Universidad Rafael Urdaneta y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria. Me interesan los sistemas distribuidos, la arquitectura limpia y las herramientas para desarrolladores, y he liderado equipos hasta competencias nacionales de robótica, diseñando la arquitectura, programando los robots y entrenando sus modelos.",
+      "words": {
+        "en": 64,
+        "es": 72
+      },
+      "name": "Ramón Álvarez",
+      "title": "Computer engineer building future solutions",
+      "location": "Maracaibo, Venezuela"
+    },
+    "diagram": {
+      "width": 86,
+      "rows": 11,
+      "journeys": 9,
+      "pathCells": 520,
+      "spans": 82
+    },
+    "projects": [
+      {
+        "id": "ralvaskills",
+        "cli": "rsk",
+        "lang": "Go",
+        "kind": "tooling",
+        "note": "AI skills collection, strict clean architecture"
+      },
+      {
+        "id": "vtitan",
+        "cli": null,
+        "lang": "Python",
+        "kind": "robotics",
+        "note": "WRO 2026 Future Engineers"
+      },
+      {
+        "id": "klevor",
+        "cli": null,
+        "lang": "Python",
+        "kind": "robotics",
+        "note": "WRO 2025 Future Engineers"
+      }
+    ]
+  };
+
+  // prototypes/hud/primitives.js
+  var ratio = (r) => `${r.toFixed(2)}:1`;
+  var num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  var bytes = (n) => n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} kB` : `${(n / 1048576).toFixed(2)} MB`;
+  var CONTRAST_MAX = 21;
+  var CONTRAST_FLOOR = 1;
+  var CONTRAST_RINGS = [3, 4.5, 7, 12, 18];
+  var AA_TEXT = 4.5;
+  var contrastRadius = (ratio2) => {
+    const r = Math.min(CONTRAST_MAX, Math.max(CONTRAST_FLOOR, ratio2));
+    return Math.log2(r / CONTRAST_FLOOR) / Math.log2(CONTRAST_MAX / CONTRAST_FLOOR);
+  };
+  var pairAngle = (index, count) => index / count * Math.PI * 2 - Math.PI / 2;
+
+  // prototypes/hud/runtime.js
+  var VARIANTS = [
+    ["a-cockpit.html", "A · cockpit", "symmetric instrument panel"],
+    ["b-panelwall.html", "B · panel wall", "twelve panels, maximum density"],
+    ["c-diegetic.html", "C · diegetic", "overlay on readable content"],
+    ["d-scope.html", "D · scope", "animated braille polar scope"],
+    ["e-terminal.html", "E · terminal", "no effects at all — the control"]
+  ];
+  var esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function mount({ title, sub, screen, note, controls = "", prepend = null, raw: raw2 = null }) {
+    document.documentElement.dataset.theme = "tokyo-night";
+    const lines = screen ? screen.toHtml() : [];
+    const cols = screen ? screen.cols : 0;
+    document.body.innerHTML = `
+<div class="hud">
+  <div class="hud-title">
+    <h1>${esc(title)}</h1>
+    <span class="sub">${esc(sub)}</span>
+    <span class="spacer"></span>
+    <span class="sub hud-faint">${esc(HUD.generated.commit)}${screen ? ` · ${cols}×${screen.rows} cells` : ""}</span>
+  </div>
+  ${raw2 ? "" : `<div class="hud-scroll" id="hud-scroll"><pre class="hud-canvas" id="canvas">${lines.join("\n")}</pre></div>`}
+  ${raw2 ? `<div class="hud-raw" id="hud-raw">${raw2}</div>` : ""}
+  ${note ? `<div class="hud-note">${note}</div>` : ""}
+</div>
+
+<div class="hud-bar">
+  <label>palette
+    <select id="hud-theme">
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <button id="hud-fx" aria-pressed="false">effects: off</button>
+  ${controls}
+  <span class="spacer"></span>
+  <nav class="flag">${VARIANTS.map(([href, label], i) => `<a class="btn" href="${href}"${href === currentVariant() ? ' aria-current="page"' : ""}>${label.split(" · ")[0]}</a>`).join(" ")}</nav>
+  <a class="btn" href="index.html">all</a>
+</div>`;
+    if (prepend) document.getElementById("hud-scroll").prepend(prepend);
+    document.getElementById("hud-theme").addEventListener("change", (e) => {
+      document.documentElement.dataset.theme = e.target.value;
+    });
+    const fx = document.getElementById("hud-fx");
+    const setFx = (on) => {
+      document.body.dataset.fx = on ? "on" : "off";
+      fx.setAttribute("aria-pressed", String(on));
+      fx.textContent = `effects: ${on ? "on" : "off"}`;
+    };
+    fx.addEventListener("click", () => setFx(document.body.dataset.fx !== "on"));
+    setFx(false);
+  }
+  function currentVariant() {
+    const here = location.pathname.split("/").pop();
+    return here || "index.html";
+  }
+  var provenance = (extra = "") => `
+  <p>
+    <span class="lab">DATA</span>
+    Every number on this page was read out of this repository when
+    <code>task hud:build</code> last ran, at commit
+    <code>${esc(HUD.generated.commit)}</code>, as of <code>${esc(HUD.generated.asOfCommit)}</code>. Nothing is invented — which is
+    the whole constraint, because a HUD's native vocabulary is invented
+    readouts on invented instruments, and this repository has spent weeks
+    removing invented content. Where a dataset is genuinely thin it is shown
+    thin: commit history is 23 commits across 5 active days in a 329-day span,
+    and the panel says so rather than smoothing it into a trend.
+    ${extra}
+  </p>`;
+
+  // prototypes/hud/src/f-vector.js
+  var esc2 = (t) => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  var short = (p) => ({
+    "tokyo-night": "tokyo",
+    "catppuccin-mocha": "catpuc",
+    nord: "nord",
+    dracula: "dracula",
+    "gruvbox-dark": "gruvbox",
+    monochrome: "mono",
+    "everforest-dark": "everfrst",
+    "blade-runner": "blade",
+    synthwave: "synth",
+    "cyberpunk-2077": "cp2077"
+  })[p] ?? p.slice(0, 7);
+  var SZ = 440;
+  var C = SZ / 2;
+  var RIM = 186;
+  var xy = (angle, frac) => [
+    +(C + Math.cos(angle) * frac * RIM).toFixed(2),
+    +(C + Math.sin(angle) * frac * RIM).toFixed(2)
+  ];
+  var rings = CONTRAST_RINGS.map(
+    (r) => `<circle class="ring${r === AA_TEXT ? " ring--aa" : ""}" cx="${C}" cy="${C}" r="${(contrastRadius(r) * RIM).toFixed(2)}"/>`
+  ).join("");
+  var spokes = HUD.matrix.map((_, ri) => {
+    const a = pairAngle(ri, HUD.matrix.length);
+    const [x0, y0] = xy(a, contrastRadius(3) - 0.015);
+    const [x1, y1] = xy(a, 1.01);
+    return `<line class="spoke" x1="${x0}" y1="${y0}" x2="${x1}" y2="${y1}"/>`;
+  }).join("");
+  var blips = "";
+  var points = [];
+  HUD.matrix.forEach((row, ri) => {
+    const base = pairAngle(ri, HUD.matrix.length);
+    row.values.forEach((v, pi) => {
+      const a = base + (pi / (HUD.palettes.length - 1) - 0.5) * 0.1;
+      const [x, y] = xy(a, contrastRadius(v.ratio));
+      blips += `<circle class="blip${v.pass ? "" : " blip--fail"}" cx="${x}" cy="${y}" r="3.4"><title>${esc2(v.palette)} ${esc2(row.fg)} on ${esc2(row.bg)} — ${esc2(ratio(v.ratio))} (threshold ${row.min}:1)</title></circle>`;
+      points.push({ ratio: v.ratio, pass: v.pass, inside: v.ratio < AA_TEXT });
+    });
+  });
+  var sweepPath = `M ${C} ${C} L ${C + RIM} ${C} A ${RIM} ${RIM} 0 0 1 ${C + RIM * 0.82} ${C + RIM * 0.57} Z`;
+  var scope = `
+<svg class="scope" viewBox="0 0 ${SZ} ${SZ}" role="img"
+     aria-label="Polar plot of ${points.length} measured contrast ratios. Angle is one of ${HUD.matrix.length} token pairs, radius is the ratio on a logarithmic scale from 1 to 21, and the rings are the ${CONTRAST_RINGS.join(", ")} to 1 thresholds the contrast audit enforces, with ${AA_TEXT} to 1 drawn heavier. ${points.filter((p) => p.inside).length} blips fall inside the ${AA_TEXT} ring, so every pair passes.">
+  <defs>
+    <linearGradient id="sweepGrad" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="var(--accent)" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="var(--accent)" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <circle class="hub-halo" cx="${C}" cy="${C}" r="${(contrastRadius(3) * RIM).toFixed(2)}"/>
+  ${rings}
+  ${spokes}
+  <g class="blips">${blips}</g>
+  <circle class="hub" cx="${C}" cy="${C}" r="4"/>
+  <g class="sweep-arm" style="transform-origin:${C}px ${C}px"><path d="${sweepPath}" fill="url(#sweepGrad)"/></g>
+</svg>`;
+  var floorRows = HUD.palettes.map((p) => {
+    let worst = null;
+    for (const row of HUD.matrix) {
+      const v = row.values.find((q) => q.palette === p.name);
+      if (!worst || v.ratio < worst.ratio) worst = { ...v, pair: `${row.fg}/${row.bg}` };
+    }
+    return { name: p.name, ...worst };
+  }).sort((a, b) => a.ratio - b.ratio);
+  var floors = `
+<table class="d">
+  <caption>contrast floor · worst pair per palette</caption>
+  <tbody>
+  ${floorRows.map((f) => `
+    <tr>
+      <th scope="row">${esc2(short(f.name))}</th>
+      <td class="meterbar"><i style="width:${(f.ratio / 21 * 100).toFixed(1)}%"></i></td>
+      <td class="num ${f.pass ? "ok" : "bad"}">${esc2(ratio(f.ratio))}</td>
+    </tr>`).join("")}
+  </tbody>
+</table>`;
+  var daily = HUD.history.daily;
+  var PW = 340;
+  var PH = 62;
+  var peak = Math.max(1, HUD.history.peak);
+  var stepX = PW / Math.max(1, daily.length - 1);
+  var poly = daily.map((d, i) => `${(i * stepX).toFixed(1)},${(PH - d.count / peak * (PH - 4) - 2).toFixed(1)}`).join(" ");
+  var burst = `
+<figure class="fig">
+  <svg viewBox="0 0 ${PW} ${PH}" preserveAspectRatio="none" role="img"
+       aria-label="Commits per day across ${HUD.history.spanDays} days. ${HUD.history.total} commits on ${HUD.history.activeDays} active days, peak ${HUD.history.peak} in one day. Drawn against a zero baseline, so the long flat stretch is the true shape rather than an artefact of scaling.">
+    <line class="axis" x1="0" y1="${PH - 1}" x2="${PW}" y2="${PH - 1}"/>
+    <polyline class="series" points="${poly}"/>
+  </svg>
+  <figcaption>${HUD.history.total} commits · ${HUD.history.activeDays}/${HUD.history.spanDays}d active · peak ${HUD.history.peak}/d</figcaption>
+</figure>`;
+  var tokens = Object.keys(HUD.palettes[0].tokens);
+  var tokenMap = `
+<div class="tokenmap" role="img" aria-label="All ${tokens.length} tokens across ${HUD.palettes.length} palettes, painted in their own values.">
+  ${HUD.palettes.map((p) => `
+    <div class="tmrow">
+      <span class="tmname">${esc2(short(p.name))}</span>
+      <span class="tmswatches">${tokens.map((t) => `<i style="background:${p.tokens[t]}" title="${esc2(t)} — ${p.tokens[t]}"></i>`).join("")}</span>
+    </div>`).join("")}
+</div>`;
+  var margins = `
+<table class="d">
+  <caption>margin · five lowest ratios in the system</caption>
+  <tbody>
+  ${HUD.summary.worst.map((v) => `
+    <tr>
+      <th scope="row">${esc2(short(v.palette))}</th>
+      <td>${esc2(v.pair)}</td>
+      <td class="num ${v.pass ? "ok" : "bad"}">${esc2(ratio(v.ratio))}</td>
+    </tr>`).join("")}
+  </tbody>
+</table>`;
+  var stats = `
+<dl class="stats">
+  <div><dt>blips</dt><dd>${num(points.length)}</dd></div>
+  <div><dt>inside ${AA_TEXT} ring</dt><dd class="${points.some((p) => p.inside) ? "bad" : "ok"}">${points.filter((p) => p.inside).length}</dd></div>
+  <div><dt>inside 7 ring</dt><dd>${points.filter((p) => p.ratio < 7).length}</dd></div>
+  <div><dt>tightest</dt><dd>${esc2(ratio(Math.min(...points.map((p) => p.ratio))))}</dd></div>
+  <div><dt>widest</dt><dd>${esc2(ratio(Math.max(...points.map((p) => p.ratio))))}</dd></div>
+  <div><dt>src</dt><dd>${esc2(bytes(HUD.repo.srcBytes))}</dd></div>
+</dl>`;
+  var raw = `
+<div class="vec">
+  <div class="col col--scope">
+    <div class="panel panel--scope">
+      <h2>contrast scope <span>angle = pair · radius = ratio, log 1–21 · rings are the thresholds</span></h2>
+      ${scope}
+      <p class="ringkey">
+        ${CONTRAST_RINGS.map((r) => `<span><i class="rk${r === AA_TEXT ? " rk--aa" : ""}"></i>${r}:1${r === AA_TEXT ? " · AA text" : r === 3 ? " · 1.4.11" : ""}</span>`).join("")}
+      </p>
+    </div>
+  </div>
+  <div class="col">
+    <div class="panel"><h2>contrast floor</h2>${floors}</div>
+    <div class="panel"><h2>commit burst</h2>${burst}</div>
+  </div>
+  <div class="col">
+    <div class="panel"><h2>token map <span>generated from tokens.css</span></h2>${tokenMap}</div>
+    <div class="panel"><h2>margin</h2>${margins}</div>
+    <div class="panel"><h2>measured</h2>${stats}</div>
+  </div>
+</div>`;
+  mount({
+    title: "HUD F · vector",
+    sub: "no character draws any data · SVG and CSS · same 130 ratios as D",
+    raw,
+    note: `${provenance()}
+  <p>
+    <span class="lab">WHY</span> Six variants in, the register has been assumed
+    to live in the character grid. The whole directory is built on the premise
+    that a text grid is the medium and everything around it is chrome. Nothing
+    here had tested that. This one does: the scope is SVG, the bars are CSS
+    widths, the sparkline is a polyline, the token map is a grid of rects
+    painted in their own values. No glyph draws data.
+  </p>
+  <p>
+    <span class="lab">PAIR</span> Look at F immediately after D. They are a
+    controlled pair — the same 130 ratios, the same logarithmic scale, the same
+    rings at the same thresholds, the same angle per pair, all pulled from shared
+    functions in <code>primitives.js</code> rather than written twice. The only
+    difference is the medium. Anything that changes in your judgement between
+    the two is attributable to vector-versus-character and nothing else, which is
+    the only way this question can be answered rather than argued.
+  </p>
+  <p>
+    <span class="lab">CLAIM</span> The title says no ASCII and the page contains
+    letters, so the precise claim is narrower: no <em>character</em> draws any
+    <em>measurement</em>. Every glyph here is either a number or a label for one.
+    A dashboard that names nothing is not a dashboard, and pretending otherwise
+    would be a more dishonest frame than the one being tested.
+  </p>
+  <p>
+    <span class="lab">MOTION</span> One sweep, four seconds a revolution, built
+    as a gradient wedge rather than thirty sampled dots — the gradient gives the
+    trail as a paint server instead of as geometry. It is cancelled outright
+    under <code>prefers-reduced-motion</code>, not slowed, and the scope without
+    it is a complete instrument.
+  </p>`
+  });
+})();
+
+/*@bundle-end*/</script>
+</body>
+</html>

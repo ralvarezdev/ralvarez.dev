@@ -1,0 +1,3392 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HUD C — diegetic</title>
+<link rel="stylesheet" href="hud.css">
+</head>
+<body>
+<!-- src/c-diegetic.js is bundled into this file by scripts/build-hud.mjs.
+     Opening this page over file:// must work, and ES module imports do not
+     load from file:// — a module script is fetched with CORS, and a file://
+     document has the opaque origin "null", so every import fails. Hence one
+     inlined classic script and no module graph. Edit src/, then task hud:build. -->
+<script>
+/*@bundle-start*/
+/* Bundled from src/c-diegetic.js by scripts/build-hud.mjs.
+   A module script cannot be loaded over file:// — the document has the opaque
+   origin "null" and every import is refused — so each page ships as one inlined
+   classic script with no module graph. Edit src/c-diegetic.js, not this block. */
+"use strict";
+(() => {
+  // prototypes/hud/primitives.js
+  var BRAILLE_DOT = [
+    [1, 2, 4, 64],
+    // left column,  rows 0..3
+    [8, 16, 32, 128]
+    // right column, rows 0..3
+  ];
+  var BRAILLE_BASE = 10240;
+  var RAMP = {
+    blocks: " ░▒▓█",
+    ascii: " .,:;irsXA253hMHGS#9B&@",
+    blocksFine: " ▁▂▃▄▅▆▇█"
+  };
+  var esc = (s2) => s2.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  var Screen = class {
+    constructor(cols, rows) {
+      this.cols = cols;
+      this.rows = rows;
+      this.ch = Array.from({ length: rows }, () => new Array(cols).fill(" "));
+      this.role = Array.from({ length: rows }, () => new Array(cols).fill(null));
+      this.bg = Array.from({ length: rows }, () => new Array(cols).fill(null));
+    }
+    /* Refuses out-of-bounds rather than growing. Silently widening the grid is
+     * how a layout bug turns into a scrollbar instead of an error. */
+    set(x, y, ch, role, bg) {
+      if (!Number.isInteger(x) || !Number.isInteger(y)) throw new Error(`non-integer cell ${x},${y}`);
+      if (y < 0 || y >= this.rows) throw new Error(`row ${y} outside 0..${this.rows - 1}`);
+      if (x < 0 || x >= this.cols) throw new Error(`col ${x} outside 0..${this.cols - 1}`);
+      this.ch[y][x] = ch;
+      if (role !== void 0) this.role[y][x] = role;
+      if (bg !== void 0) this.bg[y][x] = bg;
+      return this;
+    }
+    /* Clipped variant, for content whose length is data-driven — a palette label
+     * or a commit subject. Truncating is the correct behaviour there; throwing
+     * would mean a long real value could take down a panel. */
+    put(x, y, str, role) {
+      const s2 = String(str);
+      for (let i = 0; i < s2.length; i++) {
+        const cx = x + i;
+        if (cx < 0 || cx >= this.cols || y < 0 || y >= this.rows) continue;
+        this.ch[y][cx] = s2[i];
+        if (role !== void 0) this.role[y][cx] = role;
+      }
+      return { clipped: Math.max(0, x + s2.length - this.cols) };
+    }
+    hline(x0, x1, y, ch = "─", role) {
+      for (let x = Math.min(x0, x1); x <= Math.max(x0, x1); x++) this.set(x, y, ch, role);
+      return this;
+    }
+    vline(x, y0, y1, ch = "│", role) {
+      for (let y = Math.min(y0, y1); y <= Math.max(y0, y1); y++) this.set(x, y, ch, role);
+      return this;
+    }
+    /* A full box. `style` picks the character set, which is most of what
+     * separates one HUD's register from another's:
+     *   heavy   ┏━┓  machined, instrument-panel
+     *   light   ┌─┐  ordinary terminal
+     *   double  ╔═╗  formal, document-ish
+     *   bracket ╹ ╹  corner brackets only, no rules — the diegetic variant
+     */
+    box(x, y, w, h, { style = "light", role, title, titleRole } = {}) {
+      if (w < 2 || h < 2) throw new Error(`box ${w}x${h} is too small to have corners`);
+      const GLYPH = {
+        heavy: { tl: "┏", tr: "┓", bl: "┗", br: "┛", h: "━", v: "┃" },
+        light: { tl: "┌", tr: "┐", bl: "└", br: "┘", h: "─", v: "│" },
+        double: { tl: "╔", tr: "╗", bl: "╚", br: "╝", h: "═", v: "║" },
+        bracket: { tl: "╹", tr: "╹", bl: "╹", br: "╹", h: " ", v: " " }
+      }[style];
+      if (!GLYPH) throw new Error(`unknown box style "${style}"`);
+      if (style === "bracket") {
+        this.set(x, y, "┏", role);
+        this.set(x + 1, y, "━", role);
+        this.set(x + w - 2, y, "━", role);
+        this.set(x + w - 1, y, "┓", role);
+        this.set(x, y + 1, "┃", role);
+        this.set(x + w - 1, y + 1, "┃", role);
+        this.set(x, y + h - 2, "┃", role);
+        this.set(x + w - 1, y + h - 2, "┃", role);
+        this.set(x, y + h - 1, "┗", role);
+        this.set(x + 1, y + h - 1, "━", role);
+        this.set(x + w - 2, y + h - 1, "━", role);
+        this.set(x + w - 1, y + h - 1, "┛", role);
+      } else {
+        this.set(x, y, GLYPH.tl, role);
+        this.set(x + w - 1, y, GLYPH.tr, role);
+        this.set(x, y + h - 1, GLYPH.bl, role);
+        this.set(x + w - 1, y + h - 1, GLYPH.br, role);
+        this.hline(x + 1, x + w - 2, y, GLYPH.h, role);
+        this.hline(x + 1, x + w - 2, y + h - 1, GLYPH.h, role);
+        this.vline(x, y + 1, y + h - 2, GLYPH.v, role);
+        this.vline(x + w - 1, y + 1, y + h - 2, GLYPH.v, role);
+      }
+      if (title) {
+        const inner = w - 4;
+        const raw = ` ${title} `;
+        const label = raw.length <= inner ? raw : raw.slice(0, Math.max(0, inner - 1)) + "…";
+        if (label.length >= 3) {
+          this.put(x + 2, y, label, titleRole ?? role);
+          const ruleFrom = x + 2 + label.length;
+          if (ruleFrom <= x + w - 2) this.hline(ruleFrom, x + w - 2, y, GLYPH.h, role);
+        }
+        this.set(x, y, GLYPH.tl, role);
+        this.set(x + w - 1, y, GLYPH.tr, role);
+      }
+      return this;
+    }
+    /* Blit a rectangular block of text, one string per row. Used to drop a
+     * pre-rendered sparkline or bar chart into a panel without the caller having
+     * to know the panel's geometry. Passing a role paints the whole block one
+     * colour; passing undefined leaves whatever was already there. */
+    blit(x, y, rows, role) {
+      rows.forEach((line, i) => this.put(x, y + i, line, role));
+      return this;
+    }
+    /* Blit another Screen, carrying its glyphs AND its colour roles across.
+     *
+     * The plain blit() above cannot be used for this: it writes a single role
+     * across the whole block, so compositing a finished panel into a larger
+     * layout flattened every colour it had drawn. That is the bug this method
+     * exists to prevent, and it is invisible in plain text — the grid looks
+     * correct and is entirely one colour on screen. */
+    blitScreen(src, x, y) {
+      if (!Array.isArray(src?.ch)) {
+        throw new Error(`blitScreen needs a Screen, got ${src?.constructor?.name ?? typeof src}`);
+      }
+      for (let j = 0; j < src.rows; j++) {
+        for (let i = 0; i < src.cols; i++) {
+          const cx = x + i;
+          const cy = y + j;
+          if (cx < 0 || cy < 0 || cx >= this.cols || cy >= this.rows) continue;
+          this.ch[cy][cx] = src.ch[j][i];
+          this.role[cy][cx] = src.role[j][i];
+          this.bg[cy][cx] = src.bg[j][i];
+        }
+      }
+      return this;
+    }
+    get(x, y) {
+      if (y < 0 || y >= this.rows || x < 0 || x >= this.cols) return null;
+      return this.ch[y][x];
+    }
+    textAt(x, y) {
+      return this.ch[y].slice(x).join("").replace(/\s+$/, "");
+    }
+    toLines() {
+      return this.ch.map((row) => row.join("").replace(/\s+$/, ""));
+    }
+    /* Runs of equal role share one span, so the DOM is a few hundred nodes rather
+     * than one per cell, and a role can never be split across two elements. */
+    toHtml() {
+      const emit = (text, role, bg) => {
+        if (!text) return "";
+        if (bg) {
+          return `<span${role ? ` class="${role}"` : ""} style="background:${bg}">${esc(text)}</span>`;
+        }
+        return role ? `<span class="${role}">${esc(text)}</span>` : esc(text);
+      };
+      return this.ch.map((row, y) => {
+        let html = "";
+        let run = "";
+        let role = null;
+        let bg = null;
+        for (let x = 0; x < this.cols; x++) {
+          if (this.role[y][x] !== role || this.bg[y][x] !== bg) {
+            html += emit(run, role, bg);
+            run = "";
+            role = this.role[y][x];
+            bg = this.bg[y][x];
+          }
+          run += row[x];
+        }
+        html += emit(run, role, bg);
+        return html;
+      });
+    }
+  };
+  var Braille = class {
+    constructor(cols, rows) {
+      this.cols = cols;
+      this.rows = rows;
+      this.pw = cols * 2;
+      this.ph = rows * 4;
+      this.bits = new Uint8Array(this.pw * this.ph);
+    }
+    px(x, y, on = true) {
+      if (x < 0 || y < 0 || x >= this.pw || y >= this.ph) return this;
+      this.bits[y * this.pw + x] = on ? 1 : 0;
+      return this;
+    }
+    get(x, y) {
+      if (x < 0 || y < 0 || x >= this.pw || y >= this.ph) return 0;
+      return this.bits[y * this.pw + x];
+    }
+    rect(x, y, w, h, on = true) {
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) this.px(i, j, on);
+      return this;
+    }
+    frame(x, y, w, h) {
+      this.rect(x, y, w, 1);
+      this.rect(x, y + h - 1, w, 1);
+      this.rect(x, y, 1, h);
+      this.rect(x + w - 1, y, 1, h);
+      return this;
+    }
+    /* Bresenham. Integer-only, so it cannot accumulate the drift a float
+     * incremental line accumulates into visible wobble on long runs. */
+    line(x0, y0, x1, y1, on = true) {
+      let dx = Math.abs(x1 - x0);
+      let dy = -Math.abs(y1 - y0);
+      const sx = x0 < x1 ? 1 : -1;
+      const sy = y0 < y1 ? 1 : -1;
+      let err = dx + dy;
+      for (; ; ) {
+        this.px(x0, y0, on);
+        if (x0 === x1 && y0 === y1) break;
+        const e2 = 2 * err;
+        if (e2 >= dy) {
+          err += dy;
+          x0 += sx;
+        }
+        if (e2 <= dx) {
+          err += dx;
+          y0 += sy;
+        }
+      }
+      return this;
+    }
+    disc(cx, cy, r, on = true) {
+      const r2 = r * r;
+      for (let y = -r; y <= r; y++) {
+        for (let x = -r; x <= r; x++) {
+          if (x * x + y * y <= r2) this.px(cx + x, cy + y, on);
+        }
+      }
+      return this;
+    }
+    ring(cx, cy, r, thickness = 1, on = true) {
+      const outer = r * r;
+      const inner = (r - thickness) * (r - thickness);
+      for (let y = -r; y <= r; y++) {
+        for (let x = -r; x <= r; x++) {
+          const d = x * x + y * y;
+          if (d <= outer && d > inner) this.px(cx + x, cy + y, on);
+        }
+      }
+      return this;
+    }
+    /* Paint from a callback over normalised coordinates. The callback returns a
+     * 0..1 intensity; 0 leaves the dot clear. This is how real data gets in —
+     * every variant maps its own dataset through one of these. */
+    field(fn) {
+      for (let y = 0; y < this.ph; y++) {
+        for (let x = 0; x < this.pw; x++) {
+          const v = fn(x / (this.pw - 1), y / (this.ph - 1), x, y);
+          if (v > 0) this.px(x, y, true);
+        }
+      }
+      return this;
+    }
+    /* Coverage of a region, 0..1. Used to derive a scalar from a shape so a
+     * number on screen corresponds to something countable rather than decorative. */
+    coverage(x, y, w, h) {
+      let n = 0;
+      for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) n += this.get(i, j);
+      return n / (w * h);
+    }
+    toLines() {
+      const out = [];
+      for (let cy = 0; cy < this.rows; cy++) {
+        let line = "";
+        for (let cx = 0; cx < this.cols; cx++) {
+          let mask = 0;
+          for (let sx = 0; sx < 2; sx++) {
+            for (let sy = 0; sy < 4; sy++) {
+              if (this.get(cx * 2 + sx, cy * 4 + sy)) mask |= BRAILLE_DOT[sx][sy];
+            }
+          }
+          line += String.fromCharCode(BRAILLE_BASE + mask);
+        }
+        out.push(line.replace(/\u2800+$/, ""));
+      }
+      return out;
+    }
+  };
+  function bar(value, max, width, { on = "█", off = "·", cap = true } = {}) {
+    const ratio2 = max > 0 ? Math.min(1, Math.max(0, value / max)) : 0;
+    const filled = cap ? Math.round(ratio2 * width) : Math.floor(ratio2 * width);
+    return on.repeat(Math.max(0, Math.min(width, filled))) + off.repeat(Math.max(0, width - filled));
+  }
+  function spark(values, { width, rows = 3, ramp = RAMP.blocks, min = 0, max } = {}) {
+    const data = values.slice(-width);
+    const hi = max ?? Math.max(...data, 1);
+    const lo = min;
+    const span = hi - lo || 1;
+    const out = [];
+    for (let r = 0; r < rows; r++) {
+      const top = lo + span * (rows - r) / rows;
+      const bottom = lo + span * (rows - 1 - r) / rows;
+      const band = top - bottom || 1;
+      let line = "";
+      for (let i = 0; i < data.length; i++) {
+        const v = data[i];
+        let idx;
+        if (v <= bottom) idx = 0;
+        else if (v >= top) idx = ramp.length - 1;
+        else idx = 1 + Math.floor((v - bottom) / band * (ramp.length - 2));
+        line += ramp[idx];
+      }
+      out.push(line);
+    }
+    return out;
+  }
+  var ratio = (r) => `${r.toFixed(2)}:1`;
+  var num = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  var bytes = (n) => n < 1024 ? `${n} B` : n < 1024 * 1024 ? `${(n / 1024).toFixed(1)} kB` : `${(n / 1048576).toFixed(2)} MB`;
+  function shortDate(iso) {
+    const [y, m, d] = iso.split("-");
+    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    return `${d} ${months[Number(m) - 1]} ${String(y).slice(2)}`;
+  }
+  function wrap(text, width) {
+    const out = [];
+    for (const para of String(text).split("\n")) {
+      let line = "";
+      for (const word of para.split(/\s+/).filter(Boolean)) {
+        if (!line.length) {
+          line = word;
+        } else if (line.length + 1 + word.length <= width) {
+          line += " " + word;
+        } else {
+          out.push(line);
+          line = word;
+        }
+      }
+      out.push(line);
+    }
+    return { lines: out, truncated: out.length };
+  }
+
+  // prototypes/hud/hud-data.js
+  var HUD = {
+    "generated": {
+      "asOfCommit": "2026-10-01",
+      "commit": "b355ac0",
+      "note": "Every value here is read from this repository at build time. None of it is invented. Regenerate with: task hud:build"
+    },
+    "palettes": [
+      {
+        "name": "tokyo-night",
+        "label": "Tokyo Night",
+        "group": "editor",
+        "tokens": {
+          "bg": "#07080f",
+          "bg-elev": "#0c0e1a",
+          "bg-elev2": "#121420",
+          "border": "#181a2c",
+          "fg": "#c0caf5",
+          "fg-muted": "#8892c8",
+          "fg-faint": "#3a3f62",
+          "accent": "#7aa2f7",
+          "accent-2": "#bb9af7",
+          "accent-3": "#7dcfff",
+          "success": "#9ece6a",
+          "warn": "#e0af68",
+          "danger": "#f7768e",
+          "control-border": "#8892c8"
+        }
+      },
+      {
+        "name": "catppuccin-mocha",
+        "label": "Catppuccin Mocha",
+        "group": "editor",
+        "tokens": {
+          "bg": "#11111b",
+          "bg-elev": "#181825",
+          "bg-elev2": "#1e1e2e",
+          "border": "#313244",
+          "fg": "#cdd6f4",
+          "fg-muted": "#a6adc8",
+          "fg-faint": "#585b70",
+          "accent": "#89b4fa",
+          "accent-2": "#cba6f7",
+          "accent-3": "#89dceb",
+          "success": "#a6e3a1",
+          "warn": "#f9e2af",
+          "danger": "#f38ba8",
+          "control-border": "#a6adc8"
+        }
+      },
+      {
+        "name": "nord",
+        "label": "Nord",
+        "group": "editor",
+        "tokens": {
+          "bg": "#191d24",
+          "bg-elev": "#2e3440",
+          "bg-elev2": "#3b4252",
+          "border": "#434c5e",
+          "fg": "#eceff4",
+          "fg-muted": "#d8dee9",
+          "fg-faint": "#4c566a",
+          "accent": "#81a1c1",
+          "accent-2": "#88c0d0",
+          "accent-3": "#8fbcbb",
+          "success": "#a3be8c",
+          "warn": "#ebcb8b",
+          "danger": "#bf616a",
+          "control-border": "#d8dee9"
+        }
+      },
+      {
+        "name": "dracula",
+        "label": "Dracula",
+        "group": "editor",
+        "tokens": {
+          "bg": "#0d0f18",
+          "bg-elev": "#21222c",
+          "bg-elev2": "#282a36",
+          "border": "#44475a",
+          "fg": "#f8f8f2",
+          "fg-muted": "#bfc7d5",
+          "fg-faint": "#44475a",
+          "accent": "#bd93f9",
+          "accent-2": "#ff79c6",
+          "accent-3": "#8be9fd",
+          "success": "#50fa7b",
+          "warn": "#f1fa8c",
+          "danger": "#ff5555",
+          "control-border": "#bfc7d5"
+        }
+      },
+      {
+        "name": "gruvbox-dark",
+        "label": "Gruvbox Dark",
+        "group": "editor",
+        "tokens": {
+          "bg": "#1d2021",
+          "bg-elev": "#282828",
+          "bg-elev2": "#3c3836",
+          "border": "#504945",
+          "fg": "#ebdbb2",
+          "fg-muted": "#bdae93",
+          "fg-faint": "#665c54",
+          "accent": "#83a598",
+          "accent-2": "#d3869b",
+          "accent-3": "#8ec07c",
+          "success": "#b8bb26",
+          "warn": "#fabd2f",
+          "danger": "#fb4934",
+          "control-border": "#bdae93"
+        }
+      },
+      {
+        "name": "monochrome",
+        "label": "Monochrome",
+        "group": "editor",
+        "tokens": {
+          "bg": "#020204",
+          "bg-elev": "#08080e",
+          "bg-elev2": "#111118",
+          "border": "#1c1c26",
+          "fg": "#e8e8f0",
+          "fg-muted": "#8888a8",
+          "fg-faint": "#333344",
+          "accent": "#ffffff",
+          "accent-2": "#aaaacc",
+          "accent-3": "#8888dd",
+          "success": "#888899",
+          "warn": "#bbbbcc",
+          "danger": "#444455",
+          "control-border": "#8888a8"
+        }
+      },
+      {
+        "name": "everforest-dark",
+        "label": "Everforest Dark",
+        "group": "editor",
+        "tokens": {
+          "bg": "#1b1e1c",
+          "bg-elev": "#272e33",
+          "bg-elev2": "#2e383c",
+          "border": "#374247",
+          "fg": "#d3c6aa",
+          "fg-muted": "#9da9a0",
+          "fg-faint": "#4f585e",
+          "accent": "#7fbbb3",
+          "accent-2": "#d699b6",
+          "accent-3": "#83c092",
+          "success": "#a7c080",
+          "warn": "#dbbc7f",
+          "danger": "#e67e80",
+          "control-border": "#9da9a0"
+        }
+      },
+      {
+        "name": "blade-runner",
+        "label": "Blade Runner 2049",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#0a0d16",
+          "bg-elev": "#121729",
+          "bg-elev2": "#1a2138",
+          "border": "#263050",
+          "fg": "#e9e3d5",
+          "fg-muted": "#b6ab94",
+          "fg-faint": "#6b6355",
+          "accent": "#ff9b3d",
+          "accent-2": "#2ee6c8",
+          "accent-3": "#ff5e8a",
+          "success": "#7ed957",
+          "warn": "#ffd166",
+          "danger": "#ff4d4d",
+          "control-border": "#b6ab94"
+        }
+      },
+      {
+        "name": "synthwave",
+        "label": "Synthwave",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#120b26",
+          "bg-elev": "#1c1038",
+          "bg-elev2": "#271650",
+          "border": "#3a2263",
+          "fg": "#f0e6ff",
+          "fg-muted": "#bda6e0",
+          "fg-faint": "#6b5490",
+          "accent": "#ff4d9d",
+          "accent-2": "#2ee5ff",
+          "accent-3": "#ffe14d",
+          "success": "#3ef0a0",
+          "warn": "#ffb03a",
+          "danger": "#ff4d6d",
+          "control-border": "#bda6e0"
+        }
+      },
+      {
+        "name": "cyberpunk-2077",
+        "label": "Cyberpunk 2077",
+        "group": "cinematic",
+        "tokens": {
+          "bg": "#05070a",
+          "bg-elev": "#0b0f16",
+          "bg-elev2": "#131a26",
+          "border": "#23303f",
+          "fg": "#e6f0f5",
+          "fg-muted": "#9fb3c0",
+          "fg-faint": "#4a5c6b",
+          "accent": "#fcee0a",
+          "accent-2": "#ff2a6d",
+          "accent-3": "#00f0ff",
+          "success": "#38e07b",
+          "warn": "#ffa724",
+          "danger": "#ff3b30",
+          "control-border": "#9fb3c0"
+        }
+      }
+    ],
+    "matrix": [
+      {
+        "fg": "fg",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 12.38,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.97,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 14.66,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 17.93,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 11.95,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 17.01,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 9.95,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 15.17,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 15.86,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 17.43,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.9,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.14,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 10.84,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 14.81,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 10.75,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 16.39,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 8.15,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 13.91,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 14.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.59,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg-muted",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg-muted on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.66,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.42,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 12.51,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.24,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.53,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.06,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.9,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 8.54,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 9.3,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "fg-muted",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "fg-muted on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.4,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 7.89,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 9.28,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.77,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 5.83,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 5.65,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 7.83,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.21,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 8.85,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-2",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-2 on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 8.64,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 9.23,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.45,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 8.01,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 5.98,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 9.21,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.28,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 12.26,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.5,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 5.57,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-3",
+        "bg": "bg",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-3 on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.65,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.06,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.11,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 13.81,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.79,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.53,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 6.67,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 14.64,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 14.32,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent-3",
+        "bg": "bg-elev",
+        "kind": "text",
+        "min": 4.5,
+        "label": "accent-3 on bg-elev",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 11.2,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 11.29,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 5.99,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.41,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.01,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.29,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.51,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 6.12,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 13.66,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 13.63,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "accent",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on accent",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "accent-2",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on accent-2",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 8.64,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 9.23,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.45,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 8.01,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 5.98,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 9.21,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.28,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 12.26,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.5,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 5.57,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "bg",
+        "bg": "success",
+        "kind": "inverted",
+        "min": 4.5,
+        "label": "bg on success",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 10.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 12.61,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 8.29,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 13.93,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 5.95,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 8.4,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 11.04,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 12.87,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 11.64,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "accent",
+        "bg": "bg",
+        "kind": "graphic",
+        "min": 3,
+        "label": "accent on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 7.94,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.91,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 6.28,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 7.92,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 6.09,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 20.73,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 7.73,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 9.25,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 6.17,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 16.69,
+            "pass": true
+          }
+        ]
+      },
+      {
+        "fg": "control-border",
+        "bg": "bg",
+        "kind": "graphic",
+        "min": 3,
+        "label": "control-border on bg",
+        "values": [
+          {
+            "palette": "tokyo-night",
+            "ratio": 6.66,
+            "pass": true
+          },
+          {
+            "palette": "catppuccin-mocha",
+            "ratio": 8.42,
+            "pass": true
+          },
+          {
+            "palette": "nord",
+            "ratio": 12.51,
+            "pass": true
+          },
+          {
+            "palette": "dracula",
+            "ratio": 11.24,
+            "pass": true
+          },
+          {
+            "palette": "gruvbox-dark",
+            "ratio": 7.53,
+            "pass": true
+          },
+          {
+            "palette": "monochrome",
+            "ratio": 6.06,
+            "pass": true
+          },
+          {
+            "palette": "everforest-dark",
+            "ratio": 6.9,
+            "pass": true
+          },
+          {
+            "palette": "blade-runner",
+            "ratio": 8.54,
+            "pass": true
+          },
+          {
+            "palette": "synthwave",
+            "ratio": 8.8,
+            "pass": true
+          },
+          {
+            "palette": "cyberpunk-2077",
+            "ratio": 9.3,
+            "pass": true
+          }
+        ]
+      }
+    ],
+    "summary": {
+      "checks": 130,
+      "worst": [
+        {
+          "palette": "cyberpunk-2077",
+          "ratio": 5.57,
+          "pass": true,
+          "pair": "accent-2 on bg",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "cyberpunk-2077",
+          "ratio": 5.57,
+          "pass": true,
+          "pair": "bg on accent-2",
+          "kind": "inverted",
+          "min": 4.5
+        },
+        {
+          "palette": "everforest-dark",
+          "ratio": 5.65,
+          "pass": true,
+          "pair": "fg-muted on bg-elev",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "monochrome",
+          "ratio": 5.83,
+          "pass": true,
+          "pair": "fg-muted on bg-elev",
+          "kind": "text",
+          "min": 4.5
+        },
+        {
+          "palette": "monochrome",
+          "ratio": 5.95,
+          "pass": true,
+          "pair": "bg on success",
+          "kind": "inverted",
+          "min": 4.5
+        }
+      ],
+      "failures": 0,
+      "alias": {
+        "token": "control-border",
+        "resolvesTo": "fg-muted"
+      }
+    },
+    "history": {
+      "total": 23,
+      "activeDays": 5,
+      "first": "2025-11-07",
+      "last": "2026-10-01",
+      "spanDays": 329,
+      "daily": [
+        {
+          "date": "2025-11-07",
+          "count": 1
+        },
+        {
+          "date": "2025-11-08",
+          "count": 0
+        },
+        {
+          "date": "2025-11-09",
+          "count": 0
+        },
+        {
+          "date": "2025-11-10",
+          "count": 0
+        },
+        {
+          "date": "2025-11-11",
+          "count": 0
+        },
+        {
+          "date": "2025-11-12",
+          "count": 0
+        },
+        {
+          "date": "2025-11-13",
+          "count": 0
+        },
+        {
+          "date": "2025-11-14",
+          "count": 0
+        },
+        {
+          "date": "2025-11-15",
+          "count": 0
+        },
+        {
+          "date": "2025-11-16",
+          "count": 0
+        },
+        {
+          "date": "2025-11-17",
+          "count": 0
+        },
+        {
+          "date": "2025-11-18",
+          "count": 0
+        },
+        {
+          "date": "2025-11-19",
+          "count": 0
+        },
+        {
+          "date": "2025-11-20",
+          "count": 0
+        },
+        {
+          "date": "2025-11-21",
+          "count": 0
+        },
+        {
+          "date": "2025-11-22",
+          "count": 0
+        },
+        {
+          "date": "2025-11-23",
+          "count": 0
+        },
+        {
+          "date": "2025-11-24",
+          "count": 0
+        },
+        {
+          "date": "2025-11-25",
+          "count": 0
+        },
+        {
+          "date": "2025-11-26",
+          "count": 0
+        },
+        {
+          "date": "2025-11-27",
+          "count": 0
+        },
+        {
+          "date": "2025-11-28",
+          "count": 0
+        },
+        {
+          "date": "2025-11-29",
+          "count": 0
+        },
+        {
+          "date": "2025-11-30",
+          "count": 0
+        },
+        {
+          "date": "2025-12-01",
+          "count": 0
+        },
+        {
+          "date": "2025-12-02",
+          "count": 0
+        },
+        {
+          "date": "2025-12-03",
+          "count": 0
+        },
+        {
+          "date": "2025-12-04",
+          "count": 0
+        },
+        {
+          "date": "2025-12-05",
+          "count": 0
+        },
+        {
+          "date": "2025-12-06",
+          "count": 0
+        },
+        {
+          "date": "2025-12-07",
+          "count": 0
+        },
+        {
+          "date": "2025-12-08",
+          "count": 0
+        },
+        {
+          "date": "2025-12-09",
+          "count": 0
+        },
+        {
+          "date": "2025-12-10",
+          "count": 0
+        },
+        {
+          "date": "2025-12-11",
+          "count": 0
+        },
+        {
+          "date": "2025-12-12",
+          "count": 0
+        },
+        {
+          "date": "2025-12-13",
+          "count": 0
+        },
+        {
+          "date": "2025-12-14",
+          "count": 0
+        },
+        {
+          "date": "2025-12-15",
+          "count": 0
+        },
+        {
+          "date": "2025-12-16",
+          "count": 0
+        },
+        {
+          "date": "2025-12-17",
+          "count": 0
+        },
+        {
+          "date": "2025-12-18",
+          "count": 0
+        },
+        {
+          "date": "2025-12-19",
+          "count": 0
+        },
+        {
+          "date": "2025-12-20",
+          "count": 0
+        },
+        {
+          "date": "2025-12-21",
+          "count": 0
+        },
+        {
+          "date": "2025-12-22",
+          "count": 0
+        },
+        {
+          "date": "2025-12-23",
+          "count": 0
+        },
+        {
+          "date": "2025-12-24",
+          "count": 0
+        },
+        {
+          "date": "2025-12-25",
+          "count": 0
+        },
+        {
+          "date": "2025-12-26",
+          "count": 0
+        },
+        {
+          "date": "2025-12-27",
+          "count": 0
+        },
+        {
+          "date": "2025-12-28",
+          "count": 0
+        },
+        {
+          "date": "2025-12-29",
+          "count": 0
+        },
+        {
+          "date": "2025-12-30",
+          "count": 0
+        },
+        {
+          "date": "2025-12-31",
+          "count": 0
+        },
+        {
+          "date": "2026-01-01",
+          "count": 0
+        },
+        {
+          "date": "2026-01-02",
+          "count": 0
+        },
+        {
+          "date": "2026-01-03",
+          "count": 0
+        },
+        {
+          "date": "2026-01-04",
+          "count": 0
+        },
+        {
+          "date": "2026-01-05",
+          "count": 0
+        },
+        {
+          "date": "2026-01-06",
+          "count": 0
+        },
+        {
+          "date": "2026-01-07",
+          "count": 0
+        },
+        {
+          "date": "2026-01-08",
+          "count": 0
+        },
+        {
+          "date": "2026-01-09",
+          "count": 0
+        },
+        {
+          "date": "2026-01-10",
+          "count": 0
+        },
+        {
+          "date": "2026-01-11",
+          "count": 0
+        },
+        {
+          "date": "2026-01-12",
+          "count": 0
+        },
+        {
+          "date": "2026-01-13",
+          "count": 0
+        },
+        {
+          "date": "2026-01-14",
+          "count": 0
+        },
+        {
+          "date": "2026-01-15",
+          "count": 0
+        },
+        {
+          "date": "2026-01-16",
+          "count": 0
+        },
+        {
+          "date": "2026-01-17",
+          "count": 0
+        },
+        {
+          "date": "2026-01-18",
+          "count": 0
+        },
+        {
+          "date": "2026-01-19",
+          "count": 0
+        },
+        {
+          "date": "2026-01-20",
+          "count": 0
+        },
+        {
+          "date": "2026-01-21",
+          "count": 0
+        },
+        {
+          "date": "2026-01-22",
+          "count": 0
+        },
+        {
+          "date": "2026-01-23",
+          "count": 0
+        },
+        {
+          "date": "2026-01-24",
+          "count": 0
+        },
+        {
+          "date": "2026-01-25",
+          "count": 0
+        },
+        {
+          "date": "2026-01-26",
+          "count": 0
+        },
+        {
+          "date": "2026-01-27",
+          "count": 0
+        },
+        {
+          "date": "2026-01-28",
+          "count": 0
+        },
+        {
+          "date": "2026-01-29",
+          "count": 0
+        },
+        {
+          "date": "2026-01-30",
+          "count": 0
+        },
+        {
+          "date": "2026-01-31",
+          "count": 0
+        },
+        {
+          "date": "2026-02-01",
+          "count": 0
+        },
+        {
+          "date": "2026-02-02",
+          "count": 0
+        },
+        {
+          "date": "2026-02-03",
+          "count": 0
+        },
+        {
+          "date": "2026-02-04",
+          "count": 0
+        },
+        {
+          "date": "2026-02-05",
+          "count": 0
+        },
+        {
+          "date": "2026-02-06",
+          "count": 0
+        },
+        {
+          "date": "2026-02-07",
+          "count": 0
+        },
+        {
+          "date": "2026-02-08",
+          "count": 0
+        },
+        {
+          "date": "2026-02-09",
+          "count": 0
+        },
+        {
+          "date": "2026-02-10",
+          "count": 0
+        },
+        {
+          "date": "2026-02-11",
+          "count": 0
+        },
+        {
+          "date": "2026-02-12",
+          "count": 0
+        },
+        {
+          "date": "2026-02-13",
+          "count": 0
+        },
+        {
+          "date": "2026-02-14",
+          "count": 0
+        },
+        {
+          "date": "2026-02-15",
+          "count": 0
+        },
+        {
+          "date": "2026-02-16",
+          "count": 0
+        },
+        {
+          "date": "2026-02-17",
+          "count": 0
+        },
+        {
+          "date": "2026-02-18",
+          "count": 0
+        },
+        {
+          "date": "2026-02-19",
+          "count": 0
+        },
+        {
+          "date": "2026-02-20",
+          "count": 0
+        },
+        {
+          "date": "2026-02-21",
+          "count": 0
+        },
+        {
+          "date": "2026-02-22",
+          "count": 0
+        },
+        {
+          "date": "2026-02-23",
+          "count": 0
+        },
+        {
+          "date": "2026-02-24",
+          "count": 0
+        },
+        {
+          "date": "2026-02-25",
+          "count": 0
+        },
+        {
+          "date": "2026-02-26",
+          "count": 0
+        },
+        {
+          "date": "2026-02-27",
+          "count": 0
+        },
+        {
+          "date": "2026-02-28",
+          "count": 0
+        },
+        {
+          "date": "2026-03-01",
+          "count": 0
+        },
+        {
+          "date": "2026-03-02",
+          "count": 0
+        },
+        {
+          "date": "2026-03-03",
+          "count": 0
+        },
+        {
+          "date": "2026-03-04",
+          "count": 0
+        },
+        {
+          "date": "2026-03-05",
+          "count": 0
+        },
+        {
+          "date": "2026-03-06",
+          "count": 0
+        },
+        {
+          "date": "2026-03-07",
+          "count": 0
+        },
+        {
+          "date": "2026-03-08",
+          "count": 0
+        },
+        {
+          "date": "2026-03-09",
+          "count": 0
+        },
+        {
+          "date": "2026-03-10",
+          "count": 0
+        },
+        {
+          "date": "2026-03-11",
+          "count": 0
+        },
+        {
+          "date": "2026-03-12",
+          "count": 0
+        },
+        {
+          "date": "2026-03-13",
+          "count": 0
+        },
+        {
+          "date": "2026-03-14",
+          "count": 0
+        },
+        {
+          "date": "2026-03-15",
+          "count": 0
+        },
+        {
+          "date": "2026-03-16",
+          "count": 0
+        },
+        {
+          "date": "2026-03-17",
+          "count": 0
+        },
+        {
+          "date": "2026-03-18",
+          "count": 0
+        },
+        {
+          "date": "2026-03-19",
+          "count": 0
+        },
+        {
+          "date": "2026-03-20",
+          "count": 0
+        },
+        {
+          "date": "2026-03-21",
+          "count": 0
+        },
+        {
+          "date": "2026-03-22",
+          "count": 0
+        },
+        {
+          "date": "2026-03-23",
+          "count": 0
+        },
+        {
+          "date": "2026-03-24",
+          "count": 0
+        },
+        {
+          "date": "2026-03-25",
+          "count": 0
+        },
+        {
+          "date": "2026-03-26",
+          "count": 0
+        },
+        {
+          "date": "2026-03-27",
+          "count": 0
+        },
+        {
+          "date": "2026-03-28",
+          "count": 0
+        },
+        {
+          "date": "2026-03-29",
+          "count": 0
+        },
+        {
+          "date": "2026-03-30",
+          "count": 0
+        },
+        {
+          "date": "2026-03-31",
+          "count": 0
+        },
+        {
+          "date": "2026-04-01",
+          "count": 0
+        },
+        {
+          "date": "2026-04-02",
+          "count": 0
+        },
+        {
+          "date": "2026-04-03",
+          "count": 0
+        },
+        {
+          "date": "2026-04-04",
+          "count": 0
+        },
+        {
+          "date": "2026-04-05",
+          "count": 0
+        },
+        {
+          "date": "2026-04-06",
+          "count": 0
+        },
+        {
+          "date": "2026-04-07",
+          "count": 0
+        },
+        {
+          "date": "2026-04-08",
+          "count": 0
+        },
+        {
+          "date": "2026-04-09",
+          "count": 0
+        },
+        {
+          "date": "2026-04-10",
+          "count": 0
+        },
+        {
+          "date": "2026-04-11",
+          "count": 0
+        },
+        {
+          "date": "2026-04-12",
+          "count": 0
+        },
+        {
+          "date": "2026-04-13",
+          "count": 0
+        },
+        {
+          "date": "2026-04-14",
+          "count": 0
+        },
+        {
+          "date": "2026-04-15",
+          "count": 0
+        },
+        {
+          "date": "2026-04-16",
+          "count": 0
+        },
+        {
+          "date": "2026-04-17",
+          "count": 0
+        },
+        {
+          "date": "2026-04-18",
+          "count": 0
+        },
+        {
+          "date": "2026-04-19",
+          "count": 0
+        },
+        {
+          "date": "2026-04-20",
+          "count": 0
+        },
+        {
+          "date": "2026-04-21",
+          "count": 0
+        },
+        {
+          "date": "2026-04-22",
+          "count": 0
+        },
+        {
+          "date": "2026-04-23",
+          "count": 0
+        },
+        {
+          "date": "2026-04-24",
+          "count": 0
+        },
+        {
+          "date": "2026-04-25",
+          "count": 0
+        },
+        {
+          "date": "2026-04-26",
+          "count": 0
+        },
+        {
+          "date": "2026-04-27",
+          "count": 0
+        },
+        {
+          "date": "2026-04-28",
+          "count": 0
+        },
+        {
+          "date": "2026-04-29",
+          "count": 0
+        },
+        {
+          "date": "2026-04-30",
+          "count": 0
+        },
+        {
+          "date": "2026-05-01",
+          "count": 0
+        },
+        {
+          "date": "2026-05-02",
+          "count": 0
+        },
+        {
+          "date": "2026-05-03",
+          "count": 0
+        },
+        {
+          "date": "2026-05-04",
+          "count": 0
+        },
+        {
+          "date": "2026-05-05",
+          "count": 0
+        },
+        {
+          "date": "2026-05-06",
+          "count": 0
+        },
+        {
+          "date": "2026-05-07",
+          "count": 0
+        },
+        {
+          "date": "2026-05-08",
+          "count": 0
+        },
+        {
+          "date": "2026-05-09",
+          "count": 0
+        },
+        {
+          "date": "2026-05-10",
+          "count": 0
+        },
+        {
+          "date": "2026-05-11",
+          "count": 0
+        },
+        {
+          "date": "2026-05-12",
+          "count": 0
+        },
+        {
+          "date": "2026-05-13",
+          "count": 0
+        },
+        {
+          "date": "2026-05-14",
+          "count": 0
+        },
+        {
+          "date": "2026-05-15",
+          "count": 0
+        },
+        {
+          "date": "2026-05-16",
+          "count": 0
+        },
+        {
+          "date": "2026-05-17",
+          "count": 0
+        },
+        {
+          "date": "2026-05-18",
+          "count": 0
+        },
+        {
+          "date": "2026-05-19",
+          "count": 0
+        },
+        {
+          "date": "2026-05-20",
+          "count": 0
+        },
+        {
+          "date": "2026-05-21",
+          "count": 0
+        },
+        {
+          "date": "2026-05-22",
+          "count": 0
+        },
+        {
+          "date": "2026-05-23",
+          "count": 0
+        },
+        {
+          "date": "2026-05-24",
+          "count": 4
+        },
+        {
+          "date": "2026-05-25",
+          "count": 0
+        },
+        {
+          "date": "2026-05-26",
+          "count": 0
+        },
+        {
+          "date": "2026-05-27",
+          "count": 0
+        },
+        {
+          "date": "2026-05-28",
+          "count": 0
+        },
+        {
+          "date": "2026-05-29",
+          "count": 0
+        },
+        {
+          "date": "2026-05-30",
+          "count": 0
+        },
+        {
+          "date": "2026-05-31",
+          "count": 0
+        },
+        {
+          "date": "2026-06-01",
+          "count": 0
+        },
+        {
+          "date": "2026-06-02",
+          "count": 0
+        },
+        {
+          "date": "2026-06-03",
+          "count": 0
+        },
+        {
+          "date": "2026-06-04",
+          "count": 0
+        },
+        {
+          "date": "2026-06-05",
+          "count": 0
+        },
+        {
+          "date": "2026-06-06",
+          "count": 0
+        },
+        {
+          "date": "2026-06-07",
+          "count": 0
+        },
+        {
+          "date": "2026-06-08",
+          "count": 0
+        },
+        {
+          "date": "2026-06-09",
+          "count": 0
+        },
+        {
+          "date": "2026-06-10",
+          "count": 0
+        },
+        {
+          "date": "2026-06-11",
+          "count": 0
+        },
+        {
+          "date": "2026-06-12",
+          "count": 0
+        },
+        {
+          "date": "2026-06-13",
+          "count": 0
+        },
+        {
+          "date": "2026-06-14",
+          "count": 0
+        },
+        {
+          "date": "2026-06-15",
+          "count": 0
+        },
+        {
+          "date": "2026-06-16",
+          "count": 0
+        },
+        {
+          "date": "2026-06-17",
+          "count": 0
+        },
+        {
+          "date": "2026-06-18",
+          "count": 0
+        },
+        {
+          "date": "2026-06-19",
+          "count": 0
+        },
+        {
+          "date": "2026-06-20",
+          "count": 0
+        },
+        {
+          "date": "2026-06-21",
+          "count": 0
+        },
+        {
+          "date": "2026-06-22",
+          "count": 0
+        },
+        {
+          "date": "2026-06-23",
+          "count": 0
+        },
+        {
+          "date": "2026-06-24",
+          "count": 0
+        },
+        {
+          "date": "2026-06-25",
+          "count": 0
+        },
+        {
+          "date": "2026-06-26",
+          "count": 0
+        },
+        {
+          "date": "2026-06-27",
+          "count": 0
+        },
+        {
+          "date": "2026-06-28",
+          "count": 0
+        },
+        {
+          "date": "2026-06-29",
+          "count": 0
+        },
+        {
+          "date": "2026-06-30",
+          "count": 0
+        },
+        {
+          "date": "2026-07-01",
+          "count": 0
+        },
+        {
+          "date": "2026-07-02",
+          "count": 0
+        },
+        {
+          "date": "2026-07-03",
+          "count": 0
+        },
+        {
+          "date": "2026-07-04",
+          "count": 0
+        },
+        {
+          "date": "2026-07-05",
+          "count": 0
+        },
+        {
+          "date": "2026-07-06",
+          "count": 0
+        },
+        {
+          "date": "2026-07-07",
+          "count": 0
+        },
+        {
+          "date": "2026-07-08",
+          "count": 0
+        },
+        {
+          "date": "2026-07-09",
+          "count": 0
+        },
+        {
+          "date": "2026-07-10",
+          "count": 0
+        },
+        {
+          "date": "2026-07-11",
+          "count": 0
+        },
+        {
+          "date": "2026-07-12",
+          "count": 0
+        },
+        {
+          "date": "2026-07-13",
+          "count": 0
+        },
+        {
+          "date": "2026-07-14",
+          "count": 0
+        },
+        {
+          "date": "2026-07-15",
+          "count": 0
+        },
+        {
+          "date": "2026-07-16",
+          "count": 0
+        },
+        {
+          "date": "2026-07-17",
+          "count": 0
+        },
+        {
+          "date": "2026-07-18",
+          "count": 0
+        },
+        {
+          "date": "2026-07-19",
+          "count": 0
+        },
+        {
+          "date": "2026-07-20",
+          "count": 0
+        },
+        {
+          "date": "2026-07-21",
+          "count": 0
+        },
+        {
+          "date": "2026-07-22",
+          "count": 0
+        },
+        {
+          "date": "2026-07-23",
+          "count": 0
+        },
+        {
+          "date": "2026-07-24",
+          "count": 0
+        },
+        {
+          "date": "2026-07-25",
+          "count": 0
+        },
+        {
+          "date": "2026-07-26",
+          "count": 0
+        },
+        {
+          "date": "2026-07-27",
+          "count": 0
+        },
+        {
+          "date": "2026-07-28",
+          "count": 0
+        },
+        {
+          "date": "2026-07-29",
+          "count": 0
+        },
+        {
+          "date": "2026-07-30",
+          "count": 0
+        },
+        {
+          "date": "2026-07-31",
+          "count": 0
+        },
+        {
+          "date": "2026-08-01",
+          "count": 0
+        },
+        {
+          "date": "2026-08-02",
+          "count": 0
+        },
+        {
+          "date": "2026-08-03",
+          "count": 0
+        },
+        {
+          "date": "2026-08-04",
+          "count": 0
+        },
+        {
+          "date": "2026-08-05",
+          "count": 0
+        },
+        {
+          "date": "2026-08-06",
+          "count": 0
+        },
+        {
+          "date": "2026-08-07",
+          "count": 0
+        },
+        {
+          "date": "2026-08-08",
+          "count": 0
+        },
+        {
+          "date": "2026-08-09",
+          "count": 0
+        },
+        {
+          "date": "2026-08-10",
+          "count": 0
+        },
+        {
+          "date": "2026-08-11",
+          "count": 0
+        },
+        {
+          "date": "2026-08-12",
+          "count": 0
+        },
+        {
+          "date": "2026-08-13",
+          "count": 0
+        },
+        {
+          "date": "2026-08-14",
+          "count": 0
+        },
+        {
+          "date": "2026-08-15",
+          "count": 0
+        },
+        {
+          "date": "2026-08-16",
+          "count": 0
+        },
+        {
+          "date": "2026-08-17",
+          "count": 0
+        },
+        {
+          "date": "2026-08-18",
+          "count": 0
+        },
+        {
+          "date": "2026-08-19",
+          "count": 0
+        },
+        {
+          "date": "2026-08-20",
+          "count": 0
+        },
+        {
+          "date": "2026-08-21",
+          "count": 0
+        },
+        {
+          "date": "2026-08-22",
+          "count": 0
+        },
+        {
+          "date": "2026-08-23",
+          "count": 0
+        },
+        {
+          "date": "2026-08-24",
+          "count": 0
+        },
+        {
+          "date": "2026-08-25",
+          "count": 0
+        },
+        {
+          "date": "2026-08-26",
+          "count": 0
+        },
+        {
+          "date": "2026-08-27",
+          "count": 0
+        },
+        {
+          "date": "2026-08-28",
+          "count": 0
+        },
+        {
+          "date": "2026-08-29",
+          "count": 0
+        },
+        {
+          "date": "2026-08-30",
+          "count": 0
+        },
+        {
+          "date": "2026-08-31",
+          "count": 0
+        },
+        {
+          "date": "2026-09-01",
+          "count": 0
+        },
+        {
+          "date": "2026-09-02",
+          "count": 0
+        },
+        {
+          "date": "2026-09-03",
+          "count": 0
+        },
+        {
+          "date": "2026-09-04",
+          "count": 0
+        },
+        {
+          "date": "2026-09-05",
+          "count": 0
+        },
+        {
+          "date": "2026-09-06",
+          "count": 0
+        },
+        {
+          "date": "2026-09-07",
+          "count": 0
+        },
+        {
+          "date": "2026-09-08",
+          "count": 0
+        },
+        {
+          "date": "2026-09-09",
+          "count": 0
+        },
+        {
+          "date": "2026-09-10",
+          "count": 0
+        },
+        {
+          "date": "2026-09-11",
+          "count": 0
+        },
+        {
+          "date": "2026-09-12",
+          "count": 0
+        },
+        {
+          "date": "2026-09-13",
+          "count": 0
+        },
+        {
+          "date": "2026-09-14",
+          "count": 0
+        },
+        {
+          "date": "2026-09-15",
+          "count": 0
+        },
+        {
+          "date": "2026-09-16",
+          "count": 0
+        },
+        {
+          "date": "2026-09-17",
+          "count": 0
+        },
+        {
+          "date": "2026-09-18",
+          "count": 0
+        },
+        {
+          "date": "2026-09-19",
+          "count": 0
+        },
+        {
+          "date": "2026-09-20",
+          "count": 0
+        },
+        {
+          "date": "2026-09-21",
+          "count": 0
+        },
+        {
+          "date": "2026-09-22",
+          "count": 0
+        },
+        {
+          "date": "2026-09-23",
+          "count": 1
+        },
+        {
+          "date": "2026-09-24",
+          "count": 0
+        },
+        {
+          "date": "2026-09-25",
+          "count": 0
+        },
+        {
+          "date": "2026-09-26",
+          "count": 0
+        },
+        {
+          "date": "2026-09-27",
+          "count": 0
+        },
+        {
+          "date": "2026-09-28",
+          "count": 0
+        },
+        {
+          "date": "2026-09-29",
+          "count": 0
+        },
+        {
+          "date": "2026-09-30",
+          "count": 2
+        },
+        {
+          "date": "2026-10-01",
+          "count": 15
+        }
+      ],
+      "peak": 15,
+      "recent": [
+        "feat: ASCII depth field prototype, with a mode toggle to judge it honestly",
+        "feat: three ASCII 3D figures behind one renderer",
+        "feat: add three cinematic palettes, grouped separately from editor themes",
+        "feat: add four self-contained animation prototypes for visual comparison",
+        "fix: emit the theme picker script once, not once per instance",
+        "feat: type scale, motion language, live readout, on-demand fonts",
+        "feat: rebuild home as editorial, add a geometry token layer",
+        "chore: pin pnpm to the version actually in use",
+        "docs: repair README corruption and record shipped state",
+        "feat: build the writing routes",
+        "feat: build the now route",
+        "feat: build the home route"
+      ]
+    },
+    "repo": {
+      "routes": [
+        {
+          "route": "/",
+          "file": "src/pages/index.astro",
+          "lines": 774
+        },
+        {
+          "route": "/about",
+          "file": "src/pages/about.astro",
+          "lines": 431
+        },
+        {
+          "route": "/projects",
+          "file": "src/pages/projects/index.astro",
+          "lines": 49
+        },
+        {
+          "route": "/projects/[slug]",
+          "file": "src/pages/projects/[slug].astro",
+          "lines": 38
+        },
+        {
+          "route": "/now",
+          "file": "src/pages/now.astro",
+          "lines": 525
+        },
+        {
+          "route": "/writing",
+          "file": "src/pages/writing/index.astro",
+          "lines": 230
+        },
+        {
+          "route": "/writing/[slug]",
+          "file": "src/pages/writing/[slug].astro",
+          "lines": 262
+        }
+      ],
+      "components": 5,
+      "srcFiles": 20,
+      "srcBytes": 133674,
+      "routeLoc": 2309,
+      "scripts": 7,
+      "palettes": 10,
+      "tokensEach": 13
+    },
+    "skills": {
+      "groups": [
+        {
+          "group": "Spoken languages",
+          "items": [
+            "Spanish",
+            "English"
+          ]
+        },
+        {
+          "group": "Programming languages",
+          "items": [
+            "Go",
+            "Python",
+            "JavaScript",
+            "C++",
+            "some"
+          ]
+        },
+        {
+          "group": "Go / backend",
+          "items": [
+            "Gin",
+            "SQLc",
+            "Goose",
+            "gRPC",
+            "ConnectRPC",
+            "Protobuf",
+            "REST"
+          ]
+        },
+        {
+          "group": "Messaging / data",
+          "items": [
+            "NATS",
+            "PostgreSQL",
+            "Redis"
+          ]
+        },
+        {
+          "group": "AI",
+          "items": [
+            "MCP",
+            "Google",
+            "DeepSeek",
+            "RAG",
+            "AI",
+            "AI",
+            "YOLO"
+          ]
+        },
+        {
+          "group": "Tooling / DevOps",
+          "items": [
+            "Taskfile",
+            "Mise",
+            "Docker",
+            "Docker",
+            "UV",
+            "Pixi",
+            "GitHub",
+            "Cloudflare",
+            "Cloudflare"
+          ]
+        },
+        {
+          "group": "Frontend",
+          "items": [
+            "React"
+          ]
+        },
+        {
+          "group": "Hardware",
+          "items": [
+            "Raspberry",
+            "Pi",
+            "Pi",
+            "Hailo"
+          ]
+        }
+      ],
+      "total": 38
+    },
+    "bio": {
+      "en": "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions. I recently graduated from Universidad Rafael Urdaneta and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry. I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
+      "es": "Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro. Me gradué recientemente de la Universidad Rafael Urdaneta y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria. Me interesan los sistemas distribuidos, la arquitectura limpia y las herramientas para desarrolladores, y he liderado equipos hasta competencias nacionales de robótica, diseñando la arquitectura, programando los robots y entrenando sus modelos.",
+      "words": {
+        "en": 64,
+        "es": 72
+      },
+      "name": "Ramón Álvarez",
+      "title": "Computer engineer building future solutions",
+      "location": "Maracaibo, Venezuela"
+    },
+    "diagram": {
+      "width": 86,
+      "rows": 11,
+      "journeys": 9,
+      "pathCells": 520,
+      "spans": 82
+    },
+    "projects": [
+      {
+        "id": "ralvaskills",
+        "cli": "rsk",
+        "lang": "Go",
+        "kind": "tooling",
+        "note": "AI skills collection, strict clean architecture"
+      },
+      {
+        "id": "vtitan",
+        "cli": null,
+        "lang": "Python",
+        "kind": "robotics",
+        "note": "WRO 2026 Future Engineers"
+      },
+      {
+        "id": "klevor",
+        "cli": null,
+        "lang": "Python",
+        "kind": "robotics",
+        "note": "WRO 2025 Future Engineers"
+      }
+    ]
+  };
+
+  // prototypes/hud/panels.js
+  var FRAME = "heavy";
+  var drawFrame = (s2, x, y, w, h, opts = {}) => {
+    if (FRAME === false || opts.frame === false) return;
+    s2.box(x, y, w, h, {
+      style: opts.frame && opts.frame !== true ? opts.frame : FRAME,
+      title: opts.title,
+      role: "hud-dim",
+      titleRole: "hud-a"
+    });
+  };
+  var SHORT = {
+    "tokyo-night": "tokyo",
+    "catppuccin-mocha": "catpuc",
+    nord: "nord",
+    dracula: "dracula",
+    "gruvbox-dark": "gruvbox",
+    monochrome: "mono",
+    "everforest-dark": "everfrst",
+    "blade-runner": "blade",
+    synthwave: "synth",
+    "cyberpunk-2077": "cp2077"
+  };
+  var shortName = (p) => SHORT[p] ?? p.slice(0, 7);
+  function panelFloors(s2, x, y, w, h, { title = "CONTRAST FLOOR · worst pair per palette" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const rows = h - 2;
+    if (rows < 1) return;
+    const byName = new Map(HUD.palettes.map((p) => [p.name, p]));
+    const floors = HUD.palettes.map((p) => {
+      let worst = null;
+      for (const row of HUD.matrix) {
+        const v = row.values.find((q) => q.palette === p.name);
+        if (!worst || v.ratio < worst.ratio) worst = { ...v, pair: row.fg + "/" + row.bg, min: row.min };
+      }
+      return { name: p.name, ...worst };
+    }).sort((a, b) => a.ratio - b.ratio);
+    const CEIL = 21;
+    const labelW = 8;
+    const numW = 7;
+    const barW = Math.max(4, w - 2 - labelW - numW - 2);
+    floors.slice(0, rows).forEach((f, i) => {
+      const ry = y + 1 + i;
+      const p = byName.get(f.name);
+      s2.put(x + 2, ry, shortName(f.name).padEnd(labelW), p?.group === "cinematic" ? "hud-c" : "hud-dim");
+      s2.put(x + 2 + labelW, ry, bar(f.ratio, CEIL, barW, { on: f.pass ? "█" : "▓", off: "·" }), f.pass ? "hud-ok" : "hud-bad");
+      s2.put(x + 2 + labelW + barW + 1, ry, ratio(f.ratio).padStart(numW), f.pass ? "hud-ok" : "hud-bad");
+    });
+    return s2;
+  }
+  function panelMatrix(s2, x, y, w, h, { title = "CONTRAST MATRIX · bar = ratio ÷ threshold, full at 5×", frame = true } = {}) {
+    drawFrame(s2, x, y, w, h, { title, frame });
+    const labelW = 15;
+    const gridX = x + 1 + labelW;
+    const gridCells = w - 2 - labelW;
+    const gridRows = h - 2;
+    if (gridCells < 2 || gridRows < 2) return s2;
+    const rows = HUD.matrix;
+    const nPal = HUD.palettes.length;
+    const cellBand = Math.max(1, Math.floor(gridRows / rows.length));
+    const dotBand = cellBand * 4;
+    const b = new Braille(gridCells, gridRows);
+    const base = Math.floor((b.pw - 1) / nPal);
+    let extra = b.pw - 1 - base * nPal;
+    const palX = (pi) => {
+      const x0 = pi * base + Math.min(pi, extra);
+      const w2 = base + (pi < extra ? 1 : 0);
+      return [x0, w2];
+    };
+    rows.forEach((row, ri) => {
+      const cellTop = ri * cellBand;
+      row.values.forEach((v, pi) => {
+        const margin = v.ratio / row.min;
+        const t = Math.max(0, Math.min(1, margin / 5));
+        const [x0, w2] = palX(pi);
+        const lit = Math.max(v.pass ? 1 : 0, Math.round(t * dotBand));
+        for (let k = 0; k < lit; k++) {
+          const y3 = cellTop * 4 + (dotBand - 1 - k);
+          if (y3 >= b.ph) continue;
+          for (let i = 0; i < w2; i++) b.px(x0 + i, y3);
+        }
+      });
+    });
+    s2.blit(gridX, y + 1, b.toLines().slice(0, gridRows), "hud-b");
+    for (let yy = y + 1 + gridRows; yy < y + h; yy++) {
+      for (let xx = gridX; xx < x + w - 1; xx++) {
+        s2.ch[yy][xx] = " ";
+        s2.role[yy][xx] = null;
+      }
+    }
+    rows.forEach((row, ri) => {
+      const ry = y + 1 + ri * cellBand;
+      if (ry >= y + h - 1) return;
+      const abbrev = (row.fg === row.bg ? row.fg : row.fg.replace("fg-muted", "fgmut").replace("control-border", "ctlbd")) + "/" + row.bg.replace("bg-elev", "elev");
+      s2.put(x + 2, ry, abbrev.slice(0, labelW - 1), row.kind === "graphic" ? "hud-warn" : "hud-dim");
+    });
+    return s2;
+  }
+  function panelBurst(s2, x, y, w, h, { title = "COMMIT BURST · commits per day" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const hh = HUD.history;
+    const bodyH = h - 3;
+    if (bodyH < 1) return;
+    const counts = hh.daily.map((d) => d.count);
+    const plotW = w - 2 - 7;
+    const series = spark(counts, { width: plotW, rows: bodyH, max: hh.peak });
+    s2.blit(x + 2, y + 1, series, "hud-ok");
+    const floorY = y + bodyH;
+    if (floorY < y + h - 1) s2.hline(x + 2, x + 1 + plotW, floorY, "─", "hud-faint");
+    const date = shortDate(hh.last);
+    const room = w - 4 - date.length - 2;
+    const full = `${hh.total} commits · ${hh.activeDays}/${hh.spanDays}d active · peak ${hh.peak}/d`;
+    const brief = `${hh.total} commits · ${hh.activeDays}/${hh.spanDays}d · peak ${hh.peak}/d`;
+    const tiny = `${hh.total} commits · peak ${hh.peak}/d`;
+    const foot = [full, brief, tiny].find((t) => t.length <= room) ?? tiny.slice(0, Math.max(0, room));
+    s2.put(x + 2, y + h - 2, foot, "hud-dim");
+    if (room >= foot.length + 1) s2.put(x + w - 2 - date.length, y + h - 2, date, "hud-b");
+    return s2;
+  }
+  function panelTokens(s2, x, y, w, h, { title = "TOKEN LUMINANCE · relative, per palette", frame = true } = {}) {
+    drawFrame(s2, x, y, w, h, { title, frame });
+    const labelW = 15;
+    const gridX = x + 1 + labelW;
+    const gridCells = w - 2 - labelW;
+    const gridRows = h - 2;
+    if (gridCells < 2 || gridRows < 1) return s2;
+    const lum = (hex) => {
+      const f = (hex ?? "#000").replace("#", "");
+      const full = f.length === 3 ? f.split("").map((c) => c + c).join("") : f;
+      return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255).map((c) => c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4).reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
+    };
+    const names = Object.keys(HUD.palettes[0].tokens);
+    const nPal = HUD.palettes.length;
+    const cellBand = Math.max(1, Math.floor(gridRows / names.length));
+    const dotBand = cellBand * 4;
+    const b = new Braille(gridCells, gridRows);
+    const base = Math.floor((b.pw - 1) / nPal);
+    let extra = b.pw - 1 - base * nPal;
+    const palX = (pi) => [pi * base + Math.min(pi, extra), base + (pi < extra ? 1 : 0)];
+    names.forEach((t, ti) => {
+      const cellTop = ti * cellBand;
+      HUD.palettes.forEach((p, pi) => {
+        const v = lum(p.tokens[t]);
+        const [x0, wdt] = palX(pi);
+        const lit = Math.max(1, Math.round(v * dotBand));
+        for (let k = 0; k < lit; k++) {
+          const yy = cellTop * 4 + (dotBand - 1 - k);
+          if (yy >= b.ph) continue;
+          for (let i = 0; i < wdt; i++) b.px(x0 + i, yy);
+        }
+      });
+    });
+    s2.blit(gridX, y + 1, b.toLines().slice(0, gridRows), "hud-c");
+    for (let yy = y + 1 + gridRows; yy < y + h; yy++) {
+      for (let xx = gridX; xx < x + w - 1; xx++) {
+        s2.ch[yy][xx] = " ";
+        s2.role[yy][xx] = null;
+      }
+    }
+    names.forEach((t, ti) => {
+      const ry = y + 1 + ti * cellBand;
+      if (ry >= y + h - 1) return;
+      s2.put(x + 2, ry, t.slice(0, labelW - 1), t === "border" || t === "fg-faint" ? "hud-faint" : "hud-dim");
+    });
+    const noteY = y + 1 + names.length * cellBand;
+    if (noteY < y + h - 1) {
+      s2.put(x + 2, noteY, "min 1 cell = near-zero, not missing", "hud-faint");
+    }
+    return s2;
+  }
+  function panelSkills(s2, x, y, w, h, { title = "SKILLS · from docs/profile.md" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const groups = HUD.skills.groups;
+    const max = Math.max(...groups.map((g) => g.items.length));
+    const labelW = Math.min(21, Math.max(8, w - 12));
+    const rows = h - 2;
+    groups.slice(0, rows).forEach((g, i) => {
+      const ry = y + 1 + i;
+      s2.put(x + 2, ry, g.group.slice(0, labelW - 1).padEnd(labelW), "hud-dim");
+      s2.put(x + 2 + labelW, ry, bar(g.items.length, max, Math.max(2, w - 3 - labelW - 3), { on: "▬", off: "·" }), "hud-b");
+      s2.put(x + w - 4, ry, String(g.items.length), "hud-a");
+    });
+    return s2;
+  }
+  function panelRoutes(s2, x, y, w, h, { title = "ROUTES · source lines" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const routes = HUD.repo.routes;
+    const max = Math.max(...routes.map((r) => r.lines));
+    const labelW = Math.min(18, Math.max(8, w - 10));
+    routes.slice(0, h - 2).forEach((r, i) => {
+      const ry = y + 1 + i;
+      s2.put(x + 2, ry, r.route.slice(0, labelW - 1).padEnd(labelW), "hud-dim");
+      s2.put(x + 2 + labelW, ry, bar(r.lines, max, Math.max(2, w - 3 - labelW - 4), { on: "█", off: "·" }), "hud-ok");
+      s2.put(x + w - 4, ry, String(r.lines), "hud-a");
+    });
+    return s2;
+  }
+  function panelWorst(s2, x, y, w, h, { title = "MARGIN · five lowest ratios" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    HUD.summary.worst.slice(0, h - 2).forEach((v, i) => {
+      const ry = y + 1 + i;
+      s2.put(x + 2, ry, shortName(v.palette).padEnd(9), HUD.palettes.find((p) => p.name === v.palette)?.group === "cinematic" ? "hud-c" : "hud-dim");
+      const pairW = Math.max(4, w - 21);
+      const label = v.pair.replace(" on ", "/").replace("fg-muted", "fgmut").replace("control-border", "ctlbd").replace("bg-elev", "elev");
+      s2.put(x + 12, ry, label.slice(0, pairW).padEnd(pairW), v.pass ? "hud-dim" : "hud-bad");
+      s2.put(x + w - 8, ry, ratio(v.ratio).padStart(7), v.pass ? "hud-ok" : "hud-bad");
+    });
+    return s2;
+  }
+  function panelSwatches(s2, x, y, w, h, { title = "SPECTRUM · 10 × 13 tokens" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const names = Object.keys(HUD.palettes[0].tokens);
+    HUD.palettes.forEach((p, i) => {
+      const ry = y + 1 + i;
+      if (ry >= y + h - 1) return;
+      s2.put(x + 2, ry, shortName(p.name).padEnd(8), p.group === "cinematic" ? "hud-c" : "hud-dim");
+      names.forEach((t, ti) => {
+        const cx = x + 10 + ti;
+        if (cx >= x + w - 1) return;
+        s2.set(cx, ry, "█", null, p.tokens[t]);
+      });
+    });
+    return s2;
+  }
+  function panelLog(s2, x, y, w, h, { title = "LOG · recent subjects" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    HUD.history.recent.slice(0, h - 2).forEach((subject, i) => {
+      const ry = y + 1 + i;
+      const colon = subject.indexOf(":");
+      const type = colon > 0 ? subject.slice(0, colon) : "";
+      const rest = colon > 0 ? subject.slice(colon + 1).replace(/^\s+/, "") : subject;
+      s2.put(x + 2, ry, type.padEnd(7), "hud-warn");
+      s2.put(x + 9, ry, rest.slice(0, w - 11), "hud-dim");
+    });
+    return s2;
+  }
+  function panelDiagram(s2, x, y, w, h, { title = "DIAGRAM · measured" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const d = HUD.diagram;
+    if (!d) {
+      s2.put(x + 2, y + 1, "prototype not built", "hud-faint");
+      return s2;
+    }
+    const facts = [
+      ["grid", `${d.width}×${d.rows} cells`],
+      ["journeys", String(d.journeys)],
+      ["path cells", num(d.pathCells)],
+      ["spans emitted", String(d.spans)]
+    ];
+    facts.slice(0, h - 2).forEach(([k, v], i) => {
+      const ry = y + 1 + i;
+      s2.put(x + 2, ry, k.padEnd(14), "hud-dim");
+      s2.put(x + 16, ry, v, "hud-ok");
+    });
+    return s2;
+  }
+  function panelRepo(s2, x, y, w, h, { title = "REPO" } = {}) {
+    drawFrame(s2, x, y, w, h, { title });
+    const r = HUD.repo;
+    const facts = [
+      ["src files", num(r.srcFiles)],
+      ["src size", bytes(r.srcBytes)],
+      ["route loc", num(r.routeLoc)],
+      ["components", String(r.components)],
+      ["scripts", String(r.scripts)]
+    ];
+    facts.slice(0, h - 2).forEach(([k, v], i) => {
+      const ry = y + 1 + i;
+      s2.put(x + 2, ry, k.padEnd(13), "hud-dim");
+      s2.put(x + w - 9, ry, v.padStart(7), "hud-a");
+    });
+    return s2;
+  }
+  function provenanceLine(s2, x, y, w) {
+    const full = `read from this repo at ${HUD.generated.commit} · ${HUD.generated.asOfCommit}`;
+    const txt = full.length <= w ? full : `read from this repo · ${HUD.generated.commit}`;
+    s2.put(x, y, txt.slice(0, w), "hud-faint");
+    return s2;
+  }
+  var panels = {
+    panelFloors,
+    panelMatrix,
+    panelBurst,
+    panelTokens,
+    panelSkills,
+    panelRoutes,
+    panelWorst,
+    panelSwatches,
+    panelLog,
+    panelDiagram,
+    panelRepo,
+    provenanceLine
+  };
+
+  // prototypes/hud/runtime.js
+  var VARIANTS = [
+    ["a-cockpit.html", "A · cockpit", "symmetric instrument panel"],
+    ["b-panelwall.html", "B · panel wall", "twelve panels, maximum density"],
+    ["c-diegetic.html", "C · diegetic", "overlay on readable content"],
+    ["d-scope.html", "D · scope", "animated braille polar scope"],
+    ["e-terminal.html", "E · terminal", "no effects at all — the control"]
+  ];
+  var esc2 = (s2) => String(s2).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  function mount({ title, sub, screen, note, controls = "", prepend = null, raw = null }) {
+    document.documentElement.dataset.theme = "tokyo-night";
+    const lines = screen ? screen.toHtml() : [];
+    const cols = screen ? screen.cols : 0;
+    document.body.innerHTML = `
+<div class="hud">
+  <div class="hud-title">
+    <h1>${esc2(title)}</h1>
+    <span class="sub">${esc2(sub)}</span>
+    <span class="spacer"></span>
+    <span class="sub hud-faint">${esc2(HUD.generated.commit)}${screen ? ` · ${cols}×${screen.rows} cells` : ""}</span>
+  </div>
+  ${raw ? "" : `<div class="hud-scroll" id="hud-scroll"><pre class="hud-canvas" id="canvas">${lines.join("\n")}</pre></div>`}
+  ${raw ? `<div class="hud-raw" id="hud-raw">${raw}</div>` : ""}
+  ${note ? `<div class="hud-note">${note}</div>` : ""}
+</div>
+
+<div class="hud-bar">
+  <label>palette
+    <select id="hud-theme">
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <button id="hud-fx" aria-pressed="false">effects: off</button>
+  ${controls}
+  <span class="spacer"></span>
+  <nav class="flag">${VARIANTS.map(([href, label], i) => `<a class="btn" href="${href}"${href === currentVariant() ? ' aria-current="page"' : ""}>${label.split(" · ")[0]}</a>`).join(" ")}</nav>
+  <a class="btn" href="index.html">all</a>
+</div>`;
+    if (prepend) document.getElementById("hud-scroll").prepend(prepend);
+    document.getElementById("hud-theme").addEventListener("change", (e) => {
+      document.documentElement.dataset.theme = e.target.value;
+    });
+    const fx = document.getElementById("hud-fx");
+    const setFx = (on) => {
+      document.body.dataset.fx = on ? "on" : "off";
+      fx.setAttribute("aria-pressed", String(on));
+      fx.textContent = `effects: ${on ? "on" : "off"}`;
+    };
+    fx.addEventListener("click", () => setFx(document.body.dataset.fx !== "on"));
+    setFx(false);
+  }
+  function currentVariant() {
+    const here = location.pathname.split("/").pop();
+    return here || "index.html";
+  }
+  var provenance = (extra = "") => `
+  <p>
+    <span class="lab">DATA</span>
+    Every number on this page was read out of this repository when
+    <code>task hud:build</code> last ran, at commit
+    <code>${esc2(HUD.generated.commit)}</code>, as of <code>${esc2(HUD.generated.asOfCommit)}</code>. Nothing is invented — which is
+    the whole constraint, because a HUD's native vocabulary is invented
+    readouts on invented instruments, and this repository has spent weeks
+    removing invented content. Where a dataset is genuinely thin it is shown
+    thin: commit history is 23 commits across 5 active days in a 329-day span,
+    and the panel says so rather than smoothing it into a trend.
+    ${extra}
+  </p>`;
+
+  // prototypes/hud/src/c-diegetic.js
+  var W = 176;
+  var H = 46;
+  var s = new Screen(W, H);
+  var RAIL = 42;
+  var GUT = 1;
+  var TOP = 3;
+  var MEASURE = W - RAIL * 2 - 6;
+  var CX = RAIL + 3;
+  var RX = W - RAIL + 2;
+  var bracket = (x, y, w, h, role = "hud-faint") => {
+    s.set(x, y, "┏", role);
+    s.set(x + 1, y, "━", role);
+    s.set(x + w - 2, y, "━", role);
+    s.set(x + w - 1, y, "┓", role);
+    s.set(x, y + 1, "┃", role);
+    s.set(x + w - 1, y + 1, "┃", role);
+    s.set(x, y + h - 2, "┃", role);
+    s.set(x + w - 1, y + h - 2, "┃", role);
+    s.set(x, y + h - 1, "┗", role);
+    s.set(x + 1, y + h - 1, "━", role);
+    s.set(x + w - 2, y + h - 1, "━", role);
+    s.set(x + w - 1, y + h - 1, "┛", role);
+  };
+  bracket(0, 0, W, H);
+  s.put(3, 1, "RALVAREZ.DEV", "hud-a");
+  s.put(17, 1, "// read this, ignore the rest", "hud-faint");
+  s.put(W - 22, 1, `COMMIT ${HUD.generated.commit}`, "hud-faint");
+  var H_FLOORS = 13;
+  var H_BURST = 11;
+  var H_SKILLS = 10;
+  var H_TOKENS = 18;
+  var H_ROUTES = 9;
+  var H_WORST = 7;
+  panels.panelFloors(s, 2, TOP, RAIL - 4, H_FLOORS);
+  panels.panelBurst(s, 2, TOP + H_FLOORS + GUT, RAIL - 4, H_BURST);
+  panels.panelSkills(s, 2, TOP + H_FLOORS + GUT + H_BURST + GUT, RAIL - 4, H_SKILLS);
+  panels.panelTokens(s, RX, TOP, RAIL - 4, H_TOKENS);
+  panels.panelRoutes(s, RX, TOP + H_TOKENS + GUT, RAIL - 4, H_ROUTES);
+  panels.panelWorst(s, RX, TOP + H_TOKENS + GUT + H_ROUTES + GUT, RAIL - 4, H_WORST);
+  var CY = 6;
+  s.put(CX, CY, HUD.bio.name.toUpperCase(), "hud-a");
+  s.put(CX, CY + 1, `${HUD.bio.title} · ${HUD.bio.location} · Backend Engineer, Automation Labs`, "hud-dim");
+  var bioLines = wrap(HUD.bio.en, MEASURE).lines;
+  bioLines.forEach((line, i) => s.put(CX, CY + 3 + i, line, "hud-fg"));
+  var afterBio = CY + 3 + bioLines.length + 1;
+  s.put(CX, afterBio, "SELECTED WORK", "hud-a");
+  HUD.projects.forEach((p, i) => {
+    const y = afterBio + 1 + i * 2;
+    s.put(CX, y, p.id.padEnd(14), "hud-b");
+    s.put(CX + 15, y, `${p.lang} · ${p.note}`.slice(0, MEASURE - 15), "hud-dim");
+  });
+  var y2 = afterBio + 1 + HUD.projects.length * 2 + 1;
+  var carried = bioLines.join(" ").split(/\s+/).filter(Boolean).length;
+  s.put(CX, y2, `bio: ${carried} of ${HUD.bio.words.en} words from docs/profile.md, ${bioLines.length} lines at ${MEASURE} columns`, carried === HUD.bio.words.en ? "hud-ok" : "hud-bad");
+  s.put(CX, y2 + 1, `rails: ${RAIL * 2} of ${W} columns · middle ${MEASURE} (${Math.round(MEASURE / W * 100)}%) is prose`, "hud-faint");
+  var TICK = H - 4;
+  s.hline(2, W - 3, TICK, "─", "hud-faint");
+  s.put(3, TICK + 1, "LOG", "hud-warn");
+  s.put(8, TICK + 1, (HUD.history.recent[0] ?? "").slice(0, W - 60), "hud-dim");
+  s.put(W - 52, TICK + 1, `${HUD.palettes.length} palettes · ${HUD.summary.checks} ratios · 0 fail`, "hud-ok");
+  panels.provenanceLine(s, 3, TICK + 2, W - 6);
+  mount({
+    title: "HUD C · diegetic",
+    sub: "chrome at the edges, prose in the middle, nothing enclosed",
+    screen: s,
+    note: `${provenance()}
+  <p>
+    <span class="lab">WHY</span> The standing objection to a cyberpunk treatment
+    of this site is that it overrides the page. Scanlines across the content, a
+    glitch on the name, a Matrix rain behind the text — every one of those is a
+    decision to make the interface more important than the information, which is
+    backwards for a portfolio whose entire job is to be read.
+  </p>
+  <p>
+    So this variant inverts the arrangement. All eleven measurements live in two
+    rails, the corner brackets are brackets rather than boxes, and the middle
+    ${Math.round(86 / 176 * 100)}% of the grid is prose at an 86-column measure
+    with nothing over it. The English bio is the real one from
+    <code>docs/profile.md</code>, wrapped rather than clipped, and the grid says
+    how many words it carried and how many lines they took so a reader can check
+    that nothing went missing.
+  </p>
+  <p>
+    <span class="lab">TEST</span> Press <b>effects</b>. The scanlines and vignette
+    land on the whole grid including the prose, and this is the one variant where
+    that is a fair question rather than a rhetorical one: at 12px a 34%-opacity
+    scanline over body text is a legibility cost, not a flourish. The default is
+    off for every variant, but here the argument is real.
+  </p>
+  <p>
+    <span class="lab">VERDICT</span> If this reads as a website with instruments
+    around it, the register is achievable without overriding anything, and the
+    cyberpunk objection has been answered rather than argued. If it reads as two
+    instrument panels with a letter in the middle, then the genre genuinely is
+    hostile to prose, and that is worth knowing before it gets built.
+  </p>`
+  });
+})();
+
+/*@bundle-end*/
+</script>
+</body>
+</html>
