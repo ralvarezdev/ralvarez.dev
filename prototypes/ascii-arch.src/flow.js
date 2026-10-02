@@ -1,4 +1,4 @@
-/* == the flow ===============================================================
+/* the flow
  *
  * Packets are absolutely-positioned elements over the <pre>, NOT characters
  * written into it. That is the whole design, and it is a correction.
@@ -148,7 +148,7 @@ function startFlow(diagram) {
     readMeter();
   }
 
-  /* -- reduced motion ------------------------------------------------------
+  /* reduced motion
    * Cancelled, not shortened. Under animation-fill-mode: both, a shortened
    * animation would hold the packets at opacity 0 for the whole session, which
    * reads as broken rather than calm. The elements are removed outright, which
