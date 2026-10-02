@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk-2077" data-page="about">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>About — motion lab (round 2 prototype)</title>
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<link rel="stylesheet" href="motion.css">
+<!-- Sync on purpose: sets theme / transition / speed / reduced-motion before first paint. -->
+<script src="motion.js"></script>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+
+<div class="boot" id="boot" aria-hidden="true"><pre></pre><span class="skip">any key to skip</span></div>
+
+<header class="top">
+  <div class="wrap row">
+    <a class="brand" href="index.html"><b>//</b> ralvarez.dev</a>
+    <nav aria-label="Primary"><a href="index.html">home</a><a href="projects.html">projects</a><a href="about.html" aria-current="page">about</a></nav>
+  </div>
+</header>
+<div class="counter" id="counter" aria-hidden="true"></div>
+<div class="alt-tag" aria-hidden="true">// ROUTE B (preview)</div>
+
+<main id="main">
+<div class="wrap">
+
+<section data-sec>
+  <div class="lbl rv"><b>00</b> About</div>
+  <h1 class="rv">Ramón <span class="grad">Álvarez</span></h1>
+  <p class="lede rv">Computer engineer from Maracaibo, Venezuela, building future solutions.</p>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>01</b> Bio</div>
+  <div class="frame rv">
+    <p>I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.</p>
+  </div>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>02</b> Competitions</div>
+  <dl class="kv frame rv">
+    <dt>ORC 2025</dt><dd>Olimpiadas de Robótica Creativa · line followers</dd>
+    <dt>WRO 2025</dt><dd>Future Engineers · Team Steel Bot · robot Klevor</dd>
+    <dt>WRO 2026</dt><dd>Future Engineers · Team Voltimor · robot vTitan</dd>
+    <dt>next</dt><dd>WRO 2027 · Future Engineers</dd>
+  </dl>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>03</b> Stack</div>
+  <div class="grid3">
+    <div class="frame live rv"><span class="mono small muted">languages</span><div class="chips"><span class="chip">Go</span><span class="chip">Python</span><span class="chip">JavaScript</span><span class="chip">C++</span></div></div>
+    <div class="frame live rv"><span class="mono small muted">backend · messaging</span><div class="chips"><span class="chip">Gin</span><span class="chip">gRPC</span><span class="chip">NATS</span><span class="chip">PostgreSQL</span><span class="chip">Redis</span></div></div>
+    <div class="frame live rv"><span class="mono small muted">ai · hardware</span><div class="chips"><span class="chip">MCP</span><span class="chip">RAG</span><span class="chip">YOLO</span><span class="chip">Raspberry Pi 5</span><span class="chip">Hailo NPU</span></div></div>
+  </div>
+</section>
+
+</div>
+</main>
+
+<div class="bar" role="group" aria-label="Motion controls">
+  <div class="wrap row">
+    <label>palette
+      <select id="theme">
+        <optgroup label="Editor">
+          <option value="tokyo-night">Tokyo Night</option>
+          <option value="catppuccin-mocha">Catppuccin Mocha</option>
+          <option value="nord">Nord</option>
+          <option value="dracula">Dracula</option>
+          <option value="gruvbox-dark">Gruvbox Dark</option>
+          <option value="monochrome">Monochrome</option>
+          <option value="everforest-dark">Everforest Dark</option>
+        </optgroup>
+        <optgroup label="Cinematic">
+          <option value="blade-runner">Blade Runner</option>
+          <option value="synthwave">Synthwave</option>
+          <option value="cyberpunk-2077">Cyberpunk 2077</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>route
+      <select id="vt">
+        <option value="wipe">scan wipe</option>
+        <option value="glitch">glitch cut</option>
+        <option value="fade">crossfade</option>
+        <option value="none">none</option>
+      </select>
+    </label>
+    <label>speed <input type="range" id="speed" min="0.25" max="3" step="0.25" value="1"> <span id="speedv">1.00×</span></label>
+    <label><input type="checkbox" id="rm"> reduce motion</label>
+    
+  </div>
+</div>
+
+<i class="vt-scan" aria-hidden="true"></i>
+</body>
+</html>

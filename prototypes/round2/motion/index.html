@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk-2077" data-page="home">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home — motion lab (round 2 prototype)</title>
+<link rel="stylesheet" href="../../../src/styles/tokens.css">
+<link rel="stylesheet" href="motion.css">
+<!-- Sync on purpose: sets theme / transition / speed / reduced-motion before first paint. -->
+<script src="motion.js"></script>
+</head>
+<body>
+<a class="sr" href="#main">Skip to content</a>
+
+<div class="boot" id="boot" aria-hidden="true"><pre></pre><span class="skip">any key to skip</span></div>
+
+<header class="top">
+  <div class="wrap row">
+    <a class="brand" href="index.html"><b>//</b> ralvarez.dev</a>
+    <nav aria-label="Primary"><a href="index.html" aria-current="page">home</a><a href="projects.html">projects</a><a href="about.html">about</a></nav>
+  </div>
+</header>
+<div class="counter" id="counter" aria-hidden="true"></div>
+<div class="alt-tag" aria-hidden="true">// ROUTE B (preview)</div>
+
+<main id="main">
+<div class="wrap">
+
+<section data-sec>
+  <p class="mono muted small" style="margin-bottom:18px"><span class="caret">$ <span class="type" style="--n:6">whoami</span></span></p>
+  <h1 class="rv">Ramón <span class="grad">Álvarez</span></h1>
+  <p class="lede rv">Computer engineer building future solutions. Distributed systems, clean architecture and developer tooling, from Maracaibo, Venezuela.</p>
+  <div class="row-btns rv">
+    <a class="btn" href="projects.html"><span>View projects</span></a>
+    <a class="btn alt" href="about.html"><span>About</span></a>
+  </div>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>01</b> Public work</div>
+  <div class="grid3">
+    <article class="frame live rv">
+      <h2><a href="projects.html#ralvaskills">ralvaskills</a></h2>
+      <p class="small muted">Personal, ever-growing collection of AI skills for OpenCode and Claude Code. CLI: rsk.</p>
+      <div class="chips"><span class="chip">Go</span><span class="chip">Python</span></div>
+    </article>
+    <article class="frame live rv">
+      <h2><a href="projects.html#vtitan">vTitan</a></h2>
+      <p class="small muted">Team Voltimor's WRO 2026 Future Engineers robot: documentation and autonomous code.</p>
+      <div class="chips"><span class="chip">Python</span><span class="chip">Go</span><span class="chip">ROS2</span><span class="chip">YOLO</span></div>
+    </article>
+    <article class="frame live rv">
+      <h2><a href="projects.html#klevor">Klevor</a></h2>
+      <p class="small muted">Team Steel Bot's WRO 2025 Future Engineers robot: documentation and autonomous code.</p>
+      <div class="chips"><span class="chip">Python</span><span class="chip">YOLOv11</span><span class="chip">Hailo-8</span><span class="chip">RPLidar C1</span></div>
+    </article>
+  </div>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>02</b> Transition lab</div>
+  <div class="frame rv">
+    <p class="small muted">The panel below swaps between two states using the <b>route</b> effect selected in the bar. The full-page button runs the same effect over the whole page. Change the palette with the bar's select to see the circular reveal.</p>
+    <div class="frame lab" style="margin-top:16px" id="lab">
+      <div id="labA"><span class="tag">STATE A · /home</span><h2>Ramón Álvarez</h2><p class="small muted">Computer engineer building future solutions.</p></div>
+      <div id="labB" hidden><span class="tag" style="color:var(--accent-2)">STATE B · /projects</span><h2>ralvaskills</h2><p class="small muted">AI skills for OpenCode and Claude Code. CLI: rsk — caches, versions and shares skills across machines.</p></div>
+    </div>
+    <div class="row-btns">
+      <button class="btn" id="swap" type="button"><span>Swap panel</span></button>
+      <button class="btn alt" id="previewPage" type="button"><span>Preview full page</span></button>
+      <a class="btn alt" href="projects.html"><span>Navigate (real route change)</span></a>
+    </div>
+    <p class="small muted" id="httpNote" hidden style="margin-top:14px;color:var(--warn)">You opened this from file://. Route changes between separate pages only animate over http: run <code>task hud:serve</code> and open <code>http://127.0.0.1:8199/prototypes/round2/motion/index.html</code>. The panel, full-page preview and palette switch work from file://.</p>
+  </div>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>03</b> Micro-interactions</div>
+  <div class="grid3">
+    <div class="frame live rv"><span class="mono small muted">buttons · hover for sheen + split</span><div class="row-btns"><a class="btn" href="#main"><span>Primary</span></a><a class="btn alt" href="#main"><span>Secondary</span></a></div></div>
+    <div class="frame live rv"><span class="mono small muted">link · hover for a split</span><p style="margin-top:14px"><a class="chroma-link" href="#main">github.com/ralvarezdev</a></p><p style="margin-top:10px" class="small muted">Tab to any control: the focus ring pulses in.</p></div>
+    <div class="frame live rv"><span class="mono small muted">frame · hover for lock-on</span><p style="margin-top:14px" class="small"><span class="dot"></span>status dot, the only idle loop besides the caret</p></div>
+  </div>
+  <div class="row-btns rv"><button class="btn alt" id="replay" type="button"><span>Replay scan reveal</span></button><button class="btn alt" id="replayBoot" type="button"><span>Replay boot</span></button></div>
+</section>
+
+<section data-sec>
+  <div class="lbl rv"><b>04</b> Contact</div>
+  <dl class="kv frame rv">
+    <dt>email</dt><dd><a class="chroma-link" href="mailto:inquiries@ralvarez.dev">inquiries@ralvarez.dev</a></dd>
+    <dt>github</dt><dd><a class="chroma-link" href="https://github.com/ralvarezdev">github.com/ralvarezdev</a></dd>
+    <dt>linkedin</dt><dd><a class="chroma-link" href="https://www.linkedin.com/in/ralvarezdev">linkedin.com/in/ralvarezdev</a></dd>
+  </dl>
+</section>
+
+</div>
+</main>
+
+<div class="bar" role="group" aria-label="Motion controls">
+  <div class="wrap row">
+    <label>palette
+      <select id="theme">
+        <optgroup label="Editor">
+          <option value="tokyo-night">Tokyo Night</option>
+          <option value="catppuccin-mocha">Catppuccin Mocha</option>
+          <option value="nord">Nord</option>
+          <option value="dracula">Dracula</option>
+          <option value="gruvbox-dark">Gruvbox Dark</option>
+          <option value="monochrome">Monochrome</option>
+          <option value="everforest-dark">Everforest Dark</option>
+        </optgroup>
+        <optgroup label="Cinematic">
+          <option value="blade-runner">Blade Runner</option>
+          <option value="synthwave">Synthwave</option>
+          <option value="cyberpunk-2077">Cyberpunk 2077</option>
+        </optgroup>
+      </select>
+    </label>
+    <label>route
+      <select id="vt">
+        <option value="wipe">scan wipe</option>
+        <option value="glitch">glitch cut</option>
+        <option value="fade">crossfade</option>
+        <option value="none">none</option>
+      </select>
+    </label>
+    <label>speed <input type="range" id="speed" min="0.25" max="3" step="0.25" value="1"> <span id="speedv">1.00×</span></label>
+    <label><input type="checkbox" id="rm"> reduce motion</label>
+    
+  </div>
+</div>
+
+<i class="vt-scan" aria-hidden="true"></i>
+</body>
+</html>

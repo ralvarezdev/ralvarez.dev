@@ -1,0 +1,357 @@
+/*
+  ROUND 2 — MOTION LAB (shared styles)
+
+  One motion language for the whole site, kept deliberately small:
+
+    scan      320 ms   an element is revealed by a soft-edged left->right sweep
+    lock-on   160 ms   an interactive frame's corner brackets converge on hover/focus
+    route     ~480 ms  page change: scan wipe, glitch cut, or crossfade (pick one)
+    theme     ~620 ms  palette change: a circular reveal from the control you used
+    ambient   none     nothing loops at idle except a caret and one status dot
+
+  Everything is driven by two custom properties so the feel can be tuned live:
+    --speed   multiplies every duration (the bar's speed slider)
+    --ease    the single easing curve
+
+  Reduced motion CANCELS animation rather than shortening it: the final state is
+  shown at once. Several rules below would otherwise leave content at its
+  hidden starting keyframe (fill-mode: both), which is worse than no motion.
+
+  Compositor-friendly properties only on large surfaces: transform, opacity,
+  clip-path, mask. The one exception is the short drop-shadow on the glitch cut,
+  which runs for ~250 ms on a full-viewport snapshot — worth measuring on weak GPUs.
+*/
+
+:root {
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --speed: 1;
+  --ease: cubic-bezier(.2, .7, .1, 1);
+  /* sweeps (route wipe, palette circle) need a flatter curve than UI easing:
+     with --ease the reveal is ~85% done after 30% of the time, which reads as a fade */
+  --ease-scan: cubic-bezier(.4, .05, .3, 1);
+  --clip: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+/* Registered so the browser can interpolate them. */
+@property --p { syntax: '<percentage>'; inherits: false; initial-value: 112%; }
+@property --o { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --c { syntax: '<color>'; inherits: false; initial-value: transparent; }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { background: var(--bg); scroll-padding-top: 80px; }
+body {
+  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column;
+  background: var(--bg); color: var(--fg); font: 16px/1.65 var(--font-sans);
+  overflow-x: hidden;
+}
+/* Faint engineering grid, fixed. Texture for the second look. */
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  --g: color-mix(in srgb, var(--fg) 4.5%, transparent);
+  background:
+    radial-gradient(60% 45% at 50% 0%, color-mix(in srgb, var(--accent) 9%, transparent), transparent 70%),
+    linear-gradient(var(--g) 1px, transparent 1px) 0 0 / 44px 44px,
+    linear-gradient(90deg, var(--g) 1px, transparent 1px) 0 0 / 44px 44px;
+}
+a { color: var(--accent-3); }
+:focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+  animation: fpulse calc(420ms * var(--speed)) var(--ease);
+}
+@keyframes fpulse { from { outline-offset: 10px; outline-color: transparent; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.wrap { position: relative; z-index: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
+
+/* ── chrome: top nav, bottom control bar ──────────────────────────────────
+   Both carry a view-transition-name so they stay put while the content changes;
+   the wipe or glitch only ever affects the page body. */
+.top {
+  position: sticky; top: 0; z-index: 20; view-transition-name: top;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  border-bottom: 1px solid var(--border);
+}
+.top .row { display: flex; justify-content: space-between; align-items: center; height: 52px; }
+.brand { font: 600 13px/1 var(--font-mono); letter-spacing: .06em; color: var(--fg); text-decoration: none; }
+.brand b { color: var(--accent); font-weight: 500; }
+.top nav { display: flex; gap: 2px; }
+.top nav a {
+  position: relative; padding: 10px 14px; font: 12px/1 var(--font-mono); letter-spacing: .12em;
+  text-transform: uppercase; text-decoration: none; color: var(--fg-muted);
+}
+.top nav a::after {          /* underline that scans in */
+  content: ""; position: absolute; left: 14px; right: 14px; bottom: 4px; height: 2px;
+  background: var(--accent); transform: scaleX(0); transform-origin: left;
+  transition: transform calc(240ms * var(--speed)) var(--ease);
+}
+.top nav a:hover, .top nav a[aria-current] { color: var(--fg); }
+.top nav a:hover::after, .top nav a[aria-current]::after { transform: scaleX(1); }
+
+.bar {
+  position: sticky; bottom: 0; z-index: 20; view-transition-name: bar; margin-top: auto;
+  background: var(--bg-elev); border-top: 1px solid var(--border);
+  font: 12px/1.2 var(--font-mono); color: var(--fg-muted);
+}
+.bar .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding-top: 10px; padding-bottom: 10px; }
+.bar label { display: flex; align-items: center; gap: 6px; }
+.bar select, .bar button {
+  background: var(--bg-elev2); color: var(--fg-muted); border: 1px solid var(--control-border);
+  border-radius: 4px; padding: 4px 8px; font: 12px var(--font-mono); cursor: pointer;
+}
+.bar button:hover, .bar select:hover { color: var(--fg); border-color: var(--accent); }
+.bar input[type=range] { width: 84px; accent-color: var(--accent); }
+.bar input[type=checkbox] { accent-color: var(--accent); }
+.bar .push { margin-left: auto; }
+
+/* Scan line used by the page-level wipe. A hairline rail at the left edge at
+   rest; during a route change its view-transition group sweeps across the
+   screen in step with the clip-path reveal. It has to exist, visibly, in both
+   snapshots or there is nothing to animate. */
+.vt-scan {
+  position: fixed; top: 0; bottom: 0; left: 0; width: 2px; z-index: 60; pointer-events: none;
+  background: var(--accent); opacity: .5; view-transition-name: vt-scan;
+}
+
+/* Section counter */
+.counter {
+  position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: 5; pointer-events: none;
+  font: 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--fg-muted);
+}
+.counter b { color: var(--accent); font-weight: 500; }
+
+/* ── building blocks ──────────────────────────────────────────────────── */
+main { position: relative; z-index: 1; padding: clamp(28px, 6vw, 72px) 0 clamp(36px, 6vw, 72px); }
+section { padding: clamp(22px, 4vw, 40px) 0; }
+.lbl {
+  display: flex; align-items: center; gap: 10px; margin-bottom: 18px;
+  font: 600 11px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--fg-muted);
+}
+.lbl b { color: var(--accent); font-weight: 500; }
+.lbl::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
+.lbl::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+h1 { font: 800 clamp(40px, 8vw, 88px)/1.02 var(--font-sans); letter-spacing: -.035em; }
+h1 .grad { color: var(--accent); }
+h2 { font: 700 20px/1.3 var(--font-sans); letter-spacing: -.01em; margin-bottom: 6px; }
+.lede { font-size: clamp(17px, 2vw, 21px); color: var(--fg); max-width: 56ch; margin-top: 18px; }
+.muted { color: var(--fg-muted); }
+p + p { margin-top: 12px; }
+.mono { font-family: var(--font-mono); }
+.small { font-size: 13.5px; }
+
+/* The frame: four corner brackets drawn as backgrounds. --o is how far they sit
+   inside the box; the lock-on animation is just --o going 0 -> 8px. */
+.frame {
+  --c: var(--fg-faint); --o: 0px; --s: 12px;
+  position: relative; padding: 20px 22px; border: 1px solid var(--border);
+  background-color: var(--bg-elev);
+  background-image:
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c)),
+    linear-gradient(var(--c), var(--c)), linear-gradient(var(--c), var(--c));
+  background-repeat: no-repeat;
+  background-size: var(--s) 2px, 2px var(--s), var(--s) 2px, 2px var(--s),
+                   var(--s) 2px, 2px var(--s), var(--s) 2px, 2px var(--s);
+  background-position:
+    var(--o) var(--o), var(--o) var(--o),
+    calc(100% - var(--o)) var(--o), calc(100% - var(--o)) var(--o),
+    var(--o) calc(100% - var(--o)), var(--o) calc(100% - var(--o)),
+    calc(100% - var(--o)) calc(100% - var(--o)), calc(100% - var(--o)) calc(100% - var(--o));
+  transition: --o calc(160ms * var(--speed)) var(--ease), --c calc(160ms * var(--speed)) var(--ease);
+}
+.frame.live:hover, .frame.live:focus-within { --c: var(--accent); --o: 8px; }
+.frame.live { cursor: pointer; }
+.frame h2 a { color: inherit; text-decoration: none; }
+.frame h2 a:hover { color: var(--accent); }
+.frame h2 a::after { content: ""; position: absolute; inset: 0; }  /* whole card is the link */
+.grid3 { display: grid; gap: 14px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.chip {
+  font: 11px/1 var(--font-mono); letter-spacing: .06em; padding: 5px 8px; color: var(--fg-muted);
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.kv { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: 13px/1.5 var(--font-mono); }
+.kv dt { color: var(--fg-muted); }
+.kv dd { color: var(--fg); }
+
+/* Buttons: clipped corner, a sheen that crosses on hover, a brief chromatic
+   split on the label. */
+.btn {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; overflow: hidden;
+  padding: 13px 22px; font: 600 12px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase;
+  text-decoration: none; color: var(--bg); background: var(--accent); border: 0; cursor: pointer; clip-path: var(--clip);
+}
+.btn.alt {
+  color: var(--fg); background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+.btn::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 45%, transparent) 50%, transparent 70%);
+}
+.btn:hover::after { animation: sheen calc(520ms * var(--speed)) var(--ease); }
+.btn:hover span { animation: chroma calc(180ms * var(--speed)) steps(2) 1; }
+.btn:focus-visible { clip-path: none; }
+@keyframes sheen { to { transform: translateX(120%); } }
+@keyframes chroma {
+  0% { text-shadow: -2px 0 var(--accent-3), 2px 0 var(--accent-2); }
+  100% { text-shadow: none; }
+}
+.chroma-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
+.chroma-link:hover { animation: chroma calc(180ms * var(--speed)) steps(2) 1; color: var(--accent); }
+
+/* Typed line + caret */
+.type {
+  display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0;
+  animation: type calc(700ms * var(--speed)) steps(var(--n)) .25s forwards;
+}
+@keyframes type { to { width: calc(var(--n) * 1ch); } }
+.caret::after { content: "▌"; color: var(--accent); animation: blink 1s steps(1) infinite; margin-left: 2px; }
+@keyframes blink { 50% { opacity: 0; } }
+.dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-right: 8px;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); animation: dot 2.2s ease-out infinite;
+}
+@keyframes dot { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+
+/* Scan reveal. The mask edge is soft (8%) so the leading edge reads as a glow,
+   not a hard cut. --p is registered, so it interpolates. Only hidden once JS is
+   running; without it everything simply shows. */
+.js .rv {
+  --p: 0%;
+  -webkit-mask-image: linear-gradient(90deg, black calc(var(--p) - 8%), transparent var(--p));
+          mask-image: linear-gradient(90deg, black calc(var(--p) - 8%), transparent var(--p));
+}
+.js .rv.in { animation: scan calc(320ms * var(--speed)) var(--ease) calc(var(--i, 0) * 70ms * var(--speed)) both; }
+@keyframes scan { from { --p: 0%; } to { --p: 112%; } }
+/* once finished, drop the mask entirely: no lingering compositing cost, and
+   focus rings / shadows are no longer clipped */
+.js .rv.done { -webkit-mask-image: none; mask-image: none; animation: none; }
+
+/* ── boot overlay (home, first visit of the session) ──────────────────── */
+.boot {
+  display: none; position: fixed; inset: 0; z-index: 100; padding: clamp(24px, 7vw, 96px);
+  background: var(--bg); font: 14px/1.9 var(--font-mono); color: var(--fg-muted);
+}
+.booting .boot { display: block; }
+.boot pre { font: inherit; white-space: pre-wrap; }
+.boot .hi { color: var(--accent); }
+.boot .skip { position: absolute; right: 24px; bottom: 20px; font-size: 11px; letter-spacing: .14em; color: var(--fg-faint); }
+.boot.out { opacity: 0; transition: opacity calc(240ms * var(--speed)); }
+
+/* ── transition lab panel ─────────────────────────────────────────────── */
+.lab { view-transition-name: lab; min-height: 190px; }
+.lab[hidden], .lab [hidden] { display: none; }
+.lab .tag { font: 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--accent); margin-bottom: 10px; display: block; }
+.row-btns { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 18px; }
+html[data-alt] main { background: color-mix(in srgb, var(--accent-2) 7%, transparent); }
+html[data-alt] h1 .grad { color: var(--accent-2); }
+html[data-alt] .alt-tag { opacity: 1; }
+.alt-tag {
+  position: fixed; left: clamp(14px, 3vw, 32px); top: 66px; z-index: 5; opacity: 0; pointer-events: none;
+  font: 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--accent-2);
+}
+
+@media (max-width: 759px) {
+  .counter, .bar .hide-s { display: none; }
+  .top nav a { padding: 10px 9px; }
+  .kv { grid-template-columns: 6em 1fr; }
+}
+
+/* ══════════════ view transitions ═══════════════════════════════════════
+   Cross-document: @view-transition opts every page in. It only takes effect
+   over http(s) and between same-origin pages, so from file:// the route effect
+   is invisible; the lab panel and the palette switch use same-document
+   transitions and work anywhere. */
+@view-transition { navigation: auto; }
+::view-transition { background: var(--bg); }
+::view-transition-group(root), ::view-transition-group(lab) { animation-duration: 0s; }
+
+/* none / reduced motion: instant swap */
+html[data-vt="none"]::view-transition-group(*),
+html[data-vt="none"]::view-transition-old(*),
+html[data-vt="none"]::view-transition-new(*) { animation: none; }
+
+/* fade: the browser default, just retimed */
+html[data-vt="fade"]::view-transition-old(root), html[data-vt="fade"]::view-transition-new(root),
+html[data-vt="fade"]::view-transition-old(lab), html[data-vt="fade"]::view-transition-new(lab) {
+  animation-duration: calc(240ms * var(--speed));
+}
+
+/* scan wipe: the new page is revealed left->right behind a glowing line */
+html[data-vt="wipe"]::view-transition-old(root), html[data-vt="wipe"]::view-transition-old(lab) {
+  animation: none; mix-blend-mode: normal;
+}
+html[data-vt="wipe"]::view-transition-new(root), html[data-vt="wipe"]::view-transition-new(lab) {
+  animation: vt-wipe calc(480ms * var(--speed)) var(--ease-scan) both; mix-blend-mode: normal;
+}
+html[data-vt="wipe"]::view-transition-group(vt-scan) {
+  animation: vt-scan calc(480ms * var(--speed)) var(--ease-scan) both;
+  filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
+}
+html[data-vt="wipe"]::view-transition-old(vt-scan), html[data-vt="wipe"]::view-transition-new(vt-scan) {
+  animation: none; opacity: 1;
+}
+@keyframes vt-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes vt-scan { from { transform: translateX(0); opacity: 1; } 92% { opacity: 1; } to { transform: translateX(calc(100vw - 2px)); opacity: 0; } }
+
+/* glitch cut: hard steps, sliced bands, an RGB split. Deliberately brief. */
+html[data-vt="glitch"]::view-transition-old(root), html[data-vt="glitch"]::view-transition-old(lab) {
+  animation: vt-g-out calc(170ms * var(--speed)) steps(1, end) both;
+}
+html[data-vt="glitch"]::view-transition-new(root), html[data-vt="glitch"]::view-transition-new(lab) {
+  animation: vt-g-in calc(280ms * var(--speed)) steps(1, end) calc(110ms * var(--speed)) both;
+}
+html[data-vt="glitch"]::view-transition-group(vt-scan) { animation: none; }
+@keyframes vt-g-out {
+  0%   { transform: none; }
+  25%  { transform: translateX(-14px); clip-path: inset(0 0 62% 0);
+         filter: drop-shadow(9px 0 0 var(--accent-3)) drop-shadow(-9px 0 0 var(--accent-2)); }
+  50%  { transform: translateX(18px); clip-path: inset(38% 0 28% 0);
+         filter: drop-shadow(-9px 0 0 var(--accent-3)) drop-shadow(9px 0 0 var(--accent-2)); }
+  75%  { transform: translateX(-6px); clip-path: inset(70% 0 0 0); }
+  100% { opacity: 0; }
+}
+@keyframes vt-g-in {
+  0%   { transform: translateX(16px); clip-path: inset(18% 0 52% 0);
+         filter: drop-shadow(8px 0 0 var(--accent-3)) drop-shadow(-8px 0 0 var(--accent-2)); }
+  30%  { transform: translateX(-11px); clip-path: inset(52% 0 12% 0); }
+  60%  { transform: translateX(5px); clip-path: inset(0 0 66% 0);
+         filter: drop-shadow(-5px 0 0 var(--accent-3)); }
+  100% { transform: none; clip-path: inset(0); filter: none; }
+}
+
+/* lab-only: when the lab panel is the thing being swapped, the page itself
+   must not animate (its old and new snapshots are identical anyway) */
+html[data-vt-run="lab"]::view-transition-old(root), html[data-vt-run="lab"]::view-transition-new(root),
+html[data-vt-run="lab"]::view-transition-group(vt-scan) { animation: none; }
+
+/* palette switch: a circular reveal from the control that triggered it */
+html[data-vt-run="theme"]::view-transition-old(root), html[data-vt-run="theme"]::view-transition-old(lab),
+html[data-vt-run="theme"]::view-transition-old(top), html[data-vt-run="theme"]::view-transition-old(bar) {
+  animation: none; mix-blend-mode: normal;
+}
+html[data-vt-run="theme"]::view-transition-new(root), html[data-vt-run="theme"]::view-transition-new(lab),
+html[data-vt-run="theme"]::view-transition-new(top), html[data-vt-run="theme"]::view-transition-new(bar) {
+  animation: vt-circle calc(620ms * var(--speed)) var(--ease-scan) both; mix-blend-mode: normal;
+}
+html[data-vt-run="theme"]::view-transition-group(vt-scan) { animation: none; }
+@keyframes vt-circle {
+  from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
+  to   { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
+}
+
+/* ══════════════ reduced motion: cancel, do not shorten ══════════════ */
+html[data-reduce] *, html[data-reduce] *::before, html[data-reduce] *::after {
+  animation: none !important; transition: none !important;
+}
+html[data-reduce] .rv { -webkit-mask-image: none; mask-image: none; }
+html[data-reduce] .type { width: calc(var(--n) * 1ch); }
+html[data-reduce]::view-transition-group(*), html[data-reduce]::view-transition-old(*),
+html[data-reduce]::view-transition-new(*) { animation: none !important; }
+/* for the no-JS case, where data-reduce is never set */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}
