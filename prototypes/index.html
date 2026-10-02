@@ -67,13 +67,35 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
 
   <h1>Animation prototypes</h1>
   <p class="lede">
-    Four self-contained files. No build step, no dependencies — open them
-    directly in a browser. Each one renders the <em>real</em> site hero with a
+    Five self-contained files. No build step, no dependencies — open them
+    directly in a browser. F is generated rather than hand-written; see below. Each one renders the <em>real</em> site hero with a
     different motion treatment so the tradeoffs can be judged by eye instead of
     argued about in a commit message.
   </p>
 
   <div class="grid">
+
+    <a class="card rec" href="ascii-arch.html">
+      <span class="tag">F</span>
+      <div>
+        <h2>Thesis as a block diagram <span class="badge">new</span></h2>
+        <p class="sub">ascii-arch.html</p>
+        <p>
+          The one that needs no canvas at all. The thesis drawn with
+          box-drawing characters — three field protocols converging on a single
+          inbound port, a dashed hexagonal boundary, a NATS bus under two
+          adapters either side of a domain, one outbound port, three consumers.
+          Telemetry walks the connectors, and the characters on the wires
+          <em>are</em> the telemetry rather than a decoration of it.
+        </p>
+        <p class="cost">
+          <span><b>0 canvas</b>, <b>~40</b> transforms/sec</span>
+          <span><b>Every label</b> from <code>docs/profile.md</code></span>
+          <span><b>Works with all 10 palettes</b></span>
+          <span><b>Readable with script off</b></span>
+        </p>
+      </div>
+    </a>
 
     <a class="card rec" href="ascii-3d.html">
       <span class="tag">A</span>
@@ -219,6 +241,47 @@ code{font-family:var(--font-mono);font-size:.9em;color:var(--accent-3);backgroun
         <tr><td>Improves after 2nd look</td><td>Yes</td><td>Diminishes</td><td>Unclear</td><td>Neutral</td></tr>
       </tbody>
     </table>
+  </section>
+
+  <section>
+    <h3>ABOUT F — WHY IT IS BUILT DIFFERENTLY</h3>
+    <p>
+      A, E and D are canvas or CSS sketches: the drawing is the code. F inverts
+      that. Its <code>buildDiagram()</code> is a pure function that fills a
+      character grid and returns both the markup and the coordinates of every
+      flow path, so the telemetry a packet walks and the wire it walks on cannot
+      disagree. <code>scripts/verify-ascii-arch.mjs</code> extracts that function
+      out of the shipped HTML and runs it headlessly; it does not re-implement
+      it, because a re-implementation would only prove that the
+      re-implementation works.
+    </p>
+    <p>
+      <code>scripts/verify-ascii-flow.mjs</code> goes further and runs the
+      animation against a DOM shim, checking 4,560 packet positions for being
+      finite, on-grid and on their own path. No browser was attached when F was
+      built, so this stands in for one: it will not tell you the drawing is
+      <em>attractive</em>, and it cannot. It does tell you the packets are on the
+      wires.
+    </p>
+    <p>
+      Both run from <code>task prototypes:verify</code>, and
+      <code>task prototypes:build</code> regenerates the file from
+      <code>prototypes/ascii-arch.src/</code> plus <code>src/styles/tokens.css</code>
+      and then runs the checks, so a broken regeneration fails loudly. F's ten
+      palettes are copied out of <code>tokens.css</code> at build time rather
+      than hand-maintained — a hand-kept second copy of a palette is a second
+      thing that can be wrong, and it was: Nord and Monochrome shipped 12-digit
+      hex values for a week while the contrast audit reported them passing.
+    </p>
+    <p>
+      <b>One caveat, stated plainly.</b> The first draft of F was untracked,
+      had never been opened, and rendered <code>[object Object]</code> on every
+      row — <code>box()</code> returned objects where <code>emit()</code> expected
+      strings. Its palette dropdown was also inert: the file hard-coded
+      thirteen hex values under <code>:root</code> and defined no
+      <code>[data-theme]</code> rules at all, so switching theme could not have
+      done anything. That draft has since been deleted.
+    </p>
   </section>
 
   <section>

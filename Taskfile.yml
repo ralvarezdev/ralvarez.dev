@@ -69,3 +69,20 @@ tasks:
     desc: Audit all palettes for WCAG AA contrast
     cmds:
       - node scripts/audit-contrast.mjs
+
+  # Deliberately NOT part of `task verify`. Everything under prototypes/ is a
+  # throwaway comparison referenced by nothing in src/, so gating the shipped
+  # build on it would mean deleting a prototype breaks the build. It gets its own
+  # task so the checks stay runnable — and therefore trustworthy — for as long as
+  # the directory exists.
+  prototypes:build:
+    desc: Regenerate the ASCII diagram prototype from source and tokens.css
+    cmds:
+      - node scripts/build-ascii-arch.mjs prototypes/ascii-arch.src/build.js prototypes/ascii-arch.src/flow.js
+      - task: prototypes:verify
+
+  prototypes:verify:
+    desc: Check the ASCII diagram geometry and the flow packet placement
+    cmds:
+      - node scripts/verify-ascii-arch.mjs
+      - node scripts/verify-ascii-flow.mjs
