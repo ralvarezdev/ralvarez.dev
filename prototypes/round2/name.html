@@ -31,9 +31,16 @@
            offsets); the split relaxes on its own.
     every ~9s  one 160 ms horizontal slice shifts a band sideways. Rare on purpose.
 
-  Cost (MEASURED, see ?bench=1): headless Chromium, software GL, no GPU:
-  1440x801, ~3.7k particles: update() 0.2 ms + draw() 11.3 ms per frame (sprites + 3-step
-  bloom). 390x723, ~3.4k particles: 0.16 + 9.7 ms. Software rendering is the worst case.
+  Revision 2: on screens narrower than ~2.1:1 the name is stacked (RAMÓN /
+  ÁLVAREZ) for presence; the core fades accent -> accent-2 top to bottom; the dust
+  halo extends around the name; the three public projects sit under the tagline.
+
+  Cost (MEASURED after revision 2, see ?bench=1): headless Chromium, software
+  raster, no GPU: 1440x801, ~4.0k particles: update() 0.25 ms + draw() 20.0 ms per
+  frame (sprites + 3-step bloom). 390x723, ~3.5k particles: 0.21 + 12.1 ms. The
+  stacked name roughly doubled draw() versus revision 1 (11.3 ms), because bigger
+  glyph sprites cover more pixels. Software rendering is the worst case; not
+  measured on a real GPU, so 60 fps there is unverified.
   A real GPU-composited canvas should be well under this. DPR is capped at 2;
   loop pauses when the tab is hidden or the stage is off-screen.
 
@@ -78,7 +85,7 @@ nav a:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 20%,trans
 
 /* ── stage ────────────────────────────────────────────────────────────── */
 .stage{
-  position:relative;flex:1;overflow:hidden;
+  position:relative;flex:1 0 auto;overflow:hidden;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   padding:28px clamp(14px,3vw,32px) 64px;
 }
@@ -152,12 +159,37 @@ h1{
   background:var(--accent-2);box-shadow:0 0 8px var(--accent-2)}
 .loc.in{opacity:1;transform:none}
 html:not(.js) .loc{opacity:1;transform:none}
+
+/* Public projects: the first screen was a name floating in empty space; this
+   gives it something to do. Same reveal as .loc, a beat later. */
+.work{
+  position:relative;z-index:2;list-style:none;margin-top:22px;
+  display:flex;flex-wrap:wrap;justify-content:center;gap:10px;
+  opacity:0;transform:translateY(6px);transition:opacity .7s .15s,transform .7s .15s;
+}
+.work.in{opacity:1;transform:none}
+html:not(.js) .work{opacity:1;transform:none}
+.work a{
+  display:flex;flex-direction:column;gap:3px;padding:10px 18px;text-decoration:none;
+  color:var(--fg);font:12px/1.3 var(--font-mono);letter-spacing:.04em;clip-path:var(--clip);
+  background:color-mix(in srgb,var(--accent) 6%,var(--bg-elev));
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accent) 28%,transparent);
+  transition:background .16s,box-shadow .16s;
+}
+.work a b{font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.work a span{color:var(--fg-muted);font-size:11px}
+.work a:hover{
+  background:color-mix(in srgb,var(--accent) 16%,var(--bg-elev));
+  box-shadow:inset 0 0 0 1px var(--accent);
+}
+/* clip-path would cut the focus ring off, so drop it while focused */
+nav a:focus-visible,.work a:focus-visible{clip-path:none}
 html:not(.js) canvas{display:none}
 
 /* reduce-motion toggle also kills CSS animation, not only the canvas loop */
 [data-reduce] .caret{animation:none}
-[data-reduce] .loc{transition:none}
-@media (prefers-reduced-motion:reduce){.caret{animation:none}.loc{transition:none}}
+[data-reduce] .loc,[data-reduce] .work{transition:none}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}.loc,.work{transition:none}}
 
 /* ── control bar ──────────────────────────────────────────────────────── */
 .bar{
@@ -183,6 +215,7 @@ select{
   .hud{font-size:10px;letter-spacing:.1em}
   .brand{font-size:11px}
   .sig{display:none}
+  .work a{padding:8px 12px}.work a span{display:none}
   nav a{padding:8px 9px}
   .stage{padding-bottom:56px}
   .bar{gap:6px 12px}
@@ -215,6 +248,11 @@ select{
   <div class="zone" id="zone"><h1>Ramón Álvarez</h1></div>
   <p class="tag" id="tag">Computer engineer building future solutions</p>
   <p class="loc" id="loc">Maracaibo, Venezuela</p>
+  <ul class="work" id="work" aria-label="Public projects">
+    <li><a href="https://github.com/ralvarezdev/ralvaskills"><b>ralvaskills</b><span>CLI · Go · Python</span></a></li>
+    <li><a href="https://github.com/teamvoltimor/vtitan"><b>vTitan</b><span>WRO 2026 · Python · ROS2</span></a></li>
+    <li><a href="https://github.com/teamsteelbot/klevor"><b>Klevor</b><span>WRO 2025 · YOLOv11 · Hailo-8</span></a></li>
+  </ul>
 </main>
 
 <div class="bar" role="group" aria-label="Display controls">
@@ -290,6 +328,9 @@ const NOISE = ['░', '▒', '▓', '█', '⠿', '⣿', '⡇', '⢸', '▌', '�
 const CHARS = [...new Set([...EDGE, ...BODY, ...NOISE, '·'])];
 const CI = Object.fromEntries(CHARS.map((c, i) => [c, i]));
 const EDGE_I = EDGE.map(c => CI[c]), BODY_I = BODY.map(c => CI[c]), NOISE_I = NOISE.map(c => CI[c]);
+// Halo dust uses only thin glyphs. Solid blocks (█ ▌ ▐ ⣿) are fine inside the
+// decode scramble, but scattered across the page they read as dirt, not signal.
+const DUST_I = NOISE.filter(c => !'░▒▓█▌▐⠿⣿'.includes(c)).map(c => CI[c]);
 const NCH = CHARS.length;
 
 /* ───────────────────────── scene state ───────────────────────── */
@@ -312,18 +353,28 @@ function build() {
   dpr = Math.min(window.devicePixelRatio || 1, 2);
   cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
 
-  // Two lines on narrow screens so the name still has real size at 390px.
-  const lines = W >= 760 ? ['RAMÓN ÁLVAREZ'] : ['RAMÓN', 'ÁLVAREZ'];
+  // Stacked (RAMÓN / ÁLVAREZ) unless the screen is very wide. One line at 70% of
+  // the width left the name small and the page empty; stacked, the same width
+  // budget buys roughly twice the letter height.
+  const stacked = W < 760 || W / window.innerHeight < 2.1;
+  const lines = stacked ? ['RAMÓN', 'ÁLVAREZ'] : ['RAMÓN ÁLVAREZ'];
   const m = document.createElement('canvas').getContext('2d');
   m.font = `900 100px ${NAME_FONT}`; m.letterSpacing = '7px';
   const w100 = Math.max(...lines.map(l => m.measureText(l).width));
-  const target = W >= 760 ? Math.min(W * 0.70, 1500) : Math.min(W * 0.9, 560);
-  fs = 100 * target / w100;
-  m.font = `900 ${fs}px ${NAME_FONT}`; m.letterSpacing = `${fs * 0.07}px`;
+  let target = !stacked ? Math.min(W * 0.82, 1700) : W < 760 ? Math.min(W * 0.9, 560) : Math.min(W * 0.56, 880);
   // Use the accented line's real ink ascent so Ó / Á never clip at the top.
-  const ascent = Math.ceil(Math.max(...lines.map(l => m.measureText(l).actualBoundingBoxAscent)));
-  const pitch = ascent + fs * 0.13;
-  const block = ascent + (lines.length - 1) * pitch;
+  const metrics = f => {
+    m.font = `900 ${f}px ${NAME_FONT}`; m.letterSpacing = `${f * 0.07}px`;
+    const a = Math.ceil(Math.max(...lines.map(l => m.measureText(l).actualBoundingBoxAscent)));
+    const p = a + f * 0.13;
+    return { ascent: a, pitch: p, block: a + (lines.length - 1) * p };
+  };
+  fs = 100 * target / w100;
+  let M = metrics(fs);
+  // Leave room under the name for the tagline and the project row.
+  const maxBlock = W < 760 ? Infinity : window.innerHeight * 0.44;
+  if (M.block > maxBlock) { const k = maxBlock / M.block; fs *= k; target *= k; M = metrics(fs); }
+  const { ascent, pitch, block } = M;
 
   rw = Math.ceil(target + fs * 0.25); rh = Math.ceil(block + 4);
   const padY = Math.max(26, fs * 0.32);
@@ -346,7 +397,7 @@ function build() {
 
   // Cell coverage = mean alpha over the cell. Averaging (rather than point-
   // sampling the cell centre) is what keeps the thin accent strokes on Ó / Á.
-  step = clamp(target / 230, 3.0, 7) / density;
+  step = clamp(Math.sqrt(rw * rh) / 80, 3.0, 6.5) / density;
   G = step * 1.55;
   const nx = Math.floor(rw / step), ny = Math.floor(rh / step);
   const sx0 = (rw - nx * step) / 2, sy0 = (rh - ny * step) / 2;
@@ -391,21 +442,33 @@ function build() {
     } else {
       ch = BODY_I[(r * BODY_I.length) | 0];
       if (h > 0.85 && r > 0.35) ch = CI[['#', '@', '%'][(r * 7 | 0) % 3]];
-      col = r > 0.94 ? 2 : 0; a = 1 - 0.18 * h;
+      // Accent at the top of the block blending into accent-2 at the bottom
+      // (dithered, since sprites are one flat colour each). Reads as one neon
+      // gradient instead of a single flat tone.
+      const bias = clamp(((j + 0.5) / ny) * 1.25 - 0.1, 0, 1);
+      col = r > 0.94 ? 2 : hash(id, 17) < bias ? 1 : 0; a = 1 - 0.18 * h;
     }
     const rec = { x, y, z: h * bevel - bevel * 0.3, h, ch, col, a, k: 2, id };
     front.push(rec);
     if (edge && hash(id, 5) > 0.5)
       back.push({ x, y, z: -fs * 0.3, h: 0, ch: CI['+'], col: 1, a: 0.22, k: 0, id: id + 7919 });
   }
-  const want = Math.round(front.length * 0.34);
-  for (let n = 0, tries = 0; n < want && tries < want * 6; tries++) {
-    const i = ((hash(tries, 3) * (nx + 10)) | 0) - 5, j = ((hash(tries, 4) * (ny + 8)) | 0) - 4;
-    if (filled(i, j)) continue;
+  // Dust: a halo of dim glyphs that thins out with distance from the name, so
+  // the space around it is alive rather than empty. Kept above and beside the
+  // name only — never behind the tagline, where it would cost legibility.
+  const want = Math.round(front.length * 0.38);
+  const rX = Math.max(fs * 1.1, W * 0.11), rY = fs * 0.7;
+  const bx0 = left0, bx1 = left0 + rw, by0 = y0, by1 = y0 + rh;
+  for (let n = 0, tries = 0; n < want && tries < want * 14; tries++) {
+    const x = hash(tries, 3) * W, y = by0 - rY * 1.7 + hash(tries, 4) * (rh + rY * 1.7 + fs * 0.12);
+    if (y < 10 || y > H - 10) continue;
+    const dx = Math.max(0, bx0 - x, x - bx1), dy = Math.max(0, by0 - y, y - by1);
+    const pr = Math.exp(-((dx / rX) ** 2) - (dy / rY) ** 2);
+    if (hash(tries, 9) > pr) continue;
+    if (filled(Math.floor((x - left0 - sx0) / step), Math.floor((y - y0 - sy0) / step))) continue;
     n++;
-    dust.push({ x: left0 + sx0 + (i + 0.5) * step, y: y0 + sy0 + (j + 0.5) * step,
-      z: (hash(tries, 5) - 0.5) * fs * 0.7, h: 0, ch: NOISE_I[(hash(tries, 6) * NOISE_I.length) | 0],
-      col: [1, 2, 2, 0][(hash(tries, 7) * 4) | 0], a: 0.10 + hash(tries, 8) * 0.13, k: 1, id: tries + 50000 });
+    dust.push({ x, y, z: (hash(tries, 5) - 0.5) * fs * 0.9, h: 0, ch: DUST_I[(hash(tries, 6) * DUST_I.length) | 0],
+      col: [1, 2, 2, 0][(hash(tries, 7) * 4) | 0], a: (0.08 + hash(tries, 8) * 0.12) * (0.3 + 0.7 * pr), k: 1, id: tries + 50000 });
   }
 
   // Draw order: back extrusion, dust, then the name on top.
@@ -495,7 +558,7 @@ function update(t, dt) {
       }
     } else if (kd === 1) {                               // dust: slow shimmer, never locks
       const s2 = (dstp + ph[i] * 3) | 0;
-      ch = NOISE_I[(hash(i, s2) * NOISE_I.length) | 0];
+      ch = DUST_I[(hash(i, s2) * DUST_I.length) | 0];
       a *= (0.6 + 0.4 * Math.sin(t * 2 + ph[i])) * Math.min(1, (t - tp) * 2);
     } else {
       a *= Math.min(1, (t - tp) / 0.6);
@@ -580,6 +643,7 @@ function draw() {
 }
 
 /* ───────────────────────── DOM: tagline, HUD ───────────────────────── */
+const work = $('work');
 const tag = $('tag'), loc = $('loc'), stat = $('stat'), status = $('status'), read = $('read');
 const tagText = tag.textContent.trim();
 const caret = document.createElement('span'); caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
@@ -604,7 +668,9 @@ const hotItems = [...read.children]; let hot = -1;
 let lastHud = -1, fps = 0;
 function ui(t, now) {
   setTyped(reduce ? chars.length : Math.floor((t - TYPE_START) * TYPE_CPS));
-  loc.classList.toggle('in', reduce || t > TYPE_START + chars.length / TYPE_CPS + 0.2);
+  const typedAt = TYPE_START + chars.length / TYPE_CPS;
+  loc.classList.toggle('in', reduce || t > typedAt + 0.2);
+  work.classList.toggle('in', reduce || t > typedAt + 0.7);
   const h = reduce ? 0 : Math.floor(t * 1.1) % hotItems.length;
   if (h !== hot) { hotItems.forEach((li, i) => li.classList.toggle('hot', i === h)); hot = h; }
   if (now - lastHud > 250 || lastHud < 0) {
