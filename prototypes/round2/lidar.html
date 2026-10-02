@@ -1,0 +1,812 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk-2077">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramón Álvarez — round 2 / Perception (lidar point cloud)</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<style>
+/* ──────────────────────────────────────────────────────────────────────────
+ * ROUND 2 / "Perception" — a lidar point-cloud hero.
+ *
+ * Idea: Klevor carries an RPLidar C1 and a YOLOv11 detector. The hero is a
+ * generated, schematic WRO Future Engineers-style arena that a rotating lidar
+ * sweeps. Points exist only where the beam lands, then fade like phosphor;
+ * objects the sweep has actually seen get a HUD lock-on box. Anything hidden
+ * behind the inner wall stays dark until the robot drives round to see it,
+ * which is the texture that keeps this interesting on a second look.
+ *
+ * How it is built (no libraries, no WebGL):
+ *  - A tiny ray caster fires horizontal rays against ~40 wall segments from
+ *    the robot's sensor, then fans each ray into ~14 elevation layers so the
+ *    walls get vertical structure and the floor gets concentric rings.
+ *  - Points go into a ring buffer (typed arrays). Age drives brightness.
+ *  - A hand-written perspective camera orbits slowly, with mouse parallax.
+ *  - Points are bucketed by (colour class x alpha level) and drawn as one
+ *    path per bucket with globalCompositeOperation 'lighter'. Per-point
+ *    fillStyle changes would dominate the frame cost; bucketing avoids them.
+ *  - Bloom: the canvas is downsampled twice, blurred and added back.
+ *
+ * Honesty: the geometry is generated. The page says so in a visible caption.
+ * No numbers are shown anywhere in the scene (no confidence, no latency).
+ *
+ * Params: ?freeze=<s> draws one frame at that sim time and stops (also what
+ * prefers-reduced-motion uses); ?theme=<name>; ?bench logs per-frame cost.
+ *
+ * Frame cost (measured with ?bench, headless Chromium, --disable-gpu so
+ * software raster, 1440x900, ~16k live points at density 1.0): JS sim+project+
+ * bucket ~2 ms; whole frame ~21 ms in software raster, of which the blurred
+ * bloom pass is ~8 ms. Not measured on a GPU-backed canvas, where the
+ * downsample/blur work should be much cheaper; treat 60fps as unverified.
+ * ────────────────────────────────────────────────────────────────────────── */
+:root{
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --ease:cubic-bezier(.2,0,0,1);
+  --pad:clamp(20px,5.2vw,84px);
+  /* One pair of "signal" colours shared by CSS and canvas. Mixed with --fg so
+     they stay visible on the low-saturation palettes (monochrome). */
+  --sig-red:color-mix(in srgb,var(--danger) 70%,var(--fg));
+  --sig-green:color-mix(in srgb,var(--success) 70%,var(--fg));
+  color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  background:var(--bg);color:var(--fg);font-family:var(--font-sans);
+  min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── stage: canvas + scrim + chrome + text ──────────────────────────────── */
+.stage{position:relative;flex:1 0 auto;overflow:hidden;isolation:isolate;
+  /* faint vignette lives in CSS so the canvas can stay transparent (additive
+     blending on a transparent canvas is what lets the bloom pass skip bg) */
+  background:
+    radial-gradient(ellipse 70% 80% at 64% 48%,color-mix(in srgb,var(--accent-3) 7%,transparent),transparent 70%),
+    var(--bg);
+}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;z-index:0}
+
+/* Scrim keeps the type on a near-solid ground (AA) and lets the scene take
+   over on the right. Opaque to ~34%, then a long ramp. */
+.scrim{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:linear-gradient(90deg,
+    var(--bg) 0%,
+    color-mix(in srgb,var(--bg) 94%,transparent) 30%,
+    color-mix(in srgb,var(--bg) 78%,transparent) 44%,
+    color-mix(in srgb,var(--bg) 25%,transparent) 60%,
+    transparent 74%);
+}
+
+/* HUD corner brackets: four L-shapes inset from the stage edge. */
+.frame{position:absolute;inset:14px;z-index:2;pointer-events:none}
+.frame i{position:absolute;width:22px;height:22px;
+  border:0 solid color-mix(in srgb,var(--accent) 70%,transparent)}
+.frame i:nth-child(1){top:0;left:0;border-top-width:1px;border-left-width:1px}
+.frame i:nth-child(2){top:0;right:0;border-top-width:1px;border-right-width:1px}
+.frame i:nth-child(3){bottom:0;left:0;border-bottom-width:1px;border-left-width:1px}
+.frame i:nth-child(4){bottom:0;right:0;border-bottom-width:1px;border-right-width:1px}
+
+.tag{font-family:var(--font-mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.tag b{font-weight:500;color:var(--fg-muted)}
+
+/* top bar: mark left, plain-text nav right */
+.top{position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;
+  gap:16px;flex-wrap:wrap;padding:30px var(--pad) 0;font-family:var(--font-mono);font-size:13px}
+.mark{text-decoration:none;color:var(--fg);letter-spacing:.02em}
+.mark span{color:var(--accent)}
+nav{display:flex;gap:6px;color:var(--fg-faint)}
+nav a{color:var(--fg-muted);text-decoration:none;padding:4px 8px;border-bottom:1px solid transparent;
+  transition:color .2s var(--ease),border-color .2s var(--ease)}
+nav a:hover{color:var(--fg);border-bottom-color:var(--accent)}
+nav .sep{padding:4px 0;user-select:none}
+
+/* hero copy */
+.hero{position:relative;z-index:3;flex:1;display:flex;flex-direction:column;justify-content:center;
+  padding:clamp(18px,3.4vh,40px) var(--pad) 64px;max-width:calc(min(600px,46vw) + var(--pad))}
+.hero .tag{margin-bottom:16px;display:flex;align-items:center;gap:10px}
+.hero .tag::before{content:"";width:28px;height:1px;background:var(--accent)}
+h1{font-size:clamp(44px,4.6vw,68px);font-weight:700;line-height:.98;letter-spacing:-.035em}
+/* blinking caret: the programmer cue, off under reduced motion */
+h1::after{content:"_";color:var(--accent);margin-left:.04em;animation:caret 1.1s steps(1) infinite}
+@keyframes caret{50%{opacity:0}}
+.role{margin-top:18px;font-family:var(--font-mono);font-size:13px;color:var(--fg-muted);letter-spacing:.02em}
+.tagline{margin-top:10px;font-size:clamp(19px,1.7vw,24px);line-height:1.3;color:var(--fg);font-weight:500;letter-spacing:-.01em}
+.bio{margin-top:12px;font-size:15px;line-height:1.55;color:var(--fg-muted);max-width:54ch}
+.links{margin-top:16px;display:flex;flex-wrap:wrap;gap:6px 18px;font-family:var(--font-mono);font-size:12.5px}
+.links a{color:var(--fg-muted);text-decoration:none;border-bottom:1px solid var(--control-border);padding-bottom:1px;
+  transition:color .2s var(--ease),border-color .2s var(--ease)}
+.links a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+
+/* compact HUD cards */
+.cards{margin-top:clamp(18px,3.2vh,32px);display:grid;gap:10px}
+.cards > .tag{margin-bottom:2px}
+.card{position:relative;padding:11px 14px 11px 16px;
+  background:color-mix(in srgb,var(--bg-elev) 88%,transparent);
+  border:1px solid var(--border);border-left:2px solid var(--accent);
+  transition:border-color .2s var(--ease),background .2s var(--ease)}
+/* corner ticks, top-right and bottom-right */
+.card::before,.card::after{content:"";position:absolute;width:8px;height:8px;pointer-events:none;
+  border:0 solid var(--accent);right:-1px}
+.card::before{top:-1px;border-top-width:1px;border-right-width:1px}
+.card::after{bottom:-1px;border-bottom-width:1px;border-right-width:1px}
+.card:hover{background:color-mix(in srgb,var(--bg-elev2) 92%,transparent);border-color:var(--control-border);border-left-color:var(--accent)}
+.card .row{display:flex;align-items:baseline;gap:10px}
+.card .idx{font-family:var(--font-mono);font-size:11px;color:var(--fg-muted)}
+.card h2{font-size:16px;font-weight:600;letter-spacing:-.01em}
+.card h2 a{text-decoration:none}
+/* stretched link: whole card is the target, one tab stop per card */
+.card h2 a::after{content:"";position:absolute;inset:0}
+.card h2 a:focus-visible{outline:none}
+.card:has(h2 a:focus-visible){outline:2px solid var(--accent);outline-offset:3px}
+.card .go{margin-left:auto;font-family:var(--font-mono);font-size:11px;color:var(--fg-muted)}
+.card:hover .go{color:var(--accent)}
+.card p{margin-top:3px;font-size:13px;line-height:1.4;color:var(--fg-muted)}
+.chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:5px;list-style:none}
+.chips li{font-family:var(--font-mono);font-size:10.5px;line-height:1;padding:4px 6px;color:var(--fg-muted);
+  border:1px solid var(--border);background:color-mix(in srgb,var(--bg) 60%,transparent)}
+
+/* legend + caption: bottom-right on desktop, in flow on mobile */
+.side{position:absolute;z-index:3;right:var(--pad);bottom:34px;width:min(340px,30vw);
+  display:grid;gap:10px;justify-items:end;text-align:right;pointer-events:none}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;justify-content:flex-end;list-style:none;
+  font-family:var(--font-mono);font-size:11px;color:var(--fg-muted);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);padding:6px 8px}
+.legend li{display:flex;align-items:center;gap:6px}
+/* swatch carries the colour, text stays --fg-muted so it keeps AA everywhere */
+.legend i{width:8px;height:8px;background:var(--sw);display:inline-block}
+.caption{font-family:var(--font-mono);font-size:11px;line-height:1.5;color:var(--fg-muted);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);padding:6px 8px;
+  border-right:2px solid var(--accent)}
+
+/* ── controls ───────────────────────────────────────────────────────────── */
+.bar{position:sticky;bottom:0;z-index:5;
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;
+  padding:11px var(--pad);border-top:1px solid var(--border);background:var(--bg-elev);
+  font-family:var(--font-mono);font-size:12px;color:var(--fg-muted)}
+.bar label{display:flex;gap:8px;align-items:center}
+.bar output{min-width:3.4ch;color:var(--fg-muted)}
+input[type=range]{width:110px;accent-color:var(--accent)}
+select,button{background:var(--bg-elev2);color:var(--fg-muted);
+  border:1px solid var(--control-border);border-radius:4px;padding:4px 8px;
+  font-family:var(--font-mono);font-size:12px;cursor:pointer}
+button:hover,select:hover{color:var(--fg)}
+.bar .state{margin-left:auto;color:var(--fg-muted);white-space:nowrap}
+.bar .state::before{content:"";display:inline-block;width:7px;height:7px;margin-right:8px;background:var(--success);
+  animation:pulse 1.6s ease-in-out infinite}
+.bar .state.off::before{background:var(--warn);animation:none}
+@keyframes pulse{50%{opacity:.35}}
+
+/* ── small screens: scene on top, copy below ───────────────────────────── */
+@media (max-width:760px){
+  .scrim{background:linear-gradient(180deg,transparent 0,transparent 26%,
+    color-mix(in srgb,var(--bg) 70%,transparent) 40%,
+    color-mix(in srgb,var(--bg) 94%,transparent) 52%,var(--bg) 62%)}
+  .hero{max-width:none;padding-top:min(46svh,380px);justify-content:flex-start;padding-bottom:20px}
+  h1{font-size:clamp(40px,12vw,56px)}
+  .top{padding-top:22px}
+  .frame{inset:8px}
+  .side{position:relative;z-index:3;right:auto;bottom:auto;width:auto;justify-items:start;text-align:left;
+    padding:0 var(--pad) 22px}
+  .legend{justify-content:flex-start}
+  .caption{border-right:0;border-left:2px solid var(--accent)}
+  .bar .state{display:none}
+  input[type=range]{width:84px}
+}
+
+@media (prefers-reduced-motion:reduce){
+  h1::after{animation:none}
+  .bar .state::before{animation:none}
+  #pause{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="stage" id="stage">
+  <canvas id="scene" aria-hidden="true"></canvas>
+  <div class="scrim"></div>
+  <div class="frame" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <header class="top">
+    <a class="mark" href="#top"><span>&gt;</span> ralvarez.dev</a>
+    <nav aria-label="Primary">
+      <a href="#projects">projects</a><span class="sep" aria-hidden="true">·</span>
+      <a href="#now">now</a><span class="sep" aria-hidden="true">·</span>
+      <a href="#about">about</a><span class="sep" aria-hidden="true">·</span>
+      <a href="#writing">writing</a>
+    </nav>
+  </header>
+
+  <main class="hero" id="top">
+    <p class="tag">// 01 <b>Perception</b></p>
+    <h1>Ramón Álvarez</h1>
+    <p class="role">Backend Engineer · Maracaibo, Venezuela</p>
+    <p class="tagline">Computer engineer building future solutions</p>
+    <p class="bio">I’ve led teams to national robotics competitions, designing the architecture, programming the robots and training their models.</p>
+    <p class="links">
+      <a href="https://github.com/ralvarezdev">github.com/ralvarezdev</a>
+      <a href="https://www.linkedin.com/in/ralvarezdev">linkedin.com/in/ralvarezdev</a>
+      <a href="mailto:inquiries@ralvarez.dev">inquiries@ralvarez.dev</a>
+    </p>
+
+    <section class="cards" id="projects" aria-label="Public projects">
+      <p class="tag">// 02 <b>Public work</b></p>
+
+      <article class="card">
+        <div class="row"><span class="idx">01</span>
+          <h2><a href="https://github.com/ralvarezdev/ralvaskills">ralvaskills</a></h2>
+          <span class="go" aria-hidden="true">GitHub ↗</span></div>
+        <p>rsk CLI. AI skills for OpenCode and Claude Code, clean architecture enforced.</p>
+        <ul class="chips"><li>Go</li><li>Python</li></ul>
+      </article>
+
+      <article class="card">
+        <div class="row"><span class="idx">02</span>
+          <h2><a href="https://github.com/teamvoltimor/vtitan">vTitan</a></h2>
+          <span class="go" aria-hidden="true">GitHub ↗</span></div>
+        <p>Team Voltimor, WRO 2026 Future Engineers. Documentation and autonomous code.</p>
+        <ul class="chips"><li>Python</li><li>Go</li><li>ROS2</li><li>YOLO</li><li>Raspberry Pi</li><li>LEGO</li></ul>
+      </article>
+
+      <article class="card">
+        <div class="row"><span class="idx">03</span>
+          <h2><a href="https://github.com/teamsteelbot/klevor">Klevor</a></h2>
+          <span class="go" aria-hidden="true">GitHub ↗</span></div>
+        <p>Team Steel Bot, WRO 2025 Future Engineers. Documentation and autonomous code.</p>
+        <ul class="chips"><li>Python</li><li>YOLOv11</li><li>Raspberry Pi 5</li><li>Hailo-8 NPU</li><li>RPLidar C1</li><li>serial</li></ul>
+      </article>
+    </section>
+  </main>
+
+  <aside class="side">
+    <ul class="legend" aria-hidden="true">
+      <li style="--sw:var(--sig-red)"><i></i>pillar · red</li>
+      <li style="--sw:var(--sig-green)"><i></i>pillar · green</li>
+      <li style="--sw:var(--accent-3)"><i></i>wall</li>
+      <li style="--sw:var(--accent)"><i></i>parking slot</li>
+    </ul>
+    <p class="caption">// FIG. 01 · Schematic illustration of the kind of data Klevor works with. Generated geometry, not telemetry.</p>
+  </aside>
+</div>
+
+<div class="bar">
+  <label>palette
+    <select id="theme">
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <label>sweep
+    <input type="range" id="speed" min="0.4" max="2.5" step="0.05" value="1">
+    <output id="speedv" for="speed">1.0×</output>
+  </label>
+  <label>density
+    <input type="range" id="dens" min="0.4" max="1.4" step="0.05" value="1">
+    <output id="densv" for="dens">1.0×</output>
+  </label>
+  <button type="button" id="pause" aria-pressed="false">pause</button>
+  <span class="state" id="state">scan live</span>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ── params & modes ───────────────────────────────────────────────────── */
+const root = document.documentElement;
+const params = new URLSearchParams(location.search);
+const FREEZE = params.has('freeze') ? parseFloat(params.get('freeze')) : null;
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// One code path for the screenshot harness and reduced motion: both simulate
+// to a fixed time, draw once, and never start the loop.
+const STATIC = FREEZE !== null || REDUCED;
+const STATIC_T = 9;       // a pleasant frame: robot out of the bay, two lanes seen
+const WARM = 9;           // seconds of scan history pre-simulated so t=0 is not empty
+
+if (params.get('theme')) root.dataset.theme = params.get('theme');
+const themeSel = document.getElementById('theme');
+themeSel.value = root.dataset.theme;
+
+const stage = document.getElementById('stage');
+const cv = document.getElementById('scene');
+const ctx = cv.getContext('2d');
+
+/* ── colour: read tokens, never hardcode ──────────────────────────────── */
+const parseColor = (s) => {
+  s = s.trim();
+  if (s[0] === '#') {
+    if (s.length === 4) s = '#' + [...s.slice(1)].map(c => c + c).join('');
+    return [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16));
+  }
+  return s.match(/[\d.]+/g).slice(0, 3).map(Number);
+};
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+const rgba = (c, a) => `rgba(${c[0] | 0},${c[1] | 0},${c[2] | 0},${a})`;
+
+// Point classes. Index = bucket row.
+const C_FLOOR = 0, C_WALL = 1, C_RED = 2, C_GREEN = 3, C_SLOT = 4, C_HEAD = 5, NC = 6;
+const LEVELS = 8;
+let COL = [];      // class -> [r,g,b]
+let STY = [];      // class -> level -> rgba string
+let PAL = {};
+function readPalette() {
+  const cs = getComputedStyle(root);
+  const t = (n) => parseColor(cs.getPropertyValue(n));
+  PAL = { bg: t('--bg'), fg: t('--fg'), muted: t('--fg-muted'), accent: t('--accent'),
+          a3: t('--accent-3'), danger: t('--danger'), success: t('--success') };
+  COL = [
+    mix(PAL.muted, PAL.a3, 0.55),     // floor: quiet, so the rings read as texture
+    PAL.a3,                           // walls
+    mix(PAL.danger, PAL.fg, 0.3),     // red pillar (same mix as --sig-red in CSS)
+    mix(PAL.success, PAL.fg, 0.3),    // green pillar
+    PAL.accent,                       // parking slot
+    mix(PAL.a3, PAL.fg, 0.7),         // sweep head: near-white leading edge
+  ];
+  STY = COL.map(c => Array.from({ length: LEVELS }, (_, l) => rgba(c, Math.pow((l + 1) / LEVELS, 1.15))));
+}
+
+/* ── deterministic RNG: same seed -> same ?freeze frame ───────────────── */
+let seed = 1;
+const rand = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+  t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+
+/* ── the arena (units are arbitrary "metres", heavily exaggerated heights) ─ */
+const SEG = [];  // wall segments: ax az bx bz h obj cls
+function addSeg(ax, az, bx, bz, h, obj, cls) { SEG.push({ ax, az, bx, bz, h, obj, cls }); }
+const OBJS = []; // things that get a lock-on box
+function addObj(label, cls, box) { OBJS.push({ label, cls, box, lastHit: -1e9, lockT: -1e9 }); return OBJS.length - 1; }
+
+const OUT = 12, INN = 4, WALL_H = 1.5, PILLAR_H = 1.7, SLOT_H = 0.9;
+// outer wall: no box, just geometry
+[[-OUT,-OUT,OUT,-OUT],[OUT,-OUT,OUT,OUT],[OUT,OUT,-OUT,OUT],[-OUT,OUT,-OUT,-OUT]]
+  .forEach(s => addSeg(...s, WALL_H, -1, C_WALL));
+// inner wall block
+const innerId = addObj('wall', C_WALL, [-INN, 0, -INN, INN, WALL_H, INN]);
+[[-INN,-INN,INN,-INN],[INN,-INN,INN,INN],[INN,INN,-INN,INN],[-INN,INN,-INN,-INN]]
+  .forEach(s => addSeg(...s, WALL_H, innerId, C_WALL));
+// parking slot: two short walls off the near outer wall
+const slotId = addObj('parking slot', C_SLOT, [5.6, 0, -OUT, 9.2, SLOT_H, -9.2]);
+addSeg(5.6, -OUT, 5.6, -9.2, SLOT_H, slotId, C_SLOT);
+addSeg(9.2, -OUT, 9.2, -9.2, SLOT_H, slotId, C_SLOT);
+
+/* The robot drives a rounded-square lane loop and swerves round each pillar
+   by colour (red keeps right, green keeps left, as in the real rules). Build
+   the baseline loop first, because pillars are placed relative to it. */
+const LANE = 8, CR = 2.8;
+const base = [], nrm = [];
+(function buildLoop() {
+  const h = LANE, r = CR, st = 0.15;
+  const push = (x, z, nx, nz) => { base.push([x, z]); nrm.push([nx, nz]); };
+  const line = (x0, z0, x1, z1, nx, nz) => { const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / st);
+    for (let i = 0; i < n; i++) push(x0 + (x1 - x0) * i / n, z0 + (z1 - z0) * i / n, nx, nz); };
+  const arc = (cx, cz, a0) => { const n = Math.ceil(r * Math.PI / 2 / st);
+    for (let i = 0; i < n; i++) { const a = a0 + (Math.PI / 2) * i / n; push(cx + Math.cos(a) * r, cz + Math.sin(a) * r, Math.cos(a), Math.sin(a)); } };
+  line(-h + r, -h, h - r, -h, 0, -1);  arc(h - r, -h + r, -Math.PI / 2);
+  line(h, -h + r, h, h - r, 1, 0);     arc(h - r, h - r, 0);
+  line(h - r, h, -h + r, h, 0, 1);     arc(-h + r, h - r, Math.PI / 2);
+  line(-h, h - r, -h, -h + r, -1, 0);  arc(-h + r, -h + r, Math.PI);
+})();
+const NP = base.length;
+const baseLen = (i, j) => { const d = Math.hypot(base[i][0] - base[j][0], base[i][1] - base[j][1]); return d; };
+const off = new Float32Array(NP);
+// [lap fraction, lateral shift from lane centre, colour]
+[[0.09, 0.7, C_GREEN], [0.31, -0.6, C_RED], [0.44, 0.5, C_GREEN],
+ [0.60, -0.7, C_RED], [0.74, 0.6, C_GREEN], [0.91, -0.5, C_RED]].forEach(([f, lat, cls]) => {
+  const i0 = Math.round(f * NP) % NP, [bx, bz] = base[i0], [nx, nz] = nrm[i0];
+  const px = bx + nx * lat, pz = bz + nz * lat, id = addObj(cls === C_RED ? 'pillar · red' : 'pillar · green', cls,
+    [px - 0.4, 0, pz - 0.4, px + 0.4, PILLAR_H, pz + 0.4]);
+  [[-.4,-.4,.4,-.4],[.4,-.4,.4,.4],[.4,.4,-.4,.4],[-.4,.4,-.4,-.4]]
+    .forEach(([a, b, c, d]) => addSeg(px + a, pz + b, px + c, pz + d, PILLAR_H, id, cls));
+  // Gaussian swerve along arc length, outward for red, inward for green.
+  const sign = cls === C_RED ? 1 : -1;
+  for (let i = 0; i < NP; i++) {
+    let d = 0; const step = Math.min(Math.abs(i - i0), NP - Math.abs(i - i0));
+    d = step * 0.15;
+    off[i] += sign * 2.0 * Math.exp(-(d * d) / (2 * 1.7 * 1.7));
+  }
+});
+// final path + cumulative length
+const path = base.map((b, i) => [b[0] + nrm[i][0] * off[i], b[1] + nrm[i][1] * off[i]]);
+const cum = [0];
+for (let i = 1; i <= NP; i++) { const a = path[i - 1], b = path[i % NP]; cum.push(cum[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1])); }
+const LAP = cum[NP];
+const ROBOT_V = 1.3, SENSOR_H = 1.0;
+function robotPose(t) {
+  const s = (((0.04 * LAP + ROBOT_V * (t - WARM)) % LAP) + LAP) % LAP;
+  let lo = 0, hi = NP; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (cum[m] <= s) lo = m; else hi = m; }
+  const u = (s - cum[lo]) / (cum[lo + 1] - cum[lo] || 1), a = path[lo], b = path[(lo + 1) % NP];
+  const x = a[0] + (b[0] - a[0]) * u, z = a[1] + (b[1] - a[1]) * u;
+  // heading from a short look-ahead keeps it smooth through the swerves
+  const f = path[(lo + 8) % NP], g = path[(lo + NP - 8) % NP];
+  return { x, z, hd: Math.atan2(f[1] - g[1], f[0] - g[0]) };
+}
+
+/* ── lidar simulation ─────────────────────────────────────────────────── */
+// Elevation layers (deg): dense near horizontal, sparse looking down. Looking
+// down gives the floor rings; near-horizontal gives wall detail.
+const ELEV = [-18, -13, -9.5, -7, -5, -3.6, -2.5, -1.6, -0.8, 0, 0.9, 2, 3.5, 5.5, 8, 11];
+const TAN = ELEV.map(e => Math.tan(e * Math.PI / 180));
+const REV_T = 1.6;          // seconds per revolution at 1.0x
+const LIFE_REVS = 2.4;      // how many revolutions a point survives
+const CAP = 20000;
+const PX = new Float32Array(CAP), PY = new Float32Array(CAP), PZ = new Float32Array(CAP);
+const PB = new Float32Array(CAP), PC = new Uint8Array(CAP);
+// "Map memory": a sparse sample of wall/pillar hits that lives ~7x longer and
+// stays dim. It is what makes the arena slowly assemble as the robot laps it,
+// and what a second look rewards. Areas the robot never saw stay dark.
+const MCAP = 9000, MLIFE_REVS = 16, MKEEP = 0.22;
+const MX = new Float32Array(MCAP), MY = new Float32Array(MCAP), MZ = new Float32Array(MCAP);
+const MB = new Float32Array(MCAP), MC = new Uint8Array(MCAP);
+let mn = 0;
+const FAN = 40, fanA = new Float32Array(FAN), fanD = new Float32Array(FAN);
+let pn = 0, fn = 0;
+
+const ui = { speed: 1, dens: 1 };
+const sim = { t: 0, az: 0, acc: 0, robot: robotPose(0) };
+const perRev = () => Math.round(320 * ui.dens);
+const revT = () => REV_T / ui.speed;
+const lifeNow = () => LIFE_REVS * revT();
+
+function resetSim() {
+  seed = 1; sim.t = 0; sim.az = 0; sim.acc = 0; pn = 0; fn = 0;
+  PB.fill(-1e9); MB.fill(-1e9); mn = 0; OBJS.forEach(o => { o.lastHit = -1e9; o.lockT = -1e9; });
+}
+function put(x, y, z, c) { PX[pn] = x; PY[pn] = y; PZ[pn] = z; PB[pn] = sim.t; PC[pn] = c; pn = (pn + 1) % CAP; }
+
+function castAz() {
+  const dAz = 2 * Math.PI / perRev();
+  sim.az += dAz;
+  const a = sim.az + (rand() - 0.5) * dAz * 0.8, dx = Math.cos(a), dz = Math.sin(a);
+  const { x: ox, z: oz } = sim.robot;
+  let bt = 1e9, bs = null;
+  for (let i = 0; i < SEG.length; i++) {
+    const s = SEG[i], ex = s.bx - s.ax, ez = s.bz - s.az, den = dx * ez - dz * ex;
+    if (Math.abs(den) < 1e-9) continue;
+    const qx = s.ax - ox, qz = s.az - oz, t = (qx * ez - qz * ex) / den, u = (qx * dz - qz * dx) / den;
+    if (t > 0.05 && u >= 0 && u <= 1 && t < bt) { bt = t; bs = s; }
+  }
+  if (!bs) return;
+  fanA[fn % FAN] = a; fanD[fn % FAN] = Math.min(bt, 26); fn++;
+  if (bs.obj >= 0) {   // lock-on bookkeeping: first sight (or re-acquire) restarts the animation
+    const o = OBJS[bs.obj];
+    if (sim.t - o.lastHit > 1.7 * revT()) o.lockT = sim.t;
+    o.lastHit = sim.t;
+  }
+  for (let k = 0; k < ELEV.length; k++) {
+    const tn = TAN[k] * (1 + (rand() - 0.5) * 0.4);
+    if (tn < 0) {                       // looking down: may reach the floor first
+      const r = SENSOR_H / -tn;
+      if (r < bt) { put(ox + dx * r, 0, oz + dz * r, C_FLOOR); continue; }
+    }
+    const h = SENSOR_H + bt * tn;
+    if (h > bs.h) continue;             // beam passes over the wall
+    // Per-point azimuth jitter along the wall: without it every layer of one
+    // ray lands in the same column and the walls read as a barcode.
+    const j = (rand() - .5) * dAz * 1.6 * bt;
+    const hx = ox + dx * bt - dz * j, hz = oz + dz * bt + dx * j;
+    put(hx, h, hz, bs.cls);
+    if (rand() < MKEEP) { MX[mn] = hx; MY[mn] = h; MZ[mn] = hz; MB[mn] = sim.t; MC[mn] = bs.cls; mn = (mn + 1) % MCAP; }
+  }
+}
+
+const STEP = 1 / 60;
+function step() {
+  sim.t += STEP;
+  sim.robot = robotPose(sim.t);
+  sim.acc += perRev() / revT() * STEP;
+  while (sim.acc >= 1) { sim.acc -= 1; castAz(); }
+}
+function simulateTo(T) { while (sim.t < T) step(); }
+
+/* ── layout & camera ──────────────────────────────────────────────────── */
+let W = 1, H = 1, dpr = 1, ox = 0, oy = 0, F = 1, vh = 1, compact = false;
+const half = document.createElement('canvas'), quarter = document.createElement('canvas');
+const hctx = half.getContext('2d'), qctx = quarter.getContext('2d');
+function layout() {
+  const r = stage.getBoundingClientRect();
+  W = Math.max(1, Math.round(r.width)); H = Math.max(1, Math.round(r.height));
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+  half.width = cv.width >> 1; half.height = cv.height >> 1;
+  quarter.width = cv.width >> 2; quarter.height = cv.height >> 2;
+  vh = Math.min(H, window.innerHeight);
+  compact = W < 760;
+  if (compact) { ox = W * 0.5; oy = vh * 0.26; F = W * 1.15; }
+  else { ox = W * 0.7; oy = vh * 0.47; F = Math.min(vh * 1.04, W * 0.72); }
+}
+
+const mouse = { x: 0, y: 0, tx: 0, ty: 0 };
+const D = 40, TY = 0.5;
+let cx0, cy0, cz0, fx, fy, fz, rx, ry, rz, ux, uy, uz;
+function setCamera(t) {
+  // Gentle orbit sway rather than a full revolution: keeps the text column's
+  // backdrop stable while the parallax still reads as 3D.
+  const yaw = 0.12 + 0.45 * Math.sin(t * 0.08) + mouse.x * 0.16;
+  const pitch = 0.52 + 0.05 * Math.sin(t * 0.06 + 1) - mouse.y * 0.06;
+  const cp = Math.cos(pitch);
+  cx0 = Math.sin(yaw) * cp * D; cy0 = Math.sin(pitch) * D + TY; cz0 = -Math.cos(yaw) * cp * D;
+  fx = -cx0; fy = TY - cy0; fz = -cz0; const fl = Math.hypot(fx, fy, fz); fx /= fl; fy /= fl; fz /= fl;
+  // right = up x forward ; up' = forward x right
+  rx = fz; ry = 0; rz = -fx; const rl = Math.hypot(rx, rz); rx /= rl; rz /= rl;
+  ux = fy * rz - fz * ry; uy = fz * rx - fx * rz; uz = fx * ry - fy * rx;
+}
+const P = [0, 0, 0];   // projection result: sx, sy, depth
+function project(x, y, z) {
+  const dx = x - cx0, dy = y - cy0, dz = z - cz0;
+  const zc = dx * fx + dy * fy + dz * fz;
+  if (zc < 2) return false;
+  P[0] = ox + F * (dx * rx + dy * ry + dz * rz) / zc;
+  P[1] = oy - F * (dx * ux + dy * uy + dz * uz) / zc;
+  P[2] = zc; return true;
+}
+
+/* ── drawing ──────────────────────────────────────────────────────────── */
+const TOT = CAP + MCAP;
+const SX = new Float32Array(TOT), SY = new Float32Array(TOT), SS = new Float32Array(TOT);
+const BK = new Uint8Array(TOT), ORD = new Uint16Array(TOT);
+const cnt = new Uint32Array(NC * LEVELS + 1);
+let drawn = 0;
+
+let nPts = 0;
+// Project one buffer into the shared screen arrays. `memory` points are the
+// dim long-lived map layer; the rest are the bright phosphor sweep.
+function collect(X, Y, Z, B, C, cap, t, L, memory) {
+  const headL = 0.1 * L;
+  for (let i = 0; i < cap; i++) {
+    const age = t - B[i];
+    if (age >= L || age < 0) continue;
+    if (!project(X[i], Y[i], Z[i])) continue;
+    const zc = P[2];
+    let a = memory ? 0.14 + 0.24 * (1 - age / L) : Math.pow(1 - age / L, 1.1);
+    // depth cue: far points dimmer and smaller, like real range falloff
+    a *= Math.min(1, Math.max(0.4, 1.35 - zc / (D * 1.9)));
+    if (C[i] === C_FLOOR) a *= 0.8;
+    if (a < 0.04) continue;
+    const lvl = Math.min(LEVELS - 1, (a * LEVELS) | 0);
+    const head = !memory && age < headL;
+    const b = (head ? C_HEAD : C[i]) * LEVELS + lvl;
+    SX[nPts] = P[0]; SY[nPts] = P[1];
+    SS[nPts] = Math.min(3.6, Math.max(memory ? 1.2 : 1.5, F * 0.05 / zc * (head ? 1.5 : 1)));
+    BK[nPts] = b; cnt[b + 1]++; nPts++;
+  }
+}
+function drawPoints(t) {
+  cnt.fill(0); nPts = 0;
+  collect(MX, MY, MZ, MB, MC, MCAP, t, MLIFE_REVS * revT(), true);
+  collect(PX, PY, PZ, PB, PC, CAP, t, lifeNow(), false);
+  const n = nPts;
+  for (let b = 1; b <= NC * LEVELS; b++) cnt[b] += cnt[b - 1];
+  const pos = cnt.slice();            // running write offsets
+  for (let i = 0; i < n; i++) ORD[pos[BK[i]]++] = i;
+  // one path + one fill per bucket
+  for (let b = 0; b < NC * LEVELS; b++) {
+    if (cnt[b] === cnt[b + 1]) continue;
+    ctx.fillStyle = STY[(b / LEVELS) | 0][b % LEVELS];
+    ctx.beginPath();
+    for (let k = cnt[b]; k < cnt[b + 1]; k++) { const i = ORD[k], s = SS[i]; ctx.rect(SX[i] - s / 2, SY[i] - s / 2, s, s); }
+    ctx.fill();
+  }
+  drawn = n;
+}
+
+// Translucent floor wedge trailing the beam, so the sweep itself is visible.
+function drawFan() {
+  if (fn < 3) return;
+  const { x: sx, z: sz } = sim.robot;
+  if (!project(sx, 0.02, sz)) return;
+  const o0 = P[0], o1 = P[1];
+  ctx.fillStyle = STY[C_WALL][LEVELS - 1];
+  const m = Math.min(fn, FAN);
+  let pxp = 0, pyp = 0, ok = false;
+  for (let k = m - 1; k >= 0; k--) {          // oldest -> newest
+    const idx = (fn - 1 - k) % FAN, a = fanA[idx], d = fanD[idx];
+    if (!project(sx + Math.cos(a) * d, 0.02, sz + Math.sin(a) * d)) { ok = false; continue; }
+    const qx = P[0], qy = P[1];
+    if (ok) {
+      ctx.globalAlpha = 0.16 * (1 - k / m) * (1 - k / m);
+      ctx.beginPath(); ctx.moveTo(o0, o1); ctx.lineTo(pxp, pyp); ctx.lineTo(qx, qy); ctx.closePath(); ctx.fill();
+    }
+    pxp = qx; pyp = qy; ok = true;
+  }
+  // bright leading edge
+  ctx.globalAlpha = 0.9; ctx.strokeStyle = STY[C_HEAD][LEVELS - 1]; ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(o0, o1); ctx.lineTo(pxp, pyp); ctx.stroke();
+  ctx.globalAlpha = 1;
+}
+
+// Robot: a wireframe box + lidar puck. Exaggerated in size so it reads.
+const BOX_E = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+function drawRobot() {
+  const { x, z, hd } = sim.robot, c = Math.cos(hd), s = Math.sin(hd);
+  const L = 1.3, Wd = 0.9, y0 = 0.2, y1 = 0.8;
+  const pts = [];
+  for (const y of [y0, y1]) for (const [lx, lz] of [[-L,-Wd],[L,-Wd],[L,Wd],[-L,Wd]])
+    pts.push([x + lx * c - lz * s, y, z + lx * s + lz * c]);
+  ctx.strokeStyle = STY[C_SLOT][LEVELS - 1]; ctx.lineWidth = 1.2; ctx.globalAlpha = 0.95;
+  ctx.beginPath();
+  const sp = pts.map(p => project(p[0], p[1], p[2]) ? [P[0], P[1]] : null);
+  for (const [a, b] of BOX_E) if (sp[a] && sp[b]) { ctx.moveTo(sp[a][0], sp[a][1]); ctx.lineTo(sp[b][0], sp[b][1]); }
+  // puck: a ring at sensor height, plus the live beam direction
+  const ba = sim.az;
+  for (let i = 0; i <= 14; i++) {
+    const a = i / 14 * Math.PI * 2;
+    if (project(x + Math.cos(a) * 0.4, SENSOR_H, z + Math.sin(a) * 0.4)) i ? ctx.lineTo(P[0], P[1]) : ctx.moveTo(P[0], P[1]);
+  }
+  ctx.stroke();
+  if (project(x, SENSOR_H, z)) {
+    const q0 = P[0], q1 = P[1];
+    ctx.globalAlpha = 1; ctx.fillStyle = STY[C_HEAD][LEVELS - 1];
+    ctx.beginPath(); ctx.arc(q0, q1, 2.2, 0, 7); ctx.fill();
+    if (project(x + Math.cos(ba) * 1.2, SENSOR_H, z + Math.sin(ba) * 1.2)) {
+      ctx.beginPath(); ctx.moveTo(q0, q1); ctx.lineTo(P[0], P[1]); ctx.stroke();
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+// Bloom: downsample twice, blur, add back. Cheap because the buffers are small.
+function bloom() {
+  hctx.clearRect(0, 0, half.width, half.height);
+  hctx.drawImage(cv, 0, 0, half.width, half.height);
+  qctx.clearRect(0, 0, quarter.width, quarter.height);
+  qctx.filter = 'blur(2px)';
+  qctx.drawImage(half, 0, 0, quarter.width, quarter.height);
+  qctx.filter = 'none';
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';
+  ctx.globalAlpha = 1.1; ctx.drawImage(quarter, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 0.3; ctx.drawImage(half, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 1;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+
+// Lock-on boxes: corner brackets that snap in from a larger size the first
+// time the sweep hits an object, then ping slightly on every later pass.
+const MONO = '500 11px "JetBrains Mono", ui-monospace, monospace';
+function drawBoxes(t) {
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.font = MONO; ctx.textBaseline = 'alphabetic';
+  const hold = 1.7 * revT();
+  for (const o of OBJS) {
+    const since = t - o.lastHit;
+    if (since > hold + 0.5) continue;
+    const fade = since > hold ? 1 - (since - hold) / 0.5 : 1;
+    const k = Math.min(1, (t - o.lockT) / 0.45), e = 1 - Math.pow(1 - k, 3);
+    const [x0, y0, z0, x1, y1, z1] = o.box;
+    let minx = 1e9, miny = 1e9, maxx = -1e9, maxy = -1e9, ok = true;
+    for (let i = 0; i < 8 && ok; i++) {
+      if (!project(i & 1 ? x1 : x0, i & 2 ? y1 : y0, i & 4 ? z1 : z0)) { ok = false; break; }
+      minx = Math.min(minx, P[0]); maxx = Math.max(maxx, P[0]); miny = Math.min(miny, P[1]); maxy = Math.max(maxy, P[1]);
+    }
+    if (!ok) continue;
+    const pad = 6, grow = 1 + (1 - e) * 1.5, pulse = Math.exp(-since * 5);
+    const cx = (minx + maxx) / 2, cy = (miny + maxy) / 2;
+    const hw = ((maxx - minx) / 2 + pad) * grow, hh = ((maxy - miny) / 2 + pad) * grow;
+    const col = COL[o.cls], arm = Math.min(11, hw * 0.6, hh * 0.6);
+    ctx.globalAlpha = fade * (0.3 + 0.7 * e);
+    ctx.strokeStyle = rgba(col, 1); ctx.lineWidth = 1 + pulse * 0.8;
+    ctx.beginPath();
+    for (const [sx, sy] of [[-1,-1],[1,-1],[1,1],[-1,1]]) {
+      const px = cx + sx * hw, py = cy + sy * hh;
+      ctx.moveTo(px - sx * arm, py); ctx.lineTo(px, py); ctx.lineTo(px, py - sy * arm);
+    }
+    ctx.stroke();
+    ctx.globalAlpha *= 0.28; ctx.lineWidth = 1;
+    ctx.strokeRect(cx - hw, cy - hh, hw * 2, hh * 2);
+    if (e > 0.5) {                        // label only once the box has locked
+      ctx.globalAlpha = fade * Math.min(1, (e - 0.5) * 2);
+      const tw = ctx.measureText(o.label).width + 10;
+      const ly = cy - hh - 20 < 4 ? cy + hh + 4 : cy - hh - 20, lx = Math.min(W - tw - 6, Math.max(6, cx - hw));
+      ctx.fillStyle = rgba(PAL.bg, 0.78); ctx.fillRect(lx, ly, tw, 16);
+      ctx.fillStyle = rgba(col, 1); ctx.fillRect(lx, ly, 2, 16);
+      ctx.fillStyle = rgba(PAL.fg, 1);   // text in --fg for AA; the bar carries the class colour
+      ctx.fillText(o.label, lx + 7, ly + 11.5);
+    }
+  }
+  ctx.globalAlpha = 1;
+}
+
+function render() {
+  const t = sim.t;
+  mouse.x += (mouse.tx - mouse.x) * 0.06; mouse.y += (mouse.ty - mouse.y) * 0.06;
+  setCamera(t);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.globalCompositeOperation = 'lighter';
+  drawFan();
+  drawPoints(t);
+  drawRobot();
+  bloom();
+  drawBoxes(t);
+  ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ── run loop ─────────────────────────────────────────────────────────── */
+let running = false, raf = 0, last = 0, acc = 0, userPaused = false, inView = true;
+function frame(ts) {
+  if (!running) return;
+  const dt = Math.min((ts - last) / 1000, 0.1); last = ts;
+  acc += dt;
+  while (acc >= STEP) { step(); acc -= STEP; }
+  render();
+  raf = requestAnimationFrame(frame);
+}
+const stateEl = document.getElementById('state');
+function syncRun() {
+  const want = !STATIC && !userPaused && inView && !document.hidden;
+  if (want && !running) { running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+  if (!want && running) { running = false; cancelAnimationFrame(raf); }
+  stateEl.textContent = STATIC ? 'scan frozen' : userPaused ? 'scan paused' : 'scan live';
+  stateEl.classList.toggle('off', STATIC || userPaused);
+}
+// Static mode (freeze / reduced motion): rebuild history so controls still
+// have an effect without needing an animation loop.
+function rebuildStatic() { resetSim(); simulateTo(WARM + (FREEZE !== null ? FREEZE : STATIC_T)); render(); }
+
+/* ── controls ─────────────────────────────────────────────────────────── */
+themeSel.addEventListener('change', () => { root.dataset.theme = themeSel.value; readPalette(); if (!running) render(); });
+const bind = (id, outId, key) => {
+  const el = document.getElementById(id), out = document.getElementById(outId);
+  el.addEventListener('input', () => { ui[key] = parseFloat(el.value); out.textContent = ui[key].toFixed(1) + '×'; if (STATIC) rebuildStatic(); });
+};
+bind('speed', 'speedv', 'speed'); bind('dens', 'densv', 'dens');
+const pauseBtn = document.getElementById('pause');
+pauseBtn.addEventListener('click', () => {
+  userPaused = !userPaused; pauseBtn.textContent = userPaused ? 'resume' : 'pause';
+  pauseBtn.setAttribute('aria-pressed', userPaused); syncRun();
+});
+if (!STATIC) {
+  stage.addEventListener('pointermove', (e) => {
+    const r = stage.getBoundingClientRect();
+    mouse.tx = ((e.clientX - r.left) / r.width) * 2 - 1; mouse.ty = ((e.clientY - r.top) / r.height) * 2 - 1;
+  });
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; syncRun(); }).observe(stage);
+  document.addEventListener('visibilitychange', syncRun);
+}
+let rz_ = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rz_); rz_ = requestAnimationFrame(() => { layout(); if (!running) render(); }); }).observe(stage);
+
+/* ── boot ─────────────────────────────────────────────────────────────── */
+readPalette(); layout();
+resetSim();
+if (STATIC) { simulateTo(WARM + (FREEZE !== null ? FREEZE : STATIC_T)); render(); }
+else { simulateTo(WARM); render(); }
+syncRun();
+
+/* BENCH: ?bench times each stage over 100 runs. Headless --disable-gpu means
+   software raster, so canvas fill/bloom numbers are pessimistic vs a GPU canvas. */
+if (params.has('bench')) {
+  // Time each stage separately so the cost is attributable, not guessed.
+  const time = (fn) => { const t0 = performance.now(); for (let i = 0; i < 100; i++) fn(); return ((performance.now() - t0) / 100).toFixed(2); };
+  setCamera(sim.t); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.globalCompositeOperation = 'lighter';
+  const parts = {
+    sim: time(step),
+    fan: time(drawFan),
+    points: time(() => { ctx.clearRect(0, 0, W, H); drawPoints(sim.t); }),
+    bloom: time(bloom),
+    boxes: time(() => drawBoxes(sim.t)),
+    full: time(() => { step(); render(); }),
+  };
+  console.log('BENCH ms/frame ' + JSON.stringify(parts) + ' live points ' + drawn);
+}
+})();
+</script>
+</body>
+</html>

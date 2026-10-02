@@ -1,0 +1,898 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk-2077">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramón Álvarez — session ralvarez.dev</title>
+<meta name="description" content="Ramón Álvarez — computer engineer building future solutions. Maracaibo, Venezuela.">
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<!--
+  ROUND 2 / "Session" — the home page is a tmux session you can drive.
+
+  One signature idea: three panes, a status bar and a `:` command line, all
+  live DOM text (spans / pre), no canvas. Keyboard first, mouse and touch work.
+
+    pane 0  the name in block ASCII art, generated at load from a small glyph
+            table (never hand-typed), one-time left-to-right decode, then a slow
+            highlight sweep; below it a typed `$ whoami` block.
+    pane 1  software-rendered ASCII 3D: a hexagonal prism (the "adapters") around
+            a lit icosahedron (the "core") joined by six spokes (the "ports") —
+            a nod to hexagonal architecture. Illustrative geometry, labelled so.
+    pane 2  the three public projects as a selectable list.
+
+  Keys:  Tab / Shift-Tab (native, no trap)  ·  Ctrl-b then arrow, or Ctrl-b o
+         j k / ↑ ↓ move, Enter opens (pane 2)  ·  ← → spin the figure (pane 1)
+         j k scroll output (pane 0)  ·  `:` command line, Esc leaves it.
+  Commands: help projects about contact theme <name> ls clear
+
+  URL: ?freeze=<seconds> draws every animated thing synchronously at that
+  simulation time and starts no loop (used for headless screenshots; the
+  prefers-reduced-motion path is the same code with a fixed pleasant time).
+  ?theme=<name> forces a palette.
+
+  Cost: measured with ?bench=1 (300 renders) in headless Chromium at 1440x900,
+  3D grid 101x30 cells: median 0.2 ms, p95 0.3 ms, max 0.6 ms for geometry +
+  raster + building and assigning the <pre> markup (three runs, same numbers).
+  NOT measured: browser layout/paint of the ~600 <i> runs and of the sweep
+  overlay (headless has no real compositor); the "3d render" readout in the bar
+  is the same JS-side timer. The 3D pane renders at 30 fps (ASCII gains nothing
+  from 60), paused when the tab is hidden or the pane is off-screen. The decode
+  touches ~500 spans for ~2 s once, then nothing but the sweep's CSS variable.
+  Everything is coloured by CSS classes pointing at tokens, so a palette change
+  needs no JS re-read.
+-->
+<style>
+:root{
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --hi:color-mix(in srgb,var(--fg) 92%,var(--accent-3));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  background:
+    radial-gradient(900px 500px at 8% -10%,color-mix(in srgb,var(--accent-2) 9%,transparent),transparent 70%),
+    radial-gradient(800px 500px at 100% 110%,color-mix(in srgb,var(--accent-3) 8%,transparent),transparent 70%),
+    var(--bg);
+  color:var(--fg);font-family:var(--font-mono);font-size:13px;line-height:1.5;
+  min-height:100dvh;display:flex;flex-direction:column;
+}
+a{color:var(--accent-3);text-underline-offset:3px}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+kbd{
+  font:inherit;font-size:11px;padding:0 5px;margin:0 1px;color:var(--fg);
+  border:1px solid var(--control-border);border-bottom-width:2px;border-radius:3px;
+  background:var(--bg-elev2);
+}
+
+/* ── the grid of panes ─────────────────────────────────────────────────── */
+.session{
+  flex:1;min-height:0;display:grid;gap:6px;padding:6px;
+  grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);
+  grid-template-rows:minmax(0,1.18fr) minmax(0,1fr);
+}
+.p0{grid-row:1 / 3}
+@media (min-width:861px){
+  body{height:100dvh;overflow:hidden}
+}
+
+.pane{
+  --c:var(--fg-faint);--l:12px;--t:1px;
+  position:relative;display:flex;flex-direction:column;min-width:0;min-height:0;
+  background:
+    radial-gradient(circle,color-mix(in srgb,var(--fg-faint) 42%,transparent) 1px,transparent 1.3px) 0 0/20px 20px,
+    var(--bg-elev);
+  border:1px solid var(--border);outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+/* Corner emphasis: eight 1-2px gradient strips. Faint on every pane (HUD
+   chrome), accent and longer on the focused one. */
+.pane::after{
+  content:"";position:absolute;inset:-1px;pointer-events:none;
+  background:
+    linear-gradient(var(--c),var(--c)) 0 0/var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c),var(--c)) 0 0/var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c),var(--c)) 100% 0/var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c),var(--c)) 100% 0/var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c),var(--c)) 0 100%/var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c),var(--c)) 0 100%/var(--t) var(--l) no-repeat,
+    linear-gradient(var(--c),var(--c)) 100% 100%/var(--l) var(--t) no-repeat,
+    linear-gradient(var(--c),var(--c)) 100% 100%/var(--t) var(--l) no-repeat;
+}
+.pane.is-active{
+  --c:var(--accent);--l:22px;--t:2px;
+  border-color:color-mix(in srgb,var(--accent) 65%,var(--border));
+  box-shadow:
+    0 0 0 1px color-mix(in srgb,var(--accent) 22%,transparent),
+    0 0 26px -8px color-mix(in srgb,var(--accent) 55%,transparent),
+    inset 0 0 50px -28px color-mix(in srgb,var(--accent) 50%,transparent);
+}
+.pane:focus-visible{outline:2px solid var(--accent);outline-offset:-4px}
+
+.ph{
+  display:flex;justify-content:space-between;gap:12px;padding:5px 12px;
+  border-bottom:1px solid var(--border);background:var(--bg-elev);
+  font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--fg-muted);
+}
+.ph b{color:var(--accent-2);font-weight:700}
+.ph em{font-style:normal;color:var(--fg)}
+.is-active .ph em{color:var(--accent)}
+.ph-r{color:var(--fg-muted)}
+.pf{
+  display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:5px 12px;
+  border-top:1px solid var(--border);font-size:11px;color:var(--fg-muted);
+}
+.pf a{color:var(--fg-muted)}.pf a:hover{color:var(--accent)}
+
+/* ── pane 0: name + terminal ───────────────────────────────────────────── */
+.body0{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px 6px}
+.art{position:relative;container-type:inline-size;flex:none}
+.artpre{
+  font-family:var(--font-mono);
+  /* 57 columns at 0.6em per column; 2.55cqw leaves a margin. The vh cap keeps
+     the art from eating the terminal on short windows. */
+  font-size:min(2.55cqw,4.2vh);line-height:1;white-space:pre;letter-spacing:0;
+}
+.artpre .b{color:color-mix(in srgb,var(--accent-2) calc(var(--f) * 100%),var(--accent))}
+.artpre .s{color:color-mix(in srgb,var(--accent-2) 42%,var(--bg-elev))}
+.artpre .sc{color:var(--accent-3)}
+/* The highlight sweep is a second pre containing only the solid blocks,
+   transparent text clipped to a moving gradient. --sx is set from JS. */
+.artpre.hi{
+  position:absolute;inset:0;pointer-events:none;color:transparent;
+  -webkit-background-clip:text;background-clip:text;
+  background-image:linear-gradient(100deg,transparent calc(var(--sx,-60%) - 9%),var(--hi) var(--sx,-60%),transparent calc(var(--sx,-60%) + 9%));
+}
+.term{flex:1;min-height:0;overflow:auto;margin-top:16px;padding-right:6px;scrollbar-width:thin;scrollbar-color:var(--fg-faint) transparent}
+.line{white-space:pre-wrap;word-break:break-word;min-height:1.5em}
+.line.kv{padding-left:9ch;text-indent:-9ch}  /* hanging indent so wrapped values stay under the value column */
+.ps{color:var(--accent-2);font-weight:700}
+.k{color:var(--fg-muted)}
+.tag{font-size:clamp(15px,1.55vw,22px);font-weight:700;color:var(--fg);line-height:1.35;margin:2px 0 8px}
+.cur{display:inline-block;width:.6em;height:1.1em;background:var(--accent);vertical-align:text-bottom;margin-left:1px;animation:blink 1.1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+#log{margin-top:10px}
+#log .echo{color:var(--fg-muted);margin-top:8px}
+#log .echo::before{content:": ";color:var(--accent)}
+#log .o{display:grid;grid-template-columns:18ch 1fr;gap:0 1ch}
+#log .o span:first-child{color:var(--accent-3)}
+/* --danger fails AA as text on some palettes (monochrome 2.2:1), so only the marker uses it */
+#log .err,.msg.err{color:var(--fg)}
+#log .err::before,.msg.err::before{content:"✗ ";color:var(--danger)}
+#log .ok{color:var(--success)}
+#log p{white-space:normal;max-width:70ch;font-family:var(--font-sans);font-size:13.5px;line-height:1.55;color:var(--fg)}
+
+/* ── pane 1: the 3D figure ─────────────────────────────────────────────── */
+.stage3d{position:relative;flex:1;min-height:0;overflow:hidden}
+.fig,.probe{font-family:var(--font-mono);font-size:10.5px;line-height:12px;white-space:pre}
+.fig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.fig i{font-style:normal}
+.probe{position:absolute;visibility:hidden;left:0;top:0}
+.c1{color:color-mix(in srgb,var(--fg-muted) 50%,var(--bg-elev))}
+.c2{color:color-mix(in srgb,var(--accent-2) 70%,var(--bg-elev))}
+.c3{color:var(--accent-2)}
+.c4{color:color-mix(in srgb,var(--accent-3) 85%,var(--bg-elev))}
+.c5{color:var(--fg)}
+.c6{color:var(--accent)}
+.c7{color:color-mix(in srgb,var(--accent) 48%,var(--bg-elev))}
+.c8{color:color-mix(in srgb,var(--accent-3) 55%,var(--bg-elev))}
+.c9{color:var(--accent);font-weight:700}
+.c10{color:color-mix(in srgb,var(--fg) 85%,var(--accent-3))}
+
+/* ── pane 2: projects ──────────────────────────────────────────────────── */
+#plist{list-style:none;margin:8px 8px 0;outline:none;border:1px solid transparent;border-radius:2px}
+#plist:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#plist li{
+  display:grid;grid-template-columns:2ch 1fr auto 3ch;gap:10px;align-items:center;
+  padding:6px 10px;min-height:34px;cursor:pointer;color:var(--fg-muted);
+  border-left:2px solid transparent;
+}
+#plist li:hover{background:color-mix(in srgb,var(--accent) 7%,transparent)}
+#plist li .nm{color:var(--fg);font-weight:700}
+#plist li .tg{font-size:11px;color:var(--fg-muted)}
+#plist li .ky{font-size:11px;color:var(--fg-faint);opacity:0}
+#plist li .cu{color:var(--fg-faint)}
+#plist li[aria-selected=true]{
+  background:color-mix(in srgb,var(--accent) 15%,transparent);border-left-color:var(--accent);
+}
+#plist li[aria-selected=true] .cu,#plist li[aria-selected=true] .ky{color:var(--accent);opacity:1}
+#plist li.open .nm{color:var(--accent)}
+.detail{flex:1;min-height:0;overflow:auto;margin:8px 8px 8px;padding:10px 12px;border:1px solid var(--border);background:color-mix(in srgb,var(--bg) 55%,transparent);scrollbar-width:thin}
+.detail h2{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-2);font-weight:700;margin-bottom:6px}
+.detail h2::before{content:"// ";color:var(--fg-muted)}
+.detail p{font-family:var(--font-sans);font-size:13.5px;line-height:1.55;color:var(--fg);max-width:64ch}
+.detail dl{display:grid;grid-template-columns:7ch 1fr;gap:6px 8px;margin-top:10px;font-size:12px;align-items:baseline}
+.detail dt{color:var(--fg-muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chips span{padding:0 7px;border:1px solid var(--control-border);border-radius:2px;color:var(--fg);font-size:11.5px}
+.detail .hint{color:var(--fg-muted)}
+.detail.pop{animation:pop .22s ease-out}
+@keyframes pop{from{opacity:.2;transform:translateY(3px)}}
+
+/* ── chrome: tmux status bar, command line, control bar ───────────────── */
+.chrome{position:sticky;bottom:0;z-index:5;background:var(--bg)}
+.status{display:flex;align-items:stretch;background:var(--bg-elev2);border-top:1px solid var(--border);font-size:12px;min-height:28px}
+.sess{
+  display:flex;align-items:center;padding:0 20px 0 12px;background:var(--accent);color:var(--bg);font-weight:700;
+  clip-path:polygon(0 0,calc(100% - 9px) 0,100% 50%,calc(100% - 9px) 100%,0 100%);margin-right:-4px;white-space:nowrap;
+}
+.pfx{display:flex;align-items:center;padding:0 10px;background:var(--warn);color:var(--bg);font-weight:700}
+.pfx[hidden]{display:none}
+.wins{display:flex;overflow-x:auto;scrollbar-width:none}
+.wins a{display:flex;align-items:center;padding:0 11px;color:var(--fg-muted);text-decoration:none;white-space:nowrap}
+.wins a:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.wins a[aria-current=page]{background:var(--accent-2);color:var(--bg);font-weight:700}
+.wins a:focus-visible{outline-offset:-3px}
+.grow{flex:1}
+.hints{display:flex;align-items:center;padding:0 12px;color:var(--fg-muted);white-space:nowrap;gap:3px}
+.loc{display:flex;align-items:center;padding:0 12px;background:var(--bg-elev);color:var(--fg);border-left:1px solid var(--border);white-space:nowrap}
+.loc::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--success);margin-right:8px}
+.cmd{display:flex;align-items:center;gap:8px;padding:3px 12px;min-height:30px;background:var(--bg);border-top:1px solid var(--border);font-size:13px}
+.cmd:focus-within{outline:2px solid var(--accent);outline-offset:-2px;background:var(--bg-elev)}
+.cmd .colon{color:var(--accent);font-weight:700}
+.cmd input{flex:1;min-width:0;background:transparent;border:0;outline:none;color:var(--fg);font:inherit;caret-color:var(--accent)}
+.cmd input::placeholder{color:var(--fg-muted);opacity:1}
+.msg{color:var(--fg-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:46%;font-size:12px}
+.bar{
+  display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:6px 12px;
+  border-top:1px solid var(--border);background:var(--bg-elev);
+  font-size:12px;color:var(--fg-muted);
+}
+.bar label{display:flex;gap:6px;align-items:center}
+select,.bar button{
+  background:var(--bg-elev2);color:var(--fg-muted);
+  border:1px solid var(--fg-muted);border-radius:4px;padding:3px 8px;
+  font-family:var(--font-mono);font-size:12px;cursor:pointer;
+}
+.bar button:hover,select:hover{color:var(--fg)}
+.stat{margin-left:auto;color:var(--fg-muted);white-space:nowrap}
+.stat b{color:var(--success);font-weight:500}
+
+/* ── mobile: stack the panes, shrink the figure, keep rows touchable ───── */
+@media (max-width:860px){
+  .session{display:flex;flex-direction:column}
+  .p1{height:230px;flex:none}
+  .p2{flex:none}
+  .p0 .term{overflow:visible}
+  .hints,.stat{display:none}
+  .status{flex-wrap:wrap}
+  .wins{order:3;width:100%;border-top:1px solid var(--border);min-height:34px}
+  .grow{display:none}
+  .loc{margin-left:auto}
+  #plist li{min-height:48px}
+  .detail{overflow:visible}
+  .msg{max-width:40%}
+  .tag{font-size:16px}
+  .body0{padding:12px 12px 6px}
+  .artpre{font-size:2.55cqw}
+}
+@media (prefers-reduced-motion:reduce){
+  .cur,.detail.pop{animation:none}
+  .pane{transition:none}
+}
+</style>
+</head>
+<body>
+
+<main class="session" id="session">
+
+  <!-- pane 0 -->
+  <section class="pane p0" id="pane0" data-i="0" tabindex="0" aria-label="Terminal: introduction">
+    <header class="ph"><span><b>//</b> 0 <em>whoami</em></span><span class="ph-r">zsh</span></header>
+    <div class="body0">
+      <h1 class="sr">Ramón Álvarez</h1>
+      <p class="sr">Computer engineer building future solutions. Backend Engineer in Maracaibo, Venezuela. Interested in distributed systems, clean architecture and developer tooling. Has led teams to national robotics competitions: ORC 2025, WRO 2025 and WRO 2026 Future Engineers.</p>
+      <div class="art" aria-hidden="true">
+        <pre class="artpre" id="art"></pre>
+        <pre class="artpre hi" id="arthi"></pre>
+      </div>
+      <div class="term" id="term">
+        <div id="script" aria-hidden="true"></div>
+        <div id="log" role="log" aria-live="polite" aria-label="Command output"></div>
+      </div>
+    </div>
+    <footer class="pf">
+      <span><a href="https://github.com/ralvarezdev">github.com/ralvarezdev</a> · <a href="https://www.linkedin.com/in/ralvarezdev">linkedin.com/in/ralvarezdev</a></span>
+      <a href="mailto:inquiries@ralvarez.dev">inquiries@ralvarez.dev</a>
+    </footer>
+  </section>
+
+  <!-- pane 1 -->
+  <section class="pane p1" id="pane1" data-i="1" tabindex="0" aria-label="Illustration: rotating hexagonal-architecture figure (schematic). Left and right arrows spin it.">
+    <header class="ph"><span><b>//</b> 1 <em>hex.core</em></span><span class="ph-r">schematic</span></header>
+    <div class="stage3d" id="stage3d">
+      <pre class="fig" id="fig" aria-hidden="true"></pre>
+      <span class="probe" id="probe" aria-hidden="true">MMMMMMMMMM</span>
+    </div>
+    <footer class="pf" aria-hidden="true"><span>core · ports · adapters — illustrative</span><span id="yaw">yaw 000°</span></footer>
+  </section>
+
+  <!-- pane 2 -->
+  <section class="pane p2" id="pane2" data-i="2" aria-label="Projects">
+    <header class="ph"><span><b>//</b> 2 <em>projects</em></span><span class="ph-r">3 public</span></header>
+    <ul id="plist" role="listbox" tabindex="0" aria-label="Public projects"></ul>
+    <div class="detail" id="detail" aria-live="polite"></div>
+    <footer class="pf"><span><kbd>j</kbd><kbd>k</kbd> move · <kbd>Enter</kbd> open · click works too</span><span>selected <span id="selct">1/3</span></span></footer>
+  </section>
+
+</main>
+
+<div class="chrome">
+  <div class="status">
+    <span class="sess">[ralvarez.dev]</span>
+    <span class="pfx" id="pfx" hidden>^B</span>
+    <nav class="wins" aria-label="Pages">
+      <a href="/" aria-current="page">0:home*</a>
+      <a href="/projects">1:projects</a>
+      <a href="/now">2:now</a>
+      <a href="/about">3:about</a>
+      <a href="/writing">4:writing</a>
+    </nav>
+    <span class="grow"></span>
+    <span class="hints" aria-hidden="true"><kbd>Tab</kbd> pane <kbd>^b</kbd><kbd>←↑↓→</kbd> <kbd>j</kbd><kbd>k</kbd> <kbd>⏎</kbd> <kbd>:</kbd> cmd</span>
+    <span class="loc">Maracaibo · VE</span>
+  </div>
+  <form class="cmd" id="cmdform" autocomplete="off">
+    <label class="sr" for="cmd">Command line. Type help for commands.</label>
+    <span class="colon" aria-hidden="true">:</span>
+    <input id="cmd" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="press : and type a command — try help">
+    <output class="msg" id="msg"></output>
+  </form>
+  <div class="bar">
+    <label>palette
+      <select id="theme">
+        <optgroup label="Editor">
+          <option value="tokyo-night">Tokyo Night</option>
+          <option value="catppuccin-mocha">Catppuccin Mocha</option>
+          <option value="nord">Nord</option>
+          <option value="dracula">Dracula</option>
+          <option value="gruvbox-dark">Gruvbox Dark</option>
+          <option value="monochrome">Monochrome</option>
+          <option value="everforest-dark">Everforest Dark</option>
+        </optgroup>
+        <optgroup label="Cinematic">
+          <option value="blade-runner">Blade Runner 2049</option>
+          <option value="synthwave">Synthwave</option>
+          <option value="cyberpunk-2077" selected>Cyberpunk 2077</option>
+        </optgroup>
+      </select>
+    </label>
+    <button type="button" id="motion" aria-pressed="true">motion: on</button>
+    <span class="stat" id="stat">3d: measuring…</span>
+  </div>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+const $ = (s, r = document) => r.querySelector(s);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const params = new URLSearchParams(location.search);
+const root = document.documentElement;
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// ?freeze=<s>: draw everything once at that sim time, start no loop.
+const freeze = params.has('freeze') ? parseFloat(params.get('freeze')) : null;
+// Static fallback times (reduced motion): intro fully played, figure at a
+// pleasant angle that shows the top face and the core through the shell.
+const STATIC_INTRO_T = 99, STATIC_FIG_T = 3.4;
+
+const THEMES = ['tokyo-night','catppuccin-mocha','nord','dracula','gruvbox-dark','monochrome','everforest-dark','blade-runner','synthwave','cyberpunk-2077'];
+const themeSel = $('#theme');
+function setTheme(name) { root.dataset.theme = name; themeSel.value = name; }
+themeSel.addEventListener('change', () => setTheme(themeSel.value));
+if (THEMES.includes(params.get('theme'))) setTheme(params.get('theme'));
+
+/* ══════════ 1. NAME ART — generated from a glyph table ══════════════════
+   ANSI-shadow style, 6 rows per glyph, only the letters this name needs.
+   The word list comes from the real string, so accents are detected with
+   Unicode NFD (Ó -> O + U+0301) instead of being drawn by hand. */
+const GLYPHS = {
+  R:['██████╗ ','██╔══██╗','██████╔╝','██╔══██╗','██║  ██║','╚═╝  ╚═╝'],
+  A:[' █████╗ ','██╔══██╗','███████║','██╔══██║','██║  ██║','╚═╝  ╚═╝'],
+  M:['███╗   ███╗','████╗ ████║','██╔████╔██║','██║╚██╔╝██║','██║ ╚═╝ ██║','╚═╝     ╚═╝'],
+  O:[' ██████╗ ','██╔═══██╗','██║   ██║','██║   ██║','╚██████╔╝',' ╚═════╝ '],
+  N:['███╗   ██╗','████╗  ██║','██╔██╗ ██║','██║╚██╗██║','██║ ╚████║','╚═╝  ╚═══╝'],
+  L:['██╗     ','██║     ','██║     ','██║     ','███████╗','╚══════╝'],
+  V:['██╗   ██╗','██║   ██║','██║   ██║','╚██╗ ██╔╝',' ╚████╔╝ ','  ╚═══╝  '],
+  E:['███████╗','██╔════╝','█████╗  ','██╔══╝  ','███████╗','╚══════╝'],
+  Z:['███████╗','╚══███╔╝','  ███╔╝ ',' ███╔╝  ','███████╗','╚══════╝'],
+};
+const ACUTE = ['   ██╗ ', '  ██╔╝ '];   // drawn above an accented glyph
+
+function wordRows(word) {
+  const letters = [...word.normalize('NFD').replace(/(.)́/g, '$1́')].reduce((acc, ch) => {
+    if (ch === '́') acc[acc.length - 1].acute = true; else acc.push({ ch, acute: false });
+    return acc;
+  }, []).map(({ ch, acute }) => {
+    const g = GLYPHS[ch];
+    const w = Math.max(...g.map(r => r.length));
+    const body = g.map(r => r.padEnd(w));
+    const off = Math.floor((w - ACUTE[0].length) / 2);
+    const top = ACUTE.map(r => acute ? ' '.repeat(Math.max(0, off)) + r : '').map(r => r.padEnd(w).slice(0, w));
+    return [...top, ...body];
+  });
+  return letters[0].map((_, r) => letters.map(l => l[r]).join(''));
+}
+
+const NAME = 'Ramón Álvarez';
+const words = NAME.toUpperCase().split(' ');
+const artRows = [];                                  // every row of both words, with a blank between
+words.forEach((w, i) => { if (i) artRows.push(''); artRows.push(...wordRows(w)); });
+const ART_COLS = Math.max(...artRows.map(r => r.length));
+
+// Mount base pre (one span per non-space glyph so decode can rewrite it) and
+// the sweep pre (blocks only, plain text).
+const cells = [];
+(function mountArt() {
+  const pre = $('#art'), hi = $('#arthi');
+  const frag = document.createDocumentFragment();
+  let hiText = '';
+  artRows.forEach((row, r) => {
+    const line = document.createElement('span');
+    line.style.setProperty('--f', (r / (artRows.length - 1)).toFixed(3));
+    let run = '';
+    [...row].forEach((ch, c) => {
+      if (ch === ' ') { run += ' '; hiText += ' '; return; }
+      if (run) { line.append(run); run = ''; }
+      const el = document.createElement('span');
+      el.className = ch === '█' ? 'b' : 's';
+      el.textContent = ' ';
+      line.append(el);
+      cells.push({ el, col: c, row: r, ch, shown: ' ', state: 0 });
+      hiText += ch === '█' ? '█' : ' ';
+    });
+    if (run) line.append(run);
+    line.append('\n'); hiText += '\n';
+    frag.append(line);
+  });
+  pre.append(frag);
+  hi.textContent = hiText;
+})();
+
+/* ══════════ 2. INTRO TIMELINE (decode, sweep, typed terminal) ═══════════ */
+const Intro = (() => {
+  const T0 = 0.25, SPEED = 32, BAND = 7;                // decode: columns/s, scramble width
+  const DONE_AT = T0 + (ART_COLS + BAND) / SPEED;
+  // block-element noise rather than ASCII, so the cells keep the same advance
+  // width as the final glyphs and the row never shifts while decoding
+  const GLITCH = '░▒▓▚▞▌▐▀▄';
+  const hash = (a, b, c) => ((a * 73856093) ^ (b * 19349663) ^ (c * 83492791)) >>> 0;
+  let decoded = false;
+  const hi = $('#arthi');
+
+  function decode(t) {
+    if (decoded) return;
+    const front = (t - T0) * SPEED, frame = Math.floor(t * 22);
+    for (const c of cells) {
+      const d = front - c.col;
+      let v, st;
+      if (d >= BAND) { v = c.ch; st = 2; }
+      else if (d >= 0) { v = GLITCH[hash(c.col, c.row, frame) % GLITCH.length]; st = 1; }
+      else { v = ' '; st = 0; }
+      if (v === c.shown) continue;
+      c.shown = v; c.el.textContent = v;
+      if (st !== c.state) { c.el.classList.toggle('sc', st === 1); c.state = st; }
+    }
+    if (t >= DONE_AT) decoded = true;
+  }
+
+  // Slow highlight sweep: 1.7 s of travel, then rests until the next cycle.
+  function sweep(t) {
+    const p = (t - DONE_AT) % 7.5;
+    const sx = t < DONE_AT || p > 1.7 ? -60 : -15 + (p / 1.7) * 130;
+    hi.style.setProperty('--sx', sx + '%');
+  }
+
+  // The typed block. Each line is segments of text; typing reveals chars in order.
+  const S = (text, cls) => ({ text, cls });
+  const LINES = [
+    { p: true,  segs: [S('whoami')],                                   start: 2.4, cps: 14 },
+    { cls: 'tag', segs: [S('Computer engineer building future solutions')], start: 3.1, cps: 34 },
+    { p: true,  segs: [S('cat focus')],                                start: 4.7, cps: 14 },
+    { cls: 'kv', segs: [S('role     ', 'k'), S('Backend Engineer')],              start: 5.5, cps: 60 },
+    { cls: 'kv', segs: [S('base     ', 'k'), S('Maracaibo, Venezuela')],          start: 5.7, cps: 60 },
+    { cls: 'kv', segs: [S('cares    ', 'k'), S('distributed systems · clean architecture · developer tooling')], start: 5.9, cps: 90 },
+    { cls: 'kv', segs: [S('led      ', 'k'), S('national robotics teams: ORC 2025 · WRO 2025 · WRO 2026')], start: 6.5, cps: 90 },
+    { cls: 'k', segs: [S('# try  :help  ·  :theme nord  ·  j k Enter in the project list')], start: 7.3, cps: 80 },
+    { p: true,  segs: [S('')],                                        start: 8.2, cps: 1 },
+  ];
+  const box = $('#script');
+  const cursor = document.createElement('span'); cursor.className = 'cur';
+  for (const L of LINES) {
+    L.len = L.segs.reduce((n, s) => n + s.text.length, 0);
+    L.el = document.createElement('div'); L.el.className = 'line' + (L.cls ? ' ' + L.cls : ''); L.el.hidden = true;
+    if (L.p) { const ps = document.createElement('span'); ps.className = 'ps'; ps.textContent = '$ '; L.el.append(ps); }
+    for (const s of L.segs) { s.el = document.createElement('span'); if (s.cls) s.el.className = s.cls; L.el.append(s.el); }
+    L.n = -1;
+    box.append(L.el);
+  }
+  let active = null;
+  function type(t) {
+    let last = null;
+    for (const L of LINES) {
+      if (t < L.start) break;
+      last = L;
+      const n = clamp(Math.floor((t - L.start) * L.cps), 0, L.len);
+      if (n === L.n) continue;
+      L.n = n; L.el.hidden = false;
+      let left = n;
+      for (const s of L.segs) { const k = Math.min(left, s.text.length); s.el.textContent = s.text.slice(0, k); left -= k; }
+    }
+    if (last && last !== active) { last.el.append(cursor); active = last; }
+  }
+  function update(t) { decode(t); sweep(t); type(t); }
+  return { update, DONE_AT };
+})();
+
+/* ══════════ 3. ASCII 3D — hexagonal prism around a lit icosahedron ══════
+   Software rasteriser into a char grid, z-buffered. Faces are flat-shaded
+   (Lambert + 2x2 ordered dither, so a face reads as texture, not a flat
+   colour); edges are drawn on top with slope-aware characters - / \ |.
+   Output is one <pre> of <i class="cN"> runs; colours live in CSS. */
+const Hex = (() => {
+  const pre = $('#fig'), stage = $('#stage3d'), probe = $('#probe'), yawEl = $('#yaw');
+  const R = 1.7, H = 1.35, CORE = 1.25, D = 6.5;          // shell radius, half-height, core radius, camera distance
+  const RAMP = '.:-=+*#%@';
+  const BAYER = [0, 2, 3, 1];
+  // two lights in view space: a key from upper-left (cool) and a rim from the
+  // right-below (hot). Two hues are what make flat facets read as a lit solid.
+  const unit = v => { const n = Math.hypot(...v); return v.map(x => x / n); };
+  const KEY = unit([-0.5, 0.6, 0.62]), RIM = unit([0.85, -0.3, 0.25]);
+
+  // shell ("adapters"): 12 vertices, 18 edges
+  const hexV = [];
+  for (const y of [H, -H]) for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3; hexV.push([R * Math.cos(a), y, R * Math.sin(a)]); }
+  const hexE = [];
+  for (let i = 0; i < 6; i++) hexE.push([i, (i + 1) % 6], [6 + i, 6 + (i + 1) % 6], [i, 6 + i]);
+  // ports: from the core out to the middle of each side face
+  const ports = [];
+  for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6, d = [Math.cos(a), 0, Math.sin(a)]; ports.push([d.map(x => x * CORE * 1.04), d.map(x => x * R * Math.cos(Math.PI / 6))]); }
+  // core ("domain"): icosahedron
+  const P = (1 + Math.sqrt(5)) / 2;
+  const icoV = [[-1,P,0],[1,P,0],[-1,-P,0],[1,-P,0],[0,-1,P],[0,1,P],[0,-1,-P],[0,1,-P],[P,0,-1],[P,0,1],[-P,0,-1],[-P,0,1]]
+    .map(v => { const n = Math.hypot(...v); return v.map(x => x / n * CORE); });
+  const icoF = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const icoE = (() => { const s = new Set(); for (const f of icoF) for (let k = 0; k < 3; k++) { const a = f[k], b = f[(k + 1) % 3]; s.add(a < b ? a + ',' + b : b + ',' + a); } return [...s].map(x => x.split(',').map(Number)); })();
+
+  let cw = 6.3, lh = 12, cols = 0, rows = 0, S = 60, zb, chr, cl;
+  let extraYaw = 0, bias = 0, lastT = 0, curT = 0;
+
+  function measure() {
+    const r = stage.getBoundingClientRect(), pr = probe.getBoundingClientRect();
+    cw = pr.width / 10 || 7.2; lh = pr.height || 14;
+    const c = clamp(Math.floor(r.width / cw), 20, 140), rw = clamp(Math.floor(r.height / lh), 8, 60);
+    if (c !== cols || rw !== rows) {
+      cols = c; rows = rw;
+      zb = new Float32Array(cols * rows); chr = new Array(cols * rows); cl = new Uint8Array(cols * rows);
+    }
+    S = Math.min(cols * cw, rows * lh) * 0.5 / 2.15;
+  }
+
+  // view transform: yaw (Y), pitch (X), roll (Z)
+  const rot = (v, y, p, r) => {
+    const cy = Math.cos(y), sy = Math.sin(y), cx = Math.cos(p), sx = Math.sin(p), cz = Math.cos(r), sz = Math.sin(r);
+    const x1 = v[0] * cy + v[2] * sy, z1 = -v[0] * sy + v[2] * cy;
+    const y2 = v[1] * cx - z1 * sx, z2 = v[1] * sx + z1 * cx;
+    return [x1 * cz - y2 * sz, x1 * sz + y2 * cz, z2];
+  };
+  const proj = v => { const k = D / (D - v[2]); return [cols * cw / 2 + v[0] * S * k, rows * lh / 2 - v[1] * S * k, v[2]]; };
+
+  function tri(a, b, c, s, rim) {
+    const i0 = Math.max(0, Math.floor(Math.min(a[0], b[0], c[0]) / cw)), i1 = Math.min(cols - 1, Math.floor(Math.max(a[0], b[0], c[0]) / cw));
+    const j0 = Math.max(0, Math.floor(Math.min(a[1], b[1], c[1]) / lh)), j1 = Math.min(rows - 1, Math.floor(Math.max(a[1], b[1], c[1]) / lh));
+    const area = (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    if (Math.abs(area) < 1e-6) return;
+    for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+      const px = (i + .5) * cw, py = (j + .5) * lh;
+      const w0 = ((b[0] - px) * (c[1] - py) - (b[1] - py) * (c[0] - px)) / area;
+      const w1 = ((c[0] - px) * (a[1] - py) - (c[1] - py) * (a[0] - px)) / area;
+      const w2 = 1 - w0 - w1;
+      if (w0 < 0 || w1 < 0 || w2 < 0) continue;
+      const z = w0 * a[2] + w1 * b[2] + w2 * c[2], idx = j * cols + i;
+      if (z <= zb[idx]) continue;
+      const sd = clamp(s + (BAYER[(i & 1) + ((j & 1) << 1)] - 1.5) * 0.02, 0, 1);
+      zb[idx] = z; chr[idx] = RAMP[Math.floor(sd * 8.999)];
+      cl[idx] = rim ? (sd < .6 ? 2 : 3) : sd < .3 ? 1 : sd < .62 ? 4 : 5;
+    }
+  }
+  function line(a, b, cls, zb_, ch) {
+    const ax = a[0] / cw, ay = a[1] / lh, bx = b[0] / cw, by = b[1] / lh;
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(bx - ax), Math.abs(by - ay))));
+    if (!ch) {
+      const dx = Math.abs(b[0] - a[0]), dy = Math.abs(b[1] - a[1]);
+      ch = dy < dx * .38 ? '-' : dy > dx * 2.6 ? '|' : ((b[0] - a[0]) * (b[1] - a[1]) > 0 ? '\\' : '/');
+    }
+    for (let k = 0; k <= n; k++) {
+      const f = k / n, i = Math.floor(ax + (bx - ax) * f), j = Math.floor(ay + (by - ay) * f);
+      if (i < 0 || j < 0 || i >= cols || j >= rows) continue;
+      const idx = j * cols + i, z = a[2] + (b[2] - a[2]) * f + zb_;
+      if (z < zb[idx]) continue;
+      zb[idx] = z; chr[idx] = ch; cl[idx] = cls;
+    }
+  }
+
+  function render(t) {
+    const t0 = performance.now();
+    if (!cols) measure();
+    curT = t;
+    zb.fill(-1e9); chr.fill(' '); cl.fill(0);
+    const yaw = t * 0.5 + extraYaw, pitch = 0.5 + 0.14 * Math.sin(t * 0.37), roll = 0.1 * Math.sin(t * 0.23);
+    // core spins against the shell so the two layers read as separate objects
+    const cy = -t * 0.9 + 0.8;
+
+    const cv = icoV.map(v => proj(rot(v, cy, pitch, roll)));
+    const crot = icoV.map(v => rot(v, cy, pitch, roll));
+    for (const f of icoF) {
+      const [a, b, c] = f.map(i => crot[i]);
+      let n = [(b[1]-a[1])*(c[2]-a[2])-(b[2]-a[2])*(c[1]-a[1]), (b[2]-a[2])*(c[0]-a[0])-(b[0]-a[0])*(c[2]-a[2]), (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])];
+      const len = Math.hypot(...n); n = n.map(x => x / len);
+      const cen = [a[0]+b[0]+c[0], a[1]+b[1]+c[1], a[2]+b[2]+c[2]];
+      if (n[0]*cen[0] + n[1]*cen[1] + n[2]*cen[2] < 0) n = n.map(x => -x);    // orient outward
+      const kd = Math.max(0, n[0]*KEY[0] + n[1]*KEY[1] + n[2]*KEY[2]);
+      const rd = Math.max(0, n[0]*RIM[0] + n[1]*RIM[1] + n[2]*RIM[2]);
+      tri(cv[f[0]], cv[f[1]], cv[f[2]], clamp(0.14 + 0.78 * kd + 0.5 * rd, 0, 1), rd > kd * 0.9 && rd > 0.2);
+    }
+
+    // facet seams: edge cells are cleared to blanks, which separates the flat
+    // facets into readable polygons (the classic ASCII-solid trick)
+    for (const [i, j] of icoE) line(cv[i], cv[j], 0, 0.03, ' ');
+
+    const sv = hexV.map(v => proj(rot(v, yaw, pitch, roll)));
+    for (const [i, j] of hexE) line(sv[i], sv[j], (sv[i][2] + sv[j][2]) > 0 ? 6 : 7, 0.04);
+    for (const [a, b] of ports) {
+      const pa = proj(rot(a, yaw, pitch, roll)), pb = proj(rot(b, yaw, pitch, roll));
+      line(pa, pb, 8, 0.02, '·');
+      const i = Math.floor(pb[0] / cw), j = Math.floor(pb[1] / lh);
+      if (i >= 0 && j >= 0 && i < cols && j < rows && pb[2] + .06 >= zb[j * cols + i]) { const idx = j * cols + i; zb[idx] = pb[2] + .06; chr[idx] = 'o'; cl[idx] = 9; }
+    }
+
+    // coalesce equal-class runs; spaces ride along with the current run
+    let html = '';
+    for (let j = 0; j < rows; j++) {
+      let run = '', cur = 0;
+      for (let i = 0; i < cols; i++) {
+        const idx = j * cols + i, ch = chr[idx];
+        if (ch === ' ') { run += ' '; continue; }
+        if (cl[idx] !== cur) { html += cur ? `<i class="c${cur}">${run}</i>` : run; run = ''; cur = cl[idx]; }
+        run += ch;
+      }
+      html += (cur ? `<i class="c${cur}">${run}</i>` : run) + '\n';
+    }
+    pre.innerHTML = html;
+    const deg = ((yaw * 180 / Math.PI) % 360 + 360) % 360;
+    yawEl.textContent = 'yaw ' + String(Math.round(deg)).padStart(3, '0') + '°';
+    return performance.now() - t0;
+  }
+
+  // arrow keys in pane 1 add an angular impulse that decays: a toy, but it
+  // proves the figure is live geometry
+  function nudge(dir) { bias += dir * 2.2; }
+  function step(dt) { if (Math.abs(bias) > .01) { extraYaw += bias * dt; bias *= Math.exp(-dt * 1.6); } }
+  return { render, measure, nudge, step, size: () => cols + '×' + rows, get t() { return curT; } };
+})();
+
+/* ══════════ 4. PROJECTS LIST ════════════════════════════════════════════
+   Copy is lifted from docs/profile.md. Only the three public projects. */
+const PROJECTS = [
+  { name: 'ralvaskills', tag: 'CLI · rsk', title: 'ralvaskills — CLI: rsk',
+    desc: 'Personal, ever-growing collection of AI skills for OpenCode and Claude Code. Enforces strict clean architecture and professional standards. The rsk CLI caches, versions and shares skills across machines.',
+    stack: ['Go', 'Python'], repo: 'github.com/ralvarezdev/ralvaskills' },
+  { name: 'vTitan', tag: 'WRO 2026', title: 'vTitan — Team Voltimor, WRO 2026',
+    desc: 'Team Voltimor’s WRO 2026 Future Engineers robot: documentation and autonomous code.',
+    stack: ['Python', 'Go', 'ROS2', 'YOLO', 'Raspberry Pi', 'LEGO'], repo: 'github.com/teamvoltimor/vtitan' },
+  { name: 'Klevor', tag: 'WRO 2025', title: 'Klevor — Team Steel Bot, WRO 2025',
+    desc: 'Team Steel Bot’s WRO 2025 Future Engineers robot: documentation and autonomous code.',
+    stack: ['Python', 'YOLOv11', 'Raspberry Pi 5', 'Hailo-8 NPU', 'RPLidar C1', 'serial'], repo: 'github.com/teamsteelbot/klevor' },
+];
+const List = (() => {
+  const ul = $('#plist'), detail = $('#detail'), selct = $('#selct');
+  let cur = 0, open = 0;
+  const lis = PROJECTS.map((p, i) => {
+    const li = document.createElement('li');
+    li.id = 'proj' + i; li.setAttribute('role', 'option');
+    li.innerHTML = '<span class="cu"></span><span class="nm"></span><span class="tg"></span><span class="ky">⏎</span>';
+    li.children[1].textContent = p.name; li.children[2].textContent = p.tag;
+    li.addEventListener('click', () => { cur = i; openCur(); });
+    ul.append(li); return li;
+  });
+  function paint(pop) {
+    lis.forEach((li, i) => {
+      li.setAttribute('aria-selected', i === cur);
+      li.classList.toggle('open', i === open);
+      li.firstChild.textContent = i === open ? '▾' : '▸';
+    });
+    ul.setAttribute('aria-activedescendant', 'proj' + cur);
+    selct.textContent = (cur + 1) + '/' + PROJECTS.length;
+    if (open < 0) { detail.innerHTML = '<p class="hint">press <kbd>Enter</kbd> to open the selected project</p>'; return; }
+    const p = PROJECTS[open];
+    detail.replaceChildren();
+    const h = document.createElement('h2'); h.textContent = p.title;
+    const d = document.createElement('p'); d.textContent = p.desc;
+    const dl = document.createElement('dl');
+    const dt1 = document.createElement('dt'); dt1.textContent = 'stack';
+    const dd1 = document.createElement('dd'); dd1.className = 'chips';
+    p.stack.forEach(s => { const c = document.createElement('span'); c.textContent = s; dd1.append(c); });
+    const dt2 = document.createElement('dt'); dt2.textContent = 'repo';
+    const dd2 = document.createElement('dd'); const a = document.createElement('a');
+    a.href = 'https://' + p.repo; a.textContent = '↗ ' + p.repo; a.target = '_blank'; a.rel = 'noopener noreferrer'; dd2.append(a);
+    dl.append(dt1, dd1, dt2, dd2);
+    detail.append(h, d, dl);
+    if (pop) { detail.classList.remove('pop'); void detail.offsetWidth; detail.classList.add('pop'); }
+  }
+  function move(d) { cur = clamp(cur + d, 0, PROJECTS.length - 1); paint(false); }
+  function jump(i) { cur = clamp(i, 0, PROJECTS.length - 1); paint(false); }
+  function openCur() { open = cur; paint(true); }
+  paint(false);
+  return { move, jump, openCur };
+})();
+
+/* ══════════ 5. PANES, FOCUS, PREFIX KEY ═════════════════════════════════ */
+const panes = [$('#pane0'), $('#pane1'), $('#pane2')];
+const focusTargets = [panes[0], panes[1], $('#plist')];
+let active = 2, lastRight = 1;
+// Pane 2 starts active: it is the interactive one, so the corner emphasis
+// tells a visitor "this is where j/k work" before they touch anything.
+function setActive(i) {
+  active = i; if (i > 0) lastRight = i;
+  panes.forEach((p, k) => p.classList.toggle('is-active', k === i));
+}
+function focusPane(i) { setActive(i); focusTargets[i].focus({ preventScroll: false }); }
+panes.forEach((p, i) => {
+  p.addEventListener('focusin', () => setActive(i));
+  p.addEventListener('pointerdown', e => { setActive(i); if (i === 2 && !e.target.closest('a')) focusTargets[2].focus({ preventScroll: true }); });
+});
+setActive(2);
+
+const DIR = { ArrowLeft: { 1: 0, 2: 0 }, ArrowRight: { 0: null }, ArrowUp: { 2: 1 }, ArrowDown: { 1: 2 } };
+const pfx = $('#pfx'); let prefix = false, pfxTimer = 0;
+function setPrefix(on) { prefix = on; pfx.hidden = !on; clearTimeout(pfxTimer); if (on) pfxTimer = setTimeout(() => setPrefix(false), 2000); }
+
+/* ══════════ 6. COMMAND LINE ═════════════════════════════════════════════ */
+const cmd = $('#cmd'), msg = $('#msg'), log = $('#log'), term = $('#term');
+const hist = []; let hi = 0, msgTimer = 0;
+function flash(text, err) { msg.textContent = text; msg.classList.toggle('err', !!err); clearTimeout(msgTimer); msgTimer = setTimeout(() => { msg.textContent = ''; }, 5000); }
+function out(cls, ...nodes) { const d = document.createElement('div'); d.className = 'line ' + cls; d.append(...nodes); log.append(d); term.scrollTop = term.scrollHeight; return d; }
+const row = (k, v) => { const d = out('o'); const a = document.createElement('span'), b = document.createElement('span'); a.textContent = k; b.textContent = v; d.append(a, b); };
+const para = text => { const p = document.createElement('p'); p.textContent = text; out('', p); };
+const link = (href, text) => { const a = document.createElement('a'); a.href = href; a.textContent = text; if (/^https?:/.test(href)) { a.target = '_blank'; a.rel = 'noopener noreferrer'; } return a; };
+
+const COMMANDS = {
+  help() {
+    row('help', 'this list'); row('projects', 'jump to the project list'); row('about', 'short bio');
+    row('contact', 'links'); row('theme <name>', 'switch palette; "theme" lists them'); row('ls', 'windows'); row('clear', 'clear this output');
+    row('keys', 'Tab · Ctrl-b + arrow · j k Enter · ← → in pane 1 · Esc');
+  },
+  projects() {
+    PROJECTS.forEach(p => row(p.name, p.tag));
+    focusPane(2); flash('3 public projects — pane 2');
+  },
+  about() {
+    para('Computer engineer from Maracaibo, Venezuela, building future solutions. Recently graduated from Universidad Rafael Urdaneta, and works as a Backend Engineer. Cares about distributed systems, clean architecture and developer tooling. Has led teams to national robotics competitions, designing the architecture, programming the robots and training their models.');
+  },
+  contact() {
+    const d = out('line'); d.append('github    ', link('https://github.com/ralvarezdev', 'github.com/ralvarezdev'));
+    const e = out('line'); e.append('linkedin  ', link('https://www.linkedin.com/in/ralvarezdev', 'linkedin.com/in/ralvarezdev'));
+    const f = out('line'); f.append('email     ', link('mailto:inquiries@ralvarez.dev', 'inquiries@ralvarez.dev'));
+  },
+  theme(args) {
+    const name = args[0];
+    if (!name) { out('', THEMES.join('  ')); return; }
+    if (!THEMES.includes(name)) { fail(`unknown palette: ${name} (run "theme" to list)`); return; }
+    setTheme(name); out('ok', `palette: ${name}`); flash('palette: ' + name);
+  },
+  clear() { log.replaceChildren(); flash('cleared'); },
+  ls() {
+    const d = out('line');
+    [['/', 'home/'], ['/projects', 'projects/'], ['/now', 'now/'], ['/about', 'about/'], ['/writing', 'writing/']].forEach(([h, t]) => { d.append(link(h, t), '   '); });
+  },
+};
+function fail(text) { out('err', text); flash(text, true); }
+function run(raw) {
+  const line = raw.trim().replace(/^:\s*/, '');
+  if (!line) return;
+  hist.push(line); hi = hist.length;
+  const echo = out('echo'); echo.textContent = line;
+  const [name, ...args] = line.split(/\s+/);
+  // tmux phrases this as "unknown command: foo"
+  if (!Object.hasOwn(COMMANDS, name)) { fail(`unknown command: ${name}`); return; }
+  COMMANDS[name](args);
+}
+$('#cmdform').addEventListener('submit', e => { e.preventDefault(); const v = cmd.value; cmd.value = ''; run(v); });
+function leaveCmd() { cmd.value = ''; cmd.blur(); focusTargets[active].focus({ preventScroll: true }); }
+
+/* ══════════ 7. KEYBOARD ═════════════════════════════════════════════════
+   Tab is left native on purpose: panes are real tab stops, so Tab cycles
+   0 -> 1 -> 2 and then continues to the links and controls (no keyboard trap). */
+document.addEventListener('keydown', e => {
+  const t = e.target, inCmd = t === cmd;
+  if (inCmd) {
+    if (e.key === 'Escape') { e.preventDefault(); leaveCmd(); }
+    else if (e.key === 'ArrowUp' && hist.length) { e.preventDefault(); hi = Math.max(0, hi - 1); cmd.value = hist[hi]; }
+    else if (e.key === 'ArrowDown' && hist.length) { e.preventDefault(); hi = Math.min(hist.length, hi + 1); cmd.value = hist[hi] ?? ''; }
+    return;
+  }
+  if (e.ctrlKey && !e.altKey && !e.metaKey && e.key.toLowerCase() === 'b') { e.preventDefault(); setPrefix(!prefix); return; }
+  if (prefix) {                                   // tmux swallows the key after the prefix
+    e.preventDefault(); setPrefix(false);
+    if (e.key === 'o') focusPane((active + 1) % 3);
+    else if (/^[0-2]$/.test(e.key)) focusPane(+e.key);
+    else if (e.key in DIR) { const to = DIR[e.key][active]; if (to !== undefined) focusPane(to === null ? lastRight : to); }
+    return;
+  }
+  if (e.ctrlKey || e.altKey || e.metaKey) return;
+  if (/^(SELECT|INPUT|TEXTAREA)$/.test(t.tagName)) return;
+  if (e.key === ':') { e.preventDefault(); cmd.focus(); return; }
+  const down = e.key === 'j' || e.key === 'ArrowDown', up = e.key === 'k' || e.key === 'ArrowUp';
+  if (active === 2 && t.tagName !== 'A') {
+    if (down) { e.preventDefault(); List.move(1); }
+    else if (up) { e.preventDefault(); List.move(-1); }
+    else if (e.key === 'g') List.jump(0);
+    else if (e.key === 'G') List.jump(9);
+    else if (e.key === 'Enter' && t.tagName !== 'BUTTON') { e.preventDefault(); List.openCur(); }
+  } else if (active === 1) {
+    if (e.key === 'ArrowLeft' || e.key === 'h') { e.preventDefault(); Hex.nudge(-1); }
+    else if (e.key === 'ArrowRight' || e.key === 'l') { e.preventDefault(); Hex.nudge(1); }
+  } else if (active === 0) {
+    if (down) { e.preventDefault(); term.scrollBy(0, 40); }
+    else if (up) { e.preventDefault(); term.scrollBy(0, -40); }
+  }
+});
+
+/* ══════════ 8. LOOP + LIFECYCLE ═════════════════════════════════════════ */
+const stat = $('#stat'), motionBtn = $('#motion');
+let t = 0, last = 0, raf = 0, running = false, userPaused = reduced, figVisible = true, acc = 0;
+const costs = []; let costN = 0;
+function showCost(ms) {
+  costs.push(ms); if (costs.length > 30) costs.shift();
+  if (++costN % 20 === 1 || freeze !== null) {
+    const avg = costs.reduce((a, b) => a + b, 0) / costs.length;
+    stat.innerHTML = `3d render <b>${avg.toFixed(2)} ms</b> measured · grid ${Hex.size()}`;
+  }
+}
+function frame(now) {
+  raf = requestAnimationFrame(frame);
+  const dt = Math.min(0.1, (now - last) / 1000); last = now; t += dt;
+  Intro.update(t); Hex.step(dt);
+  acc += dt;
+  if (acc >= 1 / 30 - 0.002 && figVisible) { acc = 0; showCost(Hex.render(t)); }
+}
+function start() { if (running || userPaused || document.hidden) return; running = true; last = performance.now(); raf = requestAnimationFrame(frame); }
+function stop() { running = false; cancelAnimationFrame(raf); }
+function drawStatic(tIntro, tFig) { Intro.update(tIntro); showCost(Hex.render(tFig)); }
+
+document.addEventListener('visibilitychange', () => document.hidden ? stop() : start());
+new IntersectionObserver(([en]) => { figVisible = en.isIntersecting; }).observe($('#pane1'));
+new ResizeObserver(() => { Hex.measure(); if (!running) Hex.render(freeze ?? (reduced ? STATIC_FIG_T : t)); }).observe($('#stage3d'));
+
+motionBtn.addEventListener('click', () => {
+  userPaused = !userPaused;
+  motionBtn.textContent = 'motion: ' + (userPaused ? 'off' : 'on'); motionBtn.setAttribute('aria-pressed', String(!userPaused));
+  if (userPaused) { stop(); } else { start(); }
+});
+
+Hex.measure();
+if (freeze !== null) {
+  userPaused = true; motionBtn.textContent = 'motion: frozen'; motionBtn.setAttribute('aria-pressed', 'false');
+  drawStatic(freeze, freeze);
+} else if (reduced) {
+  motionBtn.textContent = 'motion: off'; motionBtn.setAttribute('aria-pressed', 'false');
+  drawStatic(STATIC_INTRO_T, STATIC_FIG_T);
+  $('#arthi').style.setProperty('--sx', '42%');       // one resting highlight, not a blank
+} else {
+  Intro.update(0); showCost(Hex.render(0)); start();
+}
+
+// ?bench=1 : time 300 renders at the current grid size and publish the result
+if (params.has('bench')) {
+  const a = []; for (let i = 0; i < 300; i++) a.push(Hex.render(i / 30));
+  a.sort((x, y) => x - y);
+  const r = { grid: Hex.size(), median: +a[150].toFixed(3), p95: +a[285].toFixed(3), max: +a[299].toFixed(3) };
+  document.body.dataset.bench = JSON.stringify(r); console.log('BENCH ' + JSON.stringify(r));
+}
+})();
+</script>
+</body>
+</html>

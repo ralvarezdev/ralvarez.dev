@@ -1,0 +1,1153 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk-2077">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>round 2 — "One skin": the shared grammar for five routes</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<style>
+/* ════════════════════════════════════════════════════════════════════════
+ * "ONE SKIN" — round 2 prototype
+ *
+ * The owner's complaint is consistency. The chosen site is five route
+ * archetypes (startup landing, VS Code, lazygit/k9s, terminal, docs sidebar)
+ * that today share colour tokens and nothing else. This file is the shared
+ * visual grammar, then proof that all five routes wear it.
+ *
+ * Cost: there is NO canvas and NO requestAnimationFrame loop. The only
+ * motion is (a) a 320ms CSS sweep per element the first time it scrolls into
+ * view and (b) a 160ms hover transition. Idle cost is zero; the page is
+ * static CSS plus one IntersectionObserver. Measured/observed numbers are
+ * in the final report, not guessed here.
+ *
+ * Colour: ONLY tokens from ../../src/styles/tokens.css (+ color-mix).
+ * No hex anywhere in this file.
+ *
+ * ?freeze          disable all animation, show final states
+ * ?theme=<name>    force a palette
+ * Both are also what prefers-reduced-motion does.
+ * ════════════════════════════════════════════════════════════════════════ */
+
+:root{
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+
+  /* The whole motion system: one easing, two durations. */
+  --ease:cubic-bezier(.2,.7,.1,1);
+  --t-scan:320ms;
+  --t-lock:160ms;
+
+  /* The five-step type scale. */
+  --t-1:11px;                       /* label  — mono, caps, tracked   */
+  --t-2:13px;                       /* small  — readouts, captions    */
+  --t-3:16px;                       /* body                           */
+  --t-4:24px;                       /* heading                        */
+  --t-5:clamp(40px,6.2vw,76px);     /* display — hero only            */
+}
+
+/* tokens.css defines --control-border on :root as var(--fg-muted). A var()
+   is resolved where it is declared, so a nested [data-theme] wrapper would
+   inherit the ROOT palette's value. Re-declare it on every themed element so
+   the Part 3 wrappers resolve against their own palette. This also gives each
+   wrapper its own surface and text colour. */
+[data-theme]{
+  --control-border:var(--fg-muted);
+  background:var(--bg);
+  color:var(--fg);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  font:400 var(--t-3)/1.6 var(--font-sans);
+  min-height:100vh;
+  padding-bottom:76px;               /* room for the fixed control bar */
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+/* Page texture: a faint measured grid + two palette glows, fixed behind
+   everything. It is the only full-page effect and it never sits on text. */
+body::before{
+  content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:
+    radial-gradient(60% 50% at 88% -6%,color-mix(in srgb,var(--accent-2) 16%,transparent),transparent 70%),
+    radial-gradient(50% 45% at 4% 12%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),
+    linear-gradient(90deg,color-mix(in srgb,var(--border) 55%,transparent) 1px,transparent 1px) 0 0/56px 56px,
+    linear-gradient(color-mix(in srgb,var(--border) 55%,transparent) 1px,transparent 1px) 0 0/56px 56px;
+  -webkit-mask-image:linear-gradient(var(--fg),color-mix(in srgb,var(--fg) 30%,transparent) 70%,transparent);
+          mask-image:linear-gradient(var(--fg),color-mix(in srgb,var(--fg) 30%,transparent) 70%,transparent);
+}
+a{color:inherit}
+.mono{font-family:var(--font-mono)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section,.rt{scroll-margin-top:64px}
+
+/* The focus ring. One rule for every focusable thing on every route. */
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+/* ═══ G7 · ornament ════════════════════════════════════════════════════════
+ * A diamond + a thin double rule. Sized in em so it scales with its context.
+ * It appears in exactly four places, always identical: the end of a section
+ * label, the left of a route status bar, the brand in the rail, and the
+ * centre of an empty state. */
+.orn{display:inline-flex;align-items:center;gap:.4em;flex:none;font-size:inherit;vertical-align:middle}
+.orn::before{
+  content:'';width:.72em;height:.72em;background:var(--accent);
+  clip-path:polygon(50% 0,100% 50%,50% 100%,0 50%);
+}
+.orn::after{content:'';width:2.7em;height:.3em;border-block:1px solid var(--fg-faint)}
+.orn--lg{font-size:34px}
+
+/* ═══ G2 · section label ═══════════════════════════════════════════════════
+ * `// 01 NAME` + hairline with a tick at the start + the ornament at the end.
+ * The tick is the grammar's selection marker: it also marks the active rail
+ * link and the selected row in every list. */
+.sec{
+  display:flex;align-items:center;gap:10px;
+  font:600 var(--t-1)/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;
+}
+.sec h2,.sec h3,.sec .h{font:inherit;letter-spacing:inherit}
+.sec .sl{color:var(--accent)}
+.sec .n{color:var(--fg-muted)}
+.sec .rule{flex:1;height:1px;min-width:16px;background:var(--border);position:relative}
+.sec .rule::before{content:'';position:absolute;left:0;top:-3px;width:2px;height:7px;background:var(--accent)}
+.sec .orn{font-size:var(--t-1)}
+
+/* ═══ G1 · the frame ═══════════════════════════════════════════════════════
+ * Hairline box + four corner brackets. Brackets are one ::before painted with
+ * eight gradients, so the frame costs no extra elements.
+ *   rest     dim brackets, hairline border
+ *   hover    brackets "lock on": they travel 8px inward in 160ms, turn accent
+ *   focus    accent brackets + glow + the standard focus ring
+ * Only INTERACTIVE frames (.frame--live) react. Static panels never move. */
+.frame{
+  --line:var(--border);
+  --surf:var(--bg-elev);
+  --bk:color-mix(in srgb,var(--accent) 34%,var(--fg-faint));
+  --bl:12px;--bt:2px;
+  position:relative;
+  background:var(--surf);
+  border:1px solid var(--line);
+}
+.frame::before,.btn--ghost::before{
+  content:'';position:absolute;inset:-1px;pointer-events:none;z-index:3;
+  --g:linear-gradient(var(--bk),var(--bk));
+  background:
+    var(--g) 0 0/var(--bl) var(--bt) no-repeat,        var(--g) 0 0/var(--bt) var(--bl) no-repeat,
+    var(--g) 100% 0/var(--bl) var(--bt) no-repeat,     var(--g) 100% 0/var(--bt) var(--bl) no-repeat,
+    var(--g) 0 100%/var(--bl) var(--bt) no-repeat,     var(--g) 0 100%/var(--bt) var(--bl) no-repeat,
+    var(--g) 100% 100%/var(--bl) var(--bt) no-repeat,  var(--g) 100% 100%/var(--bt) var(--bl) no-repeat;
+}
+/* Notched variant: top-right and bottom-left corners are cut, so only the
+   other two carry brackets. The cut edge is drawn by two diagonal gradients
+   in the element's own background (keeps ::after free for the scan edge). */
+.notch,.frame--notch,.btn{
+  --n:10px;--m:10px;
+  /* The polygon extends --m past the box on every side except at the two
+     notches, so outlines, glows and brackets that sit OUTSIDE the box are not
+     eaten by the clip. That is what lets the focus ring survive clip-path. */
+  clip-path:polygon(
+    calc(var(--m)*-1) calc(var(--m)*-1),
+    calc(100% - var(--n)) calc(var(--m)*-1),
+    calc(100% - var(--n)) 0,
+    100% var(--n),
+    calc(100% + var(--m)) var(--n),
+    calc(100% + var(--m)) calc(100% + var(--m)),
+    var(--n) calc(100% + var(--m)),
+    var(--n) 100%,
+    0 calc(100% - var(--n)),
+    calc(var(--m)*-1) calc(100% - var(--n)));
+}
+.frame--notch,.btn--ghost{
+  background:
+    linear-gradient(45deg,transparent calc(50% - 1.5px),var(--line) calc(50% - 1.5px) 50%,transparent 50%) top right/var(--n) var(--n) no-repeat border-box,
+    linear-gradient(225deg,transparent calc(50% - 1.5px),var(--line) calc(50% - 1.5px) 50%,transparent 50%) bottom left/var(--n) var(--n) no-repeat border-box,
+    var(--surf);
+}
+.frame--notch::before,.btn--ghost::before{
+  background:
+    var(--g) 0 0/var(--bl) var(--bt) no-repeat,       var(--g) 0 0/var(--bt) var(--bl) no-repeat,
+    var(--g) 100% 100%/var(--bl) var(--bt) no-repeat, var(--g) 100% 100%/var(--bt) var(--bl) no-repeat;
+}
+
+@keyframes lock{from{inset:-9px;opacity:.35}to{inset:-1px;opacity:1}}
+.frame--live{cursor:pointer;text-decoration:none;color:inherit;display:block}
+.frame--live:hover,.frame.is-hover,
+.frame--live:focus-visible,.frame.is-focus{
+  --bk:var(--accent);
+  --line:color-mix(in srgb,var(--accent) 55%,var(--border));
+  --surf:color-mix(in srgb,var(--accent) 6%,var(--bg-elev));
+}
+.frame--live:hover::before,.frame.is-hover::before,
+.frame--live:focus-visible::before,.frame.is-focus::before{animation:lock var(--t-lock) var(--ease) both}
+.frame--live:focus-visible,.frame.is-focus{outline:2px solid var(--accent);outline-offset:4px}
+.frame--live:focus-visible::before,.frame.is-focus::before{
+  --bt:3px;
+  filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 80%,transparent));
+}
+
+/* ═══ G3 · readouts & chips ═══════════════════════════════════════════════ */
+.ro{display:grid;gap:7px;font:400 var(--t-2)/1.45 var(--font-mono)}
+.ro>div{display:grid;grid-template-columns:7em 1fr;gap:10px;align-items:baseline}
+.ro dt{display:flex;align-items:baseline;gap:6px;color:var(--fg-muted)}
+.ro dt::after{content:'';flex:1;border-bottom:1px dotted var(--fg-faint);transform:translateY(-.28em)}
+.ro dd{color:var(--fg);min-width:0;overflow-wrap:anywhere}
+.ro a{color:var(--accent-3);text-underline-offset:3px}
+.chip{
+  --c:var(--fg-muted);
+  display:inline-flex;align-items:center;gap:6px;
+  font:600 10px/1 var(--font-mono);letter-spacing:.1em;text-transform:uppercase;
+  padding:5px 8px 5px 7px;color:var(--c);white-space:nowrap;
+  border:1px solid color-mix(in srgb,var(--c) 55%,transparent);
+  background:color-mix(in srgb,var(--c) 10%,transparent);
+  clip-path:polygon(0 0,calc(100% - 5px) 0,100% 5px,100% 100%,5px 100%,0 calc(100% - 5px));
+}
+.chip::before{content:'';width:6px;height:6px;background:var(--c);border-radius:50%}
+.chip--ok{--c:var(--success)} .chip--warn{--c:var(--warn)}
+.chip--info{--c:var(--accent-3)} .chip--acc{--c:var(--accent)}
+.chip--sq::before{border-radius:0;background:transparent;border:1px solid var(--c)}
+.tag{
+  display:inline-block;font:500 10.5px/1 var(--font-mono);color:var(--fg-muted);
+  padding:4px 6px;border:1px solid var(--border);background:color-mix(in srgb,var(--bg) 55%,transparent);
+}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+
+/* ═══ G4 · buttons ════════════════════════════════════════════════════════ */
+.btn{
+  --line:var(--control-border);
+  display:inline-flex;align-items:center;gap:9px;position:relative;cursor:pointer;
+  font:700 12px/1 var(--font-mono);letter-spacing:.08em;text-transform:uppercase;
+  padding:12px 18px;border:0;text-decoration:none;color:var(--fg);white-space:nowrap;
+}
+.btn .ch{display:inline-block;transition:transform var(--t-lock) var(--ease)}
+.btn:hover .ch,.btn.is-hover .ch{transform:translateX(3px)}
+.btn--primary{--surf:var(--accent);background:var(--accent);color:var(--bg)}
+.btn--primary:hover,.btn--primary.is-hover{
+  background:color-mix(in srgb,var(--accent) 76%,var(--fg));
+  box-shadow:0 0 9px color-mix(in srgb,var(--accent) 60%,transparent);
+}
+.btn--primary:active,.btn--primary.is-active{
+  transform:translateY(1px);background:color-mix(in srgb,var(--accent) 78%,var(--bg));box-shadow:none;
+}
+.btn--ghost{--surf:transparent;border:1px solid var(--line)}
+.btn--ghost::before{opacity:0;--bl:9px}
+.btn--ghost:hover,.btn--ghost.is-hover,.btn--ghost:focus-visible,.btn--ghost.is-focus{
+  --bk:var(--accent);--line:var(--accent);--surf:color-mix(in srgb,var(--accent) 8%,transparent);color:var(--accent);
+}
+.btn--ghost:hover::before,.btn--ghost.is-hover::before,.btn--ghost:focus-visible::before,.btn--ghost.is-focus::before{
+  opacity:1;animation:lock var(--t-lock) var(--ease) both;
+}
+.btn--ghost:active,.btn--ghost.is-active{transform:translateY(1px);--surf:color-mix(in srgb,var(--accent) 16%,transparent)}
+.btn.is-focus{outline:2px solid var(--accent);outline-offset:3px}
+.btn:disabled,.btn.is-disabled{
+  cursor:not-allowed;color:var(--fg-muted);opacity:.6;box-shadow:none;transform:none;
+  background:repeating-linear-gradient(135deg,var(--bg-elev2) 0 4px,var(--bg-elev) 4px 8px);
+  --line:var(--fg-faint);
+}
+.btn--ghost:disabled,.btn--ghost.is-disabled{background:none;border-style:dashed}
+.btn--ghost:disabled::before,.btn--ghost.is-disabled::before{opacity:0}
+
+/* ═══ G6 · motion: the scan reveal ════════════════════════════════════════
+ * One element property (--p, 0→1) drives BOTH the clip-path sweep and a 2px
+ * accent leading edge, so the line is always exactly on the reveal boundary.
+ * The clip is padded 14px on the top/left/bottom so brackets and focus rings
+ * are never cut; the right edge is the moving one.
+ * Scan targets are layout wrappers, never the clipped (notched) surfaces —
+ * two clip-paths can't share an element. Hidden state is gated on html.js so
+ * no-JS visitors just see the content. */
+@property --p{syntax:'<number>';inherits:true;initial-value:1}
+.scan{
+  --p:1;position:relative;
+  clip-path:inset(-14px calc((100% + 14px)*(1 - var(--p)) - 14px) -14px -14px);
+}
+.scan::after{
+  content:'';position:absolute;top:0;bottom:0;width:2px;left:calc(var(--p)*100% - 1px);
+  background:var(--accent);box-shadow:0 0 14px 1px var(--accent);pointer-events:none;
+  /* full strength through most of the sweep, fading out in the last ~25% */
+  opacity:calc(min(var(--p)*6,1)*min((1 - var(--p))*4,1));
+}
+html.js .scan:not(.in){--p:0}
+@keyframes scan{from{--p:0}to{--p:1}}
+.scan.in{animation:scan var(--t-scan) var(--ease) var(--d,0ms) both}
+/* Reduced motion and ?freeze: the final state, immediately. Not blank, not a
+   shortened animation. */
+html.freeze *,html.freeze *::before,html.freeze *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+
+/* ═══ shared route shell (rail · body · status bar) ═══════════════════════ */
+.rail{
+  display:flex;align-items:center;gap:2px;
+  font:500 var(--t-1)/1 var(--font-mono);letter-spacing:.06em;
+}
+.rail a{position:relative;color:var(--fg-muted);text-decoration:none;padding:11px 8px;white-space:nowrap}
+.rail a:hover{color:var(--fg)}
+.rail a[aria-current]{color:var(--fg)}
+.rail a[aria-current]::after{content:'';position:absolute;left:8px;bottom:5px;width:12px;height:2px;background:var(--accent)}
+.rail .brand{display:inline-flex;align-items:center;gap:8px;color:var(--fg);font-weight:700;letter-spacing:.04em;padding-left:2px;margin-right:auto}
+.rail .end{margin-left:auto;color:var(--fg-muted);padding:0 4px;white-space:nowrap}
+.rail .brand+*{margin-left:0}
+
+.sbar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:8px 12px;border-top:1px solid var(--border);background:var(--bg-elev);
+  font:400 var(--t-1)/1.3 var(--font-mono);color:var(--fg-muted);
+}
+.sbar .end{margin-left:auto}
+.sbar b{color:var(--fg);font-weight:500}
+
+/* Route preview = a frame holding rail + body + status bar, ~560px. It is
+   real markup at real (small) sizes, not a scaled screenshot. Container
+   queries make it collapse the way the real route would on a narrow screen. */
+.rt{container-type:inline-size;display:flex;flex-direction:column;--bk:color-mix(in srgb,var(--accent) 55%,var(--fg-faint));background:var(--bg-elev)}
+.rt>.rail{border-bottom:1px solid var(--border);padding:0 10px}
+.rt-body{flex:1;background:var(--bg);min-height:360px;font-size:12px;line-height:1.55}
+.rt-body h4{font-family:var(--font-sans)}
+
+/* ═══ page chrome ═════════════════════════════════════════════════════════ */
+.top{
+  position:sticky;top:0;z-index:30;
+  background:color-mix(in srgb,var(--bg) 82%,transparent);
+  -webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border);
+}
+.top .rail{max-width:1240px;margin:0 auto;padding:0 clamp(8px,3vw,32px);overflow-x:auto;scrollbar-width:none}
+.top .rail::-webkit-scrollbar{display:none}
+
+.hero{padding:clamp(36px,6vw,76px) 0 clamp(8px,2vw,24px);display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.kicker{font:600 var(--t-1)/1 var(--font-mono);letter-spacing:.18em;text-transform:uppercase;color:var(--fg-muted);display:flex;align-items:center;gap:12px;margin-bottom:22px}
+.kicker .sl{color:var(--accent)}
+h1.display{
+  font:800 var(--t-5)/.98 var(--font-sans);letter-spacing:-.035em;
+}
+h1.display em{
+  font-style:normal;color:var(--accent);
+  text-shadow:0 0 28px color-mix(in srgb,var(--accent) 55%,transparent);
+}
+.lede{margin-top:24px;max-width:56ch;font-size:clamp(16px,1.5vw,19px);line-height:1.6;color:var(--fg-muted)}
+.lede strong{color:var(--fg);font-weight:600}
+.stats{display:flex;flex-wrap:wrap;gap:0;margin-top:40px;max-width:560px}
+.stats div{flex:1 1 90px;padding:2px 18px 2px 12px;border-left:2px solid var(--accent);margin-right:6px}
+.stats b{display:block;font:700 28px/1.1 var(--font-sans);letter-spacing:-.02em}
+.stats span{font:var(--t-1)/1.4 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-muted)}
+.hero-cta{margin-top:30px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.idx{padding:18px 18px 12px}
+.idx .sec{margin-bottom:12px}
+.idx a{
+  display:grid;grid-template-columns:2.4em 8.2em 1fr;gap:6px;align-items:baseline;
+  font:400 var(--t-2)/1.3 var(--font-mono);color:var(--fg-muted);text-decoration:none;
+  padding:10px 8px;border-top:1px solid var(--border);position:relative;
+}
+.idx a b{color:var(--fg);font-weight:600}
+.idx a .k{color:var(--accent)}
+.idx a:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.idx a:hover::before{content:'';position:absolute;left:0;top:8px;bottom:8px;width:2px;background:var(--accent)}
+.idx .foot{display:flex;gap:10px;align-items:center;padding:12px 8px 2px;border-top:1px solid var(--border);font:var(--t-1)/1.4 var(--font-mono);color:var(--fg-muted)}
+
+.part{margin:clamp(48px,6vw,84px) 0 26px;display:grid;grid-template-columns:auto 1fr;gap:6px 22px;align-items:end}
+.part .pn{grid-row:span 2;font:800 clamp(52px,8vw,104px)/.8 var(--font-sans);letter-spacing:-.05em;color:transparent;-webkit-text-stroke:1.5px var(--accent);opacity:.9}
+.part h2{font:700 var(--t-4)/1.2 var(--font-sans);letter-spacing:-.01em}
+.part p{color:var(--fg-muted);max-width:62ch;font-size:15px}
+
+.spec{padding:22px 22px 20px}
+.spec>.sec{margin-bottom:18px}
+.spec .note{margin-top:16px;font:var(--t-2)/1.55 var(--font-mono);color:var(--fg-muted);max-width:92ch}
+.spec .note code,.mini code{font:inherit;color:var(--accent-3)}
+.grid{display:grid;gap:20px;grid-template-columns:minmax(0,1fr)}
+.grid>*,.hero>*{min-width:0}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,440px),1fr))}
+.gA{grid-template-columns:repeat(auto-fit,minmax(min(100%,520px),1fr))}
+
+/* G1 demo */
+.fs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:22px}
+.fs .frame{padding:14px 14px 16px;min-height:132px;display:flex;flex-direction:column;gap:8px}
+.fs .state{font:600 var(--t-1)/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)}
+.fs p{font:var(--t-2)/1.5 var(--font-mono);color:var(--fg-muted)}
+.fs .frame p:last-child{margin-top:auto;color:var(--fg)}
+
+/* G4 demo */
+.bt{width:100%;min-width:640px;border-collapse:separate;border-spacing:0 8px}
+.bt th{font:600 var(--t-1)/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted);text-align:left;padding:0 14px 6px 0;font-weight:600;white-space:nowrap}
+.bt td{padding:6px 18px 6px 0}
+.bt tbody th{color:var(--fg);vertical-align:middle;padding-right:18px}
+.scrollx{overflow-x:auto;padding:0 6px 6px 0;margin:0 -6px -6px 0}
+
+/* G5 demo */
+.ty{display:grid;gap:0}
+.ty>div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--border)}
+.ty>div:first-child{border-top:0;padding-top:0}
+.ty .tk{font:600 var(--t-1)/1.4 var(--font-mono);letter-spacing:.1em;color:var(--fg-muted);text-transform:uppercase}
+.ty .tk small{display:block;font:400 10px/1.4 var(--font-mono);letter-spacing:0;text-transform:none;color:var(--fg-muted)}
+.s5{font:800 clamp(34px,4.4vw,58px)/1 var(--font-sans);letter-spacing:-.035em;overflow-wrap:anywhere}
+.s4{font:700 var(--t-4)/1.25 var(--font-sans);letter-spacing:-.01em}
+.s3{font:400 var(--t-3)/1.6 var(--font-sans);color:var(--fg-muted)}
+.s2{font:400 var(--t-2)/1.5 var(--font-mono);color:var(--fg)}
+.s1{font:600 var(--t-1)/1.4 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+
+/* G6 demo */
+.mt{width:100%;min-width:680px;border-collapse:collapse;font:var(--t-2)/1.5 var(--font-mono)}
+.mt th{font:600 var(--t-1)/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted);text-align:left;padding:0 14px 10px 0;white-space:nowrap}
+.mt td{padding:11px 14px 11px 0;border-top:1px solid var(--border);vertical-align:top;color:var(--fg-muted)}
+.mt td:first-child{color:var(--fg);font-weight:600;white-space:nowrap}
+.mt td b{color:var(--accent-3);font-weight:500}
+.motion-demo{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:22px;margin-top:22px}
+.motion-demo .frame{padding:16px}
+
+/* G2 demo: the tick as a selection marker */
+.sel-demo{margin-top:22px;border:1px solid var(--border);background:var(--bg)}
+.sel-demo div{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font:var(--t-2)/1 var(--font-mono);color:var(--fg-muted);position:relative}
+.sel-demo div+div{border-top:1px solid var(--border)}
+.sel-demo .on{color:var(--fg);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.sel-demo .on::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.specimens{display:grid;gap:12px;margin-top:20px}
+.specimens .rail .brand{padding:11px 4px 11px 2px}
+.sec-demo{display:grid;gap:20px;padding:18px 16px;background:var(--bg);border:1px solid var(--border)}
+/* G7 demo */
+.orn-demo{display:flex;align-items:center;gap:26px;flex-wrap:wrap}
+.where{list-style:none;display:grid;gap:8px;font:var(--t-2)/1.4 var(--font-mono);color:var(--fg-muted)}
+.where li{display:flex;gap:10px;align-items:center}
+.where li .orn{font-size:11px}
+.ring-demo{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin-top:18px}
+
+/* mini "variable vs shared" */
+.vs-table{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:20px;font:var(--t-2)/1.5 var(--font-mono)}
+.vs-table h3{font:600 var(--t-1)/1 var(--font-mono);letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:12px}
+.vs-table ul{list-style:none;display:grid;gap:7px;color:var(--fg-muted)}
+.vs-table li::before{content:'◆ ';font-size:8px;color:var(--fg-faint);vertical-align:2px}
+.vs-table b{color:var(--fg);font-weight:500}
+
+/* ═══ R1 · home — startup landing ═════════════════════════════════════════ */
+.hm-hero{position:relative;overflow:hidden;padding:30px 22px 26px;isolation:isolate;
+  background:
+    radial-gradient(70% 90% at 92% -10%,color-mix(in srgb,var(--accent-2) 26%,transparent),transparent 70%),
+    radial-gradient(60% 80% at -5% 110%,color-mix(in srgb,var(--accent) 16%,transparent),transparent 70%);
+}
+/* perspective floor — the x7 reference's grid, drawn with two gradients */
+.hm-grid{position:absolute;left:-30%;right:-30%;bottom:-8px;height:58%;z-index:-1;pointer-events:none;
+  background:
+    linear-gradient(90deg,color-mix(in srgb,var(--accent) 34%,transparent) 1px,transparent 1px) 0 0/30px 30px,
+    linear-gradient(color-mix(in srgb,var(--accent) 34%,transparent) 1px,transparent 1px) 0 0/30px 30px;
+  transform:perspective(260px) rotateX(62deg);transform-origin:50% 100%;
+  -webkit-mask-image:linear-gradient(to top,var(--fg),transparent);mask-image:linear-gradient(to top,var(--fg),transparent);
+}
+.hm-loc{display:inline-flex;align-items:center;gap:9px;font:500 11px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--fg-muted)}
+.hm-loc .orn{font-size:11px}
+.hm-name{font:800 clamp(34px,11cqw,58px)/1 var(--font-sans);letter-spacing:-.035em;margin:14px 0 10px}
+.hm-name span{color:var(--accent);text-shadow:0 0 22px color-mix(in srgb,var(--accent) 55%,transparent)}
+.hm-tag{font:600 15px/1.35 var(--font-sans);color:var(--fg);max-width:28ch}
+.hm-sub{margin-top:8px;color:var(--fg-muted);max-width:44ch;font-size:12.5px}
+.hm-cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.hm-feat{padding:18px 18px 4px}
+.hm-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:14px}
+.hm-cards .card{padding:12px 12px 13px;display:flex;flex-direction:column;gap:6px;min-height:128px}
+.hm-cards .card .k{font:500 10px/1 var(--font-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent-3)}
+.hm-cards .card strong{font:700 14px/1.2 var(--font-sans)}
+.hm-cards .card p{font-size:11.5px;line-height:1.45;color:var(--fg-muted)}
+.hm-cards .card .tags{margin-top:auto}
+.hm-foot{display:flex;flex-wrap:wrap;gap:6px 16px;padding:14px 18px 16px;font:11px/1.4 var(--font-mono);color:var(--fg-muted)}
+.hm-foot a{text-decoration:none;color:var(--fg-muted);border-bottom:1px dotted var(--fg-faint)}
+.hm-foot a:hover{color:var(--accent)}
+@container (max-width:479px){
+  .hm-cards{grid-template-columns:1fr}
+  .hm-cards .card{min-height:0}
+}
+
+/* ═══ R2 · /projects — VS Code ════════════════════════════════════════════ */
+.vs{display:grid;grid-template-columns:148px minmax(0,1fr);min-height:366px}
+.vs-side{border-right:1px solid var(--border);background:var(--bg-elev);padding:12px 0}
+.vs-side .lbl{font:600 10px/1 var(--font-mono);letter-spacing:.16em;color:var(--fg-muted);padding:0 12px 10px;text-transform:uppercase}
+.vs-grp{font:500 11px/1 var(--font-mono);color:var(--fg-muted);padding:6px 12px}
+.vs-file{display:flex;align-items:center;gap:8px;position:relative;padding:7px 12px 7px 24px;font:12px/1.2 var(--font-mono);color:var(--fg-muted);text-decoration:none}
+.vs-file:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.vs-file[aria-current]{color:var(--fg);background:color-mix(in srgb,var(--accent) 10%,transparent)}
+.vs-file[aria-current]::before{content:'';position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent)}
+.vs-tabs{display:flex;border-bottom:1px solid var(--border);background:var(--bg-elev);font:11.5px/1 var(--font-mono)}
+.vs-tab{padding:10px 14px;color:var(--fg-muted);border-right:1px solid var(--border);position:relative}
+.vs-tab[aria-selected=true]{color:var(--fg);background:var(--bg)}
+.vs-tab[aria-selected=true]::before{content:'';position:absolute;left:0;right:0;top:0;height:2px;background:var(--accent)}
+.vs-code{padding:14px 14px 16px 0;counter-reset:ln}
+/* Gutter numbers are absolutely positioned so they never become grid/flex
+   items of the line they label. */
+.vs-code>*{counter-increment:ln;position:relative;padding-left:46px;margin-bottom:8px}
+.vs-code>*::before{content:counter(ln);position:absolute;left:0;top:.1em;width:34px;text-align:right;color:var(--fg-muted);opacity:.7;font:11px/1.7 var(--font-mono);user-select:none}
+.vs-code h4{font:800 22px/1.15 var(--font-sans);letter-spacing:-.02em;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.vs-code p{color:var(--fg-muted);max-width:60ch}
+.vs-code p strong{color:var(--fg);font-weight:600}
+.vs-code .ro{font-size:11.5px;gap:5px}
+.vs-code .ro>div{grid-template-columns:6em 1fr}
+.vs-code .sec{margin-top:8px}
+.vs-code .draft{font:11.5px/1.5 var(--font-mono);color:var(--fg-muted);display:flex;gap:10px;align-items:center}
+@container (max-width:479px){
+  .rt>.rail .end{display:none}
+  .rt>.rail{letter-spacing:0;padding:0 6px}
+  .rt>.rail a{padding-left:5px;padding-right:5px}
+  .vs-tabs{display:none}
+  .vs{grid-template-columns:1fr}
+  .vs-side{border-right:0;border-bottom:1px solid var(--border);padding:8px 0;display:flex;flex-wrap:wrap}
+  .vs-side .lbl,.vs-grp{display:none}
+  .vs-file{padding:8px 12px}
+  .vs-file[aria-current]::before{top:auto;height:2px;width:auto;right:0}
+}
+
+/* ═══ R3 · /now — TUI panels ═══════════════════════════════════════════════ */
+.tui{display:grid;grid-template-columns:182px minmax(0,1fr);gap:20px 16px;padding:22px 14px 14px;min-height:366px;align-items:start}
+.pn-t{position:absolute;top:-7px;left:12px;background:var(--bg);padding:0 6px;font:600 10px/14px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-3);z-index:4}
+.tui .panel{padding:16px 0 8px}
+.tui .panel.pad{padding:18px 14px 14px}
+.tui-row{display:grid;grid-template-columns:2px 1fr auto;gap:10px;align-items:baseline;padding:9px 12px 9px 0;position:relative;text-decoration:none;color:var(--fg-muted);font:12px/1.3 var(--font-mono)}
+.tui-row b{color:var(--fg);font-weight:500;display:block}
+.tui-row small{display:block;font-size:10.5px;color:var(--fg-muted);margin-top:3px}
+.tui-row::before{content:'';width:2px;align-self:stretch;background:transparent}
+.tui-row:hover{background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.tui-row[aria-current]{background:color-mix(in srgb,var(--accent) 12%,transparent)}
+.tui-row[aria-current]::before{background:var(--accent)}
+.tui-row .dot{width:7px;height:7px;border-radius:50%;background:var(--success);align-self:center}
+.tui-detail{display:grid;gap:18px}
+.tui-detail h4{font:700 20px/1.1 var(--font-sans);letter-spacing:-.01em;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:12px}
+.tui-next{display:flex;align-items:center;gap:12px;font:12px/1.4 var(--font-mono);color:var(--fg-muted)}
+.tui-next b{color:var(--fg);font-weight:500}
+.tui-more{font:11px/1.5 var(--font-mono);color:var(--fg-muted);padding:0 14px 6px}
+@container (max-width:479px){.tui{grid-template-columns:1fr}}
+
+/* ═══ R4 · /about — terminal session ═══════════════════════════════════════ */
+.term{padding:20px 18px 24px;min-height:366px;font:12px/1.7 var(--font-mono);color:var(--fg-muted)}
+.term .cmd{color:var(--fg);margin-top:14px}
+.term .cmd:first-child{margin-top:0}
+.term .cmd i{font-style:normal;color:var(--accent);margin-right:9px}
+.term .out{padding-left:19px;max-width:72ch}
+.term .out strong{color:var(--fg);font-weight:600}
+.term .out a{color:var(--accent-3);text-underline-offset:3px}
+.term .cur{display:inline-block;width:.62em;height:1.15em;background:var(--accent);vertical-align:-.2em;margin-left:2px}
+
+/* ═══ R5 · /writing — docs sidebar, empty ═════════════════════════════════ */
+.dc{display:grid;grid-template-columns:166px minmax(0,1fr);min-height:366px}
+.dc-side{border-right:1px solid var(--border);background:var(--bg-elev);padding:16px 14px;display:grid;gap:18px;align-content:start}
+.dc-side .id{display:grid;gap:3px}
+.dc-side .id b{font:700 13px/1.2 var(--font-sans)}
+.dc-side .id span{font:11px/1.4 var(--font-mono);color:var(--fg-muted)}
+.dc-side .sec{margin-bottom:9px}
+.dc-side .sec .rule{min-width:8px}
+.dc-side .sec .orn{display:none}
+.dc-side p.z{font:11.5px/1.5 var(--font-mono);color:var(--fg-muted)}
+.dc-side a{display:block;font:11.5px/1 var(--font-mono);color:var(--fg-muted);text-decoration:none;padding:6px 0}
+.dc-side a:hover{color:var(--accent)}
+.dc-main{padding:20px 20px 24px;display:grid;gap:16px;align-content:start}
+.dc-main h4{font:800 28px/1.1 var(--font-sans);letter-spacing:-.025em}
+.dc-empty{padding:30px 22px 26px;text-align:center;display:grid;justify-items:center;gap:10px;border-style:dashed}
+.dc-empty strong{font:700 18px/1.2 var(--font-sans)}
+.dc-empty p{color:var(--fg-muted);max-width:40ch;font-size:12.5px}
+.dc-empty .btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+@container (max-width:479px){
+  .dc{grid-template-columns:1fr}
+  .dc-side{border-right:0;border-bottom:1px solid var(--border)}
+}
+
+/* ═══ Part 3 · palette strip ═════════════════════════════════════════════ */
+.pal{padding:14px 14px 16px}
+.pal-cap{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.pal-cap .sw{display:flex;gap:4px}
+.pal-cap .sw i{width:14px;height:14px;display:block;border:1px solid var(--border)}
+.pal-cap .sw i:nth-child(1){background:var(--accent)}
+.pal-cap .sw i:nth-child(2){background:var(--accent-2)}
+.pal-cap .sw i:nth-child(3){background:var(--accent-3)}
+.pal-cap .sw i:nth-child(4){background:var(--bg-elev2)}
+.pal .rt{margin:0}
+
+/* cost note */
+.cost{padding:24px 24px 22px}
+.cost ol{margin:16px 0 0;padding:0;list-style:none;display:grid;gap:12px;counter-reset:c}
+.cost li{counter-increment:c;display:grid;grid-template-columns:2.2em minmax(0,1fr);gap:8px;font-size:14.5px;line-height:1.6;color:var(--fg-muted)}
+.cost li::before{content:counter(c,decimal-leading-zero);font:600 var(--t-2)/1.9 var(--font-mono);color:var(--accent)}
+.cost li b{color:var(--fg);font-weight:600}
+.cost li code{font:var(--t-2) var(--font-mono);color:var(--accent-3)}
+.cost .verdict{margin-top:20px;padding-top:16px;border-top:1px solid var(--border);font-size:14.5px;color:var(--fg)}
+
+footer.pf{margin-top:56px;padding:22px 0 8px;border-top:1px solid var(--border);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font:var(--t-2)/1.5 var(--font-mono);color:var(--fg-muted)}
+footer.pf .orn{font-size:12px}
+
+/* ═══ control bar (same look as prototypes/ascii-3d.html) ═════════════════ */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:40;
+  display:flex;flex-wrap:wrap;gap:12px;align-items:center;
+  padding:11px clamp(14px,4vw,40px);
+  border-top:1px solid var(--border);background:var(--bg-elev);
+  font:12px/1 var(--font-mono);color:var(--fg-muted);
+}
+.bar label{display:flex;gap:6px;align-items:center}
+.bar select,.bar button{
+  background:var(--bg-elev2);color:var(--fg-muted);
+  border:1px solid var(--control-border);border-radius:4px;padding:5px 8px;
+  font:12px var(--font-mono);cursor:pointer;
+}
+.bar button:hover{color:var(--fg);border-color:var(--accent)}
+.bar .stat{margin-left:auto;color:var(--fg-muted);white-space:nowrap}
+.bar .stat b{color:var(--success);font-weight:500}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr}
+  .part{grid-template-columns:1fr}
+  .part .pn{grid-row:auto;font-size:56px}
+  .vs-table{grid-template-columns:1fr}
+  .bar .stat{display:none}
+}
+@media (max-width:520px){
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:14px 0}
+  .spec{padding:18px 14px}
+  .idx a{grid-template-columns:2em 1fr}
+  .idx a span:last-child{grid-column:2}
+  .ty>div{grid-template-columns:1fr;gap:4px}
+}
+</style>
+</head>
+<body>
+
+<!-- ───────────── top rail: the SAME .rail component the routes use ───────────── -->
+<header class="top">
+  <nav class="rail" aria-label="Page sections">
+    <a class="brand" href="#top"><span class="orn" aria-hidden="true"></span>ralvarez.dev <span style="color:var(--fg-muted);font-weight:400">/ skin</span></a>
+    <a href="#part1">grammar</a>
+    <a href="#part2">proof</a>
+    <a href="#part3">palettes</a>
+    <a href="#cost">cost</a>
+    <span class="end" id="themeName">cyberpunk-2077</span>
+  </nav>
+</header>
+
+<main id="top" class="wrap">
+
+<!-- ═══════════════ HERO ═══════════════ -->
+<section class="hero">
+  <div class="scan" style="--d:40ms">
+    <p class="kicker"><span class="sl">//</span> round 2 proposal <span class="orn" aria-hidden="true"></span> medium-intensity cyberpunk</p>
+    <h1 class="display">One <em>skin</em>,<br>five routes.</h1>
+    <p class="lede">The chosen site is five interface metaphors that today share <strong>colour tokens and nothing else</strong>. This page is the grammar that makes them one site: seven small rules, then proof that all five routes wear them.</p>
+    <div class="hero-cta">
+      <a class="btn btn--primary" href="#part2">See the five routes <span class="ch" aria-hidden="true">›</span></a>
+      <a class="btn btn--ghost" href="#part1">Read the grammar</a>
+    </div>
+    <div class="stats" aria-label="At a glance">
+      <div><b>5</b><span>routes</span></div>
+      <div><b>7</b><span>rules</span></div>
+      <div><b>1</b><span>motion rule</span></div>
+      <div><b>10</b><span>palettes</span></div>
+    </div>
+  </div>
+
+  <div class="scan" style="--d:200ms"><div class="frame frame--notch idx">
+    <div class="sec"><span class="sl">//</span><span class="n">00</span><h2>Route index</h2><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+    <a href="#p-home"><span class="k">R1</span><b>/</b><span>startup landing</span></a>
+    <a href="#p-projects"><span class="k">R2</span><b>/projects</b><span>editor + explorer</span></a>
+    <a href="#p-now"><span class="k">R3</span><b>/now</b><span>TUI panels</span></a>
+    <a href="#p-about"><span class="k">R4</span><b>/about</b><span>terminal session</span></a>
+    <a href="#p-writing"><span class="k">R5</span><b>/writing</b><span>docs sidebar · empty</span></a>
+    <div class="foot"><span class="chip chip--info">layout refs</span> x7 · x5 · x9 · x1 · x3 — copy from profile.md only</div>
+  </div></div>
+</section>
+
+<!-- ═══════════════ PART 1 ═══════════════ -->
+<div class="part" id="part1">
+  <span class="pn" aria-hidden="true">1</span>
+  <h2>The grammar</h2>
+  <p>Seven rules. Every pixel of chrome on every route is built from these and nothing else.</p>
+</div>
+
+<div class="grid" style="gap:20px">
+
+  <!-- G1 -->
+  <section class="frame spec scan" aria-labelledby="g1">
+    <div class="sec"><span class="sl">//</span><span class="n">01</span><h3 id="g1">The frame</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+    <div class="fs">
+      <div class="frame"><span class="state">Rest</span><p>Hairline border, dim corner brackets. Static panels never move.</p><p>--bk · 12×2px</p></div>
+      <div class="frame is-hover"><span class="state">Hover · lock-on</span><p>Brackets travel 8px inward in 160ms and turn accent. Surface takes a 6% tint.</p><p>--bk → --accent</p></div>
+      <div class="frame is-focus"><span class="state">Focus · active</span><p>Accent brackets thicken to 3px with a glow, plus the 2px focus ring.</p><p>ring · offset 4px</p></div>
+      <a class="frame frame--notch frame--live" href="#g1" style="padding:14px 14px 16px;min-height:132px;display:flex;flex-direction:column;gap:8px">
+        <span class="state" style="font:600 11px/1 var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent)">Notched · live</span>
+        <span style="font:13px/1.5 var(--font-mono);color:var(--fg-muted)">Hover it. Tab to it. Two corners cut, two carry brackets.</span>
+        <span style="margin-top:auto;font:13px/1.5 var(--font-mono);color:var(--fg)">--n · 10px</span>
+      </a>
+    </div>
+    <p class="note">Rectangular frames hold panels and whole routes; the <code>notched</code> variant holds cards and buttons. Interactive frames (<code>.frame--live</code>) are the only thing that reacts to the pointer. The cut edge is two gradients in the element's own background, so one frame = one element + one pseudo-element.</p>
+  </section>
+
+  <div class="grid g2">
+    <!-- G2 -->
+    <section class="frame spec scan" aria-labelledby="g2" style="--d:60ms">
+      <div class="sec"><span class="sl">//</span><span class="n">02</span><h3 id="g2">Section labels</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+      <div class="sec-demo">
+        <div class="sec"><span class="sl">//</span><span class="n">01</span><span>Projects</span><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+        <div class="sec"><span class="sl">//</span><span class="n">02</span><span>Summary</span><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+        <div class="sec"><span class="sl">//</span><span class="n">03</span><span>Next</span><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+      </div>
+      <div class="sel-demo" role="list" aria-label="Selected-row example">
+        <div role="listitem" class="on"><span>ralvaskills</span><i class="chip chip--ok">public</i></div>
+        <div role="listitem"><span>vTitan</span><i class="chip chip--ok">public</i></div>
+        <div role="listitem"><span>Klevor</span><i class="chip chip--ok">public</i></div>
+      </div>
+      <p class="note">11px mono, 0.16em tracking, caps. Accent <code>//</code>, muted number, then the hairline. The 2×7px <b style="color:var(--accent)">tick</b> at the start of the hairline is the grammar's selection marker: the same tick marks the active rail link and the selected row in every list.</p>
+    </section>
+
+    <!-- G3 -->
+    <section class="frame spec scan" aria-labelledby="g3" style="--d:120ms">
+      <div class="sec"><span class="sl">//</span><span class="n">03</span><h3 id="g3">Readouts &amp; chips</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+      <dl class="ro">
+        <div><dt>name</dt><dd>Ramón Álvarez</dd></div>
+        <div><dt>role</dt><dd>Backend Engineer</dd></div>
+        <div><dt>location</dt><dd>Maracaibo, Venezuela</dd></div>
+        <div><dt>interests</dt><dd>distributed systems · clean architecture · developer tooling</dd></div>
+        <div><dt>stack</dt><dd>Go · Python</dd></div>
+      </dl>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:18px">
+        <span class="chip chip--ok">public</span>
+        <span class="chip chip--warn">draft</span>
+        <span class="chip chip--info">layout ref</span>
+        <span class="chip chip--acc">active</span>
+        <span class="chip chip--sq">empty</span>
+        <span class="tag">Go</span><span class="tag">Python</span><span class="tag">ROS2</span>
+      </div>
+      <p class="note">Key · leader · value, mono 13px, fixed key column. Chips are status (semantic colour, cut corner); tags are plain stack labels (no colour, no cut).</p>
+    </section>
+  </div>
+
+  <!-- G4 -->
+  <section class="frame spec scan" aria-labelledby="g4">
+    <div class="sec"><span class="sl">//</span><span class="n">04</span><h3 id="g4">Buttons</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+    <div class="scrollx">
+    <table class="bt">
+      <thead><tr><th></th><th>Live</th><th>Hover</th><th>Focus</th><th>Active</th><th>Disabled</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Primary</th>
+          <td><a class="btn btn--primary" href="#g4">View projects <span class="ch" aria-hidden="true">›</span></a></td>
+          <td><button class="btn btn--primary is-hover" type="button" tabindex="-1">View projects <span class="ch" aria-hidden="true">›</span></button></td>
+          <td><button class="btn btn--primary is-focus" type="button" tabindex="-1">View projects <span class="ch" aria-hidden="true">›</span></button></td>
+          <td><button class="btn btn--primary is-active" type="button" tabindex="-1">View projects <span class="ch" aria-hidden="true">›</span></button></td>
+          <td><button class="btn btn--primary" type="button" disabled>View projects <span class="ch" aria-hidden="true">›</span></button></td></tr>
+        <tr><th scope="row">Secondary</th>
+          <td><a class="btn btn--ghost" href="#g4">Case study</a></td>
+          <td><button class="btn btn--ghost is-hover" type="button" tabindex="-1">Case study</button></td>
+          <td><button class="btn btn--ghost is-focus" type="button" tabindex="-1">Case study</button></td>
+          <td><button class="btn btn--ghost is-active" type="button" tabindex="-1">Case study</button></td>
+          <td><button class="btn btn--ghost" type="button" disabled>Case study</button></td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="note">The first column is live: hover, tab and press it. The rest are held in their state for review. Primary is a filled clipped corner on <code>--accent</code> with <code>--bg</code> text; secondary is the notched frame in button form and borrows the lock-on. Both clip with a polygon that extends 10px past the box so the focus ring and glow survive.</p>
+  </section>
+
+  <div class="grid g2">
+    <!-- G5 -->
+    <section class="frame spec scan" aria-labelledby="g5">
+      <div class="sec"><span class="sl">//</span><span class="n">05</span><h3 id="g5">Type</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+      <div class="ty">
+        <div><span class="tk">T5<small>display · sans 800</small></span><span class="s5">Ramón Álvarez</span></div>
+        <div><span class="tk">T4<small>heading · sans 700</small></span><span class="s4">Computer engineer building future solutions</span></div>
+        <div><span class="tk">T3<small>body · sans 400</small></span><span class="s3">Distributed systems, clean architecture and developer tooling.</span></div>
+        <div><span class="tk">T2<small>readout · mono 400</small></span><span class="s2">Maracaibo, Venezuela · Go · Python</span></div>
+        <div><span class="tk">T1<small>label · mono 600 caps</small></span><span class="s1">// 01 Projects</span></div>
+      </div>
+      <p class="note">Inter for names, headings and reading text; JetBrains Mono for everything that is an instrument: labels, readouts, chips, buttons, chrome. 11 / 13 / 16 / 24 / 40–76px. Mono is chrome, sans is content, on every route.</p>
+    </section>
+
+    <!-- G7 -->
+    <section class="frame spec scan" aria-labelledby="g7" style="--d:80ms">
+      <div class="sec"><span class="sl">//</span><span class="n">07</span><h3 id="g7">Ornament &amp; focus ring</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+      <div class="orn-demo">
+        <span class="orn orn--lg" aria-hidden="true"></span>
+        <ul class="where">
+          <li><span class="orn" aria-hidden="true"></span>end of every section label</li>
+          <li><span class="orn" aria-hidden="true"></span>brand in the rail</li>
+          <li><span class="orn" aria-hidden="true"></span>left of every status bar</li>
+          <li><span class="orn" aria-hidden="true"></span>centre of every empty state</li>
+        </ul>
+      </div>
+      <div class="ring-demo">
+        <button class="btn btn--ghost" type="button">Tab to me</button>
+        <span class="mono" style="font-size:13px;color:var(--fg-muted)">2px <b style="color:var(--accent);font-weight:500">--accent</b> · offset 3px · every focusable</span>
+      </div>
+      <div class="specimens" aria-hidden="true">
+        <div class="frame"><nav class="rail" style="padding:0 12px"><span class="brand"><span class="orn"></span>ralvarez.dev</span><span class="end">rail</span></nav></div>
+        <div class="frame"><div class="sbar" style="border-top:0"><span class="orn"></span><span><b>/writing</b></span><span class="end">status bar</span></div></div>
+      </div>
+      <p class="note">One ornament, always identical: a diamond and a thin double rule, never decorated further. One focus ring, never restyled per route.</p>
+    </section>
+  </div>
+
+  <!-- G6 -->
+  <section class="frame spec scan" aria-labelledby="g6">
+    <div class="sec"><span class="sl">//</span><span class="n">06</span><h3 id="g6">One motion rule</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+    <div class="scrollx">
+    <table class="mt">
+      <thead><tr><th>Rule</th><th>Trigger</th><th>What moves</th><th>Time</th><th>Easing</th><th>Reduced motion</th></tr></thead>
+      <tbody>
+        <tr><td>Scan reveal</td><td>element enters viewport, once</td><td><b>clip-path</b> sweeps left to right behind a 2px accent edge</td><td>320ms<br>+ ≤240ms stagger</td><td>--ease<br>.2 .7 .1 1</td><td>final state at once; no sweep, no edge</td></tr>
+        <tr><td>Lock-on</td><td>hover or keyboard focus on an interactive frame</td><td><b>inset</b> of the corner brackets, 8px inward</td><td>160ms</td><td>--ease</td><td>colour change only; brackets do not travel</td></tr>
+        <tr><td>Everything else</td><td>—</td><td>nothing. No loops, no blink, no parallax, no scanlines</td><td>—</td><td>—</td><td>nothing to remove</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <div class="motion-demo">
+      <div class="frame scan" id="scanDemo" style="--d:0ms">
+        <div class="sec" style="margin-bottom:12px"><span class="sl">//</span><span class="n">demo</span><span>Scan reveal</span><i class="rule"></i></div>
+        <dl class="ro">
+          <div><dt>route</dt><dd>/projects</dd></div>
+          <div><dt>entries</dt><dd>3</dd></div>
+          <div><dt>group</dt><dd>public</dd></div>
+        </dl>
+        <p style="margin-top:14px"><button class="btn btn--ghost" type="button" id="replay">Replay <span class="ch" aria-hidden="true">↻</span></button></p>
+      </div>
+      <a class="frame frame--live frame--notch" href="#g6" style="padding:16px;display:grid;gap:8px;align-content:start">
+        <span class="mono" style="font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600">// demo · Lock-on</span>
+        <span class="mono" style="font-size:13px;line-height:1.5;color:var(--fg-muted)">Hover or focus this frame. Brackets converge.</span>
+        <span class="mono" style="font-size:13px;color:var(--fg)">prefers-reduced-motion: <b id="rm" style="color:var(--accent-3);font-weight:500">…</b></span>
+      </a>
+    </div>
+    <p class="note">Restraint is the point: text is never behind an effect, nothing animates at idle, and a visitor who asks for reduced motion loses nothing but a 320ms sweep.</p>
+  </section>
+</div>
+
+<!-- ═══════════════ PART 2 ═══════════════ -->
+<div class="part" id="part2">
+  <span class="pn" aria-hidden="true">2</span>
+  <h2>Proof: five routes, one skin</h2>
+  <p>Real markup at real size (about 560px), one per archetype. Same rail, same frame, same labels, same status bar. Only the skeleton changes. Copy is from profile.md; nothing here is invented.</p>
+</div>
+
+<div class="grid gA">
+
+  <!-- R1 -->
+  <div style="display:grid;gap:12px;align-content:start">
+    <div class="sec"><span class="sl">//</span><span class="n">R1</span><h3>Home</h3><i class="rule"></i><span class="mono" style="color:var(--fg-muted);letter-spacing:.06em;text-transform:none">/ · startup landing</span></div>
+    <article class="frame rt scan" id="p-home" aria-label="Preview of the home route">
+      <nav class="rail" aria-label="Preview rail"><a class="brand" href="#p-home"><span class="orn" aria-hidden="true"></span>ralvarez.dev</a><a href="#p-projects">projects</a><a href="#p-now">now</a><a href="#p-about">about</a><a href="#p-writing">writing</a><span class="end">◐ theme</span></nav>
+      <div class="rt-body">
+        <section class="hm-hero">
+          <div class="hm-grid" aria-hidden="true"></div>
+          <p class="hm-loc"><span class="orn" aria-hidden="true"></span>Maracaibo, Venezuela</p>
+          <h4 class="hm-name">Ramón <span>Álvarez</span></h4>
+          <p class="hm-tag">Computer engineer building future solutions</p>
+          <p class="hm-sub">Backend Engineer. Distributed systems, clean architecture, developer tooling.</p>
+          <div class="hm-cta">
+            <a class="btn btn--primary" href="#p-projects">View projects <span class="ch" aria-hidden="true">›</span></a>
+            <a class="btn btn--ghost" href="#p-projects">ralvaskills case study</a>
+          </div>
+        </section>
+        <section class="hm-feat">
+          <div class="sec"><span class="sl">//</span><span class="n">01</span><h3>Projects</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+          <div class="hm-cards">
+            <a class="frame frame--notch frame--live card" href="#p-projects"><span class="k">cli · rsk</span><strong>ralvaskills</strong><p>AI skills for OpenCode and Claude Code.</p><span class="tags"><i class="tag">Go</i><i class="tag">Python</i></span></a>
+            <a class="frame frame--notch frame--live card" href="#p-now"><span class="k">robot · WRO 2026</span><strong>vTitan</strong><p>Team Voltimor's Future Engineers robot.</p><span class="tags"><i class="tag">Python</i><i class="tag">Go</i><i class="tag">ROS2</i></span></a>
+            <a class="frame frame--notch frame--live card" href="#p-now"><span class="k">robot · WRO 2025</span><strong>Klevor</strong><p>Team Steel Bot's Future Engineers robot.</p><span class="tags"><i class="tag">Python</i><i class="tag">YOLOv11</i></span></a>
+          </div>
+        </section>
+        <footer class="hm-foot"><a href="mailto:inquiries@ralvarez.dev">inquiries@ralvarez.dev</a><a href="https://github.com/ralvarezdev">github.com/ralvarezdev</a><a href="https://www.linkedin.com/in/ralvarezdev">linkedin.com/in/ralvarezdev</a></footer>
+      </div>
+      <div class="sbar"><span class="orn" aria-hidden="true"></span><span><b>/</b> home</span><span class="end">3 projects</span></div>
+    </article>
+  </div>
+
+  <!-- R2 -->
+  <div style="display:grid;gap:12px;align-content:start">
+    <div class="sec"><span class="sl">//</span><span class="n">R2</span><h3>Projects</h3><i class="rule"></i><span class="mono" style="color:var(--fg-muted);letter-spacing:.06em;text-transform:none">/projects · editor + explorer</span></div>
+    <article class="frame rt scan" id="p-projects" aria-label="Preview of the projects route" style="--d:60ms">
+      <nav class="rail" aria-label="Preview rail"><a class="brand" href="#p-home"><span class="orn" aria-hidden="true"></span>ralvarez.dev</a><a href="#p-projects" aria-current="page">projects</a><a href="#p-now">now</a><a href="#p-about">about</a><a href="#p-writing">writing</a><span class="end">◐ theme</span></nav>
+      <div class="rt-body">
+        <div class="vs">
+          <aside class="vs-side" aria-label="Explorer">
+            <p class="lbl">Explorer</p>
+            <p class="vs-grp">▾ projects · 3</p>
+            <a class="vs-file" href="#p-projects" aria-current="page">ralvaskills.md</a>
+            <a class="vs-file" href="#p-now">vtitan.md</a>
+            <a class="vs-file" href="#p-now">klevor.md</a>
+          </aside>
+          <div>
+            <div class="vs-tabs" role="tablist" aria-label="Open files"><span class="vs-tab" role="tab" aria-selected="true">ralvaskills.md</span><span class="vs-tab" role="tab" aria-selected="false">vtitan.md</span></div>
+            <div class="vs-code">
+              <h4>ralvaskills <span class="chip chip--ok">public</span></h4>
+              <dl class="ro">
+                <div><dt>cli</dt><dd>rsk</dd></div>
+                <div><dt>languages</dt><dd>Go · Python</dd></div>
+                <div><dt>for</dt><dd>OpenCode · Claude Code</dd></div>
+                <div><dt>repo</dt><dd><a href="https://github.com/ralvarezdev/ralvaskills">github.com/ralvarezdev/ralvaskills</a></dd></div>
+                <div><dt>site</dt><dd><a href="https://skills.ralvarez.dev">skills.ralvarez.dev</a></dd></div>
+              </dl>
+              <div class="sec"><span class="sl">//</span><span class="n">01</span><h3>Summary</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+              <p>A personal, ever-growing collection of AI skills for OpenCode and Claude Code. It enforces <strong>strict clean architecture</strong> and professional standards.</p>
+              <p><strong>rsk</strong> is its CLI. It caches, versions and shares skills across machines.</p>
+              <div class="sec"><span class="sl">//</span><span class="n">02</span><h3>Problem</h3><i class="rule"></i><span class="chip chip--warn">draft</span></div>
+              <div class="sec"><span class="sl">//</span><span class="n">03</span><h3>Architecture</h3><i class="rule"></i><span class="chip chip--warn">draft</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sbar"><span class="orn" aria-hidden="true"></span><span><b>/projects/ralvaskills</b></span><span>Go · Python</span><span class="end">3 projects</span></div>
+    </article>
+  </div>
+
+  <!-- R3 -->
+  <div style="display:grid;gap:12px;align-content:start">
+    <div class="sec"><span class="sl">//</span><span class="n">R3</span><h3>Now</h3><i class="rule"></i><span class="mono" style="color:var(--fg-muted);letter-spacing:.06em;text-transform:none">/now · TUI panels</span></div>
+    <article class="frame rt scan" id="p-now" aria-label="Preview of the now route" style="--d:120ms">
+      <nav class="rail" aria-label="Preview rail"><a class="brand" href="#p-home"><span class="orn" aria-hidden="true"></span>ralvarez.dev</a><a href="#p-projects">projects</a><a href="#p-now" aria-current="page">now</a><a href="#p-about">about</a><a href="#p-writing">writing</a><span class="end">◐ theme</span></nav>
+      <div class="rt-body">
+        <div class="tui">
+          <div class="frame panel" role="navigation" aria-label="Projects">
+            <span class="pn-t">Projects</span>
+            <a class="tui-row" href="#p-now" aria-current="true"><span><b>ralvaskills</b><small>Go · Python</small></span><i class="dot" aria-hidden="true"></i></a>
+            <a class="tui-row" href="#p-now"><span><b>vTitan</b><small>Python · Go · ROS2</small></span><i class="dot" aria-hidden="true"></i></a>
+            <a class="tui-row" href="#p-now"><span><b>Klevor</b><small>Python · YOLOv11</small></span><i class="dot" aria-hidden="true"></i></a>
+          </div>
+          <div class="tui-detail">
+            <div class="frame panel pad">
+              <span class="pn-t">Focus</span>
+              <h4>ralvaskills <span class="chip chip--ok">public</span></h4>
+              <dl class="ro">
+                <div><dt>cli</dt><dd>rsk</dd></div>
+                <div><dt>language</dt><dd>Go · Python</dd></div>
+                <div><dt>for</dt><dd>OpenCode · Claude Code</dd></div>
+                <div><dt>focus</dt><dd>Caches, versions and shares skills across machines.</dd></div>
+              </dl>
+              <p style="margin-top:14px;display:flex;gap:10px"><a class="btn btn--ghost" href="#p-projects" style="padding:9px 14px;font-size:11px">Case study <span class="ch" aria-hidden="true">›</span></a></p>
+            </div>
+            <div class="frame panel" style="padding:18px 14px 12px">
+              <span class="pn-t">Next</span>
+              <p class="tui-next"><span class="chip chip--acc">competition</span><span><b>WRO 2027</b> · Future Engineers</span></p>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sbar"><span class="orn" aria-hidden="true"></span><span><b>/now</b></span><span>3 projects · 3 public</span><span class="end">schematic layout</span></div>
+    </article>
+  </div>
+
+  <!-- R4 -->
+  <div style="display:grid;gap:12px;align-content:start">
+    <div class="sec"><span class="sl">//</span><span class="n">R4</span><h3>About</h3><i class="rule"></i><span class="mono" style="color:var(--fg-muted);letter-spacing:.06em;text-transform:none">/about · terminal session</span></div>
+    <article class="frame rt scan" id="p-about" aria-label="Preview of the about route" style="--d:60ms">
+      <nav class="rail" aria-label="Preview rail"><a class="brand" href="#p-home"><span class="orn" aria-hidden="true"></span>ralvarez.dev</a><a href="#p-projects">projects</a><a href="#p-now">now</a><a href="#p-about" aria-current="page">about</a><a href="#p-writing">writing</a><span class="end">◐ theme</span></nav>
+      <div class="rt-body">
+        <div class="term">
+          <p class="cmd"><i>$</i>whoami</p>
+          <p class="out"><strong>Ramón Álvarez</strong> — computer engineer · Maracaibo, Venezuela<br>Backend Engineer, remote.</p>
+          <p class="cmd"><i>$</i>cat bio.md</p>
+          <p class="out">I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions. I recently graduated from Universidad Rafael Urdaneta and work remotely as a Backend Engineer. I care about <strong>distributed systems, clean architecture and developer tooling</strong>, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.</p>
+          <p class="cmd"><i>$</i>ls competitions/</p>
+          <p class="out">ORC&nbsp;2025 &nbsp; WRO&nbsp;2025 &nbsp; WRO&nbsp;2026</p>
+          <p class="cmd"><i>$</i>cat links.txt</p>
+          <p class="out"><a href="https://github.com/ralvarezdev">github.com/ralvarezdev</a><br><a href="https://www.linkedin.com/in/ralvarezdev">linkedin.com/in/ralvarezdev</a><br><a href="mailto:inquiries@ralvarez.dev">inquiries@ralvarez.dev</a></p>
+          <p class="cmd"><i>$</i><span class="cur" aria-hidden="true"></span></p>
+        </div>
+      </div>
+      <div class="sbar"><span class="orn" aria-hidden="true"></span><span><b>/about</b> · zsh</span><span class="end">no blink, no scanlines</span></div>
+    </article>
+  </div>
+
+  <!-- R5 -->
+  <div style="display:grid;gap:12px;align-content:start">
+    <div class="sec"><span class="sl">//</span><span class="n">R5</span><h3>Writing</h3><i class="rule"></i><span class="mono" style="color:var(--fg-muted);letter-spacing:.06em;text-transform:none">/writing · docs sidebar · empty</span></div>
+    <article class="frame rt scan" id="p-writing" aria-label="Preview of the writing route" style="--d:120ms">
+      <nav class="rail" aria-label="Preview rail"><a class="brand" href="#p-home"><span class="orn" aria-hidden="true"></span>ralvarez.dev</a><a href="#p-projects">projects</a><a href="#p-now">now</a><a href="#p-about">about</a><a href="#p-writing" aria-current="page">writing</a><span class="end">◐ theme</span></nav>
+      <div class="rt-body">
+        <div class="dc">
+          <aside class="dc-side">
+            <div class="id"><b>Ramón Álvarez</b><span>Maracaibo, Venezuela</span></div>
+            <div><div class="sec"><span class="sl">//</span><span class="n">01</span><span>Posts</span><i class="rule"></i></div><p class="z">0 posts</p></div>
+            <div><div class="sec"><span class="sl">//</span><span class="n">02</span><span>Elsewhere</span><i class="rule"></i></div><a href="#p-projects">projects</a><a href="#p-now">now</a></div>
+          </aside>
+          <div class="dc-main">
+            <div class="sec"><span class="sl">//</span><span class="n">01</span><h3>Writing</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+            <h4>Writing</h4>
+            <div class="frame frame--notch dc-empty">
+              <span class="orn orn--lg" aria-hidden="true"></span>
+              <strong>No posts yet.</strong>
+              <p>Nothing is published here, and nothing is invented to fill the space. Topics are undecided.</p>
+              <span class="chip chip--sq">empty · 0 posts</span>
+              <div class="btns"><a class="btn btn--ghost" href="#p-projects" style="padding:9px 14px;font-size:11px">Projects</a><a class="btn btn--ghost" href="#p-now" style="padding:9px 14px;font-size:11px">Now</a></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="sbar"><span class="orn" aria-hidden="true"></span><span><b>/writing</b></span><span class="end">0 posts</span></div>
+    </article>
+  </div>
+
+  <!-- shared vs varies -->
+  <div style="display:grid;gap:12px;align-content:start">
+    <div class="sec"><span class="sl">//</span><span class="n">R6</span><h3>The ledger</h3><i class="rule"></i><span class="mono" style="color:var(--fg-muted);letter-spacing:.06em;text-transform:none">what is shared, what varies</span></div>
+    <div class="frame vs-table scan" style="--d:180ms">
+      <div>
+        <h3>Shared · all 5 routes</h3>
+        <ul>
+          <li><b>Rail</b> with brand, 4 links, theme</li>
+          <li><b>Frame</b> + brackets + lock-on</li>
+          <li><b>Section label</b> and tick</li>
+          <li><b>Readout</b> rows, <b>chips</b></li>
+          <li><b>Buttons</b>, focus ring</li>
+          <li><b>Ornament</b>, <b>status bar</b></li>
+          <li><b>Type</b> split: sans content, mono chrome</li>
+          <li><b>Motion</b>: scan + lock-on only</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Varies · per archetype</h3>
+        <ul>
+          <li><b>Skeleton</b>: hero, explorer, panels, session, sidebar</li>
+          <li><b>Density</b>: airy landing, tight TUI</li>
+          <li><b>Metaphor</b> inside the body only</li>
+          <li><b>Hero backdrop</b>: mesh + floor grid on <code style="font:inherit;color:var(--accent-3)">/</code> only</li>
+        </ul>
+        <p style="margin-top:16px;color:var(--fg-muted)">Rule of thumb: if two routes draw the same thing differently, one of them is wrong.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PART 3 ═══════════════ -->
+<div class="part" id="part3">
+  <span class="pn" aria-hidden="true">3</span>
+  <h2>Cinematic palettes</h2>
+  <p>The same home preview, four palettes, no code change. Each wrapper carries its own <code class="mono" style="color:var(--accent-3);font-size:13px">data-theme</code>; tokens.css resolves per element, not only on the page root. The page palette select in the bar still drives everything else.</p>
+</div>
+
+<div class="grid gA" id="strip">
+  <!-- filled by script: clones of #p-home, one per palette -->
+</div>
+
+<!-- ═══════════════ COST ═══════════════ -->
+<div class="part" id="cost">
+  <span class="pn" aria-hidden="true">$</span>
+  <h2>What this costs</h2>
+  <p>If the skin is adopted, these lines of docs/brief.md and docs/concept.md stop being true and need rewriting first.</p>
+</div>
+
+<section class="frame cost scan" aria-labelledby="costh">
+  <div class="sec"><span class="sl">//</span><span class="n">10</span><h3 id="costh">Edits to brief.md and concept.md</h3><i class="rule"></i><i class="orn" aria-hidden="true"></i></div>
+  <ol>
+    <li><span><b>Tone, brief §4.</b> "minimal, polished, confident" survives, but "minimal" can no longer mean "whitespace &gt; ornament". Add a fourth word, <b>instrumented</b>. And "not experimental" must go: this is experimental in the chrome. Replace it with: <b>experimental in the chrome, conservative in the content</b>. Text never sits behind an effect.</span></li>
+    <li><span><b>Accent discipline, brief §4.</b> "One accent colour used precisely beats three" becomes "one accent for action, one for information". <code>--accent</code> marks action and selection, <code>--accent-3</code> marks data, <code>--accent-2</code> is glow only.</span></li>
+    <li><span><b>Mono usage, brief §5.</b> "Mono reserved for code, timestamps, versions" is wrong now. Mono is all chrome: labels, readouts, chips, buttons. Sans stays for names and reading text.</span></li>
+    <li><span><b>Type scale.</b> "No monster heroes (max 48)" becomes a five-step scale whose display step reaches 76px, used only on the home name and the page title.</span></li>
+    <li><span><b>Default palette.</b> brief and profile say Tokyo Night; the skin looks strongest in cyberpunk-2077. Part 3 shows both survive, but the owner must choose the default. Mono, Nord and Tokyo Night read calmer and closer to the original brief.</span></li>
+    <li><span><b>concept.md "What this costs".</b> "The five layouts do not share a component library" flips: they must. Eight primitives (<code>Frame</code>, <code>SectionLabel</code>, <code>Readout</code>, <code>Chip</code>, <code>Button</code>, <code>Ornament</code>, <code>Rail</code> + <code>StatusBar</code>) go in <code>src/components/ui/</code> before any route is built. The scan reveal is one small processed script; <code>animation-timeline: view()</code> could make it zero-JS but is not in Firefox or Safari yet.</span></li>
+    <li><span><b>New shared chrome on every route.</b> The rail and status bar appear on <code>/projects</code>, <code>/now</code> and <code>/about</code>, where the mockups had none. This is the single biggest consistency win and the biggest departure from x1/x5/x9.</span></li>
+    <li><span><b>Browser floor.</b> <code>@property</code>, container queries and <code>color-mix()</code>: evergreen browsers from 2023 on.</span></li>
+  </ol>
+  <p class="verdict">Bottom line: the skin is a medium-intensity step away from "Editorial / Swiss". The brief's discipline (restraint, one signature, readable text) holds; its vocabulary (ornament-free, mono-for-code-only, Tokyo Night) does not.</p>
+</section>
+
+<footer class="pf">
+  <span class="orn" aria-hidden="true"></span>
+  <span>ralvarez.dev · round 2 · "One skin" · prototype. Previews are schematic layout proofs; no telemetry, versions, stars or dates are shown.</span>
+</footer>
+
+</main>
+
+<!-- ───────────── control bar ───────────── -->
+<div class="bar">
+  <label>palette
+    <select id="theme" aria-label="Palette">
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner 2049</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077">Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <button type="button" id="replay2">replay scan</button>
+  <span class="stat" id="stat">no loop · idle cost 0</span>
+</div>
+
+<script>
+/* Small on purpose. Four jobs: palette select (+ ?theme), ?freeze / reduced
+ * motion, clone the home preview into the Part 3 strip, and trigger the scan
+ * reveal when elements scroll into view. */
+(() => {
+  const root = document.documentElement;
+  const qs = new URLSearchParams(location.search);
+  const THEMES = ['tokyo-night','catppuccin-mocha','nord','dracula','gruvbox-dark',
+                  'monochrome','everforest-dark','blade-runner','synthwave','cyberpunk-2077'];
+
+  // Theme from the URL so headless screenshots can force a palette.
+  const forced = qs.get('theme');
+  if (THEMES.includes(forced)) root.dataset.theme = forced;
+
+  // ?freeze and prefers-reduced-motion share one path: show final states.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const frozen = qs.has('freeze') || reduce;
+  root.classList.add('js');            // gates the hidden pre-reveal state
+  if (frozen) root.classList.add('freeze');
+
+  document.getElementById('rm').textContent = reduce ? 'reduce' : 'no-preference';
+
+  // Palette select + the readout in the rail.
+  const sel = document.getElementById('theme');
+  const nameEl = document.getElementById('themeName');
+  const sync = () => { sel.value = root.dataset.theme; nameEl.textContent = root.dataset.theme; };
+  sel.addEventListener('change', () => { root.dataset.theme = sel.value; sync(); });
+  sync();
+
+  // Part 3: clone the REAL home preview, once per cinematic palette. The
+  // clone is the same markup, so the proof cannot drift from Part 2.
+  const src = document.getElementById('p-home');
+  const strip = document.getElementById('strip');
+  ['cyberpunk-2077','blade-runner','synthwave','tokyo-night'].forEach((name, i) => {
+    const cell = document.createElement('div');
+    cell.className = 'frame pal scan';
+    cell.dataset.theme = name;                      // tokens resolve per element
+    cell.style.setProperty('--d', (i * 70) + 'ms');
+    cell.innerHTML =
+      '<div class="pal-cap sec"><span class="sl">//</span><span class="n">P' + (i + 1) + '</span><h3>' + name +
+      '</h3><i class="rule"></i><span class="sw" aria-hidden="true"><i></i><i></i><i></i><i></i></span></div>';
+    const copy = src.cloneNode(true);
+    copy.removeAttribute('id');
+    copy.classList.remove('scan');
+    copy.removeAttribute('style');
+    copy.setAttribute('aria-label', 'Home preview in ' + name);
+    // Copies are a visual comparison: keep them out of the tab order.
+    copy.querySelectorAll('a,button').forEach(el => el.setAttribute('tabindex', '-1'));
+    cell.appendChild(copy);
+    strip.appendChild(cell);
+  });
+
+  // Scan reveal. One IntersectionObserver; each target reveals once.
+  const targets = [...document.querySelectorAll('.scan')];
+  if (frozen || !('IntersectionObserver' in window)) {
+    targets.forEach(el => el.classList.add('in'));
+  } else {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { threshold: 0.08 });
+    targets.forEach(el => io.observe(el));
+
+    // Replay: drop .in everywhere, reflow, re-observe. Only what is on screen
+    // fires again immediately; the rest waits to be scrolled to.
+    const replay = () => {
+      targets.forEach(el => { el.classList.remove('in'); io.unobserve(el); });
+      void document.body.offsetWidth;
+      targets.forEach(el => io.observe(el));
+    };
+    document.getElementById('replay').addEventListener('click', replay);
+    document.getElementById('replay2').addEventListener('click', replay);
+  }
+  if (frozen) {
+    document.getElementById('replay').disabled = true;
+    document.getElementById('replay2').disabled = true;
+    document.getElementById('stat').textContent = qs.has('freeze') ? 'freeze: final states' : 'reduced motion: final states';
+  }
+})();
+</script>
+</body>
+</html>

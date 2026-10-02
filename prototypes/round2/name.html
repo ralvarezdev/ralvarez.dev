@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="en" data-theme="cyberpunk-2077">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ramón Álvarez — Signal (round 2 prototype)</title>
+<!-- Marks the document as script-capable BEFORE first paint, so the plain h1
+     fallback below is only ever visible when JS is genuinely off. -->
+<script>document.documentElement.classList.add('js')</script>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<!--
+  ROUND 2 — "SIGNAL"
+  The name is the hero object. "RAMÓN ÁLVAREZ" is rasterised to an offscreen
+  canvas in a heavy sans, sampled on a grid into a few thousand cells, and each
+  cell becomes a glyph particle. A distance transform over the cells gives every
+  particle a "depth in the stroke" (0 at the rim, 1 in the core), which drives
+  three things at once: which character it is (rim = a line character oriented
+  along the outline, core = binary digits / #@%), how far it is pushed toward the
+  viewer (a soft bevel, so the pointer tilt reads as real volume), and its colour.
+  A second, dim layer of rim cells sits behind the name as an extrusion.
+
+  Sequence (all a pure function of simulation time t, which is what makes
+  ?freeze=<s> deterministic):
+    0.35s  vertical scan line sweeps left -> right (1.5s)
+           particles appear as scrambled glyphs behind the line, then each
+           "locks" to its true character 0.35-1.25s later, with a brief white pop
+    ~3.0s  tagline types in (real DOM text, revealed per character)
+    after  living state: a slow z-wave, perspective tilt that follows the
+           pointer, a faint specular sweep. The pointer repels + swirls nearby
+           particles and splits them chromatically (accent / accent-2 / accent-3
+           offsets); the split relaxes on its own.
+    every ~9s  one 160 ms horizontal slice shifts a band sideways. Rare on purpose.
+
+  Cost (MEASURED, see ?bench=1): headless Chromium, software GL, no GPU:
+  1440x801, ~3.7k particles: update() 0.2 ms + draw() 11.3 ms per frame (sprites + 3-step
+  bloom). 390x723, ~3.4k particles: 0.16 + 9.7 ms. Software rendering is the worst case.
+  A real GPU-composited canvas should be well under this. DPR is capped at 2;
+  loop pauses when the tab is hidden or the stage is off-screen.
+
+  Accessibility: the real <h1> is in the DOM (visually hidden when JS runs, the
+  plain big heading when it does not). Canvas is aria-hidden. The tagline is real
+  text. Reduced motion (OS setting or the bar toggle) renders ONE settled frame.
+
+  URL params for verification: ?freeze=<s>  ?theme=<name>  ?px=<0..1>&py=<0..1>
+  (pointer position as stage fractions)  ?glitch=1  ?bench=1  ?density=<0.6..1.6>
+-->
+<style>
+:root{
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',ui-monospace,monospace;
+  --clip:polygon(0 0,calc(100% - 8px) 0,100% 8px,100% 100%,8px 100%,0 calc(100% - 8px));
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--bg)}
+body{
+  min-height:100vh;min-height:100svh;display:flex;flex-direction:column;
+  background:var(--bg);color:var(--fg);font-family:var(--font-sans);
+  overflow-x:hidden;
+}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+/* ── top row: brand label + minimal nav ───────────────────────────────── */
+.top{
+  position:relative;z-index:3;display:flex;justify-content:space-between;align-items:center;
+  gap:12px;padding:12px clamp(14px,3vw,32px);
+  font:12px/1 var(--font-mono);letter-spacing:.08em;
+}
+.brand{color:var(--fg-muted);text-decoration:none;white-space:nowrap}
+.brand b{color:var(--accent);font-weight:500}
+nav{display:flex;gap:4px}
+nav a{
+  color:var(--fg-muted);text-decoration:none;text-transform:uppercase;
+  padding:8px 12px;clip-path:var(--clip);
+  background:color-mix(in srgb,var(--accent) 7%,transparent);
+  transition:color .15s,background .15s;
+}
+nav a:hover{color:var(--fg);background:color-mix(in srgb,var(--accent) 20%,transparent)}
+
+/* ── stage ────────────────────────────────────────────────────────────── */
+.stage{
+  position:relative;flex:1;overflow:hidden;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:28px clamp(14px,3vw,32px) 64px;
+}
+/* Faint engineering grid that fades toward the edges. Texture for the second
+   look; kept at ~4% so it never competes with the particles. */
+.stage::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  --g:color-mix(in srgb,var(--fg) 5%,transparent);
+  background:
+    radial-gradient(55% 45% at 50% 42%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 72%),
+    linear-gradient(var(--g) 1px,transparent 1px) 0 0/44px 44px,
+    linear-gradient(90deg,var(--g) 1px,transparent 1px) 0 0/44px 44px;
+  -webkit-mask-image:radial-gradient(ellipse 80% 75% at 50% 45%,#000 30%,transparent 100%);
+          mask-image:radial-gradient(ellipse 80% 75% at 50% 45%,#000 30%,transparent 100%);
+}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;pointer-events:none}
+
+/* corner brackets */
+.br{position:absolute;width:22px;height:22px;border:0 solid var(--accent);opacity:.85;pointer-events:none}
+.br.tl{top:12px;left:clamp(14px,3vw,32px);border-top-width:2px;border-left-width:2px}
+.br.tr{top:12px;right:clamp(14px,3vw,32px);border-top-width:2px;border-right-width:2px}
+.br.bl{bottom:12px;left:clamp(14px,3vw,32px);border-bottom-width:2px;border-left-width:2px}
+.br.br_{bottom:12px;right:clamp(14px,3vw,32px);border-bottom-width:2px;border-right-width:2px}
+
+/* HUD labels. fg-muted, not fg-faint: these carry real information. */
+.hud{
+  position:absolute;z-index:2;font:11px/1.4 var(--font-mono);letter-spacing:.14em;
+  text-transform:uppercase;color:var(--fg-muted);white-space:nowrap;
+}
+.hud.tl{top:22px;left:calc(clamp(14px,3vw,32px) + 32px)}
+.hud.tr{top:22px;right:calc(clamp(14px,3vw,32px) + 32px)}
+.hud.bl{bottom:20px;left:calc(clamp(14px,3vw,32px) + 32px)}
+.hud.br_{bottom:20px;right:calc(clamp(14px,3vw,32px) + 32px)}
+.hud .on{color:var(--accent)}
+.read{display:flex;gap:0;list-style:none}
+.read li{padding:0 .2em;transition:color .2s,text-shadow .2s}
+.read li+li::before{content:"·";color:var(--fg-faint);padding-right:.7em}
+.read li.hot{color:var(--accent);text-shadow:0 0 10px color-mix(in srgb,var(--accent) 70%,transparent)}
+
+/* name zone: JS sizes its height to the rasterised text; the canvas draws
+   into it. Before JS (or without it) it just holds the plain h1. */
+.zone{position:relative;width:100%;min-height:30vh;display:flex;align-items:center;justify-content:center}
+h1{
+  font:900 clamp(40px,9vw,128px)/1 var(--font-sans);letter-spacing:-.03em;
+  text-transform:uppercase;color:var(--accent);text-align:center;
+}
+.js .zone{min-height:0}
+.js h1{
+  position:absolute;width:1px;height:1px;overflow:hidden;
+  clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap;
+}
+
+.tag{
+  position:relative;z-index:2;margin-top:4px;text-align:center;max-width:92%;
+  font-size:clamp(18px,2.1vw,30px);letter-spacing:-.01em;color:var(--fg);
+  text-wrap:balance;
+}
+/* per-character reveal; text stays in the DOM and in the a11y tree the whole time */
+.tag .c{opacity:0}.tag .c.on{opacity:1}
+.caret{
+  display:inline-block;width:.5em;height:1em;vertical-align:-.12em;margin:0 1px;
+  background:var(--accent);animation:blink 1s steps(1) infinite;
+}
+@keyframes blink{50%{opacity:0}}
+.loc{
+  position:relative;z-index:2;margin-top:16px;
+  font:12px/1 var(--font-mono);letter-spacing:.22em;text-transform:uppercase;color:var(--fg-muted);
+  opacity:0;transform:translateY(4px);transition:opacity .7s,transform .7s;
+}
+.loc::before{content:"";display:inline-block;width:6px;height:6px;margin-right:10px;vertical-align:1px;
+  background:var(--accent-2);box-shadow:0 0 8px var(--accent-2)}
+.loc.in{opacity:1;transform:none}
+html:not(.js) .loc{opacity:1;transform:none}
+html:not(.js) canvas{display:none}
+
+/* reduce-motion toggle also kills CSS animation, not only the canvas loop */
+[data-reduce] .caret{animation:none}
+[data-reduce] .loc{transition:none}
+@media (prefers-reduced-motion:reduce){.caret{animation:none}.loc{transition:none}}
+
+/* ── control bar ──────────────────────────────────────────────────────── */
+.bar{
+  position:sticky;bottom:0;z-index:5;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;
+  padding:10px clamp(14px,3vw,32px);
+  border-top:1px solid var(--border);background:var(--bg-elev);
+  font:12px/1.2 var(--font-mono);color:var(--fg-muted);
+}
+.bar label{display:flex;gap:6px;align-items:center}
+.bar input[type=range]{width:96px;accent-color:var(--accent)}
+.bar input[type=checkbox]{accent-color:var(--accent);width:14px;height:14px}
+select{
+  background:var(--bg-elev2);color:var(--fg-muted);
+  border:1px solid var(--control-border);border-radius:4px;padding:4px 8px;
+  font:12px var(--font-mono);
+}
+.stat{margin-left:auto;white-space:nowrap}
+.stat b{color:var(--success);font-weight:500}
+
+@media (max-width:759px){
+  .hud.tr,.hud.br_,.stat{display:none}
+  .read li:nth-child(n+5){display:none}
+  .hud{font-size:10px;letter-spacing:.1em}
+  .brand{font-size:11px}
+  .sig{display:none}
+  nav a{padding:8px 9px}
+  .stage{padding-bottom:56px}
+  .bar{gap:6px 12px}
+  .bar input[type=range]{width:70px}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <a class="brand" href="#"><b>//</b> RAMÓN ÁLVAREZ<span class="sig"> — SIGNAL</span></a>
+  <nav aria-label="Primary">
+    <a href="https://github.com/ralvarezdev">GitHub</a>
+    <a href="https://www.linkedin.com/in/ralvarezdev">LinkedIn</a>
+    <a href="mailto:inquiries@ralvarez.dev">Contact</a>
+  </nav>
+</header>
+
+<main class="stage" id="stage">
+  <canvas id="cv" aria-hidden="true"></canvas>
+  <span class="br tl"></span><span class="br tr"></span><span class="br bl"></span><span class="br br_"></span>
+
+  <div class="hud tl" aria-hidden="true">// Backend Engineer</div>
+  <div class="hud tr" aria-hidden="true"><span id="clock">MARACAIBO · VET --:--:--</span></div>
+  <ul class="hud bl read" id="read" aria-label="Core stack">
+    <li>Go</li><li>Python</li><li>NATS</li><li>ROS2</li><li>YOLO</li>
+  </ul>
+  <div class="hud br_" aria-hidden="true" id="status">SIG · BOOT</div>
+
+  <div class="zone" id="zone"><h1>Ramón Álvarez</h1></div>
+  <p class="tag" id="tag">Computer engineer building future solutions</p>
+  <p class="loc" id="loc">Maracaibo, Venezuela</p>
+</main>
+
+<div class="bar" role="group" aria-label="Display controls">
+  <label>palette
+    <select id="theme">
+      <optgroup label="Editor">
+        <option value="tokyo-night">Tokyo Night</option>
+        <option value="catppuccin-mocha">Catppuccin Mocha</option>
+        <option value="nord">Nord</option>
+        <option value="dracula">Dracula</option>
+        <option value="gruvbox-dark">Gruvbox Dark</option>
+        <option value="monochrome">Monochrome</option>
+        <option value="everforest-dark">Everforest Dark</option>
+      </optgroup>
+      <optgroup label="Cinematic">
+        <option value="blade-runner">Blade Runner</option>
+        <option value="synthwave">Synthwave</option>
+        <option value="cyberpunk-2077" selected>Cyberpunk 2077</option>
+      </optgroup>
+    </select>
+  </label>
+  <label>density
+    <input type="range" id="dens" min="0.6" max="1.6" step="0.1" value="1">
+    <span id="densv">1.0×</span>
+  </label>
+  <label><input type="checkbox" id="rm"> reduce motion</label>
+  <span class="stat" id="stat" aria-live="off">—</span>
+</div>
+
+<script>
+(() => {
+'use strict';
+
+/* ───────────────────────── setup ───────────────────────── */
+const root = document.documentElement;
+const $ = id => document.getElementById(id);
+const stage = $('stage'), zone = $('zone'), cv = $('cv'), ctx = cv.getContext('2d');
+const qs = new URLSearchParams(location.search);
+const FREEZE = qs.has('freeze') ? parseFloat(qs.get('freeze')) : null;
+const mq = matchMedia('(prefers-reduced-motion: reduce)');
+let reduce = mq.matches;
+const REST_T = 12;                  // simulation time of the "one good static frame"
+const SCAN_START = 0.35, SCAN_DUR = 1.5, SCAN_END = SCAN_START + SCAN_DUR;
+const LOCK_END = 3.2, TYPE_START = 3.0, TYPE_CPS = 40;
+const NAME_FONT = "Inter,'Helvetica Neue',Arial,system-ui,sans-serif";
+const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+// Cheap deterministic hash -> [0,1). Used instead of Math.random so a given
+// (particle, time-step) always yields the same glyph: ?freeze screenshots are
+// reproducible and a resize does not reshuffle the whole name.
+function hash(a, b) {
+  let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b) ^ Math.imul(b + 0x7f4a7c15, 0xc2b2ae35);
+  h ^= h >>> 15; h = Math.imul(h, 0x2c1b3c6d); h ^= h >>> 12;
+  return (h >>> 0) / 4294967296;
+}
+
+/* Palette. Canvas cannot use var(); read the tokens and re-read on change. */
+let COL = ['#fff', '#fff', '#fff', '#fff'];       // accent, accent-2, accent-3, fg
+let MONO = 'monospace';
+function readColours() {
+  const cs = getComputedStyle(root);
+  COL = ['--accent', '--accent-2', '--accent-3', '--fg'].map(k => cs.getPropertyValue(k).trim());
+  MONO = cs.getPropertyValue('--font-mono').trim() || 'monospace';
+}
+
+/* Glyph vocabulary. Rim cells use a line character oriented along the outline
+   (index 0-3), the body uses binary + dense symbols, scramble/dust adds braille
+   and block characters. One atlas of pre-tinted sprites per (colour, char):
+   drawImage of a sprite is far cheaper than ~6k fillText calls per frame. */
+const EDGE = ['-', '\\', '|', '/'];
+const BODY = ['0', '1', '#', '@', '%', '1', '0', '8', '=', '#', '@', '0'];
+const NOISE = ['░', '▒', '▓', '█', '⠿', '⣿', '⡇', '⢸', '▌', '▐', '_', '-', '=', '+', '*', '#', '/', '\\', '|', '[', ']', '<', '>', '0', '1', '?', '!', ';', ':'];
+const CHARS = [...new Set([...EDGE, ...BODY, ...NOISE, '·'])];
+const CI = Object.fromEntries(CHARS.map((c, i) => [c, i]));
+const EDGE_I = EDGE.map(c => CI[c]), BODY_I = BODY.map(c => CI[c]), NOISE_I = NOISE.map(c => CI[c]);
+const NCH = CHARS.length;
+
+/* ───────────────────────── scene state ───────────────────────── */
+let W = 0, H = 0, dpr = 1, fs = 100, G = 6, step = 4, density = parseFloat(qs.get('density')) || 1;
+let left0 = 0, rw = 0, rh = 0, y0 = 0, cx = 0, cy = 0;
+let N = 0, nBack = 0, nDust = 0, nFront = 0;
+let hx, hy, hz, ph, tApp, tLock, kind, col0, ch0, ba;       // per-particle constants
+let ox, oy, split;                                          // per-particle state
+let sx, sy, ss, al, oc, och, vis;                           // per-frame output
+let sprites = [];
+let glow1, glow2, glow3;
+let T = 0, yaw = 0, pitch = 0;
+let ptr = { on: false, x: 0, y: 0 };
+
+/* ───────────────────────── build: raster -> particles ───────────────────────── */
+function build() {
+  readColours();
+  const sr = stage.getBoundingClientRect();
+  W = sr.width; H = sr.height;
+  dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+
+  // Two lines on narrow screens so the name still has real size at 390px.
+  const lines = W >= 760 ? ['RAMÓN ÁLVAREZ'] : ['RAMÓN', 'ÁLVAREZ'];
+  const m = document.createElement('canvas').getContext('2d');
+  m.font = `900 100px ${NAME_FONT}`; m.letterSpacing = '7px';
+  const w100 = Math.max(...lines.map(l => m.measureText(l).width));
+  const target = W >= 760 ? Math.min(W * 0.70, 1500) : Math.min(W * 0.9, 560);
+  fs = 100 * target / w100;
+  m.font = `900 ${fs}px ${NAME_FONT}`; m.letterSpacing = `${fs * 0.07}px`;
+  // Use the accented line's real ink ascent so Ó / Á never clip at the top.
+  const ascent = Math.ceil(Math.max(...lines.map(l => m.measureText(l).actualBoundingBoxAscent)));
+  const pitch = ascent + fs * 0.13;
+  const block = ascent + (lines.length - 1) * pitch;
+
+  rw = Math.ceil(target + fs * 0.25); rh = Math.ceil(block + 4);
+  const padY = Math.max(26, fs * 0.32);
+  const zh = Math.round(block + 2 * padY);
+  if (zone.style.height !== zh + 'px') zone.style.height = zh + 'px';
+  const zr = zone.getBoundingClientRect();
+  left0 = (W - rw) / 2; y0 = zr.top - sr.top + padY - 2;
+  cx = W / 2; cy = y0 + rh / 2;
+
+  const rc = document.createElement('canvas'); rc.width = rw; rc.height = rh;
+  const rx = rc.getContext('2d', { willReadFrequently: true });
+  rx.font = m.font; rx.letterSpacing = m.letterSpacing;
+  rx.textAlign = 'center'; rx.textBaseline = 'alphabetic'; rx.fillStyle = '#fff';
+  // Fill AND stroke: fallback fonts without a real 900 weight (and Inter on some
+  // platforms) render thin, which starves the interior of particles. A stroke
+  // guarantees a heavy silhouette whatever font the machine resolves.
+  rx.strokeStyle = '#fff'; rx.lineJoin = 'round'; rx.lineWidth = fs * 0.05;
+  lines.forEach((l, i) => { rx.fillText(l, rw / 2, ascent + i * pitch + 2); rx.strokeText(l, rw / 2, ascent + i * pitch + 2); });
+  const px = rx.getImageData(0, 0, rw, rh).data;
+
+  // Cell coverage = mean alpha over the cell. Averaging (rather than point-
+  // sampling the cell centre) is what keeps the thin accent strokes on Ó / Á.
+  step = clamp(target / 230, 3.0, 7) / density;
+  G = step * 1.55;
+  const nx = Math.floor(rw / step), ny = Math.floor(rh / step);
+  const sx0 = (rw - nx * step) / 2, sy0 = (rh - ny * step) / 2;
+  const cov = new Float32Array(nx * ny);
+  for (let y = 0; y < rh; y++) {
+    const j = Math.floor((y - sy0) / step); if (j < 0 || j >= ny) continue;
+    for (let x = 0; x < rw; x++) {
+      const i = Math.floor((x - sx0) / step); if (i < 0 || i >= nx) continue;
+      cov[j * nx + i] += px[(y * rw + x) * 4 + 3] / 255;
+    }
+  }
+  const area = step * step;
+  for (let k = 0; k < cov.length; k++) cov[k] = Math.min(1, cov[k] / area);
+  const C = (i, j) => (i < 0 || j < 0 || i >= nx || j >= ny) ? 0 : cov[j * nx + i];
+  const filled = (i, j) => C(i, j) >= 0.4;
+
+  // Chamfer distance transform: how deep inside the stroke each cell is.
+  const d = new Float32Array(nx * ny);
+  const D = (i, j) => (i < 0 || j < 0 || i >= nx || j >= ny) ? 0 : d[j * nx + i];
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++)
+    d[j * nx + i] = filled(i, j)
+      ? Math.min(1e3, D(i - 1, j) + 1, D(i, j - 1) + 1, D(i - 1, j - 1) + 1.414, D(i + 1, j - 1) + 1.414) : 0;
+  for (let j = ny - 1; j >= 0; j--) for (let i = nx - 1; i >= 0; i--)
+    if (filled(i, j)) d[j * nx + i] = Math.min(d[j * nx + i], D(i + 1, j) + 1, D(i, j + 1) + 1, D(i + 1, j + 1) + 1.414, D(i - 1, j + 1) + 1.414);
+
+  const front = [], back = [], dust = [];
+  const bevel = fs * 0.3;
+  const appear = x => SCAN_START + clamp((x - left0) / rw, 0, 1) * SCAN_DUR;
+  for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+    if (!filled(i, j)) continue;
+    const id = j * nx + i, dd = d[id];
+    const x = left0 + sx0 + (i + 0.5) * step, y = y0 + sy0 + (j + 0.5) * step;
+    const h = clamp((dd - 0.5) / 2.5, 0, 1), edge = dd < 1.5, r = hash(id, 11);
+    let ch, col, a;
+    if (edge) {
+      // Sobel gradient -> outline tangent -> one of - \ | /
+      const gx = (C(i + 1, j - 1) + 2 * C(i + 1, j) + C(i + 1, j + 1)) - (C(i - 1, j - 1) + 2 * C(i - 1, j) + C(i - 1, j + 1));
+      const gy = (C(i - 1, j + 1) + 2 * C(i, j + 1) + C(i + 1, j + 1)) - (C(i - 1, j - 1) + 2 * C(i, j - 1) + C(i + 1, j - 1));
+      let a2 = Math.atan2(gx, -gy); if (a2 < 0) a2 += Math.PI;           // tangent angle
+      ch = EDGE_I[a2 < Math.PI / 8 || a2 > 7 * Math.PI / 8 ? 0 : a2 < 3 * Math.PI / 8 ? 1 : a2 < 5 * Math.PI / 8 ? 2 : 3];
+      col = 3; a = 1;
+    } else {
+      ch = BODY_I[(r * BODY_I.length) | 0];
+      if (h > 0.85 && r > 0.35) ch = CI[['#', '@', '%'][(r * 7 | 0) % 3]];
+      col = r > 0.94 ? 2 : 0; a = 1 - 0.18 * h;
+    }
+    const rec = { x, y, z: h * bevel - bevel * 0.3, h, ch, col, a, k: 2, id };
+    front.push(rec);
+    if (edge && hash(id, 5) > 0.5)
+      back.push({ x, y, z: -fs * 0.3, h: 0, ch: CI['+'], col: 1, a: 0.22, k: 0, id: id + 7919 });
+  }
+  const want = Math.round(front.length * 0.34);
+  for (let n = 0, tries = 0; n < want && tries < want * 6; tries++) {
+    const i = ((hash(tries, 3) * (nx + 10)) | 0) - 5, j = ((hash(tries, 4) * (ny + 8)) | 0) - 4;
+    if (filled(i, j)) continue;
+    n++;
+    dust.push({ x: left0 + sx0 + (i + 0.5) * step, y: y0 + sy0 + (j + 0.5) * step,
+      z: (hash(tries, 5) - 0.5) * fs * 0.7, h: 0, ch: NOISE_I[(hash(tries, 6) * NOISE_I.length) | 0],
+      col: [1, 2, 2, 0][(hash(tries, 7) * 4) | 0], a: 0.10 + hash(tries, 8) * 0.13, k: 1, id: tries + 50000 });
+  }
+
+  // Draw order: back extrusion, dust, then the name on top.
+  const all = [...back, ...dust, ...front];
+  nBack = back.length; nDust = dust.length; nFront = front.length; N = all.length;
+  hx = new Float32Array(N); hy = new Float32Array(N); hz = new Float32Array(N); ph = new Float32Array(N);
+  tApp = new Float32Array(N); tLock = new Float32Array(N); kind = new Uint8Array(N);
+  col0 = new Uint8Array(N); ch0 = new Uint8Array(N); ba = new Float32Array(N);
+  all.forEach((p, i) => {
+    hx[i] = p.x; hy[i] = p.y; hz[i] = p.z; ph[i] = hash(p.id, 99) * 6.2832;
+    kind[i] = p.k; col0[i] = p.col; ch0[i] = p.ch; ba[i] = p.a;
+    tApp[i] = appear(p.x) + (p.k === 1 ? hash(p.id, 2) * 0.5 : 0);
+    tLock[i] = p.k === 2 ? tApp[i] + 0.35 + hash(p.id, 1) * 0.9 : p.k === 0 ? tApp[i] + 0.6 : 1e9;
+  });
+  ox = new Float32Array(N); oy = new Float32Array(N); split = new Float32Array(N);
+  sx = new Float32Array(N); sy = new Float32Array(N); ss = new Float32Array(N); al = new Float32Array(N);
+  oc = new Uint8Array(N); och = new Uint8Array(N); vis = new Uint8Array(N);
+
+  buildSprites();
+  glow1 = mkCanvas(cv.width >> 2, cv.height >> 2); glow2 = mkCanvas(cv.width >> 3, cv.height >> 3);
+  glow3 = mkCanvas(cv.width >> 4, cv.height >> 4);
+}
+const mkCanvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.max(1, w); c.height = Math.max(1, h); return c; };
+
+function buildSprites() {
+  const S = Math.max(4, Math.ceil(G * dpr));
+  sprites = [];
+  for (let c = 0; c < 4; c++) for (let k = 0; k < NCH; k++) {
+    const s = mkCanvas(S, S), x = s.getContext('2d');
+    x.font = `700 ${S * 0.95}px ${MONO}`; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = COL[c]; x.fillText(CHARS[k], S / 2, S / 2 + S * 0.04);
+    sprites[c * NCH + k] = s;
+  }
+}
+
+/* ───────────────────────── simulation ───────────────────────── */
+let glitchOn = FREEZE === null && !reduce;
+
+function update(t, dt) {
+  // Perspective tilt: eases toward the pointer, plus a slow idle sway so the
+  // name is never perfectly flat even with no pointer.
+  const nxp = ptr.on ? clamp((ptr.x - W / 2) / (W / 2), -1, 1) : 0;
+  const nyp = ptr.on ? clamp((ptr.y - H / 2) / (H / 2), -1, 1) : 0;
+  const k = 1 - Math.exp(-dt * 4);
+  yaw += (nxp * 0.17 + Math.sin(t * 0.35) * 0.035 - yaw) * k;
+  pitch += (-nyp * 0.09 + Math.sin(t * 0.27 + 1) * 0.02 - pitch) * k;
+  const cY = Math.cos(yaw), sY = Math.sin(yaw), cX = Math.cos(pitch), sX = Math.sin(pitch);
+  const F = fs * 8, R = clamp(fs * 1.05, 80, 160), R2 = R * R;
+  const decay = Math.exp(-dt * 1.8), rIn = 1 - Math.exp(-dt * 14), rOut = 1 - Math.exp(-dt * 3.2);
+  const stp = (t * 18) | 0, dstp = (t * 1.6) | 0;
+  const swp = reduce || FREEZE !== null ? -9 : (t * 0.16) % 1.5 - 0.25;   // specular sweep (x fraction); off in still frames so they stay even
+
+  // Rare slice glitch: a pure function of t, so freeze/seek stay deterministic.
+  let gy0 = 0, gy1 = -1, gdx = 0;
+  if (glitchOn || qs.has('glitch')) {
+    const g = Math.floor((t - 6) / 9);
+    if (g >= 0) {
+      const e = t - (6 + 9 * g + hash(g, 1) * 3);
+      if (e >= 0 && e < 0.16) {
+        gy0 = y0 + hash(g, 2) * rh * 0.6; gy1 = gy0 + rh * (0.22 + hash(g, 3) * 0.18);
+        gdx = (hash(g, 4) - 0.5) * 2 * fs * 0.2;
+      }
+    }
+  }
+
+  for (let i = 0; i < N; i++) {
+    const tp = tApp[i];
+    if (t < tp) { vis[i] = 0; continue; }
+    vis[i] = 1;
+    const kd = kind[i];
+    let c = col0[i], ch = ch0[i], a = ba[i], sc = 1, jx = 0, jy = 0, zj = 0;
+
+    if (kd === 2) {
+      const tl = tLock[i];
+      if (t < tl) {                                      // decoding: scrambled glyphs
+        const u = (t - tp) / (tl - tp);
+        ch = NOISE_I[(hash(i, stp) * NOISE_I.length) | 0];
+        c = hash(i, stp + 7) < 0.3 ? 3 : 2; a = 0.35 + 0.55 * u;
+        const amp = (1 - u) * fs * 0.1;
+        jx = (hash(i, stp + 1) - 0.5) * amp; jy = (hash(i, stp + 2) - 0.5) * amp * 0.6;
+        zj = (1 - u) * fs * 0.2 * (hash(i, stp + 3) - 0.5);
+      } else {
+        const age = t - tl;
+        if (age < 0.35) { const p = 1 - age / 0.35; c = 3; a = Math.min(1, a + 0.5 * p); sc = 1 + 0.3 * p; }  // lock "pop"
+        const b = Math.exp(-(((hx[i] - left0) / rw - swp) ** 2) / 0.0016);
+        if (b > 0.12) { a = Math.min(1, a + 0.5 * b); if (b > 0.5) c = 3; }
+      }
+    } else if (kd === 1) {                               // dust: slow shimmer, never locks
+      const s2 = (dstp + ph[i] * 3) | 0;
+      ch = NOISE_I[(hash(i, s2) * NOISE_I.length) | 0];
+      a *= (0.6 + 0.4 * Math.sin(t * 2 + ph[i])) * Math.min(1, (t - tp) * 2);
+    } else {
+      a *= Math.min(1, (t - tp) / 0.6);
+    }
+
+    // living z-wave travelling along x, then rotate + perspective project
+    const z = hz[i] + zj + Math.sin(t * 1.1 + ph[i] * 0.3 + hx[i] * 0.004) * fs * 0.035;
+    const X = hx[i] - cx, Y = hy[i] - cy;
+    const x1 = X * cY + z * sY, z1 = -X * sY + z * cY;
+    const y2 = Y * cX - z1 * sX, z2 = Y * sX + z1 * cX;
+    const p = F / (F - z2);
+    let px = cx + x1 * p + jx, py = cy + y2 * p + jy;
+
+    // pointer: repel + slight swirl, per-particle spring back, chromatic split
+    let tx = 0, ty = 0, f = 0, rate = rOut;
+    if (ptr.on && !reduce) {
+      const dx = px - ptr.x, dy = py - ptr.y, d2 = dx * dx + dy * dy;
+      if (d2 < R2) {
+        const dd = Math.sqrt(d2) || 1; f = 1 - dd / R; f *= f;
+        tx = (dx / dd) * f * R * 0.3 - (dy / dd) * f * R * 0.08;
+        ty = (dy / dd) * f * R * 0.3 + (dx / dd) * f * R * 0.08;
+        rate = rIn;
+      }
+    }
+    ox[i] += (tx - ox[i]) * rate; oy[i] += (ty - oy[i]) * rate;
+    let sp = split[i] * decay; if (f > sp) sp = f;
+
+    px += ox[i]; py += oy[i];
+    if (py > gy0 && py < gy1) { px += gdx; if (sp < 0.7) sp = 0.7; }
+    split[i] = sp;
+    sx[i] = px; sy[i] = py; ss[i] = sc * p; al[i] = a; oc[i] = c; och[i] = ch;
+  }
+}
+
+/* ───────────────────────── draw ───────────────────────── */
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.globalCompositeOperation = 'source-over';
+  ctx.clearRect(0, 0, cv.width, cv.height);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  ctx.globalCompositeOperation = 'lighter';              // additive: overlaps bloom toward white
+
+  // scan line + trailing wash
+  const u = (T - SCAN_START) / SCAN_DUR;
+  if (u >= 0 && u <= 1.04) {
+    const x = left0 + clamp(u, 0, 1) * rw, y1 = y0 - 26, y2 = y0 + rh + 26;
+    const gr = ctx.createLinearGradient(x - 120, 0, x, 0);
+    gr.addColorStop(0, 'rgba(0,0,0,0)'); gr.addColorStop(1, COL[2]);
+    ctx.globalAlpha = 0.16; ctx.fillStyle = gr; ctx.fillRect(x - 120, y1, 120, y2 - y1);
+    ctx.globalAlpha = 1; ctx.fillStyle = COL[3]; ctx.fillRect(x - 1, y1, 2, y2 - y1);
+    ctx.globalAlpha = 0.8; ctx.fillStyle = COL[2]; ctx.fillRect(x - 3, y1, 6, y2 - y1);
+    ctx.font = `10px ${MONO}`; ctx.globalAlpha = 0.9; ctx.fillText(`SCAN ${String(Math.round(clamp(u, 0, 1) * 100)).padStart(3, '0')}%`, x + 8, y1 + 10);
+  }
+
+  const off = fs * 0.1;
+  for (let i = 0; i < N; i++) {
+    if (!vis[i]) continue;
+    const s = G * ss[i], a = al[i], c = oc[i] * NCH + och[i];
+    ctx.globalAlpha = a;
+    ctx.drawImage(sprites[c], sx[i] - s / 2, sy[i] - s / 2, s, s);
+    const sp = split[i];
+    if (sp > 0.05) {                                     // chromatic split: accent-2 / accent-3 ghosts
+      const o = sp * off, ga = a * Math.min(1, sp * 1.2);
+      ctx.globalAlpha = ga;
+      ctx.drawImage(sprites[NCH + och[i]], sx[i] + o - s / 2, sy[i] - s / 2, s, s);
+      ctx.drawImage(sprites[2 * NCH + och[i]], sx[i] - o - s / 2, sy[i] - s / 2, s, s);
+    }
+  }
+
+  // Bloom: successive halvings avoid the aliasing a single big downscale gives
+  // on sparse glyphs, then add the small versions back, bilinearly upscaled.
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const g1 = glow1.getContext('2d'), g2 = glow2.getContext('2d'), g3 = glow3.getContext('2d');
+  for (const g of [g1, g2, g3]) g.globalCompositeOperation = 'copy';
+  g1.drawImage(cv, 0, 0, glow1.width, glow1.height);
+  g2.drawImage(glow1, 0, 0, glow2.width, glow2.height);
+  g3.drawImage(glow2, 0, 0, glow3.width, glow3.height);
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.globalAlpha = 0.4; ctx.drawImage(glow2, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 0.7; ctx.drawImage(glow3, 0, 0, cv.width, cv.height);
+  ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+}
+
+/* ───────────────────────── DOM: tagline, HUD ───────────────────────── */
+const tag = $('tag'), loc = $('loc'), stat = $('stat'), status = $('status'), read = $('read');
+const tagText = tag.textContent.trim();
+const caret = document.createElement('span'); caret.className = 'caret'; caret.setAttribute('aria-hidden', 'true');
+let chars = [], typed = -1;
+(function splitTag() {
+  tag.textContent = '';
+  tagText.split(/( )/).forEach(w => {
+    if (w === ' ') { tag.append(' '); return; }
+    const word = document.createElement('span'); word.style.whiteSpace = 'nowrap';
+    for (const ch of w) { const s = document.createElement('span'); s.className = 'c'; s.textContent = ch; word.append(s); chars.push(s); }
+    tag.append(word);
+  });
+})();
+function setTyped(n) {
+  n = clamp(n, 0, chars.length);
+  if (n === typed) return;
+  chars.forEach((c, i) => c.classList.toggle('on', i < n));
+  if (n < chars.length) chars[n].before(caret); else chars[n - 1].after(caret);
+  typed = n;
+}
+const hotItems = [...read.children]; let hot = -1;
+let lastHud = -1, fps = 0;
+function ui(t, now) {
+  setTyped(reduce ? chars.length : Math.floor((t - TYPE_START) * TYPE_CPS));
+  loc.classList.toggle('in', reduce || t > TYPE_START + chars.length / TYPE_CPS + 0.2);
+  const h = reduce ? 0 : Math.floor(t * 1.1) % hotItems.length;
+  if (h !== hot) { hotItems.forEach((li, i) => li.classList.toggle('hot', i === h)); hot = h; }
+  if (now - lastHud > 250 || lastHud < 0) {
+    lastHud = now;
+    const ph2 = t < SCAN_START ? 'BOOT' : t < SCAN_END ? 'SCAN' : t < LOCK_END ? 'DECODE' : 'LOCKED';
+    const pts = N.toLocaleString('en-US');
+    const xy = ptr.on ? `${String(Math.round(ptr.x)).padStart(4, '0')}:${String(Math.round(ptr.y)).padStart(4, '0')}` : '----:----';
+    status.innerHTML = `PTR ${xy} · ${pts} PTS · <span class="on">${ph2}</span>`;
+    stat.innerHTML = `${pts} pts · ${reduce ? 'static' : FREEZE !== null ? 'frozen' : `<b>${fps | 0}</b> fps`}`;
+  }
+}
+// Real local time in Maracaibo (America/Caracas, UTC-4, no DST).
+const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Caracas', hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const tick = () => { $('clock').textContent = `MARACAIBO · VET ${fmt.format(new Date())}`; };
+tick(); setInterval(tick, 1000);
+
+/* ───────────────────────── run loop ───────────────────────── */
+let raf = 0, last = 0, inView = true, dirty = false;
+function simulateTo(t) {                                 // fixed-step replay: deterministic, used by freeze + static
+  ox.fill(0); oy.fill(0); split.fill(0); yaw = pitch = 0; T = 0;
+  const n = Math.max(1, Math.round(t * 30));
+  for (let i = 0; i < n; i++) { T += 1 / 30; update(T, 1 / 30); }
+  T = t; draw(); ui(T, performance.now() + 1e6);
+}
+function frame(now) {
+  raf = 0;
+  const dt = Math.min(0.05, (now - last) / 1000); last = now;
+  fps += (1 / Math.max(dt, 1e-3) - fps) * 0.05;
+  T += dt; update(T, dt); draw(); ui(T, now);
+  raf = requestAnimationFrame(frame);
+}
+function sync() {                                        // single place deciding "should the loop run"
+  const run = !reduce && FREEZE === null && inView && !document.hidden;
+  if (run && !raf) { last = performance.now(); raf = requestAnimationFrame(frame); }
+  if (!run && raf) { cancelAnimationFrame(raf); raf = 0; }
+}
+function still() {                                       // render the one static frame for freeze / reduced motion
+  if (FREEZE !== null) simulateTo(FREEZE); else if (reduce) simulateTo(REST_T);
+}
+function rebuild() {
+  build();
+  if (FREEZE !== null || reduce) still(); else { draw(); }
+  sync();
+}
+function setReduce(v) {
+  reduce = v; root.toggleAttribute('data-reduce', v); $('rm').checked = v;
+  glitchOn = !v && FREEZE === null;
+  if (v) { ptr.on = false; T = REST_T; }
+  typed = -1; hot = -1; lastHud = -1;
+  if (v) still(); else if (FREEZE === null) ui(T, 0);
+  sync();
+}
+
+/* ───────────────────────── wiring ───────────────────────── */
+const themeSel = $('theme');
+function setTheme(t) {
+  root.dataset.theme = t; themeSel.value = t;
+  readColours(); buildSprites();
+  if (FREEZE !== null || reduce) { draw(); } else if (!raf) draw();
+}
+themeSel.addEventListener('change', e => setTheme(e.target.value));
+if (qs.get('theme')) { root.dataset.theme = qs.get('theme'); themeSel.value = qs.get('theme'); }
+
+const dens = $('dens');
+dens.value = density; $('densv').textContent = density.toFixed(1) + '×';
+dens.addEventListener('input', () => { density = parseFloat(dens.value); $('densv').textContent = density.toFixed(1) + '×'; rebuild(); });
+$('rm').addEventListener('change', e => setReduce(e.target.checked));
+mq.addEventListener('change', e => setReduce(e.matches));
+
+stage.addEventListener('pointermove', e => {
+  const r = stage.getBoundingClientRect(); ptr.on = true; ptr.x = e.clientX - r.left; ptr.y = e.clientY - r.top;
+});
+stage.addEventListener('pointerleave', () => { ptr.on = false; });
+document.addEventListener('visibilitychange', sync);
+new IntersectionObserver(es => { inView = es[0].isIntersecting; sync(); }).observe(stage);
+let rzT = 0;
+new ResizeObserver(() => { cancelAnimationFrame(rzT); rzT = requestAnimationFrame(() => {
+  if (Math.abs(stage.clientWidth - W) > 1 || Math.abs(stage.clientHeight - H) > 1) rebuild();
+}); }).observe(stage);
+
+/* ───────────────────────── boot ───────────────────────── */
+build();
+if (qs.has('px')) { ptr.on = true; ptr.x = parseFloat(qs.get('px')) * W; ptr.y = parseFloat(qs.get('py') || '0.5') * H; }
+root.toggleAttribute('data-reduce', reduce); $('rm').checked = reduce;
+
+if (qs.has('bench')) {                                   // dev aid: average ms/frame of update() and draw()
+  T = 8; let tu = 0, td = 0; const n = 120;
+  for (let i = 0; i < 30; i++) { T += 1 / 60; update(T, 1 / 60); draw(); }
+  for (let i = 0; i < n; i++) {
+    T += 1 / 60; const a = performance.now(); update(T, 1 / 60); const b = performance.now(); draw(); const c = performance.now();
+    tu += b - a; td += c - b;
+  }
+  const msg = `BENCH ${W | 0}x${H | 0} dpr${dpr} pts=${N} update=${(tu / n).toFixed(2)}ms draw=${(td / n).toFixed(2)}ms`;
+  document.title = msg; console.log(msg); $('status').textContent = msg;
+}
+else if (FREEZE !== null || reduce) still();
+else { draw(); ui(0, 0); sync(); }
+// Fonts may arrive after first build; rebuild once so raster metrics are right.
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (!qs.has('bench')) rebuild(); });
+})();
+</script>
+</body>
+</html>
