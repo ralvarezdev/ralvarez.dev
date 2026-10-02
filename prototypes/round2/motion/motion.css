@@ -5,7 +5,7 @@
 
     scan      320 ms   an element is revealed by a soft-edged left->right sweep
     lock-on   160 ms   an interactive frame's corner brackets converge on hover/focus
-    route     ~480 ms  page change: scan wipe, glitch cut, or crossfade (pick one)
+    route     ~480 ms  page change: scan wipe, glitch cut (a tear scan), or crossfade
     theme     ~620 ms  palette change: a circular reveal from the control you used
     ambient   none     nothing loops at idle except a caret and one status dot
 
@@ -104,14 +104,15 @@ a { color: var(--accent-3); }
 .bar input[type=checkbox] { accent-color: var(--accent); }
 .bar .push { margin-left: auto; }
 
-/* Scan line used by the page-level wipe. A hairline rail at the left edge at
-   rest; during a route change its view-transition group sweeps across the
-   screen in step with the clip-path reveal. It has to exist, visibly, in both
-   snapshots or there is nothing to animate. */
-.vt-scan {
-  position: fixed; top: 0; bottom: 0; left: 0; width: 2px; z-index: 60; pointer-events: none;
-  background: var(--accent); opacity: .5; view-transition-name: vt-scan;
+/* Scan lines used by the route transitions. The elements themselves are
+   invisible at rest: they exist only so the browser creates a view-transition
+   GROUP for them, and that group is a real box we can paint and move. The
+   wipe sweeps vt-scan left->right; the tear sweeps vt-tear top->bottom. */
+.vt-scan, .vt-tear {
+  position: fixed; z-index: 60; pointer-events: none; opacity: 0;
 }
+.vt-scan { top: 0; bottom: 0; left: 0; width: 2px; view-transition-name: vt-scan; }
+.vt-tear { top: 0; left: 0; right: 0; height: 2px; view-transition-name: vt-tear; }
 
 /* Section counter */
 .counter {
@@ -289,44 +290,64 @@ html[data-vt="wipe"]::view-transition-new(root), html[data-vt="wipe"]::view-tran
 }
 html[data-vt="wipe"]::view-transition-group(vt-scan) {
   animation: vt-scan calc(480ms * var(--speed)) var(--ease-scan) both;
+  background: var(--accent);
   filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
-}
-html[data-vt="wipe"]::view-transition-old(vt-scan), html[data-vt="wipe"]::view-transition-new(vt-scan) {
-  animation: none; opacity: 1;
 }
 @keyframes vt-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes vt-scan { from { transform: translateX(0); opacity: 1; } 92% { opacity: 1; } to { transform: translateX(calc(100vw - 2px)); opacity: 0; } }
 
-/* glitch cut: hard steps, sliced bands, an RGB split. Deliberately brief. */
+/* glitch cut = "tear scan". The first version cut random slices out of both
+   snapshots, which left black holes and read as a rendering bug. This one has a
+   direction and never leaves a hole:
+     - a horizontal line sweeps top -> bottom (the tear)
+     - ABOVE it the new page is already there, clean, after a brief RGB fringe
+     - BELOW it the old page is still there, shuddering sideways with an RGB
+       split and dimming, until the line consumes it
+   Both layers use the same duration and easing, so the clip edges coincide and
+   the two halves always add up to a full page. */
 html[data-vt="glitch"]::view-transition-old(root), html[data-vt="glitch"]::view-transition-old(lab) {
-  animation: vt-g-out calc(170ms * var(--speed)) steps(1, end) both;
+  animation:
+    vt-t-old-clip calc(440ms * var(--speed)) var(--ease-scan) both,
+    vt-t-old-shake calc(440ms * var(--speed)) steps(1, end) both,
+    vt-t-old-dim calc(440ms * var(--speed)) linear both;
+  filter: drop-shadow(6px 0 0 var(--accent-3)) drop-shadow(-6px 0 0 var(--accent-2));
+  mix-blend-mode: normal;
 }
 html[data-vt="glitch"]::view-transition-new(root), html[data-vt="glitch"]::view-transition-new(lab) {
-  animation: vt-g-in calc(280ms * var(--speed)) steps(1, end) calc(110ms * var(--speed)) both;
+  animation:
+    vt-t-new-clip calc(440ms * var(--speed)) var(--ease-scan) both,
+    vt-t-new-fringe calc(440ms * var(--speed)) linear both;
+  mix-blend-mode: normal;
+}
+html[data-vt="glitch"]::view-transition-group(vt-tear) {
+  animation: vt-tear calc(440ms * var(--speed)) var(--ease-scan) both;
+  background: var(--accent);
+  filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
 }
 html[data-vt="glitch"]::view-transition-group(vt-scan) { animation: none; }
-@keyframes vt-g-out {
-  0%   { transform: none; }
-  25%  { transform: translateX(-14px); clip-path: inset(0 0 62% 0);
-         filter: drop-shadow(9px 0 0 var(--accent-3)) drop-shadow(-9px 0 0 var(--accent-2)); }
-  50%  { transform: translateX(18px); clip-path: inset(38% 0 28% 0);
-         filter: drop-shadow(-9px 0 0 var(--accent-3)) drop-shadow(9px 0 0 var(--accent-2)); }
-  75%  { transform: translateX(-6px); clip-path: inset(70% 0 0 0); }
-  100% { opacity: 0; }
+@keyframes vt-tear { from { transform: translateY(0); opacity: 1; } 92% { opacity: 1; } to { transform: translateY(calc(100vh - 2px)); opacity: 0; } }
+@keyframes vt-t-new-clip { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes vt-t-old-clip { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+@keyframes vt-t-old-dim { from { opacity: 1; } to { opacity: .35; } }
+@keyframes vt-t-old-shake {            /* steps(1): each value is held, so it stutters */
+  0%   { transform: translateX(0); }
+  12%  { transform: translateX(-8px); }
+  26%  { transform: translateX(7px); }
+  40%  { transform: translateX(-5px); }
+  54%  { transform: translateX(4px); }
+  68%  { transform: translateX(-2px); }
+  82%  { transform: translateX(1px); }
+  100% { transform: none; }
 }
-@keyframes vt-g-in {
-  0%   { transform: translateX(16px); clip-path: inset(18% 0 52% 0);
-         filter: drop-shadow(8px 0 0 var(--accent-3)) drop-shadow(-8px 0 0 var(--accent-2)); }
-  30%  { transform: translateX(-11px); clip-path: inset(52% 0 12% 0); }
-  60%  { transform: translateX(5px); clip-path: inset(0 0 66% 0);
-         filter: drop-shadow(-5px 0 0 var(--accent-3)); }
-  100% { transform: none; clip-path: inset(0); filter: none; }
+@keyframes vt-t-new-fringe {
+  from { filter: drop-shadow(7px 0 0 var(--accent-3)) drop-shadow(-7px 0 0 var(--accent-2)); }
+  to   { filter: drop-shadow(0 0 0 var(--accent-3)) drop-shadow(0 0 0 var(--accent-2)); }
 }
 
 /* lab-only: when the lab panel is the thing being swapped, the page itself
    must not animate (its old and new snapshots are identical anyway) */
 html[data-vt-run="lab"]::view-transition-old(root), html[data-vt-run="lab"]::view-transition-new(root),
-html[data-vt-run="lab"]::view-transition-group(vt-scan) { animation: none; }
+html[data-vt-run="lab"]::view-transition-group(vt-scan), html[data-vt-run="lab"]::view-transition-group(vt-tear) { animation: none; background: none; filter: none; }
 
 /* palette switch: a circular reveal from the control that triggered it */
 html[data-vt-run="theme"]::view-transition-old(root), html[data-vt-run="theme"]::view-transition-old(lab),
@@ -337,7 +358,7 @@ html[data-vt-run="theme"]::view-transition-new(root), html[data-vt-run="theme"]:
 html[data-vt-run="theme"]::view-transition-new(top), html[data-vt-run="theme"]::view-transition-new(bar) {
   animation: vt-circle calc(620ms * var(--speed)) var(--ease-scan) both; mix-blend-mode: normal;
 }
-html[data-vt-run="theme"]::view-transition-group(vt-scan) { animation: none; }
+html[data-vt-run="theme"]::view-transition-group(vt-scan), html[data-vt-run="theme"]::view-transition-group(vt-tear) { animation: none; background: none; filter: none; }
 @keyframes vt-circle {
   from { clip-path: circle(0 at var(--vt-x, 50%) var(--vt-y, 50%)); }
   to   { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
