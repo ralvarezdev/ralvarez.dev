@@ -2,7 +2,7 @@
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import { getCollection } from 'astro:content';
-import { identity, links } from '../lib/site';
+import { cares, featuredProjects, identity, links, routes } from '../lib/site';
 import { isoDate, type ProjectEntry } from '../lib/projects';
 
 /**
@@ -31,6 +31,12 @@ import { isoDate, type ProjectEntry } from '../lib/projects';
 const projects = (await getCollection('projects', ({ data }) => data.public))
   .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
 
+const rank = (id: string): number => {
+  const i = (featuredProjects as readonly string[]).indexOf(id);
+  return i === -1 ? featuredProjects.length : i;
+};
+const featured = [...projects].sort((a, b) => rank(a.id) - rank(b.id));
+
 const activity = projects.slice(0, 5);
 const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
 
@@ -39,12 +45,7 @@ const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
 const activeCount = projects.filter((p) => p.data.status === 'active').length;
 const latest = projects[0];
 
-const navLinks = [
-  { href: '/projects', label: 'projects' },
-  { href: '/now', label: 'now' },
-  { href: '/writing', label: 'writing' },
-  { href: '/about', label: 'about' },
-];
+const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
 ---
 
 <Base
@@ -76,9 +77,8 @@ const navLinks = [
         <h1 class="hero-name">Ramón Álvarez</h1>
 
         <p class="hero-role">
-          {identity.role} at {identity.company}, {identity.location}. Distributed
-          systems, clean architecture, developer tooling — I build the backend and
-          the CLI that wraps it.
+          {identity.role} at {identity.company}, {identity.location}. Cares about{' '}
+          {cares.join(', ')}.
         </p>
 
         <div class="hero-actions">
@@ -140,7 +140,7 @@ const navLinks = [
 
       <ul class="entries">
         {
-          projects.map((p) => (
+          featured.map((p) => (
             <li class="entry">
               <a class="entry-link" href={`/projects/${p.id}`}>
                 <span class="entry-name">
@@ -177,10 +177,7 @@ const navLinks = [
               </li>
             ))}
           </ul>
-          <p class="now-tail">
-            Building this site in Astro. Distributed systems and clean
-            architecture at work; robotics on the side.
-          </p>
+          <p class="now-tail">Building this site in Astro.</p>
         </section>
       )
     }
