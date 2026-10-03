@@ -30,7 +30,3 @@ than a script.
 
 Computer vision on constrained hardware, and how far a small model gets you
 before latency forces a different architecture.
-
-## Links
-
-- [github.com/teamvoltimor/vtitan](https://github.com/teamvoltimor/vtitan)

@@ -29,8 +29,3 @@ loop, with RPLidar handling navigation.
 
 Whether an edge NPU is worth the complexity at this scale. The short answer
 was yes: inference ran at around 30 fps.
-
-## Links
-
-- [github.com/teamsteelbot/klevor](https://github.com/teamsteelbot/klevor)
-- [klevor.ralvarez.dev](https://klevor.ralvarez.dev)

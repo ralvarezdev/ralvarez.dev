@@ -155,7 +155,7 @@ const isCurrent = (href: string) =>
   }
   .sb-link {
     padding: 7px 12px;
-    border-radius: var(--r-control);
+    border-left: 2px solid transparent;
     color: var(--fg-faint);
     font-size: var(--fs-meta);
     font-weight: 500;
@@ -168,6 +168,7 @@ const isCurrent = (href: string) =>
   .sb-link.active {
     color: var(--fg);
     background: var(--bg-elev);
+    border-left-color: var(--accent);
   }
 
   .sb-slot {

@@ -180,10 +180,10 @@ const tags = ['---', ...header, '---'];
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--fg-muted);
-    background: var(--bg-elev);
-    border: var(--hairline);
-    border-radius: var(--r-inline);
-    padding: 2px 8px;
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    border: 1px solid var(--border);
+    letter-spacing: 0.06em;
+    padding: 4px 8px;
   }
   .dot {
     width: 7px;
@@ -208,12 +208,31 @@ const tags = ['---', ...header, '---'];
     line-height: 1.7;
     color: var(--fg-muted);
   }
+  /* `01 THE PROBLEM`: the numbered label used on the home, counted per page. */
+  .prose {
+    counter-reset: sec;
+  }
   .prose :global(h2) {
-    font-size: var(--fs-lead);
-    font-weight: 600;
-    color: var(--fg);
-    margin: 30px 0 10px;
-    letter-spacing: -0.01em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font: 600 var(--fs-micro) / 1 var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    margin: 30px 0 12px;
+  }
+  .prose :global(h2)::before {
+    counter-increment: sec;
+    content: counter(sec, decimal-leading-zero);
+    color: var(--accent);
+    font-weight: 500;
+  }
+  .prose :global(h2)::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
   }
   .prose :global(h2:first-child) {
     margin-top: 0;
@@ -245,7 +264,6 @@ const tags = ['---', ...header, '---'];
   .prose :global(code) {
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
-    border-radius: var(--r-inline);
     padding: 1px 5px;
     font-size: 0.87em;
     color: var(--accent-3);
@@ -253,7 +271,6 @@ const tags = ['---', ...header, '---'];
   .prose :global(pre) {
     background: var(--bg-elev);
     border: var(--hairline);
-    border-radius: var(--r-control);
     padding: 13px 16px;
     overflow-x: auto;
     margin-bottom: 16px;
@@ -282,6 +299,16 @@ const tags = ['---', ...header, '---'];
     border-top: 1px solid var(--border);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
+  }
+  .links a {
+    padding: 6px 12px;
+    border: 1px solid var(--control-border);
+    color: var(--fg-muted);
+  }
+  .links a:hover {
+    border-color: var(--accent);
+    color: var(--fg);
+    text-decoration: none;
   }
 
   @media (max-width: 700px) {

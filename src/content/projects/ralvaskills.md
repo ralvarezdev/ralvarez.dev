@@ -33,8 +33,3 @@ of leaving it to memory.
 Building the whole framework around the skills, not only the skills: the CI/CD
 pipeline, the versioning, the `rsk` CLI, and now its MCP, which helps discover skills, suggests them for
 each project, and installs them.
-
-## Links
-
-- [github.com/ralvarezdev/ralvaskills](https://github.com/ralvarezdev/ralvaskills)
-- [skills.ralvarez.dev](https://skills.ralvarez.dev)
