@@ -146,9 +146,11 @@ const { contrastRadius, pairAngle, CONTRAST_RINGS, AA_TEXT } =
 const { HUD } = await import('../prototypes/hud/hud-data.js');
 
 let scopeFails = 0;
-const scopeBad = (m) => { console.log(`  FAIL  ${name}: ${m}`); scopeFails++; failures++; };
+let scopeName = '';
+const scopeBad = (m) => { console.log(`  FAIL  ${scopeName}: ${m}`); scopeFails++; failures++; };
 
 function checkScope(name, svg) {
+  scopeName = name;
   const SZ = 440, C = SZ / 2, RIM = 186;
 
   /* Count the blips, not anything whose class merely starts with "blip". The

@@ -23,7 +23,7 @@
  *   node scripts/build-hud.mjs
  */
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
-import { join, dirname } from 'node:path';
+import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const TOKENS = 'src/styles/tokens.css';

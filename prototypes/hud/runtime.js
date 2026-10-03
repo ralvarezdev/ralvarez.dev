@@ -65,7 +65,7 @@ export function mount({ title, sub, screen, note, controls = '', prepend = null,
   <button id="hud-fx" aria-pressed="false">effects: off</button>
   ${controls}
   <span class="spacer"></span>
-  <nav class="flag">${VARIANTS.map(([href, label], i) =>
+  <nav class="flag">${VARIANTS.map(([href, label]) =>
     `<a class="btn" href="${href}"${href === currentVariant() ? ' aria-current="page"' : ''}>${label.split(' · ')[0]}</a>`).join(' ')}</nav>
   <a class="btn" href="index.html">all</a>
 </div>`;

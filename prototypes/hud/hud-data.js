@@ -2,13 +2,13 @@
  *
  * Every value here is read from this repository at build time. None of it is invented. Regenerate with: task hud:build
  *
- * Snapshot of commit b355ac0, as of 2026-10-01.
+ * Snapshot of commit 8d0c451, as of 2026-10-03.
  * A HUD is fake telemetry by genre convention. Nothing in this file is.
  */
 export const HUD = {
   "generated": {
-    "asOfCommit": "2026-10-01",
-    "commit": "b355ac0",
+    "asOfCommit": "2026-10-03",
+    "commit": "8d0c451",
     "note": "Every value here is read from this repository at build time. None of it is invented. Regenerate with: task hud:build"
   },
   "palettes": [
@@ -1043,11 +1043,11 @@ export const HUD = {
     }
   },
   "history": {
-    "total": 23,
-    "activeDays": 5,
+    "total": 59,
+    "activeDays": 7,
     "first": "2025-11-07",
-    "last": "2026-10-01",
-    "spanDays": 329,
+    "last": "2026-10-03",
+    "spanDays": 331,
     "daily": [
       {
         "date": "2025-11-07",
@@ -2364,22 +2364,30 @@ export const HUD = {
       {
         "date": "2026-10-01",
         "count": 15
+      },
+      {
+        "date": "2026-10-02",
+        "count": 27
+      },
+      {
+        "date": "2026-10-03",
+        "count": 9
       }
     ],
-    "peak": 15,
+    "peak": 27,
     "recent": [
-      "feat: ASCII depth field prototype, with a mode toggle to judge it honestly",
-      "feat: three ASCII 3D figures behind one renderer",
-      "feat: add three cinematic palettes, grouped separately from editor themes",
-      "feat: add four self-contained animation prototypes for visual comparison",
-      "fix: emit the theme picker script once, not once per instance",
-      "feat: type scale, motion language, live readout, on-demand fonts",
-      "feat: rebuild home as editorial, add a geometry token layer",
-      "chore: pin pnpm to the version actually in use",
-      "docs: repair README corruption and record shipped state",
-      "feat: build the writing routes",
-      "feat: build the now route",
-      "feat: build the home route"
+      "feat(about): add an in memoriam block",
+      "build: add serve, size and console verify tasks",
+      "docs: record the HUD direction and the JS budget",
+      "fix(console): keep the dialog above the keyboard",
+      "style(hud): finish the skin",
+      "feat(about): show the bus as ASCII or 3D",
+      "feat(fx): add first-visit boot and name decode",
+      "refactor(scenes): share mount helper and keys",
+      "feat(console): add a site console with a play command",
+      "feat: bring about, now, projects and writing to the HUD style",
+      "feat(home): restyle the sections below the scene to match it",
+      "feat(home): open with the lidar scene instead of the text hero"
     ]
   },
   "repo": {
@@ -2387,12 +2395,12 @@ export const HUD = {
       {
         "route": "/",
         "file": "src/pages/index.astro",
-        "lines": 774
+        "lines": 637
       },
       {
         "route": "/about",
         "file": "src/pages/about.astro",
-        "lines": 431
+        "lines": 522
       },
       {
         "route": "/projects",
@@ -2407,12 +2415,12 @@ export const HUD = {
       {
         "route": "/now",
         "file": "src/pages/now.astro",
-        "lines": 525
+        "lines": 538
       },
       {
         "route": "/writing",
         "file": "src/pages/writing/index.astro",
-        "lines": 230
+        "lines": 242
       },
       {
         "route": "/writing/[slug]",
@@ -2420,11 +2428,11 @@ export const HUD = {
         "lines": 262
       }
     ],
-    "components": 5,
-    "srcFiles": 20,
-    "srcBytes": 133674,
-    "routeLoc": 2309,
-    "scripts": 7,
+    "components": 20,
+    "srcFiles": 88,
+    "srcBytes": 500893,
+    "routeLoc": 2288,
+    "scripts": 8,
     "palettes": 10,
     "tokensEach": 13
   },
@@ -2512,11 +2520,11 @@ export const HUD = {
     "total": 38
   },
   "bio": {
-    "en": "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions. I recently graduated from Universidad Rafael Urdaneta and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry. I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
-    "es": "Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro. Me gradué recientemente de la Universidad Rafael Urdaneta y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria. Me interesan los sistemas distribuidos, la arquitectura limpia y las herramientas para desarrolladores, y he liderado equipos hasta competencias nacionales de robótica, diseñando la arquitectura, programando los robots y entrenando sus modelos.",
+    "en": "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions. I completed my computer engineering studies at Universidad Rafael Urdaneta, Cum Laude, and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry. I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
+    "es": "Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro. Terminé mis estudios de ingeniería en computación en la Universidad Rafael Urdaneta, Cum Laude, y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria. Me interesan los sistemas distribuidos, la arquitectura limpia y las herramientas para desarrolladores, y he liderado equipos hasta competencias nacionales de robótica, diseñando la arquitectura, programando los robots y entrenando sus modelos.",
     "words": {
-      "en": 64,
-      "es": 72
+      "en": 69,
+      "es": 78
     },
     "name": "Ramón Álvarez",
     "title": "Computer engineer building future solutions",

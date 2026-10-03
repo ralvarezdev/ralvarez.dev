@@ -43,7 +43,7 @@ s.put(W - 47, 1, `COMMIT ${HUD.generated.commit} · ${HUD.palettes.length} PALET
 /* ── left column: the numbers that decide whether things work ─────────────
    Five panels, each sized to its rows: 10, 5, 5, 7 and 4 entries. */
 const LC = 0, LW = 44;
-P_FLOORS: { panels.panelFloors(s, LC, 3, LW, 13); }
+{ panels.panelFloors(s, LC, 3, LW, 13); }
 panels.panelWorst(s, LC, 16, LW, 7);
 panels.panelRepo(s, LC, 23, LW, 7);
 panels.panelRoutes(s, LC, 30, LW, 7);
