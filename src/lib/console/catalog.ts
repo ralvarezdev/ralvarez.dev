@@ -20,7 +20,6 @@ export const PLAYABLES: readonly PlayEntry[] = [
   { name: 'reveal', kind: 'transition', blurb: 'the scan reveal of the sections, again' },
   { name: 'boot', kind: 'overlay', blurb: 'the boot sequence (any key skips)' },
   { name: 'name', kind: 'scene', blurb: 'the name decoding and locking in' },
-  { name: 'intro', kind: 'scene', blurb: 'the opening of the tmux session' },
   { name: 'lidar', kind: 'scene', blurb: 'the lidar scene from the home' },
   { name: 'bus', kind: 'scene', blurb: 'the architecture on a message bus' },
   { name: 'tmux', kind: 'scene', blurb: 'the whole tmux session, with its own command line' },

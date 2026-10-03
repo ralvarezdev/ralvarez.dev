@@ -1,0 +1,134 @@
+---
+/**
+ * The name, large, decoding and locking in. Presentational: the identity comes
+ * in as a prop. The mount code is src/lib/scenes/name.ts.
+ */
+import { nameArt } from '../../lib/scenes/tmux/glyphs';
+import type { SceneProps } from '../../lib/scenes/types';
+
+interface Props extends Pick<SceneProps, 'identity'> {
+  /** Accepted so /play can pass every scene the same props; unused here. */
+  projects?: SceneProps['projects'];
+  /** Sit inside a page instead of filling the viewport: no min-height, tighter padding, a smaller drawing. */
+  compact?: boolean;
+  /** The "role · location" line under the drawing. Off where the page already says it. */
+  role?: boolean;
+  /** For a second instance on one page. */
+  id?: string;
+}
+
+const { identity, compact = false, role = true, id = 'name-h' } = Astro.props as Props;
+const art = nameArt(identity.name);
+const props = JSON.stringify({ identity });
+---
+
+<section class:list={['signal', compact && 'signal--compact']} data-fx-scene="name-ascii" data-name-props={props} aria-labelledby={id}>
+  <h1 id={id} class="sr">{identity.name}</h1>
+  <!-- Without scripts the drawing stays blank, so the name is also plain text. -->
+  <p class="plain" aria-hidden="true">{identity.name}</p>
+  <div class="art" aria-hidden="true" style={`--cols:${art.cols};--rows:${art.rows.length}`}>
+    <pre class="artpre" data-name-art>{' \n'.repeat(art.rows.length)}</pre>
+    <pre class="artpre hi" data-name-sweep></pre>
+  </div>
+  {role && <p class="role">{identity.role} · {identity.location}</p>}
+  <div data-name-script hidden></div>
+</section>
+
+<style>
+  .signal {
+    --hi: color-mix(in srgb, var(--fg) 92%, var(--accent-3));
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    gap: 22px;
+    padding: 24px;
+    background: var(--bg);
+  }
+  /* A block, not the centring grid: the drawing sizes itself from its container
+     (cqw), and a grid track that shrinks to its content would collapse it to 0. */
+  .signal--compact {
+    display: block;
+    min-height: 0;
+    padding: 0;
+    background: none;
+  }
+  .signal--compact .art {
+    width: min(560px, 100%);
+  }
+  .signal--compact .role {
+    margin-top: 8px;
+    text-align: left;
+  }
+  /* The plain name shows only until the script has taken over. */
+  .plain {
+    display: none;
+    margin: 0;
+    font: 600 var(--fs-h3, 1.4rem) var(--font-mono);
+    color: var(--fg);
+  }
+  :global(html:not(.fx-js)) .plain {
+    display: block;
+  }
+  :global(html:not(.fx-js)) .art {
+    display: none;
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .art {
+    position: relative;
+    container-type: inline-size;
+    width: min(1100px, 92vw);
+  }
+  .artpre {
+    margin: 0;
+    font-family: var(--font-mono);
+    white-space: pre;
+    letter-spacing: 0;
+    line-height: 1;
+    font-size: calc(160cqw / var(--cols, 60));
+  }
+  .artpre :global(.b) {
+    color: color-mix(in srgb, var(--accent-2) calc(var(--f) * 100%), var(--accent));
+  }
+  .artpre :global(.s) {
+    color: color-mix(in srgb, var(--accent-2) 42%, var(--bg-elev));
+  }
+  .artpre :global(.sc) {
+    color: var(--accent-3);
+  }
+  /* The sweep is a second pre holding only the solid blocks: transparent text
+     clipped to a moving gradient. --sx is written by the intro. */
+  .artpre.hi {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-image: linear-gradient(
+      100deg,
+      transparent calc(var(--sx, -60%) - 9%),
+      var(--hi) var(--sx, -60%),
+      transparent calc(var(--sx, -60%) + 9%)
+    );
+  }
+  .role {
+    text-align: center;
+    font: 13px/1.4 var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+</style>
+
+<script>
+  import { mountName } from '../../lib/scenes/name-ascii';
+  import { mountScenes } from '../../lib/scenes/mount';
+
+  mountScenes('name-ascii', (root) => mountName(root, JSON.parse(root.dataset.nameProps ?? '{}')));
+</script>

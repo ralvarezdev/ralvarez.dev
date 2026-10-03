@@ -4,6 +4,7 @@ import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import ConsoleHint from '../components/ConsoleHint.astro';
 import BusScene from '../components/scenes/BusScene.astro';
+import NameSignal from '../components/scenes/NameSignal.astro';
 import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. No nav; the terminal is the page.
@@ -46,7 +47,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">whoami</span>
         </p>
         <div class="out">
-          <span class="who-name">{identity.namePlain}</span>
+          <NameSignal identity={sceneIdentity} compact />
           <span class="who-role">
             {identity.role} at {identity.company}<span class="sep"> · </span>{identity.location}
           </span>
@@ -306,13 +307,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   }
 
   /* ── whoami ── */
-  .who-name {
-    display: block;
-    font-size: var(--fs-h3);
-    font-weight: 600;
-    color: var(--fg);
-    letter-spacing: -0.01em;
-  }
   .who-role {
     display: block;
     color: var(--fg-muted);
