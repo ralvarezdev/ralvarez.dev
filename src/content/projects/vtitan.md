@@ -21,9 +21,10 @@ decisions behind it as carefully as the robot itself.
 
 ## Approach
 
-Layered autonomy. Perception with YOLO on the Pi, behaviour expressed in Go so
-it is testable off-robot, and a documentation set that treats the robot as a
-system rather than a script.
+Layered autonomy. Perception with YOLO on the Pi, and both the Python and the Go
+code written to be testable off-robot. The Go work also compiles the programs,
+which makes them faster. The documentation treats the robot as a system rather
+than a script.
 
 ## What I wanted to learn
 

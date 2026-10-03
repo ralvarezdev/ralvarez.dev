@@ -78,6 +78,14 @@ Public now:
 
 Not public yet: automation and personal apps/tools. Automation Labs work is confidential and stays off the site.
 - **Featured on home:** ralvaskills, vTitan, Klevor
+- **Current focus** (shown on the home and `/now`; confirmed accurate):
+  - ralvaskills: Registry caching and version pinning across machines.
+  - vTitan: Perception and autonomous task reliability for WRO 2026.
+  - Klevor: NPU inference pipeline and lidar-based navigation.
+- **Project facts** (confirmed by the owner):
+  - Klevor is the WRO Future Engineers 2025 edition; vTitan is the 2026 edition of the same competition. Klevor's inference ran at around 30 fps on the NPU. Do not claim a rejected marker-following design.
+  - vTitan: both the Python and the Go code are built to be testable off-robot; the Go effort also compiles the programs to make them faster.
+  - ralvaskills: what matters is the whole skills framework: the CI/CD, the versioning, the `rsk` CLI, and now its MCP, which helps discover skills, suggests them per project, and installs them.
 
 ## Hobbies
 
@@ -101,6 +109,6 @@ Public, light-hearted lines for the site (the about page). Drawn from Hobbies an
 
 ## Site decisions
 
-- **Languages:** English and Spanish
+- **Languages:** English and Spanish. Build the English site first, then the Spanish version (the bio already has both; `identity.bio.es` stays).
 - **Writing:** maybe later; topics undecided
 - **"Beyond code" About paragraph:** undecided

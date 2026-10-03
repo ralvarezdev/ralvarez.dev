@@ -30,8 +30,9 @@ of leaving it to memory.
 
 ## What I wanted to learn
 
-Shipping a real CLI, not just a script: discoverable subcommands, sane exit
-codes, and the zero-to-useful-time ergonomics I keep asking for in other tools.
+Building the whole framework around the skills, not only the skills: the CI/CD
+pipeline, the versioning, the `rsk` CLI, and now its MCP, which helps discover skills, suggests them for
+each project, and installs them.
 
 ## Links
 
