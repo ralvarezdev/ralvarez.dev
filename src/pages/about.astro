@@ -273,7 +273,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     left: 50%;
     transform: translateX(-50%);
     font-size: var(--fs-meta);
-    color: var(--fg-faint);
+    color: var(--fg-muted);
     pointer-events: none;
   }
 
@@ -318,7 +318,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     color: var(--fg-muted);
   }
   .who-role .sep {
-    color: var(--fg-faint);
+    color: var(--fg-muted);
   }
   .who-note {
     display: block;
@@ -368,7 +368,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   /* ── ls output ── */
   .ls-head {
     display: block;
-    color: var(--fg-faint);
+    color: var(--fg-muted);
     margin-bottom: 6px;
   }
   .ls-row {
@@ -391,7 +391,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     overflow: hidden;
     text-overflow: ellipsis;
   }
-  .ls-d { color: var(--fg-faint); font-size: var(--fs-meta); }
+  .ls-d { color: var(--fg-muted); font-size: var(--fs-meta); }
   .ls-l { color: var(--accent-3); font-size: var(--fs-meta); }
   .ls-s { color: var(--success); font-size: var(--fs-meta); }
 
@@ -402,7 +402,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     gap: 0 10px;
     padding: 2px 0;
   }
-  .fact-k { color: var(--fg-faint); }
+  .fact-k { color: var(--fg-muted); }
   .fact-v { color: var(--fg); }
 
   /* ── log lines ── */
@@ -413,7 +413,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     padding: 2px 0;
     align-items: baseline;
   }
-  .log-d { color: var(--fg-faint); }
+  .log-d { color: var(--fg-muted); }
   .log-r { color: var(--accent-3); }
   /* Same chip as the rest of the site. */
   .log-v {
