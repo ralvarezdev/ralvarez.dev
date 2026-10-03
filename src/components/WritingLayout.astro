@@ -15,6 +15,7 @@
  */
 
 import ThemePicker from './ThemePicker.astro';
+import StatusBar from './hud/StatusBar.astro';
 import { identity, links, routes } from '../lib/site';
 
 interface Props {
@@ -70,6 +71,7 @@ const isCurrent = (href: string) =>
     <slot />
   </main>
 </div>
+<StatusBar />
 
 <style>
   .page {

@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
-import ConsoleHint from '../components/ConsoleHint.astro';
+import StatusBar from '../components/hud/StatusBar.astro';
 import { groupProjects, isoDate, langColor, repoPath, type ProjectEntry } from '../lib/projects';
 
 /**
@@ -173,21 +173,15 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
       </div>
     </section>
 
-    <!-- ── status bar ──
-         Only real affordances. x9.html's [j] [k] [/] [?] [q] are keys for a
+    <!-- Only real affordances: x9.html's [j] [k] [/] [?] [q] are keys for a
          process that is not running behind a URL. -->
-    <footer class="bar keys">
-      <span class="kb">{projects.length} in flight</span>
-      <span class="kb">console <ConsoleHint /></span>
-      <span class="spacer"></span>
-      <nav class="kb nav" aria-label="Site">
-        <a href="/">home</a>
-        <a href="/projects">projects</a>
-        <a href="/writing">writing</a>
-        <a href="/about">about</a>
-      </nav>
-    </footer>
   </div>
+  <StatusBar>
+    <span>{projects.length} in flight</span>
+    <nav slot="nav" class="st-nav" aria-label="Site">
+      <a href="/">home</a> · <a href="/projects">projects</a> · <a href="/writing">writing</a> · <a href="/about">about</a>
+    </nav>
+  </StatusBar>
 </Base>
 
 <style>
@@ -214,7 +208,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     font-weight: 700;
   }
   .sep {
-    color: var(--fg-muted);
+    color: var(--fg-faint);
     margin: 0 10px;
   }
   .item {
@@ -222,7 +216,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   }
   .ship {
     margin-left: auto;
-    color: var(--fg-faint);
+    color: var(--fg-muted);
   }
   .ship .val {
     color: var(--success);
@@ -457,32 +451,6 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  /* ── status bar ── */
-  .keys {
-    border-bottom: 0;
-    border-top: 1px solid var(--border);
-    gap: 18px;
-    color: var(--fg-faint);
-  }
-  .kb {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-  }
-  .spacer {
-    margin-left: auto;
-  }
-  .nav {
-    gap: 14px;
-  }
-  .nav a {
-    color: var(--fg-faint);
-  }
-  .nav a:hover {
-    color: var(--accent);
-    text-decoration: none;
   }
 
   /* ── mobile ──

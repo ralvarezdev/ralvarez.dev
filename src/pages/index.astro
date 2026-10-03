@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import { getCollection } from 'astro:content';
 import { identity, links, routes, sceneIdentity } from '../lib/site';
+import StatusBar from '../components/hud/StatusBar.astro';
 import LidarScene from '../components/scenes/LidarScene.astro';
 import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
@@ -206,6 +207,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
       <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
     </nav>
   </footer>
+  <StatusBar />
 </Base>
 
 <style>

@@ -10,6 +10,7 @@
 
 import ThemePicker from './ThemePicker.astro';
 import ProjectTree from './ProjectTree.astro';
+import StatusBar from './hud/StatusBar.astro';
 import { defaultProject, type ProjectEntry } from '../lib/projects';
 
 interface Props {
@@ -65,14 +66,10 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} �
     </main>
   </div>
 
-  <footer class="statusbar">
-    <span class="item"><span class="branch">⑂</span> main</span>
-    <span class="item"><span class="dot-status" aria-hidden="true">●</span> {summary}</span>
-    <span class="right">
-      <span class="item">UTF-8</span>
-      <span class="item">LnLn 11</span>
-    </span>
-  </footer>
+  <StatusBar tone="accent">
+    <span><span class="branch" aria-hidden="true">⑂</span> main</span>
+    <span><span class="dot-status" aria-hidden="true">●</span> {summary}</span>
+  </StatusBar>
 </div>
 
 <style>
@@ -187,27 +184,6 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} �
     flex-direction: column;
   }
 
-  /* ── status bar ── */
-  .statusbar {
-    display: flex;
-    align-items: center;
-    gap: 18px;
-    padding: 5px 12px;
-    background: var(--accent);
-    color: var(--bg);
-    font-size: var(--fs-meta);
-    flex-wrap: wrap;
-  }
-  .item {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-  }
-  .right {
-    margin-left: auto;
-    display: flex;
-    gap: 16px;
-  }
   .branch,
   .dot-status {
     opacity: 0.8;
@@ -228,10 +204,6 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} �
       max-height: 46vh;
       border-right: 0;
       border-bottom: 1px solid var(--border);
-    }
-    .statusbar {
-      gap: 12px;
-      font-size: var(--fs-micro);
     }
   }
 

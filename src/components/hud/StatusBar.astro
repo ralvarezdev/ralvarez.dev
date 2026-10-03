@@ -1,0 +1,145 @@
+---
+/**
+ * The one status bar every route ends with. Each route keeps its own metaphor
+ * above it (terminal, TUI, IDE, sidebar); this is the part they share: where you
+ * are, the palette, whether motion is on, and how to open the console.
+ *
+ * Slots:
+ *   default  route-specific facts, on the left after the route name
+ *   nav      links on the right, for routes that have no other navigation
+ *
+ * `tone="accent"` fills the bar with the accent colour, for the IDE route whose
+ * metaphor has a coloured status bar.
+ */
+import ConsoleHint from '../ConsoleHint.astro';
+import { DEFAULT_THEME, themes } from '../../lib/themes';
+import { routes } from '../../lib/site';
+
+interface Props {
+  tone?: 'default' | 'accent';
+}
+const { tone = 'default' } = Astro.props as Props;
+
+const path = Astro.url.pathname;
+const here =
+  Object.values(routes).find((r) => (r.href === '/' ? path === '/' : path === r.href || path.startsWith(`${r.href}/`))) ??
+  routes.home;
+const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_THEME;
+---
+
+<div class:list={['fx-status', tone === 'accent' && 'fx-status--accent']} role="group" aria-label="Site status">
+  <span class="st-route"><span aria-hidden="true">~/</span>{here.label}</span>
+  <slot />
+  <span class="st-right">
+    <span class="st-item" data-st-palette>{themeLabel}</span>
+    <span class="st-item" data-st-motion>motion on</span>
+    <span class="st-item st-console">console <ConsoleHint /></span>
+    <slot name="nav" />
+  </span>
+</div>
+
+<style>
+  .fx-status {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+    padding: 7px clamp(12px, 3vw, 24px);
+    background: var(--bg-elev);
+    border-top: 1px solid var(--border);
+    font: 11px / 1.4 var(--font-mono);
+    letter-spacing: 0.08em;
+    color: var(--fg-muted);
+  }
+  /* A short accent tick on the left edge, the same mark the section labels use. */
+  .fx-status::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 28px;
+    height: 2px;
+    background: var(--accent);
+  }
+  .st-route {
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .st-right {
+    margin-left: auto;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 18px;
+  }
+  .st-item {
+    white-space: nowrap;
+  }
+  .fx-status :global(a) {
+    color: inherit;
+  }
+  .fx-status :global(a:hover) {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .fx-status :global(kbd) {
+    font: inherit;
+    padding: 0 5px;
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+  }
+
+  .fx-status--accent {
+    background: var(--accent);
+    color: var(--bg);
+    border-top-color: transparent;
+  }
+  .fx-status--accent::before {
+    background: var(--bg);
+  }
+  .fx-status--accent .st-route {
+    color: inherit;
+  }
+  .fx-status--accent :global(kbd) {
+    color: inherit;
+    border-color: color-mix(in srgb, var(--bg) 50%, transparent);
+  }
+  .fx-status--accent :global(a:hover) {
+    color: inherit;
+    text-decoration: underline;
+  }
+
+  @media (max-width: 640px) {
+    .st-console {
+      flex-basis: 100%;
+    }
+    .st-right {
+      margin-left: 0;
+    }
+  }
+</style>
+
+<script>
+  import { EVENT_THEME, motion } from '../../lib/fx';
+  import { themes } from '../../lib/themes';
+
+  const label = (id: string | null): string => themes.find((t) => t.id === id)?.label ?? id ?? '';
+  const palette = document.querySelectorAll<HTMLElement>('[data-st-palette]');
+  const motionEls = document.querySelectorAll<HTMLElement>('[data-st-motion]');
+
+  const syncPalette = (): void => {
+    const text = label(document.documentElement.getAttribute('data-theme'));
+    palette.forEach((el) => (el.textContent = text));
+  };
+  const syncMotion = (): void => {
+    const text = motion.reduced() ? 'motion off' : 'motion on';
+    motionEls.forEach((el) => (el.textContent = text));
+  };
+
+  syncPalette();
+  syncMotion();
+  document.addEventListener(EVENT_THEME, syncPalette);
+  motion.subscribe(syncMotion);
+</script>

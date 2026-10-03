@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
-import ConsoleHint from '../components/ConsoleHint.astro';
+import StatusBar from '../components/hud/StatusBar.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
 import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
@@ -217,12 +217,12 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
       </div>
     </div>
 
-    <p class="footnote">
-      <a href="/">← home</a> · <a href="/projects">projects</a> ·
-      <a href="/now">now</a> · <a href="/writing">writing</a>
-      <br />console: <ConsoleHint />
-    </p>
   </div>
+  <StatusBar>
+    <nav slot="nav" class="st-nav" aria-label="Site">
+      <a href="/">home</a> · <a href="/projects">projects</a> · <a href="/now">now</a> · <a href="/writing">writing</a>
+    </nav>
+  </StatusBar>
 </Base>
 
 <style>
@@ -312,12 +312,12 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     color: var(--fg-muted);
   }
   .who-role .sep {
-    color: var(--fg-muted);
+    color: var(--fg-faint);
   }
   .who-note {
     display: block;
     margin-top: 8px;
-    color: var(--fg-faint);
+    color: var(--fg-muted);
   }
 
   /* ── cat output ── */
@@ -442,19 +442,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   @keyframes blink {
     0%, 100% { opacity: 1; }
     50% { opacity: 0; }
-  }
-
-  .footnote {
-    margin-top: 20px;
-    text-align: center;
-    font-size: var(--fs-meta);
-    color: var(--fg-faint);
-  }
-  .footnote a {
-    color: var(--fg-faint);
-  }
-  .footnote a:hover {
-    color: var(--accent);
   }
 
   /* ── mobile ──
