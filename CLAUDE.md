@@ -14,7 +14,7 @@ profile.
 - **`docs/profile.md` wins.** It is the source of truth for all personal
   content. If a doc, a mockup, or this file disagrees with it, it is wrong.
 - **Confidentiality is load-bearing.** Automation Labs work must not appear
-  anywhere in this repo. The thesis is not public. Some socials are
+  anywhere in this repo. The thesis idea can be explained; its source code is not public. Some socials are
   deliberately unlinked. Check `docs/profile.md` before adding content.
 - **Never add a non-public project** to `src/content/projects/`.
 - **No "open to work" language.** The site exists for exposure, not hiring.

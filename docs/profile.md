@@ -35,9 +35,9 @@ Source of truth for personal content on ralvarez.dev. Filled in via interview.
 ## Education
 
 - **Universidad Rafael Urdaneta** (Maracaibo) — Ingeniero en Computación
-  - 2022 – 2026. Thesis presented; degree title not yet issued. Graduating **Cum Laude**.
+  - 2022 – 2026. Thesis presented; degree title not yet issued. **Cum Laude** is safe to state: the average is already final, so the honour is certain. Say it as "Cum Laude", not as an issued degree.
   - **Thesis:** Distributed architecture with NATS for industrial telemetry, using hexagonal architecture. Consumes OPC UA, Modbus and MQTT, and exposes data through MCP, REST and gRPC.
-  - Thesis is **not public yet**; no PDF/repo link.
+  - The **idea** can be explained publicly (architecture, protocols). The **source code** is not public: no PDF/repo link.
   - **Certifications / courses:** Cevaz Teens Course
 
 ## Experience
@@ -54,7 +54,7 @@ Source of truth for personal content on ralvarez.dev. Filled in via interview.
   - **ORC 2025** — Olimpiadas de Robótica Creativa (line followers)
   - **WRO 2025** — Future Engineers
   - **WRO 2026** — Future Engineers (already held)
-  - Teams: **Lightning Bolt** (ORC 2025, not public), **Steel Bot** (WRO 2025, robot *Klevor*), **Voltimor** (WRO 2026, robot *vTitan*)
+  - Teams: **Lightning Bolt** (ORC 2025; the team can be named, its source code is not public), **Steel Bot** (WRO 2025, robot *Klevor*), **Voltimor** (WRO 2026, robot *vTitan*)
   - Next: **WRO 2027 Future Engineers**
 
 ## Skills

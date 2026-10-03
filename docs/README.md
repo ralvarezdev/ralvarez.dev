@@ -26,7 +26,7 @@ comes from `profile.md`; the layout comes from the mockup.
 Canonical personal content: identity, links, EN/ES bio, education, experience,
 achievements, skills, the 3 public projects, hobbies, setup. Filled in by
 interview. Contains confidentiality rules — Automation Labs work stays off the
-site, the thesis is not public, some socials are not linked.
+site, the thesis idea can be explained but its source code is not public, some socials are not linked.
 
 ### `concept.md`
 Records the choice of the **x-series** (five per-route archetypes) over the
