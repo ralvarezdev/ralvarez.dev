@@ -59,6 +59,23 @@ tasks:
       - task: check
       - task: build
       - task: tokens:audit
+      - task: console:verify
+
+  serve:
+    desc: Build, then serve dist/ — what E2E should target
+    cmds:
+      - task: build
+      - task: preview
+
+  size:
+    desc: Report the shipped JS and CSS in dist/_astro (raw and gzip)
+    cmds:
+      - |
+        for ext in js css; do
+          raw=$(cat dist/_astro/*.$ext 2>/dev/null | wc -c)
+          gz=$(cat dist/_astro/*.$ext 2>/dev/null | gzip -9 | wc -c)
+          echo "$ext: $raw B raw, $gz B gzip"
+        done
 
   clean:
     desc: Remove build output and Astro's type cache
@@ -69,6 +86,11 @@ tasks:
     desc: Audit all palettes for WCAG AA contrast
     cmds:
       - node scripts/audit-contrast.mjs
+
+  console:verify:
+    desc: Check the site console's command layer (no DOM needed)
+    cmds:
+      - node --experimental-strip-types scripts/verify-console.mjs
 
   # Deliberately NOT part of `task verify`. Everything under prototypes/ is a
   # throwaway comparison referenced by nothing in src/, so gating the shipped
