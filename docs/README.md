@@ -63,6 +63,32 @@ audience posture, project inventory.
 
 **Not started:** CI, deployment.
 
+## Direction update (2026-10)
+
+The visual direction moved from editorial/Swiss to a **cyberpunk HUD** language,
+and the "no shared component library" call above no longer holds. What changed:
+
+- **One kit, six routes.** `src/lib/fx/` (motion, palette, loop, reveal, decode,
+  boot) and `src/components/hud/` (Frame, SectionLabel, Chip, Readout, Button)
+  are shared. Each route keeps its metaphor (terminal, TUI, IDE, sidebar) but
+  wears the same labels, corner-bracket frames and chips.
+- **Scenes.** The lidar scene opens the home; the bus diagram (3D or ASCII,
+  switchable) is on `/about`. Scenes are presentational and take plain props.
+- **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It
+  changes palette, route effect, speed and reduced motion, jumps to pages, and
+  `play`s the animations (also served at `/play/<scene>`). Its code and data
+  load on first use.
+- **Motion.** Route changes wipe forward and glitch back (by pages already
+  opened in the tab); the first visit of a session boots and decodes the name.
+- **Idle motion.** Nothing loops at idle except the status dot, the caret, and the
+  scenes themselves (the lidar sweep, the bus packets, the 3D orbit), each of which
+  stops under reduced motion or when off screen.
+- **Single sources.** `src/lib/site.ts` is the profile data; `src/lib/fx/constants.ts`
+  holds storage keys, attributes and bounds shared with the inline guards.
+
+The earlier sections of this file describe the editorial build and are kept as
+history. Where they disagree with the above, the above wins.
+
 ## Built so far
 
 Routes live in `src/pages/`, components in `src/components/`, the projects

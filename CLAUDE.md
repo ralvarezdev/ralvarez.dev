@@ -41,10 +41,13 @@ pnpm preview   # serve dist/ — what E2E should target
 
 ## Architecture
 
-- **Zero JS by default.** The theme switcher is a processed script with event
-  delegation, not an island. Do not add a framework runtime for a
-  self-contained interaction — check the cost ladder in `astro-architect`
-  first.
+- **No framework runtime; JS only where it earns it.** Pages are static HTML
+  and work with scripts off. What ships is plain processed scripts: the theme
+  switcher (event delegation), `FxRuntime` (scan reveal, first-visit boot) and
+  the console launcher (~2 KB). The console itself, the scenes and the `/play`
+  frames load only when used or only on the pages that show them. Do not add a
+  framework runtime for a self-contained interaction — check the cost ladder in
+  `astro-architect` first.
 - **Themes are CSS custom properties** swapped by a `data-theme` attribute on
   `<html>`, with a pre-paint `is:inline` guard reading `localStorage`.
 - **All 10 palettes pass WCAG AA** for text on `--bg` and `--bg-elev`. Two

@@ -63,6 +63,11 @@ Notes:
   both fall in this bucket, which is a live risk: two of the five chosen
   layouts (x3, plus the nav slot for uses) may have nothing to render at launch.
 
+> **Update (2026-10).** The visual direction is now a cyberpunk HUD vocabulary
+> (see `README.md` § Direction update). The three adjectives below still hold:
+> *minimal* now means no decoration that is not a label, a frame or a status,
+> and the editorial archetype in §5 is superseded for layout and colour.
+
 ## 4. Tone & personality (Stage 4)
 
 Three adjectives, ordered by weight:
