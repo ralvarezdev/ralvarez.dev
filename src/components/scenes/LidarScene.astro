@@ -1,0 +1,206 @@
+---
+/**
+ * Hero scene: a generated lidar arena behind the name and the public work.
+ *
+ * All real text (name, role, location, project cards, caption) is in the DOM;
+ * the canvas is decoration and aria-hidden. The sweep-speed and point-density
+ * controls are scene-local, inline in the legend rail, so no bar covers text.
+ * The mount code lives in src/lib/scenes/lidar.ts.
+ */
+import Frame from '../hud/Frame.astro';
+import Chip from '../hud/Chip.astro';
+import SectionLabel from '../hud/SectionLabel.astro';
+import type { SceneProps } from '../../lib/scenes/types';
+
+const { identity, projects } = Astro.props as SceneProps;
+---
+
+<section class="lidar" data-fx-scene="lidar" aria-labelledby="lidar-name">
+  <canvas data-lidar-canvas aria-hidden="true"></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+  <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+
+  <div class="hero">
+    <p class="tag">// 01 <b>Perception</b></p>
+    <h1 id="lidar-name" class="fx-caret">{identity.name}</h1>
+    <p class="role">{identity.role} · {identity.location}</p>
+    <p class="tagline">{identity.title}</p>
+
+    <section class="cards" aria-labelledby="lidar-work">
+      <SectionLabel n="02"><span id="lidar-work">public work</span></SectionLabel>
+      {
+        projects.map((p, i) => (
+          <Frame as="article" live class="card">
+            <div class="row">
+              <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+              <h2><a href={p.github}>{p.name}</a></h2>
+              <span class="go" aria-hidden="true">GitHub ↗</span>
+            </div>
+            <p>{p.summary}</p>
+            <div class="fx-chips">{p.stack.map((s) => <Chip>{s}</Chip>)}</div>
+          </Frame>
+        ))
+      }
+    </section>
+  </div>
+
+  <div class="rail">
+    <aside class="side" aria-label="Figure key and scene controls">
+      <ul class="legend">
+        <li style="--sw: var(--sig-red)"><i aria-hidden="true"></i>pillar · red</li>
+        <li style="--sw: var(--sig-green)"><i aria-hidden="true"></i>pillar · green</li>
+        <li style="--sw: var(--accent-3)"><i aria-hidden="true"></i>wall</li>
+        <li style="--sw: var(--accent)"><i aria-hidden="true"></i>parking slot</li>
+      </ul>
+      <p class="caption">
+        // FIG. 01 · Schematic illustration of the kind of data Klevor works with. Generated geometry, not telemetry.
+      </p>
+      <div class="controls">
+        <label>
+          sweep
+          <input type="range" data-lidar-speed min="0.4" max="2.5" step="0.1" value="1" />
+          <output data-lidar-speed-out>1.0×</output>
+        </label>
+        <label>
+          density
+          <input type="range" data-lidar-density min="0.5" max="1.6" step="0.1" value="1" />
+          <output data-lidar-density-out>1.0×</output>
+        </label>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .lidar {
+    /* One pair of signal colours shared by the legend and the canvas. Mixed with
+       --fg so they stay visible on the low-saturation palettes. */
+    --sig-red: color-mix(in srgb, var(--danger) 70%, var(--fg));
+    --sig-green: color-mix(in srgb, var(--success) 70%, var(--fg));
+    --pad: clamp(18px, 6cqw, 64px);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    /* Sized by its container, not the viewport: the scene may sit in a narrow shell. */
+    container-type: inline-size;
+    border: 1px solid var(--border);
+    background:
+      radial-gradient(ellipse 70% 80% at 64% 48%, color-mix(in srgb, var(--accent-3) 7%, transparent), transparent 70%),
+      var(--bg);
+  }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
+
+  /* Keeps the type on a near-solid ground and lets the scene take over on the right. */
+  .scrim {
+    position: absolute; inset: 0; z-index: 1; pointer-events: none;
+    background: linear-gradient(
+      90deg,
+      var(--bg) 0%,
+      color-mix(in srgb, var(--bg) 94%, transparent) 30%,
+      color-mix(in srgb, var(--bg) 78%, transparent) 44%,
+      color-mix(in srgb, var(--bg) 25%, transparent) 60%,
+      transparent 74%
+    );
+  }
+
+  .corners { position: absolute; inset: 12px; z-index: 2; pointer-events: none; }
+  .corners i { position: absolute; width: 22px; height: 22px; border: 0 solid color-mix(in srgb, var(--accent) 70%, transparent); }
+  .corners i:nth-child(1) { top: 0; left: 0; border-top-width: 1px; border-left-width: 1px; }
+  .corners i:nth-child(2) { top: 0; right: 0; border-top-width: 1px; border-right-width: 1px; }
+  .corners i:nth-child(3) { bottom: 0; left: 0; border-bottom-width: 1px; border-left-width: 1px; }
+  .corners i:nth-child(4) { bottom: 0; right: 0; border-bottom-width: 1px; border-right-width: 1px; }
+
+  .hero {
+    position: relative; z-index: 3;
+    padding: clamp(36px, 7vh, 84px) var(--pad) 56px;
+    max-width: calc(min(600px, 54cqw) + var(--pad));
+  }
+  .tag {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
+    font: 12px/1 var(--font-mono); letter-spacing: .16em; text-transform: uppercase; color: var(--accent);
+  }
+  .tag::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
+  .tag b { font-weight: 500; color: var(--fg-muted); }
+  h1 { font: 700 clamp(40px, 6.2cqw, 68px)/.98 var(--font-sans); letter-spacing: -.035em; }
+  .role { margin-top: 18px; font: 13px/1.4 var(--font-mono); color: var(--fg-muted); letter-spacing: .02em; }
+  .tagline { margin-top: 10px; font: 500 clamp(19px, 1.7vw, 24px)/1.3 var(--font-sans); letter-spacing: -.01em; }
+
+  .cards { margin-top: clamp(22px, 4vh, 40px); display: grid; gap: 10px; }
+  .cards :global(.fx-label) { margin-bottom: 2px; }
+  .cards :global(.card) {
+    padding: 11px 14px 11px 16px;
+    background-color: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  }
+  .row { display: flex; align-items: baseline; gap: 10px; }
+  .idx { font: 11px/1 var(--font-mono); color: var(--fg-muted); }
+  h2 { font: 600 16px/1.3 var(--font-sans); letter-spacing: -.01em; }
+  /* Stretched link: the whole card is the target, one tab stop per card. */
+  h2 a { color: var(--fg); text-decoration: none; }
+  h2 a::after { content: ""; position: absolute; inset: 0; }
+  h2 a:focus-visible { outline: none; }
+  .cards :global(.card):has(h2 a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .go { margin-left: auto; font: 11px/1 var(--font-mono); color: var(--fg-muted); }
+  :global(.card):hover .go { color: var(--accent); }
+  .cards p { margin-top: 3px; font-size: 13px; line-height: 1.4; color: var(--fg-muted); }
+  .cards :global(.fx-chips) { margin-top: 8px; gap: 5px; }
+
+  /* Legend, caption and controls. A rail the height of the first screen, so the
+     key sits at the bottom of what is visible on load, not at the page's end. */
+  .rail {
+    position: absolute; z-index: 3; top: 0; right: var(--pad);
+    height: min(100%, calc(100svh - 200px)); width: min(340px, 32cqw);
+    display: flex; flex-direction: column; justify-content: flex-end; pointer-events: none;
+  }
+  .side { display: grid; gap: 10px; justify-items: end; text-align: right; padding-bottom: 30px; }
+  .side > * { pointer-events: auto; }
+  .legend {
+    display: flex; flex-wrap: wrap; gap: 4px 14px; justify-content: flex-end; list-style: none;
+    font: 11px/1.3 var(--font-mono); color: var(--fg-muted);
+    background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 6px 8px;
+  }
+  .legend li { display: flex; align-items: center; gap: 6px; }
+  /* The swatch carries the colour; the text stays --fg-muted so it keeps its contrast everywhere. */
+  .legend i { width: 8px; height: 8px; display: inline-block; background: var(--sw); }
+  .caption {
+    font: 11px/1.5 var(--font-mono); color: var(--fg-muted);
+    background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 6px 8px; border-right: 2px solid var(--accent);
+  }
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 6px 16px; justify-content: flex-end;
+    font: 11px/1.2 var(--font-mono); color: var(--fg-muted);
+    background: color-mix(in srgb, var(--bg) 78%, transparent); padding: 6px 8px;
+  }
+  .controls label { display: flex; align-items: center; gap: 8px; }
+  .controls output { min-width: 3.4ch; text-align: right; }
+  input[type='range'] { width: 96px; accent-color: var(--accent); }
+  input[type='range']:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+  /* Small screens: scene on top, copy below, key in flow after the cards. */
+  @container (max-width: 759px) {
+    .scrim {
+      background: linear-gradient(
+        180deg,
+        transparent 0,
+        transparent 26%,
+        color-mix(in srgb, var(--bg) 70%, transparent) 40%,
+        color-mix(in srgb, var(--bg) 94%, transparent) 52%,
+        var(--bg) 62%
+      );
+    }
+    .hero { max-width: none; padding-top: min(46svh, 380px); padding-bottom: 12px; }
+    h1 { font-size: clamp(40px, 12cqw, 56px); }
+    .corners { inset: 8px; }
+    .rail { position: relative; z-index: 3; top: auto; right: auto; height: auto; width: auto; padding: 0 var(--pad) 22px; }
+    .side { justify-items: start; text-align: left; padding-bottom: 0; }
+    .legend, .controls { justify-content: flex-start; }
+    .caption { border-right: 0; border-left: 2px solid var(--accent); }
+  }
+</style>
+
+<script>
+  import { mountLidar } from '../../lib/scenes/lidar';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="lidar"]')) {
+    mountLidar(root);
+  }
+</script>

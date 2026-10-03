@@ -1,0 +1,30 @@
+/**
+ * The data every hero scene receives. Scenes are presentational: the page reads
+ * the content collection and passes plain objects in, so a scene never imports
+ * `astro:content` and can be reused on any route or in a test.
+ *
+ * Only public work goes in `projects`. Automation Labs work must never be
+ * passed to a scene; see docs/profile.md.
+ */
+
+export interface SceneIdentity {
+  name: string;
+  title: string;
+  location: string;
+  role: string;
+}
+
+export interface SceneProject {
+  name: string;
+  summary: string;
+  /** Short stack labels, shown as chips. */
+  stack: string[];
+  github: string;
+  demo?: string;
+  cli?: string;
+}
+
+export interface SceneProps {
+  identity: SceneIdentity;
+  projects: SceneProject[];
+}
