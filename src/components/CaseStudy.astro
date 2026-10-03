@@ -8,6 +8,7 @@
  * mono/syntax palette, then flowing the markdown below it.
  */
 
+import Chip from './hud/Chip.astro';
 import { isoDate, langColor, repoPath, type ProjectEntry } from '../lib/projects';
 
 interface Props {
@@ -67,12 +68,12 @@ const tags = ['---', ...header, '---'];
 
     <div class="body">
       <div class="doc-meta">
-        <span class="badge">
+        <Chip>
           <span class="dot" style={`background:${langColor(d.lang)}`}></span>
           {d.lang}
-        </span>
-        <span class:list={['badge', `st-${d.status}`]}>● {d.status}</span>
-        <span class="badge">updated {isoDate(d.updated)}</span>
+        </Chip>
+        <Chip tone={d.status === 'active' ? 'ok' : d.status === 'wip' ? 'warn' : 'dim'}>● {d.status}</Chip>
+        <Chip>updated {isoDate(d.updated)}</Chip>
       </div>
 
       <div class="prose">
@@ -173,35 +174,11 @@ const tags = ['---', ...header, '---'];
     margin-bottom: 22px;
   }
 
-  .badge {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--fg-muted);
-    background: color-mix(in srgb, var(--accent) 4%, transparent);
-    border: 1px solid var(--border);
-    letter-spacing: 0.06em;
-    padding: 4px 8px;
-  }
   .dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
   }
-  .st-active {
-    color: var(--success);
-    border-color: color-mix(in srgb, var(--success) 28%, transparent);
-  }
-  .st-wip {
-    color: var(--warn);
-    border-color: color-mix(in srgb, var(--warn) 28%, transparent);
-  }
-  .st-archived {
-    color: var(--fg-muted);
-  }
-
   /* ── markdown body ── */
   .prose {
     font-size: var(--fs-body);

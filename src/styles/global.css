@@ -19,8 +19,8 @@
 :root {
   /* Corners. Only the window surfaces use anything above 2px. */
   --r-none: 0px;
-  --r-inline: 2px; /* tags, badges, inline code */
-  --r-control: 4px; /* buttons, picker, small interactive */
+  --r-inline: 0; /* tags, badges, inline code: the HUD kit is square-cornered */
+  --r-control: 0; /* buttons, picker, small interactive: square, like the kit chips and frames */
   --r-window: 10px; /* terminal, IDE chrome, TUI panels */
 
   /* Space. A 4px base; the named steps are the ones actually used. */
@@ -155,6 +155,17 @@ a:hover {
  * because it is the one property where a transition can move content and so
  * needs a decision rather than a blanket.
  */
+/* Form controls do not inherit the page font on their own; without this a
+   button falls back to the system sans, in every route. */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  letter-spacing: inherit;
+}
+
 a,
 button,
 input,

@@ -127,7 +127,7 @@
 /* ── chips and readouts ─────────────────────────────────────────────────── */
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fx-chip {
-  font: 11px/1 var(--font-mono); letter-spacing: .06em; padding: 5px 8px; color: var(--fg-muted);
+  display: inline-flex; align-items: center; gap: 6px; font: 11px/1 var(--font-mono); letter-spacing: .06em; padding: 5px 8px; color: var(--fg-muted);
   border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 /* status chips: the colour is the state, which is why plain tags carry none */

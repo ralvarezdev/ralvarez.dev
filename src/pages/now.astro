@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
+import Chip from '../components/hud/Chip.astro';
 import { groupProjects, isoDate, langColor, repoPath, type ProjectEntry } from '../lib/projects';
 
 /**
@@ -116,9 +117,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
                   <dd style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</dd>
                   <dt>status</dt>
                   <dd>
-                    <span class="status" data-status={p.data.status}>
-                      {glyph(p.data.status)} {p.data.status}
-                    </span>
+                    <Chip tone={p.data.status === 'active' ? 'ok' : p.data.status === 'wip' ? 'warn' : 'dim'}>{`${glyph(p.data.status)} ${p.data.status}`}</Chip>
                   </dd>
                   <dt>category</dt>
                   <dd>{p.data.category}</dd>
@@ -129,7 +128,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
                   <dt>tags</dt>
                   <dd class="tags">
                     {p.data.tags.map((t) => (
-                      <span class="tag">{t}</span>
+                      <Chip>{t}</Chip>
                     ))}
                   </dd>
                 </dl>
@@ -384,15 +383,6 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     flex-wrap: wrap;
     gap: 5px;
   }
-  /* Same chip as the rest of the site. */
-  .tag {
-    padding: 4px 7px;
-    font-size: var(--fs-micro);
-    letter-spacing: 0.06em;
-    color: var(--fg-muted);
-    background: color-mix(in srgb, var(--accent) 4%, transparent);
-    border: 1px solid var(--border);
-  }
   .summary {
     color: var(--fg-muted);
     line-height: 1.65;
@@ -471,13 +461,13 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
       display: none;
     }
     .row {
-      grid-template-columns: 14px auto;
-      gap: 0 8px;
+      grid-template-columns: auto;
       border: 1px solid var(--control-border);
       border-radius: var(--r-control);
       padding: 6px 10px;
       flex-shrink: 0;
     }
+    .row .cur,
     .row .lang,
     .row .status {
       display: none;

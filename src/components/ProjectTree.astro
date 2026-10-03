@@ -16,6 +16,7 @@ interface Props {
 const { projects, activeSlug } = Astro.props;
 const groups = groupProjects(projects);
 const total = projects.length;
+import Chip from './hud/Chip.astro';
 ---
 
 <div class="tree-pane">
@@ -42,7 +43,7 @@ const total = projects.length;
         <section class="status-group" data-status={group.status}>
           <h2 class="group-head">
             <span class="group-name">{group.status}</span>
-            <span class:list={['status-badge', `s-${group.status}`]}>{group.count}</span>
+            <Chip tone={group.status === 'active' ? 'ok' : group.status === 'wip' ? 'warn' : 'dim'}>{group.count}</Chip>
           </h2>
 
           {group.categories.map((cat) => (
@@ -92,9 +93,10 @@ const total = projects.length;
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px 6px;
+    font-family: var(--font-mono);
     font-size: var(--fs-micro);
     font-weight: 600;
-    letter-spacing: 0.09em;
+    letter-spacing: 0.16em;
     text-transform: uppercase;
     color: var(--fg-muted);
   }
@@ -140,36 +142,12 @@ const total = projects.length;
     align-items: center;
     gap: 8px;
     padding: 6px 14px 4px;
-    font-size: var(--fs-micro);
-    font-weight: 700;
-    letter-spacing: 0.09em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
-  }
-
-  .status-badge {
-    margin-left: auto;
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
-    font-weight: 500;
-    letter-spacing: 0;
-    padding: 1px 5px;
-    border-radius: var(--r-inline);
-  }
-  .s-active {
-    color: var(--success);
-    background: color-mix(in srgb, var(--success) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--success) 22%, transparent);
-  }
-  .s-wip {
-    color: var(--warn);
-    background: color-mix(in srgb, var(--warn) 10%, transparent);
-    border: 1px solid color-mix(in srgb, var(--warn) 22%, transparent);
-  }
-  .s-archived {
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
     color: var(--fg-muted);
-    background: color-mix(in srgb, var(--fg-faint) 12%, transparent);
-    border: 1px solid color-mix(in srgb, var(--fg-faint) 22%, transparent);
   }
 
   .cat-head {
