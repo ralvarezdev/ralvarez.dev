@@ -8,6 +8,7 @@ import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import Chip from '../components/hud/Chip.astro';
 import Readout from '../components/hud/Readout.astro';
+import ConsoleHint from '../components/ConsoleHint.astro';
 import { isoDate, sortFeatured, toSceneProject, type ProjectEntry } from '../lib/projects';
 
 /**
@@ -105,6 +106,10 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
           <div class="line">
             <dt>shipping</dt>
             <dd><a href="/projects/ralvaskills"><b>rsk</b></a> — the CLI for ralvaskills</dd>
+          </div>
+          <div class="line">
+            <dt>console</dt>
+            <dd><ConsoleHint /> — try <b>help</b></dd>
           </div>
           <div class="line">
             <dt>last</dt>
@@ -281,6 +286,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   .readout-body .line:nth-child(4) { animation-delay: 270ms; }
   .readout-body .line:nth-child(5) { animation-delay: 340ms; }
   .readout-body .line:nth-child(6) { animation-delay: 410ms; }
+  .readout-body .line:nth-child(7) { animation-delay: 480ms; }
   @keyframes resolve {
     from {
       opacity: 0;

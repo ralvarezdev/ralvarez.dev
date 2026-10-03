@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { identity, links } from '../lib/site';
 import FxHead from '../components/fx/FxHead.astro';
 import FxRuntime from '../components/fx/FxRuntime.astro';
+import Console from '../components/Console.astro';
 import { DEFAULT_PAIRING, PAIRINGS, googleFontsUrl } from '../lib/fonts';
 
 interface Props {
@@ -11,9 +12,11 @@ interface Props {
   description?: string;
   /** Mono-only terminal routes (x1) opt out of the sans stack entirely. */
   mono?: boolean;
+  /** Embedded demos: no console, not indexed. */
+  bare?: boolean;
 }
 
-const { title, description, mono = false } = Astro.props;
+const { title, description, mono = false, bare = false } = Astro.props;
 const active = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING) ?? PAIRINGS[0];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://ralvarez.dev');
 const desc =
@@ -29,6 +32,7 @@ const desc =
     <title>{title}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
+    {bare && <meta name="robots" content="noindex" />}
 
     <!-- Must be is:inline and first in <head>. A bundled script may run after
          first paint, which defeats the point of this guard. -->
@@ -62,6 +66,7 @@ const desc =
   <body class:list={[mono && 'mono-route']}>
     <slot />
     <FxRuntime />
+    {!bare && <Console />}
   </body>
 </html>
 

@@ -12,23 +12,12 @@
  */
 
 import type { SceneIdentity, SceneProject } from '../types';
+import { findTheme, row, type LinkItem, type OutputLine } from '../../console/core';
+
+export { findTheme };
+export type { LinkItem, OutputLine };
 
 export type PaneIndex = 0 | 1 | 2;
-
-/** A line of terminal output, described rather than rendered. */
-export type OutputLine =
-  | { kind: 'echo'; text: string }
-  | { kind: 'row'; key: string; value: string }
-  | { kind: 'text'; text: string; tone?: 'ok' | 'err' | 'muted' }
-  | { kind: 'para'; text: string }
-  | { kind: 'links'; items: readonly LinkItem[] };
-
-export interface LinkItem {
-  href: string;
-  text: string;
-  /** Opens in a new tab. */
-  external?: boolean;
-}
 
 /** Something the host has to do after the command ran. */
 export type Effect =
@@ -76,18 +65,6 @@ const fail = (text: string): CommandResult => ({
   effects: [],
   status: { text, error: true },
 });
-
-/** Resolves a palette by exact id, by label, or by a unique id prefix. */
-export function findTheme(query: string, themes: CommandContext['themes']): string | null {
-  const q = query.toLowerCase();
-  const slug = (s: string): string => s.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-  const exact = themes.find((t) => t.id === q || slug(t.label) === q);
-  if (exact) return exact.id;
-  const hits = themes.filter((t) => t.id.startsWith(q));
-  return hits.length === 1 ? hits[0]!.id : null;
-}
-
-const row = (key: string, value: string): OutputLine => ({ kind: 'row', key, value });
 
 const HANDLERS: Readonly<Record<string, Handler>> = {
   help: () =>

@@ -238,6 +238,7 @@ const { compact = false } = Astro.props;
    * --dur-swap would then animate.
    */
   import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
+  import { EVENT_THEME } from '../lib/fx/constants';
   import { setTheme } from '../lib/fx/theme';
   import { isThemeId } from '../lib/themes';
 
@@ -319,6 +320,9 @@ const { compact = false } = Astro.props;
       .querySelectorAll<HTMLElement>('[data-trigger]')
       .forEach((t) => t.setAttribute('aria-expanded', 'false'));
   }
+
+  // The console can change the palette too; keep the labels and checks in step.
+  document.addEventListener(EVENT_THEME, (e) => applyTheme((e as CustomEvent<string>).detail));
 
   // Reflect persisted state into the trigger and radio options. Runs on every
   // navigation, not just first load.

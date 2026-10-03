@@ -1,0 +1,44 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import LidarScene from '../../components/scenes/LidarScene.astro';
+import BusScene from '../../components/scenes/BusScene.astro';
+import TmuxSession from '../../components/scenes/TmuxSession.astro';
+import NameSignal from '../../components/scenes/NameSignal.astro';
+import { PLAYABLES } from '../../lib/console/catalog';
+import { sceneIdentity } from '../../lib/site';
+import { sortFeatured, toSceneProject, type ProjectEntry } from '../../lib/projects';
+
+/**
+ * /play/<scene> — one scene on its own, chrome-free.
+ *
+ * These are what the console's `play` command shows in a full-screen overlay
+ * (as an <iframe>, so each scene runs exactly as it does on its page and is
+ * torn down by removing the frame). Not linked from anywhere and not indexed.
+ */
+
+const SCENES = {
+  name: NameSignal,
+  intro: TmuxSession,
+  lidar: LidarScene,
+  bus: BusScene,
+  tmux: TmuxSession,
+} as const;
+
+// getStaticPaths runs outside this component's scope: only imports are visible.
+export function getStaticPaths() {
+  return PLAYABLES.filter((p) => p.kind === 'scene').map((p) => ({ params: { scene: p.name } }));
+}
+
+const { scene } = Astro.params as { scene: keyof typeof SCENES };
+const Scene = SCENES[scene];
+
+const entries = sortFeatured(
+  (await getCollection('projects')).filter((p) => p.data.public) as unknown as ProjectEntry[],
+);
+const projects = entries.map(toSceneProject);
+---
+
+<Base title={`${scene} — ralvarez.dev`} bare>
+  <Scene identity={sceneIdentity} projects={projects} />
+</Base>

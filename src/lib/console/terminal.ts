@@ -6,7 +6,7 @@
  * can become markup.
  */
 
-import type { LinkItem, OutputLine } from './commands';
+import type { LinkItem, OutputLine } from './core';
 
 export interface Terminal {
   print(lines: readonly OutputLine[]): void;

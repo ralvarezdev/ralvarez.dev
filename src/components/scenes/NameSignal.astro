@@ -1,0 +1,95 @@
+---
+/**
+ * The name, large, decoding and locking in. Presentational: the identity comes
+ * in as a prop. The mount code is src/lib/scenes/name.ts.
+ */
+import { nameArt } from '../../lib/scenes/tmux/glyphs';
+import type { SceneProps } from '../../lib/scenes/types';
+
+const { identity } = Astro.props as Pick<SceneProps, 'identity'>;
+const art = nameArt(identity.name);
+const props = JSON.stringify({ identity });
+---
+
+<section class="signal" data-fx-scene="name" data-name-props={props} aria-labelledby="name-h">
+  <h1 id="name-h" class="sr">{identity.name}</h1>
+  <div class="art" aria-hidden="true" style={`--cols:${art.cols};--rows:${art.rows.length}`}>
+    <pre class="artpre" data-name-art>{' \n'.repeat(art.rows.length)}</pre>
+    <pre class="artpre hi" data-name-sweep></pre>
+  </div>
+  <p class="role">{identity.role} · {identity.location}</p>
+  <div data-name-script hidden></div>
+</section>
+
+<style>
+  .signal {
+    --hi: color-mix(in srgb, var(--fg) 92%, var(--accent-3));
+    min-height: 100svh;
+    display: grid;
+    place-content: center;
+    gap: 22px;
+    padding: 24px;
+    background: var(--bg);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .art {
+    position: relative;
+    container-type: inline-size;
+    width: min(1100px, 92vw);
+  }
+  .artpre {
+    margin: 0;
+    font-family: var(--font-mono);
+    white-space: pre;
+    letter-spacing: 0;
+    line-height: 1;
+    font-size: calc(160cqw / var(--cols, 60));
+  }
+  .artpre :global(.b) {
+    color: color-mix(in srgb, var(--accent-2) calc(var(--f) * 100%), var(--accent));
+  }
+  .artpre :global(.s) {
+    color: color-mix(in srgb, var(--accent-2) 42%, var(--bg-elev));
+  }
+  .artpre :global(.sc) {
+    color: var(--accent-3);
+  }
+  /* The sweep is a second pre holding only the solid blocks: transparent text
+     clipped to a moving gradient. --sx is written by the intro. */
+  .artpre.hi {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    color: transparent;
+    -webkit-background-clip: text;
+    background-clip: text;
+    background-image: linear-gradient(
+      100deg,
+      transparent calc(var(--sx, -60%) - 9%),
+      var(--hi) var(--sx, -60%),
+      transparent calc(var(--sx, -60%) + 9%)
+    );
+  }
+  .role {
+    text-align: center;
+    font: 13px/1.4 var(--font-mono);
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+</style>
+
+<script>
+  import { mountName } from '../../lib/scenes/name';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="name"]')) {
+    const raw = root.dataset.nameProps;
+    if (raw) mountName(root, JSON.parse(raw));
+  }
+</script>

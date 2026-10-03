@@ -31,6 +31,9 @@ export const REVEAL_ATTR = 'data-fx-reveal';
 /** Dispatch on window to hide and replay every reveal. */
 export const EVENT_REPLAY = 'fx:replay';
 
+/** Fired on document after `setTheme` applies a palette; `detail` is the theme id. */
+export const EVENT_THEME = 'fx:theme';
+
 /** Bounds of the --fx-speed duration multiplier. */
 export const SPEED_MIN = 0.25;
 export const SPEED_MAX = 3;

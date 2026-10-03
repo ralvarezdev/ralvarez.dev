@@ -26,7 +26,7 @@ import { createIntro } from './intro';
 import { createPanes } from './panes';
 import { aboutParagraphs, introScript } from './profile';
 import { createProjectList } from './projects';
-import { createTerminal } from './terminal';
+import { createTerminal } from '../../console/terminal';
 
 export interface TmuxMount {
   destroy(): void;

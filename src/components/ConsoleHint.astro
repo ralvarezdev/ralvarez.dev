@@ -1,0 +1,28 @@
+---
+/**
+ * Says how to open the console, in words that match the device: a key on a
+ * keyboard, a tap on the corner button on touch screens.
+ */
+---
+
+<span class="fxh"><span class="fxh-key"><kbd>`</kbd> or <kbd>Ctrl</kbd>+<kbd>K</kbd></span><span class="fxh-tap">tap <kbd>&gt;_</kbd></span></span>
+
+<style>
+  .fxh-tap {
+    display: none;
+  }
+  @media (pointer: coarse), (max-width: 760px) {
+    .fxh-key {
+      display: none;
+    }
+    .fxh-tap {
+      display: inline;
+    }
+  }
+  kbd {
+    font: inherit;
+    padding: 0 5px;
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+  }
+</style>

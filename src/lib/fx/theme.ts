@@ -6,7 +6,7 @@
  * other state swap you want animated with the same effect language.
  */
 
-import { RUN_DATASET_KEY, STORE } from './constants';
+import { EVENT_THEME, RUN_DATASET_KEY, STORE } from './constants';
 import { motion } from './motion';
 import { storage } from './storage';
 import type { ThemeId } from '../themes';
@@ -50,6 +50,7 @@ export function setTheme(id: ThemeId, origin?: { x: number; y: number }, onAppli
   const apply = (): void => {
     root().setAttribute('data-theme', id);
     storage.set(STORE.theme, id);
+    document.dispatchEvent(new CustomEvent(EVENT_THEME, { detail: id }));
     onApplied?.();
   };
   setOrigin(origin?.x ?? innerWidth / 2, origin?.y ?? innerHeight / 2);
