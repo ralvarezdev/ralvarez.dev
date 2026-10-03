@@ -1,0 +1,47 @@
+/**
+ * Names the fx kit shares between TypeScript, the inline FxHead guard and
+ * (by value) the CSS. Changing one here without the CSS is the failure this
+ * file exists to make visible: the CSS selectors that key off these names are
+ * listed next to each.
+ */
+
+/** localStorage keys. `theme` is the same key Base.astro and ThemePicker use. */
+export const STORE = {
+  theme: 'theme',
+  routeEffect: 'fx-vt',
+  speed: 'fx-speed',
+  reduce: 'fx-reduce',
+} as const;
+
+/** Attributes on <html> that fx.css and fx-transitions.css select on. */
+export const ATTR = {
+  reduce: 'data-fx-reduce',
+  routeEffect: 'data-fx-vt',
+} as const;
+
+/** `dataset` key for the in-flight same-document transition (data-fx-run). */
+export const RUN_DATASET_KEY = 'fxRun';
+
+/** Marks elements revealed by the scan sweep. */
+export const REVEAL_ATTR = 'data-fx-reveal';
+
+/** Dispatch on window to hide and replay every reveal. */
+export const EVENT_REPLAY = 'fx:replay';
+
+/** Bounds of the --fx-speed duration multiplier. */
+export const SPEED_MIN = 0.25;
+export const SPEED_MAX = 3;
+export const SPEED_DEFAULT = 1;
+
+export function clampSpeed(v: number): number {
+  return Math.min(SPEED_MAX, Math.max(SPEED_MIN, v));
+}
+
+/** Cross-document route transition styles, in the order the picker lists them. */
+export const ROUTE_EFFECTS = ['wipe', 'tear', 'fade', 'none'] as const;
+export type RouteEffect = (typeof ROUTE_EFFECTS)[number];
+export const DEFAULT_ROUTE_EFFECT: RouteEffect = 'wipe';
+
+export function isRouteEffect(v: unknown): v is RouteEffect {
+  return typeof v === 'string' && (ROUTE_EFFECTS as readonly string[]).includes(v);
+}

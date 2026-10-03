@@ -37,3 +37,9 @@ export const THEME_GROUPS = [
 ] as const;
 
 export const themes = [...EDITOR_THEMES, ...CINEMATIC_THEMES];
+
+export type ThemeId = (typeof themes)[number]['id'];
+
+export function isThemeId(v: unknown): v is ThemeId {
+  return themes.some((t) => t.id === v);
+}

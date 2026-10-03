@@ -6,7 +6,10 @@
  * other state swap you want animated with the same effect language.
  */
 
+import { RUN_DATASET_KEY, STORE } from './constants';
 import { motion } from './motion';
+import { storage } from './storage';
+import type { ThemeId } from '../themes';
 
 export type TransitionKind = 'theme' | 'lab' | 'page';
 
@@ -22,10 +25,10 @@ export function runTransition(kind: TransitionKind, change: () => void): ViewTra
     change();
     return null;
   }
-  root().dataset.fxRun = kind;
+  root().dataset[RUN_DATASET_KEY] = kind;
   const tr = document.startViewTransition(change);
   void tr.finished.finally(() => {
-    delete root().dataset.fxRun;
+    delete root().dataset[RUN_DATASET_KEY];
   });
   return tr;
 }
@@ -42,17 +45,10 @@ function setOrigin(x: number, y: number): void {
   s.setProperty('--fx-vt-r', `${Math.ceil(r)}px`);
 }
 
-/** Same storage key the site's ThemePicker uses, so the two stay in step. */
-const THEME_KEY = 'theme';
-
-export function setTheme(id: string, origin?: { x: number; y: number }): void {
+export function setTheme(id: ThemeId, origin?: { x: number; y: number }): void {
   const apply = (): void => {
     root().setAttribute('data-theme', id);
-    try {
-      localStorage.setItem(THEME_KEY, id);
-    } catch {
-      /* private mode */
-    }
+    storage.set(STORE.theme, id);
   };
   setOrigin(origin?.x ?? innerWidth / 2, origin?.y ?? innerHeight / 2);
   runTransition('theme', apply);

@@ -14,18 +14,28 @@
  */
 import '../../styles/fx.css';
 import '../../styles/fx-transitions.css';
+import { ATTR, DEFAULT_ROUTE_EFFECT, SPEED_MAX, SPEED_MIN, STORE } from '../../lib/fx/constants';
+
+// is:inline scripts are not bundled, so the shared names come in as vars.
+const guard = {
+  store: STORE,
+  attr: ATTR,
+  defaultEffect: DEFAULT_ROUTE_EFFECT,
+  speedMin: SPEED_MIN,
+  speedMax: SPEED_MAX,
+};
 ---
 
-<script is:inline>
+<script is:inline define:vars={{ guard }}>
   (function () {
     var r = document.documentElement;
     try {
-      r.setAttribute('data-fx-vt', localStorage.getItem('fx-vt') || 'wipe');
-      var sp = parseFloat(localStorage.getItem('fx-speed') || '1');
-      if (isFinite(sp) && sp > 0) r.style.setProperty('--fx-speed', String(Math.min(3, Math.max(0.25, sp))));
-      if (localStorage.getItem('fx-reduce') === '1') r.setAttribute('data-fx-reduce', '');
+      r.setAttribute(guard.attr.routeEffect, localStorage.getItem(guard.store.routeEffect) || guard.defaultEffect);
+      var sp = parseFloat(localStorage.getItem(guard.store.speed) || '1');
+      if (isFinite(sp) && sp > 0) r.style.setProperty('--fx-speed', String(Math.min(guard.speedMax, Math.max(guard.speedMin, sp))));
+      if (localStorage.getItem(guard.store.reduce) === '1') r.setAttribute(guard.attr.reduce, '');
     } catch (e) {
-      r.setAttribute('data-fx-vt', 'wipe');
+      r.setAttribute(guard.attr.routeEffect, guard.defaultEffect);
     }
     r.classList.add('fx-js');
   })();

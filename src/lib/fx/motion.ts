@@ -11,9 +11,10 @@
  * FxHead sets it before first paint from localStorage.
  */
 
-const REDUCE_ATTR = 'data-fx-reduce';
-const STORE_REDUCE = 'fx-reduce';
-const STORE_SPEED = 'fx-speed';
+import { ATTR, DEFAULT_ROUTE_EFFECT, SPEED_DEFAULT, STORE, clampSpeed, isRouteEffect, type RouteEffect } from './constants';
+import { storage } from './storage';
+
+const REDUCE_ATTR = ATTR.reduce;
 
 type Listener = () => void;
 const listeners = new Set<Listener>();
@@ -42,23 +43,6 @@ function ensure(): void {
   last = compute();
 }
 
-const safeStore = {
-  get: (k: string): string | null => {
-    try {
-      return localStorage.getItem(k);
-    } catch {
-      return null;
-    }
-  },
-  set: (k: string, v: string): void => {
-    try {
-      localStorage.setItem(k, v);
-    } catch {
-      /* private mode: the setting simply does not persist */
-    }
-  },
-};
-
 export const motion = {
   /** True when the OS asks for reduced motion OR the site override is on. */
   reduced(): boolean {
@@ -76,18 +60,29 @@ export const motion = {
   /** Site-level override (the "reduce motion" checkbox). Persists. */
   setOverride(on: boolean): void {
     document.documentElement.toggleAttribute(REDUCE_ATTR, on);
-    safeStore.set(STORE_REDUCE, on ? '1' : '');
+    storage.set(STORE.reduce, on ? '1' : '');
   },
 
   /** Duration multiplier applied to every transition, from --fx-speed. */
   speed(): number {
     const v = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fx-speed'));
-    return Number.isFinite(v) && v > 0 ? v : 1;
+    return Number.isFinite(v) && v > 0 ? v : SPEED_DEFAULT;
   },
 
   setSpeed(v: number): void {
-    const s = Math.min(3, Math.max(0.25, v));
+    const s = clampSpeed(v);
     document.documentElement.style.setProperty('--fx-speed', String(s));
-    safeStore.set(STORE_SPEED, String(s));
+    storage.set(STORE.speed, String(s));
+  },
+
+  /** Route transition style currently on <html>. */
+  routeEffect(): RouteEffect {
+    const v = document.documentElement.getAttribute(ATTR.routeEffect);
+    return isRouteEffect(v) ? v : DEFAULT_ROUTE_EFFECT;
+  },
+
+  setRouteEffect(effect: RouteEffect): void {
+    document.documentElement.setAttribute(ATTR.routeEffect, effect);
+    storage.set(STORE.routeEffect, effect);
   },
 };

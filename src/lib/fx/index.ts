@@ -1,6 +1,8 @@
 /**
  * Public surface of the fx kit. Scenes import from here, not from the files.
  *
+ *   constants   storage keys, attribute names, speed bounds, RouteEffect
+ *   storage     localStorage that never throws
  *   math        clamp, lerp, damp, hash, mulberry32, Vec3
  *   env         ?freeze and other URL verification aids
  *   motion      reduced-motion state and the --fx-speed multiplier
@@ -11,6 +13,8 @@
  *   reveal      scan reveal and the section counter
  *   theme       view-transition helpers and the palette switch
  */
+export * from './constants';
+export * from './storage';
 export * from './math';
 export * from './env';
 export * from './motion';

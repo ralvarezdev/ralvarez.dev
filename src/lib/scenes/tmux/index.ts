@@ -17,7 +17,7 @@
  */
 
 import { createLoop, freezeParam, setTheme } from '../../fx';
-import { themes } from '../../themes';
+import { isThemeId, themes } from '../../themes';
 import type { SceneProps } from '../types';
 import { runCommand, type CommandContext, type CommandResult, type PaneIndex } from './commands';
 import { createFigureControl } from './figure';
@@ -149,7 +149,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   function execute(result: CommandResult): void {
     for (const e of result.effects) {
       if (e.type === 'clear') terminal.clear();
-      else if (e.type === 'theme') {
+      else if (e.type === 'theme' && isThemeId(e.id)) {
         const r = input.getBoundingClientRect();
         setTheme(e.id, { x: r.left + 20, y: r.top });
       } else if (e.type === 'focus-pane') panes.focusPane(e.pane as PaneIndex);

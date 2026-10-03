@@ -11,10 +11,11 @@
  * FxHead sets. Without JS, or without FxHead, everything is simply visible.
  */
 
+import { REVEAL_ATTR } from './constants';
 import { motion } from './motion';
 import { queryParams } from './env';
 
-const SELECTOR = '[data-fx-reveal]';
+const SELECTOR = `[${REVEAL_ATTR}]`;
 
 export interface Reveal {
   /** Hide everything again and replay the sweep (used by demos). */
@@ -28,7 +29,7 @@ export function initReveal(root: ParentNode = document): Reveal {
 
   // Stagger by index among reveal siblings, so a row of cards sweeps in order.
   for (const el of els) {
-    const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute('data-fx-reveal'));
+    const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute(REVEAL_ATTR));
     el.style.setProperty('--fx-i', String(sibs.indexOf(el)));
   }
 

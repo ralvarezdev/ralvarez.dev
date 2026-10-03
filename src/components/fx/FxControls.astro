@@ -6,7 +6,10 @@
  * A development/demo surface, not site chrome. It carries `fx-chrome-bottom`, so
  * it stays put while the page underneath transitions.
  */
+import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, ROUTE_EFFECTS } from '../../lib/fx/constants';
 import { THEME_GROUPS } from '../../lib/themes';
+
+const ROUTE_LABELS = { wipe: 'scan wipe', tear: 'glitch cut (tear)', fade: 'crossfade', none: 'none' } as const;
 import '../../styles/fx.css';
 ---
 
@@ -26,14 +29,11 @@ import '../../styles/fx.css';
   <label>
     route
     <select data-fx-vt>
-      <option value="wipe">scan wipe</option>
-      <option value="tear">glitch cut (tear)</option>
-      <option value="fade">crossfade</option>
-      <option value="none">none</option>
+      {ROUTE_EFFECTS.map((e) => <option value={e}>{ROUTE_LABELS[e]}</option>)}
     </select>
   </label>
   <label>
-    speed <input type="range" data-fx-speed min="0.25" max="3" step="0.25" value="1" />
+    speed <input type="range" data-fx-speed min={SPEED_MIN} max={SPEED_MAX} step="0.25" value={SPEED_DEFAULT} />
     <span data-fx-speed-out>1.00×</span>
   </label>
   <label><input type="checkbox" data-fx-reduce /> reduce motion</label>
@@ -59,7 +59,8 @@ import '../../styles/fx.css';
 </style>
 
 <script>
-  import { motion, setTheme } from '../../lib/fx';
+  import { EVENT_REPLAY, isRouteEffect, motion, setTheme } from '../../lib/fx';
+  import { isThemeId } from '../../lib/themes';
 
   const root = document.documentElement;
   const q = <T extends HTMLElement>(sel: string): T => document.querySelector<T>(sel)!;
@@ -71,23 +72,23 @@ import '../../styles/fx.css';
   const reduce = q<HTMLInputElement>('[data-fx-reduce]');
 
   theme.value = root.getAttribute('data-theme') ?? 'tokyo-night';
-  vt.value = root.getAttribute('data-fx-vt') ?? 'wipe';
+  vt.value = motion.routeEffect();
   speed.value = String(motion.speed());
   speedOut.textContent = `${motion.speed().toFixed(2)}×`;
   reduce.checked = motion.reduced();
 
   theme.addEventListener('change', () => {
     const r = theme.getBoundingClientRect();
+    if (!isThemeId(theme.value)) return;
     setTheme(theme.value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
   });
   vt.addEventListener('change', () => {
-    root.setAttribute('data-fx-vt', vt.value);
-    try { localStorage.setItem('fx-vt', vt.value); } catch { /* private mode */ }
+    if (isRouteEffect(vt.value)) motion.setRouteEffect(vt.value);
   });
   speed.addEventListener('input', () => {
     motion.setSpeed(Number(speed.value));
     speedOut.textContent = `${Number(speed.value).toFixed(2)}×`;
   });
   reduce.addEventListener('change', () => motion.setOverride(reduce.checked));
-  q<HTMLButtonElement>('[data-fx-replay]').addEventListener('click', () => window.dispatchEvent(new Event('fx:replay')));
+  q<HTMLButtonElement>('[data-fx-replay]').addEventListener('click', () => window.dispatchEvent(new Event(EVENT_REPLAY)));
 </script>

@@ -18,10 +18,10 @@ import '../../styles/fx-transitions.css';
 <i class="fx-vt-tear" aria-hidden="true"></i>
 
 <script>
-  import { initReveal, initSectionCounter } from '../../lib/fx';
+  import { EVENT_REPLAY, initReveal, initSectionCounter } from '../../lib/fx';
 
   const reveal = initReveal();
-  window.addEventListener('fx:replay', () => reveal.replay());
+  window.addEventListener(EVENT_REPLAY, () => reveal.replay());
 
   const counter = document.querySelector<HTMLElement>('[data-fx-counter]');
   const sections = [...document.querySelectorAll('[data-fx-section]')];
