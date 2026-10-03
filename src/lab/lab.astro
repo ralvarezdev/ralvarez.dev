@@ -28,7 +28,7 @@ import StageDemo from '../components/fx/StageDemo.astro';
 import LidarScene from '../components/scenes/LidarScene.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import TmuxSession from '../components/scenes/TmuxSession.astro';
-import { identity } from '../lib/site';
+import { featuredProjects, identity } from '../lib/site';
 import type { SceneProject, SceneIdentity } from '../lib/scenes/types';
 
 export function getStaticPaths() {
@@ -39,11 +39,9 @@ const { scene } = Astro.params;
 const SCENES = { lidar: LidarScene, bus: BusScene, tmux: TmuxSession } as const;
 const Scene = scene && scene in SCENES ? SCENES[scene as keyof typeof SCENES] : null;
 
-/** Featured order from docs/profile.md: ralvaskills, vTitan, Klevor. */
-const FEATURED_ORDER = ['ralvaskills', 'vtitan', 'klevor'];
 const rank = (name: string): number => {
-  const i = FEATURED_ORDER.indexOf(name.toLowerCase());
-  return i === -1 ? FEATURED_ORDER.length : i;
+  const i = (featuredProjects as readonly string[]).indexOf(name.toLowerCase());
+  return i === -1 ? featuredProjects.length : i;
 };
 const entries = (await getCollection('projects'))
   .filter((p) => p.data.public)

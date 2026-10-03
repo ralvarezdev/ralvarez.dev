@@ -1,12 +1,12 @@
 /**
  * The words this scene says that are not in the `identity` / `projects`
- * props. Every line is lifted from docs/profile.md (Bio, Achievements, Skills,
- * Uses); nothing is invented and nothing about the employer, the thesis or
- * unlinked socials appears. If profile.md changes, change it here.
+ * props. Copy comes from lib/site.ts, which mirrors docs/profile.md; nothing is
+ * invented and nothing about the employer or unlinked socials appears.
  *
  * Pure data and pure functions: no DOM.
  */
 
+import { cares, competitions, education, identity as site, skills } from '../../site';
 import type { SceneIdentity, SceneProject } from '../types';
 import { projectTag } from './commands';
 
@@ -24,15 +24,14 @@ export interface ScriptBlock {
   rows?: ProfileRow[];
 }
 
-const CARES = 'distributed systems · clean architecture · developer tooling';
-const LED = 'robotics teams · ORC 2025 · WRO 2025 · WRO 2026';
+const CARES = cares.join(' · ');
+const LED = ['robotics teams', ...competitions.map((c) => c.event)].join(' · ');
 
-/** Short skill rows from profile.md § Skills, plus the daily setup from § Uses. */
 const STACK: ProfileRow[] = [
-  { key: 'langs', value: 'Go · Python · JavaScript · C++' },
-  { key: 'backend', value: 'Gin · SQLc · gRPC · NATS · PostgreSQL · Redis' },
-  { key: 'tooling', value: 'Taskfile · Mise · Docker · UV · GitHub CI/CD' },
-  { key: 'setup', value: 'Fedora · Zed · zsh' },
+  { key: 'langs', value: site.coding.join(' · ') },
+  { key: 'backend', value: skills.backend.join(' · ') },
+  { key: 'tooling', value: skills.tooling.join(' · ') },
+  { key: 'setup', value: skills.setup.join(' · ') },
 ];
 
 /** The typed intro in pane 0, built from the props plus the constants above. */
@@ -56,11 +55,11 @@ export function introScript(identity: SceneIdentity, projects: readonly ScenePro
   ];
 }
 
-/** Paragraphs for the `about` command. No employer, no thesis. */
+/** Paragraphs for the `about` command. No employer. */
 export function aboutParagraphs(identity: SceneIdentity): string[] {
   return [
     `${identity.title}. Based in ${identity.location}, working as a ${identity.role}.`,
-    'Recently graduated from Universidad Rafael Urdaneta. Cares about distributed systems, clean architecture and developer tooling.',
-    'Has led teams to national robotics competitions (ORC 2025, WRO 2025, WRO 2026), designing the architecture, programming the robots and training their models.',
+    `${education.degree} from ${education.school}, ${education.honours}. Cares about ${cares.join(', ')}.`,
+    `Has led teams to national robotics competitions (${competitions.map((c) => c.event).join(', ')}), designing the architecture, programming the robots and training their models.`,
   ];
 }

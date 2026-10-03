@@ -34,6 +34,45 @@ export const identity = {
   },
 } as const;
 
+/** What the work is about, in the order profile.md lists it. */
+export const cares = ['distributed systems', 'clean architecture', 'developer tooling'] as const;
+
+/** The degree is not issued yet; Cum Laude is certain. Never say "graduated". */
+export const education = {
+  school: 'Universidad Rafael Urdaneta',
+  degree: 'Ingeniero en Computación',
+  years: '2022 – 2026',
+  honours: 'Cum Laude',
+} as const;
+
+/**
+ * The thesis idea may be explained; its source code is not public, so there is
+ * no link to give. See docs/profile.md § Education.
+ */
+export const thesis = {
+  summary: 'Distributed architecture with NATS for industrial telemetry.',
+  style: 'Hexagonal',
+  inputs: ['OPC UA', 'Modbus', 'MQTT'],
+  outputs: ['MCP', 'REST', 'gRPC'],
+} as const;
+
+/** Team lead and main programmer in all three. Qualified for nationals, did not win. */
+export const competitions = [
+  { event: 'ORC 2025', team: 'Lightning Bolt', entry: 'line followers' },
+  { event: 'WRO 2025', team: 'Steel Bot', entry: 'robot Klevor' },
+  { event: 'WRO 2026', team: 'Voltimor', entry: 'robot vTitan' },
+] as const;
+
+/** Short skill rows from profile.md § Skills, plus the daily setup from § Uses. */
+export const skills = {
+  backend: ['Gin', 'SQLc', 'gRPC', 'NATS', 'PostgreSQL', 'Redis'],
+  tooling: ['Taskfile', 'Mise', 'Docker', 'UV', 'GitHub CI/CD'],
+  setup: ['Fedora', 'Zed', 'zsh'],
+} as const;
+
+/** Featured projects on the home, in order (profile.md § Projects). */
+export const featuredProjects = ['ralvaskills', 'vtitan', 'klevor'] as const;
+
 export const links = {
   github: 'https://github.com/ralvarezdev',
   linkedin: 'https://www.linkedin.com/in/ralvarezdev',

@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
-import { identity, links } from '../lib/site';
+import { competitions, education, identity, links, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. No nav; the terminal is the page.
 // Content comes from docs/profile.md. Nothing here may describe Automation
@@ -49,8 +49,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
             {identity.role} at {identity.company}<span class="sep"> · </span>{identity.location}
           </span>
           <span class="who-note">
-            {langs}. Graduated from Universidad Rafael Urdaneta,
-            <span class="hl">Cum Laude</span>.
+            {langs}. {education.degree}, {education.school} ({education.years}),
+            <span class="hl">{education.honours}</span>.
           </span>
         </div>
 
@@ -87,15 +87,15 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
         </p>
         <div class="out">
           <span class="cat-comment"># robotics — team lead &amp; main programmer</span>
-          <div class="log-line">
-            <span class="log-d">ORC 2025</span><span class="log-r">Lightning Bolt</span><span class="log-v">line followers</span>
-          </div>
-          <div class="log-line">
-            <span class="log-d">WRO 2025</span><span class="log-r">Steel Bot</span><span class="log-v">robot Klevor</span>
-          </div>
-          <div class="log-line">
-            <span class="log-d">WRO 2026</span><span class="log-r">Voltimor</span><span class="log-v">robot vTitan</span>
-          </div>
+          {
+            competitions.map((c) => (
+              <div class="log-line">
+                <span class="log-d">{c.event}</span>
+                <span class="log-r">{c.team}</span>
+                <span class="log-v">{c.entry}</span>
+              </div>
+            ))
+          }
           <span class="cat-line spaced">
             Architecture, robot code, and model training. Qualified for nationals;
             not a win — the engineering is the point.
@@ -133,9 +133,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
         </p>
         <div class="out">
           <span class="cat-comment"># thesis</span>
-          <span class="cat-line spaced">Distributed architecture with NATS for industrial telemetry.</span>
-          <span class="cat-line">Hexagonal. <span class="hl">OPC UA · Modbus · MQTT</span> in,</span>
-          <span class="cat-line"><span class="hl">MCP · REST · gRPC</span> out.</span>
+          <span class="cat-line spaced">{thesis.summary}</span>
+          <span class="cat-line">{thesis.style}. <span class="hl">{thesis.inputs.join(' · ')}</span> in,</span>
+          <span class="cat-line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
         </div>
 
         <hr class="div" />
