@@ -4,9 +4,9 @@
  * above it (terminal, TUI, IDE, sidebar); this is the part they share: where you
  * are, the palette, whether motion is on, and how to open the console.
  *
- * Slots:
- *   default  route-specific facts, on the left after the route name
- *   nav      links on the right, for routes that have no other navigation
+ * The same links on every route, so there is always a way to the other pages
+ * whatever the route's own chrome is. The default slot takes route-specific facts
+ * on the left, after the route name.
  *
  * `tone="accent"` fills the bar with the accent colour, for the IDE route whose
  * metaphor has a coloured status bar.
@@ -34,7 +34,11 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
     <span class="st-item" data-st-palette>{themeLabel}</span>
     <span class="st-item" data-st-motion>motion on</span>
     <span class="st-item st-console">console <ConsoleHint /></span>
-    <slot name="nav" />
+    <nav class="st-nav" aria-label="Site">
+      {Object.values(routes).map((r) => (
+        <a href={r.href} aria-current={r === here ? 'page' : undefined}>{r.label}</a>
+      ))}
+    </nav>
   </span>
 </div>
 
@@ -76,6 +80,20 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
   }
   .st-item {
     white-space: nowrap;
+  }
+  .st-nav {
+    display: flex;
+    gap: 14px;
+  }
+  .st-nav a {
+    color: inherit;
+  }
+  .st-nav a[aria-current='page'] {
+    color: var(--accent);
+  }
+  .fx-status--accent .st-nav a[aria-current='page'] {
+    color: inherit;
+    text-decoration: underline;
   }
   .fx-status :global(a) {
     color: inherit;

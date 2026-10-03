@@ -56,9 +56,11 @@ export function createLidarCamera(): LidarCamera {
         cam.cy = Math.min(viewport * 0.46, 380) * 0.46;
         cam.focal = width * 1.2;
       } else {
-        cam.cx = width * 0.68;
-        cam.cy = viewHeight * 0.4;
-        cam.focal = Math.min(viewHeight * 1.04, width * 0.8);
+        // The key, caption and controls sit bottom-right (LidarScene.astro .rail), so
+        // the arena is held a little up and left of centre-right to stay clear of them.
+        cam.cx = width * 0.64;
+        cam.cy = viewHeight * 0.3;
+        cam.focal = Math.min(viewHeight * 0.92, width * 0.72);
       }
     },
 

@@ -114,7 +114,7 @@ export function layoutName(name: string, W: number, font: string, opts: LayoutOp
     target *= k;
     M = metrics(fs);
   }
-  const padY = opts.compact ? 6 : Math.max(26, fs * 0.32);
+  const padY = opts.compact ? 16 : Math.max(26, fs * 0.32);
   return {
     lines,
     fs,

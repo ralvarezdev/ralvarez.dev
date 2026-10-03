@@ -21,6 +21,8 @@
 
 :root {
   --fx-speed: 1;
+  /* Height of the shared status bar (hud/StatusBar), for layouts that fill the viewport above it. */
+  --fx-bar-h: 30px;
   /* Base durations. Each use multiplies by --fx-speed, so the speed setting
      still scales every one of them. */
   --fx-dur-lock: 160ms;

@@ -78,6 +78,7 @@ function boot(ctx: PlayContext): Promise<void> {
 
 /** /play/<scene> in a modal frame. Esc, the button, or a click on the backdrop closes it. */
 function frame(scene: string, title: string): void {
+  const opener = document.activeElement instanceof HTMLElement ? document.activeElement : null;
   const dialog = document.createElement('dialog');
   dialog.className = 'fxp';
   dialog.setAttribute('aria-label', title);
@@ -96,7 +97,23 @@ function frame(scene: string, title: string): void {
   const iframe = document.createElement('iframe');
   iframe.src = `/play/${scene}`;
   iframe.title = title;
+
+  // An iframe reports no error for an HTTP 404; it loads the error page. A scene
+  // page always holds a [data-fx-scene] root, so its absence means it failed.
+  const failed = (): void => {
+    const msg = document.createElement('p');
+    msg.className = 'fxp-err';
+    msg.setAttribute('role', 'alert');
+    msg.textContent = `Could not load ${title}. Press esc to close.`;
+    iframe.replaceWith(msg);
+    close.focus();
+  };
+  iframe.addEventListener('error', failed);
   iframe.addEventListener('load', () => {
+    if (!iframe.contentDocument?.querySelector('[data-fx-scene]')) {
+      failed();
+      return;
+    }
     // Esc pressed inside the frame never reaches the dialog; forward it.
     iframe.contentWindow?.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') dialog.close();
@@ -105,7 +122,10 @@ function frame(scene: string, title: string): void {
   });
 
   dialog.append(head, iframe);
-  dialog.addEventListener('close', () => dialog.remove());
+  dialog.addEventListener('close', () => {
+    dialog.remove();
+    if (opener?.isConnected) opener.focus();
+  });
   document.body.append(dialog);
   dialog.showModal();
 }
