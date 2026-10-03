@@ -4,6 +4,10 @@ import ThemePicker from '../components/ThemePicker.astro';
 import { getCollection } from 'astro:content';
 import { identity, links, routes, sceneIdentity } from '../lib/site';
 import LidarScene from '../components/scenes/LidarScene.astro';
+import Frame from '../components/hud/Frame.astro';
+import SectionLabel from '../components/hud/SectionLabel.astro';
+import Chip from '../components/hud/Chip.astro';
+import Readout from '../components/hud/Readout.astro';
 import { isoDate, sortFeatured, toSceneProject, type ProjectEntry } from '../lib/projects';
 
 /**
@@ -74,7 +78,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
       <!-- The readout. Every value below is derived from src/content — the
            counts, the languages, the date. Nothing here is a placeholder, which
            is the point: the site is reporting, not performing. -->
-      <div class="readout">
+      <Frame class="readout" style="padding: 0">
         <div class="readout-bar">
           <span class="live" aria-hidden="true"></span>
           <span>site.status</span>
@@ -107,38 +111,34 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
             <dd>{latest ? isoDate(latest.data.updated) : '—'} · {latest?.id ?? '—'}</dd>
           </div>
         </dl>
-      </div>
+      </Frame>
     </section>
 
-    <div class="seam" aria-hidden="true"></div>
-
-    <!-- ── projects ──
-         A table, not a card grid. Three projects do not need three boxes; a
-         row per project with a hairline between them reads as an index, which
-         is what this is. -->
-    <section class="band" aria-labelledby="work-h">
-      <header class="band-head">
-        <h2 id="work-h">Work</h2>
-        <a class="band-link" href="/projects">All projects</a>
+    <!-- ── work ──
+         Cards in the same frame language as the scene above: corner brackets
+         that converge on hover, mono chips for the stack. -->
+    <section class="sec" aria-labelledby="work-h">
+      <header class="sec-head">
+        <SectionLabel n="02"><span id="work-h">work</span></SectionLabel>
+        <a class="sec-link" href="/projects">all projects →</a>
       </header>
-
-      <ul class="entries">
+      <ul class="grid">
         {
-          featured.map((p) => (
-            <li class="entry">
-              <a class="entry-link" href={`/projects/${p.id}`}>
-                <span class="entry-name">
-                  {p.id}
-                  {p.data.cli && <code class="entry-cli">{p.data.cli}</code>}
-                </span>
-                <span class="entry-desc">{p.data.summary}</span>
-                <span class="entry-meta">
-                  <span class="entry-lang">{p.data.lang}</span>
-                  <time class="entry-date" datetime={isoDate(p.data.updated)}>
-                    {isoDate(p.data.updated)}
-                  </time>
-                </span>
-              </a>
+          featured.map((p, i) => (
+            <li>
+              <Frame as="article" live class="proj">
+                <div class="proj-row">
+                  <span class="proj-idx">{String(i + 1).padStart(2, '0')}</span>
+                  <h3><a href={`/projects/${p.id}`}>{p.id}</a></h3>
+                  {p.data.cli && <code class="proj-cli">{p.data.cli}</code>}
+                </div>
+                <p class="proj-desc">{p.data.summary}</p>
+                <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
+                <p class="proj-meta">
+                  <span>{p.data.lang}</span>
+                  <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
+                </p>
+              </Frame>
             </li>
           ))
         }
@@ -148,55 +148,44 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     <!-- ── now ── -->
     {
       nowItems.length > 0 && (
-        <section class="band band-split" aria-labelledby="now-h">
-          <header class="band-head">
-            <h2 id="now-h">Now</h2>
-            <a class="band-link" href="/now">Dashboard</a>
+        <section class="sec" aria-labelledby="now-h">
+          <header class="sec-head">
+            <SectionLabel n="03"><span id="now-h">now</span></SectionLabel>
+            <a class="sec-link" href="/now">dashboard →</a>
           </header>
-          <ul class="now-list">
-            {nowItems.map((p) => (
-              <li>
-                <span class="now-key">{p.id}</span>
-                <span class="now-val">{p.data.focus}</span>
-              </li>
-            ))}
-          </ul>
-          <p class="now-tail">Building this site in Astro.</p>
+          <Frame class="now">
+            <Readout
+              items={nowItems.map((p) => ({ key: p.id, value: p.data.focus ?? '', href: `/projects/${p.id}` }))}
+            />
+            <p class="now-tail">Building this site in Astro.</p>
+          </Frame>
         </section>
       )
     }
 
-    <!-- ── activity ──
-         The one place the terminal metaphor earns its keep: a log is
-         something a terminal actually shows. -->
-    <section class="band" aria-labelledby="activity-h">
-      <header class="band-head">
-        <h2 id="activity-h">Activity</h2>
+    <!-- ── activity ── -->
+    <section class="sec" aria-labelledby="activity-h">
+      <header class="sec-head">
+        <SectionLabel n="04"><span id="activity-h">activity</span></SectionLabel>
       </header>
-
-      <div class="term">
-        <div class="term-bar">
-          <span class="tb-name">activity.log</span>
-        </div>
-        <div class="term-body">
-          <p class="term-cmd"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
-          <ul class="log">
-            {
-              activity.map((p) => (
-                <li class="log-row">
-                  <time class="log-date" datetime={isoDate(p.data.updated)}>
-                    {isoDate(p.data.updated)}
-                  </time>
-                  <span class="log-name">{p.id}</span>
-                  <span class="log-note">
-                    {p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.
-                  </span>
-                </li>
-              ))
-            }
-          </ul>
-        </div>
-      </div>
+      <Frame class="term">
+        <p class="term-cmd"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
+        <ul class="log">
+          {
+            activity.map((p) => (
+              <li class="log-row">
+                <time class="log-date" datetime={isoDate(p.data.updated)}>
+                  {isoDate(p.data.updated)}
+                </time>
+                <span class="log-name">{p.id}</span>
+                <span class="log-note">
+                  {p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </Frame>
     </section>
   </main>
 
@@ -214,34 +203,11 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
 </Base>
 
 <style>
-    /* ── the seam ──
-     One strong rule, same position on every route. It is structural rather
-     than decorative: everything above it is the statement, everything below
-     is the evidence. Because it recurs, it becomes a fingerprint without ever
-     being noticed — which is the only way a signature works. */
-  .seam {
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      var(--fg-faint) 0%,
-      var(--fg-faint) 12%,
-      var(--border) 12%,
-      var(--border) 100%
-    );
-    opacity: 0.55;
-  }
-
   /* ── the readout ──
      The one thing on this site that runs instead of depicting. Every value is
      real and comes from the collection: counts, languages, dates, the newest
      commit. An engineer's portfolio made of convincing fake tool chrome is
      self-defeating; this is the site admitting it is a real thing. */
-  .readout {
-    border: 1px solid var(--control-border);
-    border-radius: var(--r-window);
-    background: var(--bg-elev);
-    overflow: hidden;
-  }
   .readout-bar {
     display: flex;
     align-items: center;
@@ -360,7 +326,8 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     display: flex;
     align-items: center;
     gap: var(--s-5);
-    padding: var(--s-3) clamp(var(--s-4), 5vw, var(--s-7));
+    /* Full-bleed bar, but its content lines up with the shell below. */
+    padding: var(--s-3) max(var(--gutter), calc((100% - var(--shell)) / 2));
     background: color-mix(in srgb, var(--bg) 88%, transparent);
     backdrop-filter: blur(16px);
     border-bottom: var(--hairline);
@@ -394,8 +361,17 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     text-decoration: none;
   }
 
+  .masthead,
+  main,
+  .foot {
+    --gutter: clamp(var(--s-4), 5vw, var(--s-7));
+  }
   main {
-    padding: 0 clamp(var(--s-4), 5vw, var(--s-7));
+    padding: 0 var(--gutter);
+  }
+  /* One centred column: every section shares the shell's left and right edge. */
+  main > * {
+    margin-inline: auto;
   }
 
   /* ── stage ──
@@ -414,174 +390,144 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     max-width: var(--shell);
     padding: 0 0 var(--s-7);
   }
-  .readout {
-    max-width: 380px;
+  .readout-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    column-gap: var(--s-6);
   }
   .prompt {
     color: var(--accent-2);
   }
 
-  /* ── bands ──
-     A band is a section with a hairline above it and a heading flush left.
-     The heading is 18px, not 32px: the page has one display element and it is
-     the name. */
-  .band {
+  /* ── sections ──
+     Same language as the scene: a numbered label with a hairline, then frames
+     whose corner brackets converge on hover. */
+  .sec {
     max-width: var(--shell);
-    padding: var(--s-6) 0;
-    border-top: var(--hairline);
+    padding: var(--s-5) 0 var(--s-6);
   }
-  .band-head {
+  .sec-head {
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: var(--s-4);
-    margin-bottom: var(--s-5);
   }
-  .band-head h2 {
-    font-size: var(--fs-lead);
-    font-weight: 600;
-    letter-spacing: -0.015em;
+  .sec-head :global(.fx-label) {
+    flex: 1;
   }
-  .band-link {
-    margin-left: auto;
+  .sec-link {
+    margin-bottom: var(--s-4);
     font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--fg-faint);
+    font-size: var(--fs-micro);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg-muted);
   }
-  .band-link:hover {
+  .sec-link:hover {
     color: var(--accent);
-  }
-
-  /* ── project entries ──
-     A row, not a card. The name is monospace because these are repos; the
-     summary sits in a readable measure; the meta column right-aligns. Hover
-     moves a 2px accent rule rather than lifting the whole block, which is what
-     a card grid does and why a grid of three never suited three items. */
-  .entries {
-    list-style: none;
-  }
-  .entry + .entry {
-    border-top: var(--hairline);
-  }
-  .entry-link {
-    display: grid;
-    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr) auto;
-    gap: var(--s-5);
-    align-items: baseline;
-    padding: var(--s-4) var(--s-2);
-    margin: 0 calc(var(--s-2) * -1);
-    border-left: 2px solid transparent;
-    color: inherit;
-  }
-  .entry-link:hover {
-    border-left-color: var(--accent);
-    background: color-mix(in srgb, var(--accent) 4%, transparent);
     text-decoration: none;
   }
-  .entry-name {
+
+  /* ── work cards ── */
+  .grid {
+    list-style: none;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: var(--s-4);
+  }
+  .grid > li {
+    display: flex;
+  }
+  .grid :global(.proj) {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-4) var(--s-4) var(--s-3);
+  }
+  .proj-row {
     display: flex;
     align-items: baseline;
-    gap: var(--s-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-body);
-    font-weight: 500;
-    color: var(--fg);
+    gap: 10px;
   }
-  .entry-cli {
-    font-size: var(--fs-micro);
-    font-weight: 400;
+  .proj-idx {
+    font: 11px/1 var(--font-mono);
+    color: var(--accent);
+  }
+  .proj-row h3 {
+    font: 600 17px/1.3 var(--font-mono);
+    letter-spacing: -0.01em;
+  }
+  /* Stretched link: the whole card is the target, one tab stop per card. */
+  .proj-row h3 a {
+    color: var(--fg);
+    text-decoration: none;
+  }
+  .proj-row h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .proj-row h3 a:focus-visible {
+    outline: none;
+  }
+  .grid :global(.proj):has(h3 a:focus-visible) {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .proj-cli {
+    margin-left: auto;
+    font: 11px/1 var(--font-mono);
     color: var(--accent-3);
   }
-  .entry-desc {
+  .proj-desc {
+    margin-top: 8px;
+    font-size: 13px;
+    line-height: 1.5;
     color: var(--fg-muted);
-    font-size: var(--fs-body);
-    line-height: 1.6;
-    max-width: 56ch;
   }
-  .entry-meta {
+  .grid :global(.fx-chips) {
+    margin-top: 10px;
+    gap: 5px;
+  }
+  .proj-meta {
+    margin-top: auto;
+    padding-top: var(--s-3);
     display: flex;
-    gap: var(--s-4);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
+    justify-content: space-between;
+    font: 11px/1 var(--font-mono);
     color: var(--fg-faint);
-    white-space: nowrap;
-  }
-  .entry-date {
-    min-width: 88px;
-    text-align: right;
   }
 
   /* ── now ── */
-  .now-list {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-3);
-    max-width: var(--measure);
-  }
-  .now-list li {
-    display: grid;
-    grid-template-columns: 120px minmax(0, 1fr);
-    gap: var(--s-4);
-    align-items: baseline;
-  }
-  .now-key {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--accent-3);
-  }
-  .now-val {
-    color: var(--fg-muted);
-    font-size: var(--fs-body);
-    line-height: 1.6;
+  .sec :global(.now) {
+    padding: var(--s-4) var(--s-5);
   }
   .now-tail {
-    max-width: var(--measure);
-    margin-top: var(--s-4);
-    padding-top: var(--s-4);
+    margin-top: var(--s-3);
+    padding-top: var(--s-3);
     border-top: var(--hairline);
+    font: 12px/1.4 var(--font-mono);
     color: var(--fg-faint);
-    font-size: var(--fs-body);
-    line-height: 1.65;
   }
 
-  /* ── terminal ──
-     The one rounded surface on the page, because it is a window. */
-  .term {
-    border: var(--hairline);
-    border-radius: var(--r-window);
-    background: var(--bg-elev);
-    overflow: hidden;
-  }
-  .term-bar {
-    display: flex;
-    align-items: center;
-    padding: var(--s-2) var(--s-4);
-    background: var(--bg-elev2);
-    border-bottom: var(--hairline);
-  }
-  .tb-name {
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--fg-faint);
-  }
-  .term-body {
-    padding: var(--s-4) var(--s-5) var(--s-5);
+  /* ── activity log ── */
+  .sec :global(.term) {
+    padding: var(--s-4) var(--s-5);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
   }
   .term-cmd {
-    color: var(--fg-muted);
     margin-bottom: var(--s-3);
+    color: var(--fg-muted);
   }
   .log {
     list-style: none;
   }
   .log-row {
     display: grid;
-    grid-template-columns: 92px 108px minmax(0, 1fr);
-    gap: var(--s-3);
+    grid-template-columns: 92px 120px minmax(0, 1fr);
+    gap: var(--s-4);
     align-items: baseline;
-    padding: 2px 0;
+    padding: 3px 0;
   }
   .log-date {
     color: var(--fg-faint);
@@ -590,7 +536,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     color: var(--accent-3);
   }
   .log-note {
-    font-family: var(--font-sans);
+    min-width: 0;
     color: var(--fg-muted);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -599,9 +545,9 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
 
   /* ── footer ── */
   .foot {
-    max-width: var(--shell);
+    width: min(var(--shell), calc(100% - 2 * var(--gutter)));
     margin: var(--s-6) auto 0;
-    padding: var(--s-5) clamp(var(--s-4), 5vw, var(--s-7)) var(--s-7);
+    padding: var(--s-5) 0 var(--s-7);
     border-top: var(--hairline);
     display: flex;
     flex-wrap: wrap;
@@ -647,21 +593,6 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     .line {
       grid-template-columns: minmax(0, 1fr);
       gap: 0;
-    }
-    .entry-link {
-      grid-template-columns: minmax(0, 1fr);
-      gap: var(--s-2);
-    }
-    .entry-meta {
-      gap: var(--s-3);
-    }
-    .entry-date {
-      min-width: 0;
-      text-align: left;
-    }
-    .now-list li {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 2px;
     }
     .log-row {
       grid-template-columns: 84px minmax(0, 1fr);
