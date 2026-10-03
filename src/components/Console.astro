@@ -177,8 +177,9 @@ import '../styles/fx.css';
   .fxc-log .err {
     color: var(--danger);
   }
+  /* Hints are information, not decoration: --fg-muted clears AA, --fg-faint does not. */
   .fxc-log .muted {
-    color: var(--fg-faint);
+    color: var(--fg-muted);
   }
   .fxc-log .line p {
     margin: 4px 0;
@@ -225,7 +226,7 @@ import '../styles/fx.css';
     caret-color: var(--accent);
   }
   .fxc-input::placeholder {
-    color: var(--fg-faint);
+    color: var(--fg-muted);
   }
   .fxc-form:focus-within {
     border-top-color: var(--accent);

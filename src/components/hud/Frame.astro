@@ -13,13 +13,15 @@ interface Props extends HTMLAttributes<'div'> {
   as?: 'div' | 'article' | 'section' | 'aside' | 'dl';
   live?: boolean;
   reveal?: boolean;
+  /** Two corners cut instead of four brackets: for cards and buttons, not whole panels. */
+  notch?: boolean;
 }
 
-const { as: Tag = 'div', live = false, reveal = false, class: cls, ...rest } = Astro.props;
+const { as: Tag = 'div', live = false, reveal = false, notch = false, class: cls, ...rest } = Astro.props;
 ---
 
 <Tag
-  class:list={['fx-frame', live && 'fx-live', cls]}
+  class:list={['fx-frame', live && 'fx-live', notch && 'fx-frame--notch', cls]}
   data-fx-reveal={reveal ? '' : undefined}
   {...rest}
 >

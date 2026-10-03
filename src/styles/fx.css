@@ -62,6 +62,10 @@
     --fx-c calc(160ms * var(--fx-speed)) var(--fx-ease);
 }
 .fx-frame.fx-live { cursor: pointer; }
+/* notched: two opposite corners cut, the other two keep their brackets. The cut
+   would clip the focus ring, so it is dropped while the card has focus. */
+.fx-frame--notch { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
+.fx-frame--notch:focus-within { clip-path: none; }
 .fx-frame.fx-live:hover,
 .fx-frame.fx-live:focus-within { --fx-c: var(--accent); --fx-o: 8px; }
 
@@ -73,7 +77,9 @@
 }
 .fx-label b { color: var(--accent); font-weight: 500; }
 .fx-label::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
-.fx-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+.fx-label::after { content: ""; flex: 1; order: 2; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+/* The one ornament: a small diamond closing every section label. */
+.fx-orn { order: 3; width: 6px; height: 6px; flex: none; transform: rotate(45deg); border: 1px solid var(--accent); opacity: .7; }
 
 /* ── buttons: clipped corner, a sheen on hover, a brief chromatic split ── */
 .fx-btn {
@@ -108,6 +114,10 @@
   font: 11px/1 var(--font-mono); letter-spacing: .06em; padding: 5px 8px; color: var(--fg-muted);
   border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
+/* status chips: the colour is the state, which is why plain tags carry none */
+.fx-chip--ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background: color-mix(in srgb, var(--success) 8%, transparent); }
+.fx-chip--warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); }
+.fx-chip--dim { color: var(--fg-muted); }
 .fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: 13px/1.5 var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
 .fx-readout dd { color: var(--fg); }

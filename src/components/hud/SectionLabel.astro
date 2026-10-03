@@ -13,5 +13,5 @@ const { n, reveal = false, section = false } = Astro.props;
 ---
 
 <div class="fx-label" data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
-  {n && <b>{n}</b>}<slot />
+  {n && <b>{n}</b>}<slot /><i class="fx-orn" aria-hidden="true"></i>
 </div>

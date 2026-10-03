@@ -124,14 +124,14 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
          that converge on hover, mono chips for the stack. -->
     <section class="sec" aria-labelledby="work-h">
       <header class="sec-head">
-        <SectionLabel n="02"><span id="work-h">work</span></SectionLabel>
+        <SectionLabel n="02" reveal><span id="work-h">work</span></SectionLabel>
         <a class="sec-link" href="/projects">all projects →</a>
       </header>
       <ul class="grid">
         {
           featured.map((p, i) => (
-            <li>
-              <Frame as="article" live class="proj">
+            <li data-fx-reveal>
+              <Frame as="article" live notch class="proj">
                 <div class="proj-row">
                   <span class="proj-idx">{String(i + 1).padStart(2, '0')}</span>
                   <h3><a href={`/projects/${p.id}`}>{p.id}</a></h3>
@@ -141,6 +141,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
                 <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
                 <p class="proj-meta">
                   <span>{p.data.lang}</span>
+                  <Chip tone={p.data.status === 'active' ? 'ok' : p.data.status === 'wip' ? 'warn' : 'dim'}>● {p.data.status}</Chip>
                   <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
                 </p>
               </Frame>
@@ -155,10 +156,10 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
       nowItems.length > 0 && (
         <section class="sec" aria-labelledby="now-h">
           <header class="sec-head">
-            <SectionLabel n="03"><span id="now-h">now</span></SectionLabel>
+            <SectionLabel n="03" reveal><span id="now-h">now</span></SectionLabel>
             <a class="sec-link" href="/now">dashboard →</a>
           </header>
-          <Frame class="now">
+          <Frame class="now" reveal>
             <Readout
               items={nowItems.map((p) => ({ key: p.id, value: p.data.focus ?? '', href: `/projects/${p.id}` }))}
             />
@@ -171,9 +172,9 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     <!-- ── activity ── -->
     <section class="sec" aria-labelledby="activity-h">
       <header class="sec-head">
-        <SectionLabel n="04"><span id="activity-h">activity</span></SectionLabel>
+        <SectionLabel n="04" reveal><span id="activity-h">activity</span></SectionLabel>
       </header>
-      <Frame class="term">
+      <Frame class="term" reveal>
         <p class="term-cmd"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
         <ul class="log">
           {
@@ -420,6 +421,10 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   .sec-head :global(.fx-label) {
     flex: 1;
   }
+  /* The link sits where the ornament would close the label. */
+  .sec-head :global(.fx-orn) {
+    display: none;
+  }
   .sec-link {
     margin-bottom: var(--s-4);
     font-family: var(--font-mono);
@@ -498,6 +503,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     margin-top: auto;
     padding-top: var(--s-3);
     display: flex;
+    align-items: center;
     justify-content: space-between;
     font: 11px/1 var(--font-mono);
     color: var(--fg-faint);
