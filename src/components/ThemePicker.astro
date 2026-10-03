@@ -238,6 +238,8 @@ const { compact = false } = Astro.props;
    * --dur-swap would then animate.
    */
   import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
+  import { setTheme } from '../lib/fx/theme';
+  import { isThemeId } from '../lib/themes';
 
   const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
   const loadedSpecs = new Set<string>();
@@ -355,7 +357,10 @@ const { compact = false } = Astro.props;
 
     const themeBtn = target.closest<HTMLElement>('[data-set-theme]');
     if (themeBtn?.dataset.setTheme) {
-      applyTheme(themeBtn.dataset.setTheme);
+      const id = themeBtn.dataset.setTheme;
+      const r = themeBtn.getBoundingClientRect();
+      if (isThemeId(id)) setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, () => applyTheme(id));
+      else applyTheme(id);
       closeAll();
       return;
     }

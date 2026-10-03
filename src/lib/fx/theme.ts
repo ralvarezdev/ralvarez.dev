@@ -45,10 +45,12 @@ function setOrigin(x: number, y: number): void {
   s.setProperty('--fx-vt-r', `${Math.ceil(r)}px`);
 }
 
-export function setTheme(id: ThemeId, origin?: { x: number; y: number }): void {
+/** `onApplied` runs inside the transition, right after the attribute changes. */
+export function setTheme(id: ThemeId, origin?: { x: number; y: number }, onApplied?: () => void): void {
   const apply = (): void => {
     root().setAttribute('data-theme', id);
     storage.set(STORE.theme, id);
+    onApplied?.();
   };
   setOrigin(origin?.x ?? innerWidth / 2, origin?.y ?? innerHeight / 2);
   runTransition('theme', apply);
