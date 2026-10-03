@@ -28,7 +28,7 @@ import '../../styles/fx.css';
   </label>
   <label>
     route
-    <select data-fx-vt>
+    <select data-fx-route>
       {ROUTE_EFFECTS.map((e) => <option value={e}>{ROUTE_LABELS[e]}</option>)}
     </select>
   </label>
@@ -36,7 +36,7 @@ import '../../styles/fx.css';
     speed <input type="range" data-fx-speed min={SPEED_MIN} max={SPEED_MAX} step="0.25" value={SPEED_DEFAULT} />
     <span data-fx-speed-out>1.00×</span>
   </label>
-  <label><input type="checkbox" data-fx-reduce /> reduce motion</label>
+  <label><input type="checkbox" data-fx-reduce-toggle /> reduce motion</label>
   <button type="button" data-fx-replay>replay reveal</button>
 </div>
 
@@ -66,10 +66,10 @@ import '../../styles/fx.css';
   const q = <T extends HTMLElement>(sel: string): T => document.querySelector<T>(sel)!;
 
   const theme = q<HTMLSelectElement>('[data-fx-theme]');
-  const vt = q<HTMLSelectElement>('[data-fx-vt]');
+  const vt = q<HTMLSelectElement>('[data-fx-route]');
   const speed = q<HTMLInputElement>('[data-fx-speed]');
   const speedOut = q<HTMLElement>('[data-fx-speed-out]');
-  const reduce = q<HTMLInputElement>('[data-fx-reduce]');
+  const reduce = q<HTMLInputElement>('[data-fx-reduce-toggle]');
 
   theme.value = root.getAttribute('data-theme') ?? 'tokyo-night';
   vt.value = motion.routeEffect();
