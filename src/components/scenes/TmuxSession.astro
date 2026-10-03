@@ -1,0 +1,407 @@
+---
+/**
+ * The home page as a tmux session you can drive: three panes, a status bar and
+ * a `:` command line, all live DOM text (spans and <pre>), no canvas.
+ *
+ *   pane 0  the name in block letters, decoded once, then a typed shell session
+ *   pane 1  an ASCII 3D figure: a hexagonal prism of "adapters" around a lit
+ *           icosahedron "core", joined by six "ports" (schematic)
+ *   pane 2  the public projects as a selectable list with a detail panel
+ *
+ * Everything readable is rendered here from the props: the name, every project
+ * and its detail, the window list and the contact links. The script in
+ * src/lib/scenes/tmux only adds motion and interaction. Palette, speed and
+ * reduced motion are the site-wide controls, not repeated in this scene.
+ */
+import type { SceneProps } from '../../lib/scenes/types';
+import { links, routes } from '../../lib/site';
+import { nameArt } from '../../lib/scenes/tmux/glyphs';
+import { projectTag } from '../../lib/scenes/tmux/commands';
+
+const { identity, projects } = Astro.props as SceneProps;
+
+const art = nameArt(identity.name);
+const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const windows = Object.values(routes).map((r, i) => ({ ...r, n: i, current: r.href === here }));
+const place = identity.location.replace(/,\s*/, ' · ').replace('Venezuela', 'VE');
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const props = JSON.stringify({ identity, projects });
+const contact = [
+  { label: 'github', href: links.github, text: bare(links.github) },
+  { label: 'linkedin', href: links.linkedin, text: bare(links.linkedin) },
+];
+const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email };
+---
+
+<div class="tmux" data-fx-scene="tmux" data-tmux-props={props}>
+  <h1 class="sr">{identity.name}</h1>
+  <p class="sr">
+    {identity.title}. {identity.role} in {identity.location}.
+  </p>
+
+  <div class="session" data-tmux-session>
+    <!-- pane 0: the name and a shell -->
+    <section class="pane p0" data-tmux-pane="0" tabindex="0" aria-label="Terminal: introduction. Up and down scroll the output.">
+      <header class="ph"><span><b>//</b> 0 <em>whoami</em></span><span class="ph-r">zsh</span></header>
+      <div class="body0">
+        <div class="art" aria-hidden="true" style={`--cols:${art.cols};--rows:${art.rows.length}`}>
+          <pre class="artpre" data-tmux-art>{' \n'.repeat(art.rows.length)}</pre>
+          <pre class="artpre hi" data-tmux-sweep></pre>
+        </div>
+        <div class="term" data-tmux-term>
+          <div data-tmux-script aria-hidden="true"></div>
+          <div data-tmux-log role="log" aria-live="polite" aria-label="Command output"></div>
+        </div>
+      </div>
+      <footer class="pf">
+        <span>
+          {contact.map((c, i) => <><a href={c.href} data-tmux-contact data-label={c.label}>{c.text}</a>{i < contact.length - 1 && ' · '}</>)}
+        </span>
+        <a href={mail.href} data-tmux-contact data-label={mail.label}>{mail.text}</a>
+      </footer>
+    </section>
+
+    <!-- pane 1: the figure -->
+    <section
+      class="pane p1"
+      data-tmux-pane="1"
+      tabindex="0"
+      aria-label="Illustration: a rotating hexagonal-architecture figure (schematic). Left and right arrows spin it."
+    >
+      <header class="ph"><span><b>//</b> 1 <em>hex.core</em></span><span class="ph-r">schematic</span></header>
+      <div class="stage3d">
+        <dl class="legend" aria-label="Legend. Illustrative only.">
+          <dt><span class="mk mk-adapters">:::</span> adapters</dt>
+          <dd>the outer hexagon: protocols and I/O</dd>
+          <dt><span class="mk mk-ports">·O·</span> ports</dt>
+          <dd>the interfaces the core exposes</dd>
+          <dt><span class="mk mk-core">###</span> core</dt>
+          <dd>the domain logic, lit from two sides</dd>
+          <dt><span class="mk mk-packet">·*·</span> traffic</dt>
+          <dd>packets crossing a port (schematic)</dd>
+        </dl>
+        <div class="figbox" data-tmux-stage>
+          <pre class="fig" data-tmux-fig aria-hidden="true"></pre>
+          <span class="probe" data-tmux-probe aria-hidden="true">MMMMMMMMMM</span>
+        </div>
+      </div>
+      <footer class="pf"><span>core · ports · adapters — illustrative</span><span data-tmux-readout aria-hidden="true"></span></footer>
+    </section>
+
+    <!-- pane 2: projects -->
+    <section class="pane p2" data-tmux-pane="2" aria-label="Projects">
+      <header class="ph"><span><b>//</b> 2 <em>projects</em></span><span class="ph-r">{projects.length} public</span></header>
+      <ul class="plist" role="listbox" tabindex="0" aria-label="Public projects" data-tmux-list>
+        {
+          projects.map((p, i) => (
+            <li role="option" data-tmux-option aria-selected={i === 0 ? 'true' : 'false'} class:list={[i === 0 && 'open']}>
+              <span class="cu" data-tmux-caret aria-hidden="true">{i === 0 ? '▾' : '▸'}</span>
+              <span class="nm">{p.name}</span>
+              <span class="tg">{projectTag(p)}</span>
+              <span class="ky" aria-hidden="true">⏎</span>
+            </li>
+          ))
+        }
+      </ul>
+      <div class="details" aria-live="polite">
+        {
+          projects.map((p, i) => (
+            <article class="detail" data-tmux-panel hidden={i !== 0}>
+              <h2>{p.name}</h2>
+              <p>{p.summary}</p>
+              <dl>
+                <dt>stack</dt>
+                <dd class="chips">{p.stack.map((s) => <span>{s}</span>)}</dd>
+                {p.cli && (<><dt>cli</dt><dd>{p.cli}</dd></>)}
+                <dt>repo</dt>
+                <dd><a href={p.github} target="_blank" rel="noopener noreferrer">↗ {bare(p.github)}</a></dd>
+                {p.demo && (<><dt>site</dt><dd><a href={p.demo} target="_blank" rel="noopener noreferrer">↗ {bare(p.demo)}</a></dd></>)}
+              </dl>
+            </article>
+          ))
+        }
+      </div>
+      <footer class="pf">
+        <span><kbd>j</kbd><kbd>k</kbd> move · <kbd>Enter</kbd> open · click works too</span>
+        <span>selected <span data-tmux-count>1/{projects.length}</span></span>
+      </footer>
+    </section>
+  </div>
+
+  <div class="chrome">
+    <div class="status">
+      <span class="sess">[ralvarez.dev]</span>
+      <span class="pfx" data-tmux-prefix hidden>^B</span>
+      <nav class="wins" aria-label="Pages">
+        {
+          windows.map((w) => (
+            <a href={w.href} data-tmux-win data-label={w.label} aria-current={w.current ? 'page' : undefined}>
+              {w.n}:{w.label}{w.current ? '*' : ''}
+            </a>
+          ))
+        }
+      </nav>
+      <span class="grow"></span>
+      <span class="hints" aria-hidden="true"><kbd>Tab</kbd> pane <kbd>^b</kbd><kbd>←↑↓→</kbd> <kbd>j</kbd><kbd>k</kbd> <kbd>⏎</kbd> <kbd>:</kbd> cmd</span>
+      <span class="loc">{place}</span>
+    </div>
+    <form class="cmd" data-tmux-form autocomplete="off">
+      <label class="sr" for="tmux-cmd">Command line. Press colon to focus it, type help for commands, Escape to leave.</label>
+      <span class="colon" aria-hidden="true">:</span>
+      <input
+        id="tmux-cmd"
+        data-tmux-cmd
+        type="text"
+        spellcheck="false"
+        autocapitalize="off"
+        autocomplete="off"
+        placeholder="press : and type a command, try help"
+      />
+      <output class="msg" data-tmux-msg></output>
+    </form>
+  </div>
+</div>
+
+<style>
+  .tmux {
+    --hi: color-mix(in srgb, var(--fg) 92%, var(--accent-3));
+    display: flex;
+    flex-direction: column;
+    height: clamp(600px, calc(100dvh - 175px), 880px);
+    background:
+      radial-gradient(900px 500px at 8% -10%, color-mix(in srgb, var(--accent-2) 9%, transparent), transparent 70%),
+      radial-gradient(800px 500px at 100% 110%, color-mix(in srgb, var(--accent-3) 8%, transparent), transparent 70%),
+      var(--bg);
+    color: var(--fg);
+    font: 13px/1.5 var(--font-mono);
+    border: 1px solid var(--border);
+  }
+  .tmux a { color: var(--accent-3); text-underline-offset: 3px; }
+  .tmux a:hover { color: var(--accent); }
+  .tmux :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  kbd {
+    font: inherit; font-size: 11px; padding: 0 5px; margin: 0 1px; color: var(--fg);
+    border: 1px solid var(--control-border); border-bottom-width: 2px; border-radius: 3px; background: var(--bg-elev2);
+  }
+
+  /* ── the grid of panes ─────────────────────────────────────────────────── */
+  .session {
+    flex: 1; min-height: 0; display: grid; gap: 6px; padding: 6px;
+    grid-template-columns: minmax(0, 1.22fr) minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1.1fr) minmax(0, 1fr);
+    /* size containment lets the name art size itself against the session's height (cqh) */
+    container-type: size;
+  }
+  .p0 { grid-row: 1 / 3; }
+
+  .pane {
+    --c: var(--fg-faint); --l: 12px; --t: 1px;
+    position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--fg-faint) 42%, transparent) 1px, transparent 1.3px) 0 0 / 20px 20px,
+      var(--bg-elev);
+    border: 1px solid var(--border); outline: none;
+    transition: border-color 0.18s, box-shadow 0.18s;
+  }
+  /* corner emphasis: eight 1-2px strips, faint on every pane, accent and longer on the active one */
+  .pane::after {
+    content: ''; position: absolute; inset: -1px; pointer-events: none;
+    background:
+      linear-gradient(var(--c), var(--c)) 0 0 / var(--l) var(--t) no-repeat,
+      linear-gradient(var(--c), var(--c)) 0 0 / var(--t) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) 100% 0 / var(--l) var(--t) no-repeat,
+      linear-gradient(var(--c), var(--c)) 100% 0 / var(--t) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) 0 100% / var(--l) var(--t) no-repeat,
+      linear-gradient(var(--c), var(--c)) 0 100% / var(--t) var(--l) no-repeat,
+      linear-gradient(var(--c), var(--c)) 100% 100% / var(--l) var(--t) no-repeat,
+      linear-gradient(var(--c), var(--c)) 100% 100% / var(--t) var(--l) no-repeat;
+  }
+  .pane.is-active {
+    --c: var(--accent); --l: 22px; --t: 2px;
+    border-color: color-mix(in srgb, var(--accent) 65%, var(--border));
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--accent) 22%, transparent),
+      0 0 26px -8px color-mix(in srgb, var(--accent) 55%, transparent),
+      inset 0 0 50px -28px color-mix(in srgb, var(--accent) 50%, transparent);
+  }
+  .pane:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+
+  .ph {
+    display: flex; justify-content: space-between; gap: 12px; padding: 5px 12px;
+    border-bottom: 1px solid var(--border); background: var(--bg-elev);
+    font-size: 11px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--fg-muted);
+  }
+  .ph b { color: var(--accent-2); font-weight: 700; }
+  .ph em { font-style: normal; color: var(--fg); }
+  .is-active .ph em { color: var(--accent); }
+  .pf {
+    display: flex; justify-content: space-between; gap: 4px 12px; flex-wrap: wrap; padding: 5px 12px;
+    border-top: 1px solid var(--border); background: var(--bg-elev); font-size: 11px; color: var(--fg-muted);
+  }
+  .pf a { color: var(--fg-muted); }
+  .pf a:hover { color: var(--accent); }
+
+  /* ── pane 0: name + terminal ───────────────────────────────────────────── */
+  .body0 { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 14px 18px 6px; }
+  .art { position: relative; container-type: inline-size; flex: none; }
+  .artpre {
+    margin: 0; font-family: var(--font-mono); white-space: pre; letter-spacing: 0; line-height: 1;
+    /* Fill the pane's width (a monospace cell is 0.6em wide, so 160cqw / cols leaves a margin),
+       but never let the name take more than ~31% of the session's height. */
+    font-size: min(calc(160cqw / var(--cols, 60)), calc(31cqh / var(--rows, 17)));
+  }
+  .artpre :global(.b) { color: color-mix(in srgb, var(--accent-2) calc(var(--f) * 100%), var(--accent)); }
+  .artpre :global(.s) { color: color-mix(in srgb, var(--accent-2) 42%, var(--bg-elev)); }
+  .artpre :global(.sc) { color: var(--accent-3); }
+  /* The sweep is a second pre holding only the solid blocks: transparent text
+     clipped to a moving gradient. --sx is written from the intro. */
+  .artpre.hi {
+    position: absolute; inset: 0; pointer-events: none; color: transparent;
+    -webkit-background-clip: text; background-clip: text;
+    background-image: linear-gradient(100deg, transparent calc(var(--sx, -60%) - 9%), var(--hi) var(--sx, -60%), transparent calc(var(--sx, -60%) + 9%));
+  }
+  .term {
+    flex: 1; min-height: 0; overflow: auto; margin-top: 10px; padding-right: 6px;
+    scrollbar-width: thin; scrollbar-color: var(--fg-faint) transparent;
+  }
+  .term :global(.line) { white-space: pre-wrap; word-break: break-word; min-height: 1.4em; line-height: 1.4; }
+  .term :global(.line.kv) { display: grid; grid-template-columns: 12ch minmax(0, 1fr); gap: 0 1ch; white-space: normal; }
+  .term :global(.ps) { color: var(--accent-2); font-weight: 700; }
+  .term :global(.k) { color: var(--fg-muted); }
+  .term :global(.tag) { font-size: clamp(14px, 1.3vw, 19px); font-weight: 700; color: var(--fg); line-height: 1.3; margin: 0 0 6px; }
+  .term :global(.cur) { display: inline-block; width: 0.6em; height: 1.1em; background: var(--accent); vertical-align: text-bottom; margin-left: 1px; animation: blink 1.1s steps(1) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .term :global(.echo) { color: var(--fg-muted); margin-top: 8px; }
+  .term :global(.echo)::before { content: ': '; color: var(--accent); }
+  .term :global(.o) { display: grid; grid-template-columns: minmax(10ch, 18ch) minmax(0, 1fr); gap: 0 1ch; white-space: normal; }
+  .term :global(.o > span:first-child) { color: var(--accent-3); }
+  .term :global(.links a) { margin-right: 2ch; }
+  /* --danger fails AA as text on some palettes, so only the marker uses it */
+  .term :global(.err), .msg.err { color: var(--fg); }
+  .term :global(.err)::before, .msg.err::before { content: '✗ '; color: var(--danger); }
+  .term :global(.ok) { color: var(--success); }
+  .term :global(p) { white-space: normal; max-width: 70ch; font-family: var(--font-sans); font-size: 13.5px; line-height: 1.55; color: var(--fg); margin: 0; }
+
+  /* ── pane 1: the figure ────────────────────────────────────────────────── */
+  .stage3d { position: relative; flex: 1; min-height: 0; display: flex; overflow: hidden; container-type: inline-size; }
+  .figbox { position: relative; flex: 1; min-width: 0; touch-action: pan-y; cursor: grab; }
+  .fig, .probe { margin: 0; font-family: var(--font-mono); white-space: pre; font-size: 10px; line-height: 12px; }
+  .fig { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); }
+  .fig :global(i) { font-style: normal; }
+  .probe { position: absolute; visibility: hidden; left: 0; top: 0; }
+  .fig :global(.f1) { color: color-mix(in srgb, var(--fg-muted) 62%, var(--bg-elev)); }
+  .fig :global(.f2) { color: color-mix(in srgb, var(--accent-3) 85%, var(--bg-elev)); }
+  .fig :global(.f3) { color: color-mix(in srgb, var(--fg) 88%, var(--accent-3)); }
+  .fig :global(.f4) { color: var(--fg); font-weight: 700; }
+  .fig :global(.f5) { color: color-mix(in srgb, var(--accent-2) 70%, var(--bg-elev)); }
+  .fig :global(.f6) { color: var(--accent-2); }
+  .fig :global(.f7) { color: var(--accent); font-weight: 700; }
+  .fig :global(.f8) { color: color-mix(in srgb, var(--accent) 45%, var(--bg-elev)); }
+  .fig :global(.f9) { color: color-mix(in srgb, var(--accent) 55%, var(--bg-elev)); }
+  .fig :global(.f10) { color: color-mix(in srgb, var(--accent-3) 60%, var(--bg-elev)); }
+  .fig :global(.f11) { color: var(--accent); font-weight: 700; }
+  .fig :global(.f12) { color: var(--warn); font-weight: 700; }
+  .fig :global(.f13) { color: color-mix(in srgb, var(--fg-muted) 40%, var(--bg-elev)); }
+
+  .legend { display: none; flex: none; width: 168px; margin: 0; padding: 12px 0 12px 14px; align-self: center; font-size: 11px; line-height: 1.5; }
+  .legend dt { color: var(--fg); }
+  .legend dd { margin: 0 0 10px 4ch; color: var(--fg-muted); }
+  .mk { display: inline-block; width: 3ch; text-align: center; }
+  .mk-adapters { color: color-mix(in srgb, var(--accent) 80%, var(--bg-elev)); font-weight: 700; }
+  .mk-ports { color: var(--accent); font-weight: 700; }
+  .mk-core { color: var(--accent-2); }
+  .mk-packet { color: var(--warn); font-weight: 700; }
+  @container (min-width: 440px) { .legend { display: block; } }
+
+  /* ── pane 2: projects ──────────────────────────────────────────────────── */
+  .plist { list-style: none; margin: 8px 8px 0; padding: 0; border: 1px solid transparent; border-radius: 2px; }
+  .plist li {
+    display: grid; grid-template-columns: 2ch 1fr auto 3ch; gap: 10px; align-items: center;
+    padding: 3px 10px; min-height: 28px; cursor: pointer; color: var(--fg-muted);
+    border-left: 2px solid transparent;
+  }
+  .plist li:hover { background: color-mix(in srgb, var(--accent) 7%, transparent); }
+  .plist .nm { color: var(--fg); font-weight: 700; }
+  .plist .tg { font-size: 11px; color: var(--fg-muted); }
+  .plist .ky { font-size: 11px; color: var(--fg-faint); opacity: 0; }
+  .plist .cu { color: var(--fg-faint); }
+  .plist li[aria-selected='true'] { background: color-mix(in srgb, var(--accent) 15%, transparent); border-left-color: var(--accent); }
+  .plist li[aria-selected='true'] .cu, .plist li[aria-selected='true'] .ky { color: var(--accent); opacity: 1; }
+  .plist li.open .nm { color: var(--accent); }
+  .details { flex: 1; min-height: 0; display: flex; margin: 6px 8px 8px; }
+  .detail {
+    flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; border: 1px solid var(--border);
+    background: color-mix(in srgb, var(--bg) 55%, transparent); scrollbar-width: thin;
+  }
+  .detail[hidden] { display: none; }
+  .detail h2 { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-2); font-weight: 700; margin: 0 0 6px; }
+  .detail h2::before { content: '// '; color: var(--fg-muted); }
+  .detail p { margin: 0; font-family: var(--font-sans); font-size: 13px; line-height: 1.5; color: var(--fg); max-width: 64ch; }
+  .detail dl { display: grid; grid-template-columns: 7ch 1fr; gap: 5px 8px; margin: 8px 0 0; font-size: 12px; align-items: baseline; }
+  .detail dt { color: var(--fg-muted); }
+  .detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; }
+  .chips span { padding: 0 7px; border: 1px solid var(--control-border); border-radius: 2px; color: var(--fg); font-size: 11.5px; }
+  .detail.pop { animation: pop 0.22s ease-out; }
+  @keyframes pop { from { opacity: 0.2; transform: translateY(3px); } }
+
+  /* ── chrome: tmux status bar and command line ─────────────────────────── */
+  .chrome { background: var(--bg); }
+  .status { display: flex; align-items: stretch; background: var(--bg-elev2); border-top: 1px solid var(--border); font-size: 12px; min-height: 28px; }
+  .sess {
+    display: flex; align-items: center; padding: 0 20px 0 12px; background: var(--accent); color: var(--bg); font-weight: 700;
+    clip-path: polygon(0 0, calc(100% - 9px) 0, 100% 50%, calc(100% - 9px) 100%, 0 100%); margin-right: -4px; white-space: nowrap;
+  }
+  .pfx { display: flex; align-items: center; padding: 0 10px; background: var(--warn); color: var(--bg); font-weight: 700; }
+  .pfx[hidden] { display: none; }
+  .wins { display: flex; overflow-x: auto; scrollbar-width: none; }
+  .wins a { display: flex; align-items: center; padding: 0 11px; color: var(--fg-muted); text-decoration: none; white-space: nowrap; }
+  .wins a:hover { color: var(--fg); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+  .wins a[aria-current='page'] { background: var(--accent-2); color: var(--bg); font-weight: 700; }
+  .wins a:focus-visible { outline-offset: -3px; }
+  .grow { flex: 1; }
+  .hints { display: flex; align-items: center; padding: 0 12px; color: var(--fg-muted); white-space: nowrap; gap: 3px; }
+  .loc { display: flex; align-items: center; padding: 0 12px; background: var(--bg-elev); color: var(--fg); border-left: 1px solid var(--border); white-space: nowrap; }
+  .loc::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--success); margin-right: 8px; }
+  .cmd { display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 12px; min-height: 30px; background: var(--bg); border-top: 1px solid var(--border); font-size: 13px; }
+  .cmd:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--bg-elev); }
+  .cmd .colon { color: var(--accent); font-weight: 700; }
+  .cmd input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--fg); font: inherit; caret-color: var(--accent); }
+  .cmd input::placeholder { color: var(--fg-muted); opacity: 1; }
+  .msg { color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; font-size: 12px; }
+
+  /* ── narrow: stack the panes, shrink the figure, keep rows touchable ───── */
+  @media (max-width: 860px) {
+    .tmux { height: auto; }
+    .session { display: flex; flex-direction: column; container-type: normal; }
+    .p1 { height: 320px; flex: none; }
+    .p2 { flex: none; }
+    .term { overflow: visible; }
+    .artpre { font-size: calc(160cqw / var(--cols, 60)); }
+    .hints { display: none; }
+    .status { flex-wrap: wrap; }
+    .wins { order: 3; width: 100%; border-top: 1px solid var(--border); min-height: 34px; }
+    .wins a { padding: 0 8px; }
+    .grow { display: none; }
+    .loc { margin-left: auto; }
+    .plist li { min-height: 48px; }
+    .detail { overflow: visible; }
+    .msg { max-width: 40%; }
+    .body0 { padding: 12px 12px 6px; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .term :global(.cur), .detail.pop { animation: none; }
+    .pane { transition: none; }
+  }
+  :global([data-fx-reduce]) .tmux :global(.cur),
+  :global([data-fx-reduce]) .detail.pop { animation: none; }
+</style>
+
+<script>
+  import { mountTmux } from '../../lib/scenes/tmux';
+
+  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="tmux"]')) {
+    mountTmux(root);
+  }
+</script>
