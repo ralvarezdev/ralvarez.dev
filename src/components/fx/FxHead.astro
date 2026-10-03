@@ -38,5 +38,19 @@ const guard = {
       r.setAttribute(guard.attr.routeEffect, guard.defaultEffect);
     }
     r.classList.add('fx-js');
+
+    // Each document styles its own snapshot, so both the page being left
+    // (pageswap) and the one arriving (pagereveal) need the direction.
+    function direction(a) {
+      if (!a) return null;
+      var back = a.navigationType === 'traverse' && a.from && a.entry && a.entry.index < a.from.index;
+      return back ? 'back' : 'fwd';
+    }
+    function mark(a) {
+      var d = direction(a);
+      if (d) r.setAttribute(guard.attr.direction, d);
+    }
+    addEventListener('pageswap', function (e) { mark(e.activation); });
+    addEventListener('pagereveal', function () { mark(window.navigation && navigation.activation); });
   })();
 </script>

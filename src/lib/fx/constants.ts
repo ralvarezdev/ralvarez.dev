@@ -17,6 +17,7 @@ export const STORE = {
 export const ATTR = {
   reduce: 'data-fx-reduce',
   routeEffect: 'data-fx-vt',
+  direction: 'data-fx-dir',
 } as const;
 
 /** `dataset` key for the in-flight same-document transition (data-fx-run). */
@@ -38,9 +39,9 @@ export function clampSpeed(v: number): number {
 }
 
 /** Cross-document route transition styles, in the order the picker lists them. */
-export const ROUTE_EFFECTS = ['wipe', 'tear', 'fade', 'none'] as const;
+export const ROUTE_EFFECTS = ['auto', 'wipe', 'tear', 'fade', 'none'] as const;
 export type RouteEffect = (typeof ROUTE_EFFECTS)[number];
-export const DEFAULT_ROUTE_EFFECT: RouteEffect = 'wipe';
+export const DEFAULT_ROUTE_EFFECT: RouteEffect = 'auto';
 
 export function isRouteEffect(v: unknown): v is RouteEffect {
   return typeof v === 'string' && (ROUTE_EFFECTS as readonly string[]).includes(v);

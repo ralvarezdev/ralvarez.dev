@@ -7,9 +7,13 @@
   effect is invisible. Where the API is unsupported the navigation simply
   happens without an effect.
 
-  The effect is chosen by <html data-fx-vt="wipe|tear|fade|none">, set before
+  The effect is chosen by <html data-fx-vt="auto|wipe|tear|fade|none">, set before
   first paint by FxHead from localStorage. Palette changes use
   <html data-fx-run="theme"> for the duration of the transition (see theme.ts).
+
+  `auto` picks by direction: wipe going forward, glitch cut going back.
+  <html data-fx-dir="fwd|back"> is set by FxHead on pageswap (old page) and
+  pagereveal (new page), because each document styles its own snapshot.
 
   Chrome that should not move during a route change (the header, a control bar)
   opts out of the page snapshot with `view-transition-name`; see the fx-chrome-*
@@ -41,11 +45,11 @@ html[data-fx-vt="fade"]::view-transition-old(root), html[data-fx-vt="fade"]::vie
 }
 
 /* wipe: the new page is revealed left->right behind a glowing line */
-html[data-fx-vt="wipe"]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
-html[data-fx-vt="wipe"]::view-transition-new(root) {
+html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-transition-new(root) {
   animation: fx-vt-wipe calc(480ms * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
 }
-html[data-fx-vt="wipe"]::view-transition-group(fx-scan) {
+html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-transition-group(fx-scan) {
   animation: fx-vt-scan calc(480ms * var(--fx-speed)) var(--fx-ease-scan) both;
   background: var(--accent);
   filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
@@ -62,7 +66,7 @@ html[data-fx-vt="wipe"]::view-transition-group(fx-scan) {
    the line consumes it. Both layers share duration and easing, so their clip
    edges coincide and the page is never partly empty. (An earlier version cut
    random slices out of both snapshots, left black holes, and read as a bug.) */
-html[data-fx-vt="tear"]::view-transition-old(root) {
+html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-transition-old(root) {
   animation:
     fx-vt-t-old-clip calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both,
     fx-vt-t-old-shake calc(440ms * var(--fx-speed)) steps(1, end) both,
@@ -70,13 +74,13 @@ html[data-fx-vt="tear"]::view-transition-old(root) {
   filter: drop-shadow(6px 0 0 var(--accent-3)) drop-shadow(-6px 0 0 var(--accent-2));
   mix-blend-mode: normal;
 }
-html[data-fx-vt="tear"]::view-transition-new(root) {
+html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-transition-new(root) {
   animation:
     fx-vt-t-new-clip calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both,
     fx-vt-t-new-fringe calc(440ms * var(--fx-speed)) linear both;
   mix-blend-mode: normal;
 }
-html[data-fx-vt="tear"]::view-transition-group(fx-tear) {
+html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-transition-group(fx-tear) {
   animation: fx-vt-tear calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both;
   background: var(--accent);
   filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
