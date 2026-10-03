@@ -29,7 +29,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
 <section class="bus" data-fx-scene="bus" aria-labelledby={about ? 'bus-name' : undefined} aria-label={about ? undefined : 'Architecture diagram'}>
   <Frame class="stage">
     <header class="head">
-      <span class="sec"><b>// 01</b> ARCHITECTURE</span>
+      <span class="sec"><b>{about ? '// 01' : '//'}</b> ARCHITECTURE</span>
       <span class="cap">{arch.caption}</span>
       <span class="cam" aria-hidden="true">
         yaw <b data-bus-yaw>0°</b> pitch <b data-bus-pitch>0°</b> zoom <b data-bus-zoom>1.00×</b>
@@ -100,7 +100,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
     )}
 
     <Frame as="section" class="nodes" aria-labelledby="bus-nodes">
-      <h2 id="bus-nodes" class="tag">// 03 NODES</h2>
+      <h2 id="bus-nodes" class="tag">{about ? '// 03' : '//'} NODES</h2>
       <p class="note">Hover or focus a node to find it in the diagram. Press to keep it highlighted.</p>
       <div class="groups">
         {
@@ -237,7 +237,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .ctl output { min-width: 3ch; color: var(--fg); font-variant-numeric: tabular-nums; }
   .ctl button {
     padding: 6px 10px; font: inherit; color: var(--fg-muted); cursor: pointer;
-    background: var(--bg-elev2); border: 1px solid var(--control-border); border-radius: 4px;
+    background: var(--bg-elev2); border: 1px solid var(--control-border); border-radius: 0;
   }
   .ctl button:hover:not(:disabled) { color: var(--fg); }
   .ctl button[aria-pressed='true'] { color: var(--fg); border-color: var(--accent); }
