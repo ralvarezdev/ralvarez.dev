@@ -11,7 +11,8 @@
   first paint by FxHead from localStorage. Palette changes use
   <html data-fx-run="theme"> for the duration of the transition (see theme.ts).
 
-  `auto` picks by direction: wipe going forward, glitch cut going back.
+  `auto` picks by direction: wipe to a page not yet opened in this tab, glitch
+  cut to one already visited or via the browser's back button.
   <html data-fx-dir="fwd|back"> is set by FxHead on pageswap (old page) and
   pagereveal (new page), because each document styles its own snapshot.
 

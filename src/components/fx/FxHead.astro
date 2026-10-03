@@ -39,18 +39,45 @@ const guard = {
     }
     r.classList.add('fx-js');
 
-    // Each document styles its own snapshot, so both the page being left
-    // (pageswap) and the one arriving (pagereveal) need the direction.
-    function direction(a) {
+    // `auto` goes by direction: back (glitch cut) when the destination is a
+    // page already opened in this tab or the browser's back button is used,
+    // forward (wipe) otherwise. Each document styles its own snapshot, so both
+    // the page being left (pageswap) and the one arriving (pagereveal) decide,
+    // from the same stored set, before the arriving page adds itself to it.
+    function norm(p) {
+      return p.length > 1 ? p.replace(/\/+$/, '') : p;
+    }
+    function visited() {
+      try {
+        return JSON.parse(sessionStorage.getItem(guard.store.visited) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+    function remember(path) {
+      var seen = visited();
+      if (seen.indexOf(path) !== -1) return;
+      seen.push(path);
+      try { sessionStorage.setItem(guard.store.visited, JSON.stringify(seen)); } catch (e) {}
+    }
+    function direction(a, path) {
       if (!a) return null;
-      var back = a.navigationType === 'traverse' && a.from && a.entry && a.entry.index < a.from.index;
-      return back ? 'back' : 'fwd';
+      if (a.navigationType === 'traverse') {
+        return a.from && a.entry && a.entry.index < a.from.index ? 'back' : 'fwd';
+      }
+      if (a.navigationType === 'replace') return 'fwd';
+      return visited().indexOf(path) !== -1 ? 'back' : 'fwd';
     }
-    function mark(a) {
-      var d = direction(a);
+    addEventListener('pageswap', function (e) {
+      var a = e.activation;
+      var d = a && a.entry ? direction(a, norm(new URL(a.entry.url).pathname)) : null;
       if (d) r.setAttribute(guard.attr.direction, d);
-    }
-    addEventListener('pageswap', function (e) { mark(e.activation); });
-    addEventListener('pagereveal', function () { mark(window.navigation && navigation.activation); });
+    });
+    addEventListener('pagereveal', function () {
+      var here = norm(location.pathname);
+      var d = direction(window.navigation && navigation.activation, here);
+      if (d) r.setAttribute(guard.attr.direction, d);
+      remember(here);
+    });
   })();
 </script>

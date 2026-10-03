@@ -11,6 +11,8 @@ export const STORE = {
   routeEffect: 'fx-vt',
   speed: 'fx-speed',
   reduce: 'fx-reduce',
+  /** sessionStorage: pages opened in this tab, for the direction rule. */
+  visited: 'fx-visited',
 } as const;
 
 /** Attributes on <html> that fx.css and fx-transitions.css select on. */
