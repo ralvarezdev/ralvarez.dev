@@ -32,6 +32,7 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
   const input = q<HTMLInputElement>('[data-fxc-input]');
   const terminal = createTerminal(log, log);
 
+  const ac = new AbortController();
   const history: string[] = [];
   let historyAt = 0;
   let data: StaticContext | null = null;
@@ -154,8 +155,22 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
     if (!inside) dialog.close();
   });
 
+  // The on-screen keyboard shrinks the visual viewport but not the layout one,
+  // so a dialog sized in viewport units can end up behind it. Track the visual
+  // viewport and keep the dialog inside what is actually visible.
+  const vv = window.visualViewport;
+  function fit(): void {
+    if (!vv) return;
+    dialog.style.setProperty('--fxc-h', `${Math.max(180, vv.height - 24)}px`);
+    dialog.style.setProperty('--fxc-top', `${vv.offsetTop + 8}px`);
+  }
+  vv?.addEventListener('resize', fit, { signal: ac.signal });
+  vv?.addEventListener('scroll', fit, { signal: ac.signal });
+  fit();
+
   return {
     async open(): Promise<void> {
+      fit();
       if (!dialog.open) dialog.showModal();
       input.focus();
       if (greeted) return;
