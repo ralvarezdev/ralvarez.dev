@@ -73,7 +73,12 @@ and the "no shared component library" call above no longer holds. What changed:
   are shared. Each route keeps its metaphor (terminal, TUI, IDE, sidebar) but
   wears the same labels, corner-bracket frames and chips.
 - **Scenes.** The lidar scene opens the home; the bus diagram (3D or ASCII,
-  switchable) is on `/about`. Scenes are presentational and take plain props.
+  switchable) and the name (the Signal particle field, compact) are on `/about`.
+  Scenes are presentational and take plain props. The tmux session, the block-ASCII
+  name (`NameAscii`) and the other scene code stay in the repo and in `/play` even
+  where no page shows them.
+- **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
+  the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It
   changes palette, route effect, speed and reduced motion, jumps to pages, and
   `play`s the animations (also served at `/play/<scene>`). Its code and data
