@@ -21,6 +21,20 @@
 
 :root {
   --fx-speed: 1;
+  /* Base durations. Each use multiplies by --fx-speed, so the speed setting
+     still scales every one of them. */
+  --fx-dur-lock: 160ms;
+  --fx-dur-chroma: 180ms;
+  --fx-dur-fade: 240ms;
+  --fx-dur-dialog: 260ms;
+  --fx-dur-scan: 320ms;
+  --fx-dur-pulse: 420ms;
+  --fx-dur-cut: 440ms;
+  --fx-dur-route: 480ms;
+  --fx-dur-sheen: 520ms;
+  --fx-dur-theme: 620ms;
+  --fx-dur-type: 700ms;
+  --fx-dur-stagger: 70ms;
   --fx-ease: cubic-bezier(.2, .7, .1, 1);
   /* Sweeps need a flatter curve than UI easing: with --fx-ease a reveal is ~85%
      done after 30% of the time, which reads as a fade rather than a sweep. */
@@ -58,8 +72,8 @@
     var(--fx-o) calc(100% - var(--fx-o)), var(--fx-o) calc(100% - var(--fx-o)),
     calc(100% - var(--fx-o)) calc(100% - var(--fx-o)), calc(100% - var(--fx-o)) calc(100% - var(--fx-o));
   transition:
-    --fx-o calc(160ms * var(--fx-speed)) var(--fx-ease),
-    --fx-c calc(160ms * var(--fx-speed)) var(--fx-ease);
+    --fx-o calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+    --fx-c calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
 }
 .fx-frame.fx-live { cursor: pointer; }
 /* notched: two opposite corners cut, the other two keep their brackets. The cut
@@ -96,8 +110,8 @@
   content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
   background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 45%, transparent) 50%, transparent 70%);
 }
-.fx-btn:hover::after { animation: fx-sheen calc(520ms * var(--fx-speed)) var(--fx-ease); }
-.fx-btn:hover span { animation: fx-chroma calc(180ms * var(--fx-speed)) steps(2) 1; }
+.fx-btn:hover::after { animation: fx-sheen calc(var(--fx-dur-sheen) * var(--fx-speed)) var(--fx-ease); }
+.fx-btn:hover span { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; }
 /* clip-path would cut the focus ring off, so drop it while focused */
 .fx-btn:focus-visible { clip-path: none; }
 @keyframes fx-sheen { to { transform: translateX(120%); } }
@@ -106,7 +120,7 @@
   100% { text-shadow: none; }
 }
 .fx-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
-.fx-link:hover { animation: fx-chroma calc(180ms * var(--fx-speed)) steps(2) 1; color: var(--accent); }
+.fx-link:hover { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; color: var(--accent); }
 
 /* ── chips and readouts ─────────────────────────────────────────────────── */
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
@@ -133,14 +147,14 @@
 @keyframes fx-dot { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
 .fx-type {
   display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0;
-  animation: fx-type calc(700ms * var(--fx-speed)) steps(var(--fx-n)) .25s forwards;
+  animation: fx-type calc(var(--fx-dur-type) * var(--fx-speed)) steps(var(--fx-n)) .25s forwards;
 }
 @keyframes fx-type { to { width: calc(var(--fx-n) * 1ch); } }
 
 /* ── focus ring pulses in ───────────────────────────────────────────────── */
 :where(.fx-btn, .fx-link, .fx-frame):focus-visible {
   outline: 2px solid var(--accent); outline-offset: 3px;
-  animation: fx-fpulse calc(420ms * var(--fx-speed)) var(--fx-ease);
+  animation: fx-fpulse calc(var(--fx-dur-pulse) * var(--fx-speed)) var(--fx-ease);
 }
 @keyframes fx-fpulse { from { outline-offset: 10px; outline-color: transparent; } }
 
@@ -154,8 +168,8 @@
           mask-image: linear-gradient(90deg, black calc(var(--fx-p) - 8%), transparent var(--fx-p));
 }
 .fx-js [data-fx-reveal].is-in {
-  animation: fx-scan calc(320ms * var(--fx-speed)) var(--fx-ease)
-             calc(var(--fx-i, 0) * 70ms * var(--fx-speed)) both;
+  animation: fx-scan calc(var(--fx-dur-scan) * var(--fx-speed)) var(--fx-ease)
+             calc(var(--fx-i, 0) * var(--fx-dur-stagger) * var(--fx-speed)) both;
 }
 @keyframes fx-scan { from { --fx-p: 0%; } to { --fx-p: 112%; } }
 /* once finished, drop the mask entirely: no lingering compositing cost, and
@@ -193,7 +207,7 @@
 }
 .fxb pre { margin: 0; font: inherit; white-space: pre-wrap; }
 .fxb-skip { position: absolute; right: 24px; bottom: 20px; font-size: 11px; letter-spacing: .14em; color: var(--fg-muted); }
-.fxb.out { opacity: 0; transition: opacity calc(240ms * var(--fx-speed)); }
+.fxb.out { opacity: 0; transition: opacity calc(var(--fx-dur-fade) * var(--fx-speed)); }
 
 /* ── headline decode (lib/fx/decode.ts) ────────────────────────────────── */
 /* Hidden until its sequence plays. The animation is the safety net: if the

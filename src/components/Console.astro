@@ -78,7 +78,7 @@ import '../styles/fx.css';
   }
   dialog.fxc[open] {
     display: flex;
-    animation: fxc-in calc(260ms * var(--fx-speed)) var(--fx-ease-scan) both;
+    animation: fxc-in calc(var(--fx-dur-dialog) * var(--fx-speed)) var(--fx-ease-scan) both;
   }
   dialog.fxc::backdrop {
     background: color-mix(in srgb, var(--bg) 72%, transparent);

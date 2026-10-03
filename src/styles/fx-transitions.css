@@ -42,16 +42,16 @@ html[data-fx-vt="none"]::view-transition-new(*) { animation: none; }
 
 /* fade: the browser default, retimed */
 html[data-fx-vt="fade"]::view-transition-old(root), html[data-fx-vt="fade"]::view-transition-new(root) {
-  animation-duration: calc(240ms * var(--fx-speed));
+  animation-duration: calc(var(--fx-dur-fade) * var(--fx-speed));
 }
 
 /* wipe: the new page is revealed left->right behind a glowing line */
 html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
 html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-transition-new(root) {
-  animation: fx-vt-wipe calc(480ms * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
+  animation: fx-vt-wipe calc(var(--fx-dur-route) * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
 }
 html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-transition-group(fx-scan) {
-  animation: fx-vt-scan calc(480ms * var(--fx-speed)) var(--fx-ease-scan) both;
+  animation: fx-vt-scan calc(var(--fx-dur-route) * var(--fx-speed)) var(--fx-ease-scan) both;
   background: var(--accent);
   filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
 }
@@ -69,20 +69,20 @@ html:is([data-fx-vt="wipe"], [data-fx-vt="auto"][data-fx-dir="fwd"])::view-trans
    random slices out of both snapshots, left black holes, and read as a bug.) */
 html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-transition-old(root) {
   animation:
-    fx-vt-t-old-clip calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both,
-    fx-vt-t-old-shake calc(440ms * var(--fx-speed)) steps(1, end) both,
-    fx-vt-t-old-dim calc(440ms * var(--fx-speed)) linear both;
+    fx-vt-t-old-clip calc(var(--fx-dur-cut) * var(--fx-speed)) var(--fx-ease-scan) both,
+    fx-vt-t-old-shake calc(var(--fx-dur-cut) * var(--fx-speed)) steps(1, end) both,
+    fx-vt-t-old-dim calc(var(--fx-dur-cut) * var(--fx-speed)) linear both;
   filter: drop-shadow(6px 0 0 var(--accent-3)) drop-shadow(-6px 0 0 var(--accent-2));
   mix-blend-mode: normal;
 }
 html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-transition-new(root) {
   animation:
-    fx-vt-t-new-clip calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both,
-    fx-vt-t-new-fringe calc(440ms * var(--fx-speed)) linear both;
+    fx-vt-t-new-clip calc(var(--fx-dur-cut) * var(--fx-speed)) var(--fx-ease-scan) both,
+    fx-vt-t-new-fringe calc(var(--fx-dur-cut) * var(--fx-speed)) linear both;
   mix-blend-mode: normal;
 }
 html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-transition-group(fx-tear) {
-  animation: fx-vt-tear calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both;
+  animation: fx-vt-tear calc(var(--fx-dur-cut) * var(--fx-speed)) var(--fx-ease-scan) both;
   background: var(--accent);
   filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
 }
@@ -116,7 +116,7 @@ html[data-fx-run="theme"]::view-transition-old(fx-bottom) { animation: none; mix
 html[data-fx-run="theme"]::view-transition-new(root),
 html[data-fx-run="theme"]::view-transition-new(fx-top),
 html[data-fx-run="theme"]::view-transition-new(fx-bottom) {
-  animation: fx-vt-circle calc(620ms * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
+  animation: fx-vt-circle calc(var(--fx-dur-theme) * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
 }
 html[data-fx-run="theme"]::view-transition-group(fx-scan),
 html[data-fx-run="theme"]::view-transition-group(fx-tear) { animation: none; background: none; filter: none; }
