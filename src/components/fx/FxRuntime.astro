@@ -1,0 +1,29 @@
+---
+/**
+ * Once per page, near the end of <body>. Starts the scan reveal and the section
+ * counter, and renders the two invisible elements the route transitions need.
+ *
+ * Elements it acts on:
+ *   [data-fx-reveal]   revealed by the scan sweep when scrolled into view
+ *   [data-fx-section]  the sections counted by the counter
+ *
+ * Dispatch `fx:replay` on window to hide and replay every reveal.
+ */
+import '../../styles/fx.css';
+import '../../styles/fx-transitions.css';
+---
+
+<div class="fx-counter" data-fx-counter aria-hidden="true"></div>
+<i class="fx-vt-scan" aria-hidden="true"></i>
+<i class="fx-vt-tear" aria-hidden="true"></i>
+
+<script>
+  import { initReveal, initSectionCounter } from '../../lib/fx';
+
+  const reveal = initReveal();
+  window.addEventListener('fx:replay', () => reveal.replay());
+
+  const counter = document.querySelector<HTMLElement>('[data-fx-counter]');
+  const sections = [...document.querySelectorAll('[data-fx-section]')];
+  if (counter && sections.length) initSectionCounter(counter, sections);
+</script>

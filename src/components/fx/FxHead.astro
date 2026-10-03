@@ -1,0 +1,32 @@
+---
+/**
+ * Goes in <head> (Base's `head` slot): <FxHead slot="head" />.
+ *
+ * Loads the fx styles and runs a tiny inline script BEFORE first paint that
+ * restores the visitor's transition style, speed and reduced-motion override
+ * from localStorage. It has to be inline for the same reason Base's theme guard
+ * is: a bundled script can run after first paint, and a cross-document route
+ * transition would then start from the wrong state.
+ *
+ * It also adds `fx-js` to <html>, which is what lets the CSS hide scan-reveal
+ * elements until JS reveals them. Pair it with FxRuntime, or those elements
+ * stay hidden.
+ */
+import '../../styles/fx.css';
+import '../../styles/fx-transitions.css';
+---
+
+<script is:inline>
+  (function () {
+    var r = document.documentElement;
+    try {
+      r.setAttribute('data-fx-vt', localStorage.getItem('fx-vt') || 'wipe');
+      var sp = parseFloat(localStorage.getItem('fx-speed') || '1');
+      if (isFinite(sp) && sp > 0) r.style.setProperty('--fx-speed', String(Math.min(3, Math.max(0.25, sp))));
+      if (localStorage.getItem('fx-reduce') === '1') r.setAttribute('data-fx-reduce', '');
+    } catch (e) {
+      r.setAttribute('data-fx-vt', 'wipe');
+    }
+    r.classList.add('fx-js');
+  })();
+</script>

@@ -1,0 +1,27 @@
+---
+/** Key / value rows in mono. An item with `href` renders its value as a link. */
+import '../../styles/fx.css';
+
+interface Item {
+  key: string;
+  value: string;
+  href?: string;
+}
+interface Props {
+  items: Item[];
+  class?: string;
+}
+
+const { items, class: cls } = Astro.props;
+---
+
+<dl class:list={['fx-readout', cls]}>
+  {
+    items.map((it) => (
+      <>
+        <dt>{it.key}</dt>
+        <dd>{it.href ? <a class="fx-link" href={it.href}>{it.value}</a> : it.value}</dd>
+      </>
+    ))
+  }
+</dl>

@@ -1,0 +1,27 @@
+---
+/**
+ * Corner-bracket frame. The base surface of the cyberpunk kit.
+ *
+ * `live` marks an interactive frame: on hover or focus-within its brackets
+ * converge (the lock-on). Static panels never move. `reveal` opts the frame
+ * into the scan reveal; it needs FxHead + FxRuntime on the page to do anything.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import '../../styles/fx.css';
+
+interface Props extends HTMLAttributes<'div'> {
+  as?: 'div' | 'article' | 'section' | 'aside' | 'dl';
+  live?: boolean;
+  reveal?: boolean;
+}
+
+const { as: Tag = 'div', live = false, reveal = false, class: cls, ...rest } = Astro.props;
+---
+
+<Tag
+  class:list={['fx-frame', live && 'fx-live', cls]}
+  data-fx-reveal={reveal ? '' : undefined}
+  {...rest}
+>
+  <slot />
+</Tag>

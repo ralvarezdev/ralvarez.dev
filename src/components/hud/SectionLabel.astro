@@ -1,0 +1,17 @@
+---
+/** `// 01 NAME` plus a hairline. `n` is the section number, shown in the accent. */
+import '../../styles/fx.css';
+
+interface Props {
+  n?: string;
+  reveal?: boolean;
+  /** Marks this as a section for the counter in FxRuntime. */
+  section?: boolean;
+}
+
+const { n, reveal = false, section = false } = Astro.props;
+---
+
+<div class="fx-label" data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
+  {n && <b>{n}</b>}<slot />
+</div>
