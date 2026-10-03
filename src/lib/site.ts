@@ -5,6 +5,8 @@
  * profile.md wins — update it first.
  */
 
+import type { SceneIdentity } from './scenes/types';
+
 export const identity = {
   name: 'Ramón Álvarez',
   namePlain: 'Ramon Alvarez',
@@ -33,6 +35,14 @@ export const identity = {
     ],
   },
 } as const;
+
+/** The identity slice scenes receive; scenes never import this module's data directly. */
+export const sceneIdentity: SceneIdentity = {
+  name: identity.name,
+  title: identity.title,
+  location: identity.location,
+  role: identity.role,
+};
 
 /** What the work is about, in the order profile.md lists it. */
 export const cares = ['distributed systems', 'clean architecture', 'developer tooling'] as const;

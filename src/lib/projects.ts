@@ -5,6 +5,9 @@
  * the same collection with the same shape. See docs/site-architecture.md.
  */
 
+import { featuredProjects } from './site';
+import type { SceneProject } from './scenes/types';
+
 export const STATUS_ORDER = ['active', 'wip', 'archived'] as const;
 export type Status = (typeof STATUS_ORDER)[number];
 
@@ -94,6 +97,21 @@ export function defaultProject(projects: ProjectEntry[]): ProjectEntry | undefin
   const active = projects.filter((p) => p.data.status === 'active');
   const pool = active.length ? active : projects;
   return [...pool].sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime())[0];
+}
+
+/** Entries in the profile's featured order; the rest follow in their given order. */
+export function sortFeatured<T extends { id: string }>(entries: readonly T[]): T[] {
+  const rank = (id: string): number => {
+    const i = (featuredProjects as readonly string[]).indexOf(id);
+    return i === -1 ? featuredProjects.length : i;
+  };
+  return [...entries].sort((a, b) => rank(a.id) - rank(b.id));
+}
+
+/** The plain object a scene receives for one public project. */
+export function toSceneProject(p: ProjectEntry): SceneProject {
+  const { name, summary, tags, github, demo, cli } = p.data;
+  return { name, summary, stack: tags, github, demo, cli };
 }
 
 export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);

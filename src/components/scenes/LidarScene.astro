@@ -12,10 +12,11 @@ import Chip from '../hud/Chip.astro';
 import SectionLabel from '../hud/SectionLabel.astro';
 import type { SceneProps } from '../../lib/scenes/types';
 
-const { identity, projects } = Astro.props as SceneProps;
+/** `cards: false` for a page that already lists the work (the home). */
+const { identity, projects, cards = true } = Astro.props as SceneProps & { cards?: boolean };
 ---
 
-<section class="lidar" data-fx-scene="lidar" aria-labelledby="lidar-name">
+<section class:list={['lidar', !cards && 'lidar--bare']} data-fx-scene="lidar" aria-labelledby="lidar-name">
   <canvas data-lidar-canvas aria-hidden="true"></canvas>
   <div class="scrim" aria-hidden="true"></div>
   <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
@@ -26,6 +27,7 @@ const { identity, projects } = Astro.props as SceneProps;
     <p class="role">{identity.role} · {identity.location}</p>
     <p class="tagline">{identity.title}</p>
 
+    {cards && (
     <section class="cards" aria-labelledby="lidar-work">
       <SectionLabel n="02"><span id="lidar-work">public work</span></SectionLabel>
       {
@@ -42,6 +44,7 @@ const { identity, projects } = Astro.props as SceneProps;
         ))
       }
     </section>
+    )}
   </div>
 
   <div class="rail">
@@ -88,6 +91,9 @@ const { identity, projects } = Astro.props as SceneProps;
       radial-gradient(ellipse 70% 80% at 64% 48%, color-mix(in srgb, var(--accent-3) 7%, transparent), transparent 70%),
       var(--bg);
   }
+  /* Without the project cards the copy is short; give the canvas room so the
+     key and controls rail does not sit on top of the figure. */
+  .lidar--bare { min-height: clamp(460px, 64svh, 620px); }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; }
 
   /* Keeps the type on a near-solid ground and lets the scene take over on the right. */

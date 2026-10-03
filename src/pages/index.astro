@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import { getCollection } from 'astro:content';
-import { cares, featuredProjects, identity, links, routes } from '../lib/site';
-import { isoDate, type ProjectEntry } from '../lib/projects';
+import { identity, links, routes, sceneIdentity } from '../lib/site';
+import LidarScene from '../components/scenes/LidarScene.astro';
+import { isoDate, sortFeatured, toSceneProject, type ProjectEntry } from '../lib/projects';
 
 /**
  * / — Editorial (Swiss).
@@ -31,11 +32,8 @@ import { isoDate, type ProjectEntry } from '../lib/projects';
 const projects = (await getCollection('projects', ({ data }) => data.public))
   .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
 
-const rank = (id: string): number => {
-  const i = (featuredProjects as readonly string[]).indexOf(id);
-  return i === -1 ? featuredProjects.length : i;
-};
-const featured = [...projects].sort((a, b) => rank(a.id) - rank(b.id));
+const featured = sortFeatured(projects);
+const sceneProjects = featured.map(toSceneProject);
 
 const activity = projects.slice(0, 5);
 const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
@@ -68,25 +66,11 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
          the right is the site reporting on itself in monospace. That pairing is
          the whole idea — an engineer's page should look like an instrument, not
          like a picture of an instrument. -->
+    <section class="stage" aria-label="Introduction">
+      <LidarScene identity={sceneIdentity} projects={sceneProjects} cards={false} />
+    </section>
+
     <section class="hero">
-      <div class="hero-lede">
-        <p class="sig">
-          <span class="prompt">$</span> whoami
-        </p>
-
-        <h1 class="hero-name">Ramón Álvarez</h1>
-
-        <p class="hero-role">
-          {identity.role} at {identity.company}, {identity.location}. Cares about{' '}
-          {cares.join(', ')}.
-        </p>
-
-        <div class="hero-actions">
-          <a class="btn" href="/projects">See the work</a>
-          <a class="btn btn-quiet" href="/about">More about me</a>
-        </div>
-      </div>
-
       <!-- The readout. Every value below is derived from src/content — the
            counts, the languages, the date. Nothing here is a placeholder, which
            is the point: the site is reporting, not performing. -->
@@ -414,79 +398,27 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     padding: 0 clamp(var(--s-4), 5vw, var(--s-7));
   }
 
+  /* ── stage ──
+     The lidar scene is the first screen. It carries the name, role and tagline;
+     the Work table below already lists the projects, so it renders without its
+     own cards. */
+  .stage {
+    max-width: var(--shell);
+    padding: var(--s-6) 0 var(--s-5);
+  }
+
   /* ── hero ──
-     Asymmetric: the statement gets 1.15fr, the readout takes a fixed measure.
-     The readout does not stretch, because a monospace column that stretches
-     reads as a table someone forgot to size. */
+     Now just the readout: the site reporting on itself, in a fixed measure.
+     A monospace column that stretches reads as a table someone forgot to size. */
   .hero {
     max-width: var(--shell);
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(320px, 380px);
-    gap: clamp(var(--s-5), 5vw, var(--s-7));
-    align-items: end;
-    padding: var(--s-8) 0 var(--s-7);
+    padding: 0 0 var(--s-7);
   }
-  .hero-lede {
-    min-width: 0;
-  }
-  .sig {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--fg-faint);
-    margin-bottom: var(--s-5);
+  .readout {
+    max-width: 380px;
   }
   .prompt {
     color: var(--accent-2);
-  }
-
-  /* Display tracking is negative because the step is large; the same value
-     applied at body size would look broken, which is why tracking is set per
-     step rather than inherited. */
-  .hero-name {
-    font-size: var(--fs-display);
-    font-weight: 600;
-    line-height: 1.02;
-    letter-spacing: -0.035em;
-    margin-bottom: var(--s-5);
-  }
-  .hero-role {
-    max-width: 46ch;
-    color: var(--fg-muted);
-    font-size: var(--fs-lead);
-    line-height: 1.6;
-    margin-bottom: var(--s-6);
-  }
-
-  .hero-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-3);
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    height: 42px;
-    padding: 0 var(--s-5);
-    border-radius: var(--r-control);
-    font-size: var(--fs-body);
-    font-weight: 600;
-    background: var(--accent);
-    color: var(--bg);
-    transition: filter var(--dur-instant) var(--ease);
-  }
-  .btn:hover {
-    filter: brightness(1.1);
-    text-decoration: none;
-  }
-  .btn-quiet {
-    background: none;
-    border: 1px solid var(--control-border);
-    color: var(--fg-muted);
-  }
-  .btn-quiet:hover {
-    border-color: var(--fg);
-    color: var(--fg);
-    filter: none;
   }
 
   /* ── bands ──
@@ -700,20 +632,11 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   }
 
   /* ── mobile ──
-     Below 960px the hero stacks: the statement first, the readout under it.
      The readout keeps its monospace grid rather than collapsing to key/value
      pairs, because a two-column dl at 320px wraps the values badly. */
-  @media (max-width: 960px) {
-    .hero {
-      grid-template-columns: minmax(0, 1fr);
-      align-items: start;
-      gap: var(--s-6);
-    }
-  }
-
   @media (max-width: 760px) {
     .hero {
-      padding: var(--s-6) 0;
+      padding: 0 0 var(--s-6);
     }
     .mast-nav {
       gap: var(--s-3);
