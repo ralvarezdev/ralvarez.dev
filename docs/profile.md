@@ -82,7 +82,11 @@ Not public yet: automation and personal apps/tools. Automation Labs work is conf
 ## Hobbies
 
 - Gaming on Linux (Heroic launcher). Favorite sagas: Fallout, The Last of Us, Uncharted. Still plays new titles.
-- Self-hosts a Minecraft server with friends on the local network, using Docker and a custom backup setup.
+- Self-hosts Minecraft servers with friends on the local network, running on his laptop in Docker, with a custom backup setup.
+
+## Facts
+
+Public, light-hearted lines for the site (the about page). Drawn from Hobbies and Uses; add new ones here first.
 
 ## Uses / Preferences
 

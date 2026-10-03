@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
-import { competitions, education, identity, links, thesis } from '../lib/site';
+import { competitions, education, facts, identity, links, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. No nav; the terminal is the page.
 // Content comes from docs/profile.md. Nothing here may describe Automation
@@ -100,6 +100,25 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
             Architecture, robot code, and model training. Qualified for nationals;
             not a win — the engineering is the point.
           </span>
+        </div>
+
+        <hr class="div" />
+
+        <!-- facts -->
+        <p class="prompt">
+          <span class="ps">~/ralvarez.dev</span> <span class="git">(main)</span>
+          <span class="dollar">$</span> <span class="cmd">cat facts.md</span>
+        </p>
+        <div class="out">
+          <span class="cat-comment"># facts</span>
+          {
+            facts.map((f) => (
+              <div class="fact-line">
+                <span class="fact-k">{f.key}</span>
+                <span class="fact-v">{f.value}</span>
+              </div>
+            ))
+          }
         </div>
 
         <hr class="div" />
@@ -314,6 +333,16 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .ls-d { color: var(--fg-faint); font-size: var(--fs-meta); }
   .ls-l { color: var(--accent-3); font-size: var(--fs-meta); }
   .ls-s { color: var(--success); font-size: var(--fs-meta); }
+
+  /* ── facts ── */
+  .fact-line {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: 0 10px;
+    padding: 2px 0;
+  }
+  .fact-k { color: var(--fg-faint); }
+  .fact-v { color: var(--fg); }
 
   /* ── log lines ── */
   .log-line {

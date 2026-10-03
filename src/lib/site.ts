@@ -70,6 +70,13 @@ export const skills = {
   setup: ['Fedora', 'Zed', 'zsh'],
 } as const;
 
+/** Light-hearted facts for the about page. Mirrors docs/profile.md § Facts. */
+export const facts = [
+  { key: 'minecraft', value: 'hosts Minecraft servers for friends, on my laptop, in Docker, with custom backups' },
+  { key: 'gaming', value: 'plays on Linux through Heroic; Fallout, The Last of Us, Uncharted' },
+  { key: 'daily', value: 'Fedora, GNOME, Zed, zsh' },
+] as const;
+
 /** Featured projects on the home, in order (profile.md § Projects). */
 export const featuredProjects = ['ralvaskills', 'vtitan', 'klevor'] as const;
 
