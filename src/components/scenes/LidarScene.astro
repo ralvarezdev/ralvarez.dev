@@ -205,8 +205,7 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
 
 <script>
   import { mountLidar } from '../../lib/scenes/lidar';
+  import { mountScenes } from '../../lib/scenes/mount';
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="lidar"]')) {
-    mountLidar(root);
-  }
+  mountScenes('lidar', (root) => mountLidar(root));
 </script>

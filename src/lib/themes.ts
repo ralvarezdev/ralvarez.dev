@@ -38,6 +38,9 @@ export const THEME_GROUPS = [
 
 export const themes = [...EDITOR_THEMES, ...CINEMATIC_THEMES];
 
+/** The palette used until a visitor picks one; also the one set on <html> in the markup. */
+export const DEFAULT_THEME = 'tokyo-night' satisfies (typeof themes)[number]['id'];
+
 export type ThemeId = (typeof themes)[number]['id'];
 
 export function isThemeId(v: unknown): v is ThemeId {

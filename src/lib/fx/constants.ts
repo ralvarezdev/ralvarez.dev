@@ -8,11 +8,20 @@
 /** localStorage keys. `theme` is the same key Base.astro and ThemePicker use. */
 export const STORE = {
   theme: 'theme',
+  font: 'font',
   routeEffect: 'fx-vt',
   speed: 'fx-speed',
   reduce: 'fx-reduce',
+  /** The bus scene's chosen view: '3d' or 'ascii'. */
+  busView: 'fx-bus-view',
   /** sessionStorage: pages opened in this tab, for the direction rule. */
   visited: 'fx-visited',
+} as const;
+
+/** sessionStorage flags: the first-visit sequences play once per tab session. */
+export const SESSION = {
+  booted: 'fx-booted',
+  name: 'fx-name',
 } as const;
 
 /** Attributes on <html> that fx.css and fx-transitions.css select on. */
@@ -20,10 +29,15 @@ export const ATTR = {
   reduce: 'data-fx-reduce',
   routeEffect: 'data-fx-vt',
   direction: 'data-fx-dir',
+  /** On <html> while a first-visit sequence is still due; hides the headline until it plays. */
+  intro: 'data-fx-intro',
 } as const;
 
 /** `dataset` key for the in-flight same-document transition (data-fx-run). */
 export const RUN_DATASET_KEY = 'fxRun';
+
+/** Marks the headline that decodes in on the first visit of a session. */
+export const DECODE_ATTR = 'data-fx-decode';
 
 /** Marks elements revealed by the scan sweep. */
 export const REVEAL_ATTR = 'data-fx-reveal';

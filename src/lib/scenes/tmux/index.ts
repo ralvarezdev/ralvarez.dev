@@ -18,6 +18,7 @@
 
 import { createLoop, freezeParam, setTheme } from '../../fx';
 import { isThemeId, themes } from '../../themes';
+import { requireEl, type SceneHandle } from '../mount';
 import type { SceneProps } from '../types';
 import { runCommand, type CommandContext, type CommandResult, type PaneIndex } from './commands';
 import { createFigureControl } from './figure';
@@ -28,9 +29,7 @@ import { aboutParagraphs, introScript } from './profile';
 import { createProjectList } from './projects';
 import { createTerminal } from '../../console/terminal';
 
-export interface TmuxMount {
-  destroy(): void;
-}
+export type TmuxMount = SceneHandle;
 
 /** The figure's rest angle for the reduced-motion frame: top face and the core visible. */
 const STATIC_FIGURE_TIME = 3.4;
@@ -49,11 +48,7 @@ export function readSceneProps(root: HTMLElement): SceneProps | null {
   }
 }
 
-function required<T extends HTMLElement>(root: HTMLElement, selector: string): T {
-  const el = root.querySelector<T>(selector);
-  if (!el) throw new Error(`tmux scene: missing ${selector}`);
-  return el;
-}
+const required = <T extends HTMLElement>(root: HTMLElement, selector: string): T => requireEl<T>(root, selector, 'tmux scene');
 
 export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   const data = props ?? readSceneProps(root);

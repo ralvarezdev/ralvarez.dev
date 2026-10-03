@@ -6,6 +6,8 @@ import FxHead from '../components/fx/FxHead.astro';
 import FxRuntime from '../components/fx/FxRuntime.astro';
 import Console from '../components/Console.astro';
 import { DEFAULT_PAIRING, PAIRINGS, googleFontsUrl } from '../lib/fonts';
+import { STORE } from '../lib/fx/constants';
+import { DEFAULT_THEME } from '../lib/themes';
 
 interface Props {
   title: string;
@@ -25,7 +27,7 @@ const desc =
 ---
 
 <!doctype html>
-<html lang="en" data-theme="tokyo-night" data-font="inter">
+<html lang="en" data-theme={DEFAULT_THEME} data-font={DEFAULT_PAIRING}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -36,11 +38,11 @@ const desc =
 
     <!-- Must be is:inline and first in <head>. A bundled script may run after
          first paint, which defeats the point of this guard. -->
-    <script is:inline>
+    <script is:inline define:vars={{ keys: STORE, theme: DEFAULT_THEME, font: DEFAULT_PAIRING }}>
       (function () {
         try {
-          var t = localStorage.getItem('theme') || 'tokyo-night';
-          var f = localStorage.getItem('font') || 'inter';
+          var t = localStorage.getItem(keys.theme) || theme;
+          var f = localStorage.getItem(keys.font) || font;
           document.documentElement.setAttribute('data-theme', t);
           document.documentElement.setAttribute('data-font', f);
         } catch (e) {

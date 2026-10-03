@@ -400,8 +400,7 @@ const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email 
 
 <script>
   import { mountTmux } from '../../lib/scenes/tmux';
+  import { mountScenes } from '../../lib/scenes/mount';
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="tmux"]')) {
-    mountTmux(root);
-  }
+  mountScenes('tmux', (root) => mountTmux(root));
 </script>

@@ -87,9 +87,7 @@ const props = JSON.stringify({ identity });
 
 <script>
   import { mountName } from '../../lib/scenes/name';
+  import { mountScenes } from '../../lib/scenes/mount';
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="name"]')) {
-    const raw = root.dataset.nameProps;
-    if (raw) mountName(root, JSON.parse(raw));
-  }
+  mountScenes('name', (root) => mountName(root, JSON.parse(root.dataset.nameProps ?? '{}')));
 </script>

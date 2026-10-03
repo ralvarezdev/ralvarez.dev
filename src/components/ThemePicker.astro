@@ -12,7 +12,7 @@
  */
 
 import tokensCss from '../styles/tokens.css?raw';
-import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
+import { PAIRINGS } from '../lib/fonts';
 import { THEME_GROUPS } from '../lib/themes';
 
 /**
@@ -45,7 +45,6 @@ const swatchCss = (() => {
 })();
 
 const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label, spec: p.spec }));
-const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
 
 interface Props {
   /** Terminal routes pass a compact variant that fits the titlebar. */
@@ -238,9 +237,9 @@ const { compact = false } = Astro.props;
    * --dur-swap would then animate.
    */
   import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
-  import { EVENT_THEME } from '../lib/fx/constants';
+  import { EVENT_THEME, STORE } from '../lib/fx/constants';
   import { setTheme } from '../lib/fx/theme';
-  import { isThemeId } from '../lib/themes';
+  import { DEFAULT_THEME, isThemeId, themes } from '../lib/themes';
 
   const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
   const loadedSpecs = new Set<string>();
@@ -260,22 +259,11 @@ const { compact = false } = Astro.props;
     });
   }
 
-  const LABELS: Record<string, string> = {
-    'tokyo-night': 'Tokyo Night',
-    'catppuccin-mocha': 'Catppuccin Mocha',
-    nord: 'Nord',
-    dracula: 'Dracula',
-    'gruvbox-dark': 'Gruvbox Dark',
-    monochrome: 'Monochrome',
-    'everforest-dark': 'Everforest Dark',
-    'blade-runner': 'Blade Runner 2049',
-    synthwave: 'Synthwave',
-    'cyberpunk-2077': 'Cyberpunk 2077',
-  };
+  const LABELS: Record<string, string> = Object.fromEntries(themes.map((t) => [t.id, t.label]));
   function applyTheme(id: string) {
     document.documentElement.setAttribute('data-theme', id);
     try {
-      localStorage.setItem('theme', id);
+      localStorage.setItem(STORE.theme, id);
     } catch {
       /* storage unavailable — the attribute still applies for this page */
     }
@@ -304,7 +292,7 @@ const { compact = false } = Astro.props;
       void loadPairing(spec).then(commit);
     }
     try {
-      localStorage.setItem('font', id);
+      localStorage.setItem(STORE.font, id);
     } catch {
       /* see above */
     }
@@ -333,7 +321,7 @@ const { compact = false } = Astro.props;
   // all nine families to everyone.
   {
     const root = document.documentElement;
-    applyTheme(root.getAttribute('data-theme') ?? 'tokyo-night');
+    applyTheme(root.getAttribute('data-theme') ?? DEFAULT_THEME);
     const stored = root.getAttribute('data-font') ?? 'inter';
     const spec = specFor(stored);
     if (spec) {

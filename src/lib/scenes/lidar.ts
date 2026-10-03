@@ -18,6 +18,7 @@
 
 import { createStage, readPalette, type Stage } from '../fx';
 import { buildArena } from './lidar-arena';
+import type { SceneHandle } from './mount';
 import { createLidarCamera } from './lidar-camera';
 import { createLidarRenderer } from './lidar-render';
 import { createLidarSim, WARM } from './lidar-sim';
@@ -29,9 +30,7 @@ export interface LidarOptions {
   density?: number;
 }
 
-export interface LidarScene {
-  destroy(): void;
-}
+export type LidarScene = SceneHandle;
 
 /** Height reserved for site chrome (header, control bar) when estimating the part of the stage visible on load. */
 const CHROME_ALLOWANCE = 200;
