@@ -1,0 +1,130 @@
+/*
+  Route and palette transitions, via the View Transition API.
+
+  Cross-document: `@view-transition` opts a page in; both the page you leave and
+  the page you arrive on must include this file (FxHead does). It only takes
+  effect over http(s) between same-origin pages, so from file:// the route
+  effect is invisible. Where the API is unsupported the navigation simply
+  happens without an effect.
+
+  The effect is chosen by <html data-fx-vt="wipe|tear|fade|none">, set before
+  first paint by FxHead from localStorage. Palette changes use
+  <html data-fx-run="theme"> for the duration of the transition (see theme.ts).
+
+  Chrome that should not move during a route change (the header, a control bar)
+  opts out of the page snapshot with `view-transition-name`; see the fx-chrome-*
+  classes below.
+*/
+
+@view-transition { navigation: auto; }
+::view-transition { background: var(--bg); }
+::view-transition-group(root) { animation-duration: 0s; }
+
+/* Scan lines: invisible at rest. They exist only so the browser creates a
+   view-transition GROUP for them; that group is a real box we paint and move. */
+.fx-vt-scan, .fx-vt-tear { position: fixed; z-index: 60; pointer-events: none; opacity: 0; }
+.fx-vt-scan { top: 0; bottom: 0; left: 0; width: 2px; view-transition-name: fx-scan; }
+.fx-vt-tear { top: 0; left: 0; right: 0; height: 2px; view-transition-name: fx-tear; }
+
+/* Opt-out names for persistent chrome. */
+.fx-chrome-top { view-transition-name: fx-top; }
+.fx-chrome-bottom { view-transition-name: fx-bottom; }
+
+/* none */
+html[data-fx-vt="none"]::view-transition-group(*),
+html[data-fx-vt="none"]::view-transition-old(*),
+html[data-fx-vt="none"]::view-transition-new(*) { animation: none; }
+
+/* fade: the browser default, retimed */
+html[data-fx-vt="fade"]::view-transition-old(root), html[data-fx-vt="fade"]::view-transition-new(root) {
+  animation-duration: calc(240ms * var(--fx-speed));
+}
+
+/* wipe: the new page is revealed left->right behind a glowing line */
+html[data-fx-vt="wipe"]::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+html[data-fx-vt="wipe"]::view-transition-new(root) {
+  animation: fx-vt-wipe calc(480ms * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
+}
+html[data-fx-vt="wipe"]::view-transition-group(fx-scan) {
+  animation: fx-vt-scan calc(480ms * var(--fx-speed)) var(--fx-ease-scan) both;
+  background: var(--accent);
+  filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
+}
+@keyframes fx-vt-wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fx-vt-scan {
+  from { transform: translateX(0); opacity: 1; }
+  92% { opacity: 1; }
+  to { transform: translateX(calc(100vw - 2px)); opacity: 0; }
+}
+
+/* tear: a line sweeps top -> bottom. ABOVE it the new page is already there,
+   clean after a brief RGB fringe; BELOW it the old page shudders and dims until
+   the line consumes it. Both layers share duration and easing, so their clip
+   edges coincide and the page is never partly empty. (An earlier version cut
+   random slices out of both snapshots, left black holes, and read as a bug.) */
+html[data-fx-vt="tear"]::view-transition-old(root) {
+  animation:
+    fx-vt-t-old-clip calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both,
+    fx-vt-t-old-shake calc(440ms * var(--fx-speed)) steps(1, end) both,
+    fx-vt-t-old-dim calc(440ms * var(--fx-speed)) linear both;
+  filter: drop-shadow(6px 0 0 var(--accent-3)) drop-shadow(-6px 0 0 var(--accent-2));
+  mix-blend-mode: normal;
+}
+html[data-fx-vt="tear"]::view-transition-new(root) {
+  animation:
+    fx-vt-t-new-clip calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both,
+    fx-vt-t-new-fringe calc(440ms * var(--fx-speed)) linear both;
+  mix-blend-mode: normal;
+}
+html[data-fx-vt="tear"]::view-transition-group(fx-tear) {
+  animation: fx-vt-tear calc(440ms * var(--fx-speed)) var(--fx-ease-scan) both;
+  background: var(--accent);
+  filter: drop-shadow(0 0 8px var(--accent)) drop-shadow(0 0 22px var(--accent));
+}
+@keyframes fx-vt-tear {
+  from { transform: translateY(0); opacity: 1; }
+  92% { opacity: 1; }
+  to { transform: translateY(calc(100vh - 2px)); opacity: 0; }
+}
+@keyframes fx-vt-t-new-clip { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes fx-vt-t-old-clip { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(100% 0 0 0); } }
+@keyframes fx-vt-t-old-dim { from { opacity: 1; } to { opacity: .35; } }
+@keyframes fx-vt-t-old-shake {          /* steps(1): each value is held, so it stutters */
+  0% { transform: translateX(0); }
+  12% { transform: translateX(-8px); }
+  26% { transform: translateX(7px); }
+  40% { transform: translateX(-5px); }
+  54% { transform: translateX(4px); }
+  68% { transform: translateX(-2px); }
+  82% { transform: translateX(1px); }
+  100% { transform: none; }
+}
+@keyframes fx-vt-t-new-fringe {
+  from { filter: drop-shadow(7px 0 0 var(--accent-3)) drop-shadow(-7px 0 0 var(--accent-2)); }
+  to { filter: drop-shadow(0 0 0 var(--accent-3)) drop-shadow(0 0 0 var(--accent-2)); }
+}
+
+/* palette switch: a circular reveal from the control that triggered it */
+html[data-fx-run="theme"]::view-transition-old(root),
+html[data-fx-run="theme"]::view-transition-old(fx-top),
+html[data-fx-run="theme"]::view-transition-old(fx-bottom) { animation: none; mix-blend-mode: normal; }
+html[data-fx-run="theme"]::view-transition-new(root),
+html[data-fx-run="theme"]::view-transition-new(fx-top),
+html[data-fx-run="theme"]::view-transition-new(fx-bottom) {
+  animation: fx-vt-circle calc(620ms * var(--fx-speed)) var(--fx-ease-scan) both; mix-blend-mode: normal;
+}
+html[data-fx-run="theme"]::view-transition-group(fx-scan),
+html[data-fx-run="theme"]::view-transition-group(fx-tear) { animation: none; background: none; filter: none; }
+@keyframes fx-vt-circle {
+  from { clip-path: circle(0 at var(--fx-vt-x, 50%) var(--fx-vt-y, 50%)); }
+  to { clip-path: circle(var(--fx-vt-r, 150vmax) at var(--fx-vt-x, 50%) var(--fx-vt-y, 50%)); }
+}
+
+/* reduced motion: cancel, do not shorten */
+html[data-fx-reduce]::view-transition-group(*),
+html[data-fx-reduce]::view-transition-old(*),
+html[data-fx-reduce]::view-transition-new(*) { animation: none !important; }
+/* for the no-JS case, where data-fx-reduce is never set */
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+}

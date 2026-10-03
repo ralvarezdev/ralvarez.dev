@@ -1,0 +1,22 @@
+/**
+ * Public surface of the fx kit. Scenes import from here, not from the files.
+ *
+ *   math        clamp, lerp, damp, hash, mulberry32, Vec3
+ *   env         ?freeze and other URL verification aids
+ *   motion      reduced-motion state and the --fx-speed multiplier
+ *   palette     reading tokens for canvas, theme-change subscription
+ *   loop        the animation loop and lifecycle, no canvas (createLoop)
+ *   stage       a 2D canvas on top of the loop (createStage)
+ *   projection  perspective camera for 3D scenes
+ *   reveal      scan reveal and the section counter
+ *   theme       view-transition helpers and the palette switch
+ */
+export * from './math';
+export * from './env';
+export * from './motion';
+export * from './palette';
+export * from './loop';
+export * from './stage';
+export * from './projection';
+export * from './reveal';
+export * from './theme';

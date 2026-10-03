@@ -1,0 +1,177 @@
+/*
+  fx: the cyberpunk building blocks.
+
+  Everything is namespaced `fx-` / `--fx-` so it cannot collide with the class
+  names the existing routes already use, and colour comes only from the tokens
+  in tokens.css. Imported by the hud components, so a page that uses none of
+  them pays nothing.
+
+  One motion language, kept small:
+
+    scan      320 ms   an element is revealed by a soft-edged left->right sweep
+    lock-on   160 ms   a frame's corner brackets converge on hover or focus
+    route     ~480 ms  page change (see fx-transitions.css)
+    theme     ~620 ms  palette change: circular reveal from the control used
+    ambient   none     nothing loops at idle except a caret and one status dot
+
+  --fx-speed multiplies every duration; --fx-ease is the one UI curve. Reduced
+  motion CANCELS animation rather than shortening it, because the reveal's
+  fill-mode would otherwise hold content hidden.
+*/
+
+:root {
+  --fx-speed: 1;
+  --fx-ease: cubic-bezier(.2, .7, .1, 1);
+  /* Sweeps need a flatter curve than UI easing: with --fx-ease a reveal is ~85%
+     done after 30% of the time, which reads as a fade rather than a sweep. */
+  --fx-ease-scan: cubic-bezier(.4, .05, .3, 1);
+  --fx-clip: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
+}
+
+/* Registered so the browser can interpolate them. */
+@property --fx-p { syntax: '<percentage>'; inherits: false; initial-value: 112%; }
+@property --fx-o { syntax: '<length>'; inherits: false; initial-value: 0px; }
+@property --fx-c { syntax: '<color>'; inherits: false; initial-value: transparent; }
+
+/* ── frame: four corner brackets drawn as backgrounds ────────────────────
+   --fx-o is how far they sit inside the box; lock-on is just --fx-o: 0 -> 8px. */
+.fx-frame {
+  --fx-c: var(--fg-faint);
+  --fx-o: 0px;
+  --fx-s: 12px;
+  position: relative;
+  padding: var(--s-5, 24px);
+  border: 1px solid var(--border);
+  background-color: var(--bg-elev);
+  background-image:
+    linear-gradient(var(--fx-c), var(--fx-c)), linear-gradient(var(--fx-c), var(--fx-c)),
+    linear-gradient(var(--fx-c), var(--fx-c)), linear-gradient(var(--fx-c), var(--fx-c)),
+    linear-gradient(var(--fx-c), var(--fx-c)), linear-gradient(var(--fx-c), var(--fx-c)),
+    linear-gradient(var(--fx-c), var(--fx-c)), linear-gradient(var(--fx-c), var(--fx-c));
+  background-repeat: no-repeat;
+  background-size:
+    var(--fx-s) 2px, 2px var(--fx-s), var(--fx-s) 2px, 2px var(--fx-s),
+    var(--fx-s) 2px, 2px var(--fx-s), var(--fx-s) 2px, 2px var(--fx-s);
+  background-position:
+    var(--fx-o) var(--fx-o), var(--fx-o) var(--fx-o),
+    calc(100% - var(--fx-o)) var(--fx-o), calc(100% - var(--fx-o)) var(--fx-o),
+    var(--fx-o) calc(100% - var(--fx-o)), var(--fx-o) calc(100% - var(--fx-o)),
+    calc(100% - var(--fx-o)) calc(100% - var(--fx-o)), calc(100% - var(--fx-o)) calc(100% - var(--fx-o));
+  transition:
+    --fx-o calc(160ms * var(--fx-speed)) var(--fx-ease),
+    --fx-c calc(160ms * var(--fx-speed)) var(--fx-ease);
+}
+.fx-frame.fx-live { cursor: pointer; }
+.fx-frame.fx-live:hover,
+.fx-frame.fx-live:focus-within { --fx-c: var(--accent); --fx-o: 8px; }
+
+/* ── section label: `// 01 NAME` plus a hairline ───────────────────────── */
+.fx-label {
+  display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-4, 16px);
+  font: 600 var(--fs-micro, .7rem)/1 var(--font-mono); letter-spacing: .16em;
+  text-transform: uppercase; color: var(--fg-muted);
+}
+.fx-label b { color: var(--accent); font-weight: 500; }
+.fx-label::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
+.fx-label::after { content: ""; flex: 1; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+
+/* ── buttons: clipped corner, a sheen on hover, a brief chromatic split ── */
+.fx-btn {
+  position: relative; display: inline-flex; align-items: center; gap: 8px; overflow: hidden;
+  padding: 13px 22px; font: 600 12px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase;
+  text-decoration: none; color: var(--bg); background: var(--accent);
+  border: 0; cursor: pointer; clip-path: var(--fx-clip);
+}
+.fx-btn--alt {
+  color: var(--fg); background: color-mix(in srgb, var(--accent) 7%, transparent);
+  box-shadow: inset 0 0 0 1px var(--control-border);
+}
+.fx-btn::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
+  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 45%, transparent) 50%, transparent 70%);
+}
+.fx-btn:hover::after { animation: fx-sheen calc(520ms * var(--fx-speed)) var(--fx-ease); }
+.fx-btn:hover span { animation: fx-chroma calc(180ms * var(--fx-speed)) steps(2) 1; }
+/* clip-path would cut the focus ring off, so drop it while focused */
+.fx-btn:focus-visible { clip-path: none; }
+@keyframes fx-sheen { to { transform: translateX(120%); } }
+@keyframes fx-chroma {
+  0% { text-shadow: -2px 0 var(--accent-3), 2px 0 var(--accent-2); }
+  100% { text-shadow: none; }
+}
+.fx-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
+.fx-link:hover { animation: fx-chroma calc(180ms * var(--fx-speed)) steps(2) 1; color: var(--accent); }
+
+/* ── chips and readouts ─────────────────────────────────────────────────── */
+.fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fx-chip {
+  font: 11px/1 var(--font-mono); letter-spacing: .06em; padding: 5px 8px; color: var(--fg-muted);
+  border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
+}
+.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: 13px/1.5 var(--font-mono); }
+.fx-readout dt { color: var(--fg-muted); }
+.fx-readout dd { color: var(--fg); }
+@media (max-width: 759px) { .fx-readout { grid-template-columns: 6em 1fr; } }
+
+/* ── ambient: the only things that loop at idle ────────────────────────── */
+.fx-caret::after { content: "▌"; color: var(--accent); animation: fx-blink 1s steps(1) infinite; margin-left: 2px; }
+@keyframes fx-blink { 50% { opacity: 0; } }
+.fx-dot {
+  display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-right: 8px;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); animation: fx-dot 2.2s ease-out infinite;
+}
+@keyframes fx-dot { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+.fx-type {
+  display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0;
+  animation: fx-type calc(700ms * var(--fx-speed)) steps(var(--fx-n)) .25s forwards;
+}
+@keyframes fx-type { to { width: calc(var(--fx-n) * 1ch); } }
+
+/* ── focus ring pulses in ───────────────────────────────────────────────── */
+:where(.fx-btn, .fx-link, .fx-frame):focus-visible {
+  outline: 2px solid var(--accent); outline-offset: 3px;
+  animation: fx-fpulse calc(420ms * var(--fx-speed)) var(--fx-ease);
+}
+@keyframes fx-fpulse { from { outline-offset: 10px; outline-color: transparent; } }
+
+/* ── scan reveal ────────────────────────────────────────────────────────────
+   The mask edge is soft (8%) so the leading edge reads as a glow, not a cut.
+   --fx-p is registered, so it interpolates. Hidden only once `fx-js` is on
+   <html>; without JS everything simply shows. */
+.fx-js [data-fx-reveal] {
+  --fx-p: 0%;
+  -webkit-mask-image: linear-gradient(90deg, black calc(var(--fx-p) - 8%), transparent var(--fx-p));
+          mask-image: linear-gradient(90deg, black calc(var(--fx-p) - 8%), transparent var(--fx-p));
+}
+.fx-js [data-fx-reveal].is-in {
+  animation: fx-scan calc(320ms * var(--fx-speed)) var(--fx-ease)
+             calc(var(--fx-i, 0) * 70ms * var(--fx-speed)) both;
+}
+@keyframes fx-scan { from { --fx-p: 0%; } to { --fx-p: 112%; } }
+/* once finished, drop the mask entirely: no lingering compositing cost, and
+   focus rings and shadows are no longer clipped */
+.fx-js [data-fx-reveal].is-done { -webkit-mask-image: none; mask-image: none; animation: none; }
+
+/* ── section counter ────────────────────────────────────────────────────── */
+.fx-counter {
+  position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: 5; pointer-events: none;
+  font: 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--fg-muted);
+}
+.fx-counter b { color: var(--accent); font-weight: 500; }
+@media (max-width: 759px) { .fx-counter { display: none; } }
+
+/* ── reduced motion: cancel, do not shorten ─────────────────────────────── */
+[data-fx-reduce] .fx-frame, [data-fx-reduce] .fx-btn, [data-fx-reduce] .fx-btn::after,
+[data-fx-reduce] .fx-caret::after, [data-fx-reduce] .fx-dot, [data-fx-reduce] .fx-type,
+[data-fx-reduce] .fx-link, [data-fx-reduce] [data-fx-reveal] {
+  animation: none !important; transition: none !important;
+}
+[data-fx-reduce] [data-fx-reveal] { -webkit-mask-image: none; mask-image: none; }
+[data-fx-reduce] .fx-type { width: calc(var(--fx-n) * 1ch); }
+@media (prefers-reduced-motion: reduce) {
+  .fx-frame, .fx-btn, .fx-btn::after, .fx-caret::after, .fx-dot, .fx-type, .fx-link, [data-fx-reveal] {
+    animation: none !important; transition: none !important;
+  }
+  [data-fx-reveal] { -webkit-mask-image: none; mask-image: none; }
+  .fx-type { width: calc(var(--fx-n) * 1ch); }
+}

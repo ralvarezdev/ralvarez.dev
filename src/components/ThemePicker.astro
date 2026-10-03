@@ -13,37 +13,7 @@
 
 import tokensCss from '../styles/tokens.css?raw';
 import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
-
-/**
- * Editor palettes — real themes a developer already has open. The picker's
- * original proposition: put this site in the theme you work in.
- */
-const EDITOR_THEMES = [
-  { id: 'tokyo-night', label: 'Tokyo Night' },
-  { id: 'catppuccin-mocha', label: 'Catppuccin Mocha' },
-  { id: 'nord', label: 'Nord' },
-  { id: 'dracula', label: 'Dracula' },
-  { id: 'gruvbox-dark', label: 'Gruvbox Dark' },
-  { id: 'monochrome', label: 'Monochrome' },
-  { id: 'everforest-dark', label: 'Everforest Dark' },
-] as const;
-
-/**
- * Cinematic palettes — not editor themes, grouped separately so the
- * proposition above is not diluted. You can have both.
- */
-const CINEMATIC_THEMES = [
-  { id: 'blade-runner', label: 'Blade Runner 2049' },
-  { id: 'synthwave', label: 'Synthwave' },
-  { id: 'cyberpunk-2077', label: 'Cyberpunk 2077' },
-] as const;
-
-const THEME_GROUPS = [
-  { caption: 'Editor', items: EDITOR_THEMES },
-  { caption: 'Cinematic', items: CINEMATIC_THEMES },
-] as const;
-
-const themes = [...EDITOR_THEMES, ...CINEMATIC_THEMES];
+import { THEME_GROUPS } from '../lib/themes';
 
 /**
  * Preview chips, generated from tokens.css at build time.
