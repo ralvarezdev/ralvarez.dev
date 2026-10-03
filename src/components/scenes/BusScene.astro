@@ -13,17 +13,20 @@
 import Frame from '../hud/Frame.astro';
 import { links } from '../../lib/site';
 import { ARCHITECTURE as arch, ROLE_LABEL, TONE_TOKEN, legendGroups, neighboursOf } from '../../lib/scenes/bus-model';
+import { buildDiagram } from '../../lib/scenes/bus-ascii/diagram';
 import type { SceneProps } from '../../lib/scenes/types';
 
-const { identity } = Astro.props as SceneProps;
+/** `about: false` where the page already says who this is (the about page). */
+const { identity, about = true } = Astro.props as SceneProps & { about?: boolean };
 
+const diagram = buildDiagram();
 const groups = legendGroups(arch);
 const names = (list: { label: string }[]): string => (list.length ? list.map((n) => n.label).join(', ') : 'none');
 const rows = arch.nodes.map((node) => ({ node, ...neighboursOf(arch, node.id) }));
 const bio = `${identity.role} in ${identity.location}, who cares about distributed systems, clean architecture and developer tooling.`;
 ---
 
-<section class="bus" data-fx-scene="bus" aria-labelledby="bus-name">
+<section class="bus" data-fx-scene="bus" aria-labelledby={about ? 'bus-name' : undefined} aria-label={about ? undefined : 'Architecture diagram'}>
   <Frame class="stage">
     <header class="head">
       <span class="sec"><b>// 01</b> ARCHITECTURE</span>
@@ -31,7 +34,24 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
       <span class="cam" aria-hidden="true">
         yaw <b data-bus-yaw>0°</b> pitch <b data-bus-pitch>0°</b> zoom <b data-bus-zoom>1.00×</b>
       </span>
+      <span class="mode" role="group" aria-label="View">
+        <button type="button" data-bus-mode="3d" aria-pressed="true">3d</button>
+        <button type="button" data-bus-mode="ascii" aria-pressed="false">ascii</button>
+      </span>
     </header>
+
+    <!-- The same architecture as text. Visible by default when scripting is off,
+         and the alternative view when it is on. -->
+    <div class="ascii" data-bus-ascii>
+      <div class="ascii-scroll" tabindex="0" role="group" aria-label="Architecture as a text diagram">
+        <div class="ascii-box">
+          <pre class="adiagram" data-ascii-pre set:html={diagram.lines.map((l) => l.html).join('\n')} />
+          <div class="packets" data-ascii-packets aria-hidden="true"></div>
+          <span class="ruler" data-ascii-ruler aria-hidden="true">{'M'.repeat(16)}</span>
+        </div>
+      </div>
+      <p class="ascii-hint">{diagram.W} columns · {diagram.lines.length} rows · scrolls sideways on narrow screens</p>
+    </div>
 
     <div
       class="viewport"
@@ -64,7 +84,8 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
     </div>
   </Frame>
 
-  <div class="lower">
+  <div class:list={['lower', !about && 'lower--solo']}>
+    {about && (
     <Frame as="section" class="about">
       <p class="tag">// 02 ABOUT</p>
       <h1 id="bus-name">{identity.name}</h1>
@@ -76,6 +97,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
         <li><a class="fx-link" href={`mailto:${links.email}`}>{links.email}</a></li>
       </ul>
     </Frame>
+    )}
 
     <Frame as="section" class="nodes" aria-labelledby="bus-nodes">
       <h2 id="bus-nodes" class="tag">// 03 NODES</h2>
@@ -140,6 +162,47 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .cap { color: var(--fg); }
   .cam { margin-left: auto; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   .cam b { color: var(--accent-3); font-weight: 500; }
+
+  /* ── view switch: 3d | ascii ──────────────────────────────────────────── */
+  .mode { display: inline-flex; margin-left: 12px; }
+  .cam + .mode { margin-left: 12px; }
+  .mode button {
+    font: 11px/1 var(--font-mono); letter-spacing: .1em; text-transform: uppercase;
+    padding: 5px 10px; color: var(--fg-muted); background: none; border: 1px solid var(--control-border); cursor: pointer;
+  }
+  .mode button + button { border-left: 0; }
+  .mode button[aria-pressed='true'] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
+  .mode button:hover:not([aria-pressed='true']) { color: var(--fg); border-color: var(--accent); }
+  .mode button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* Without scripting there is no switch and no canvas: the text view is the page. */
+  :global(html:not(.fx-js)) .mode { display: none; }
+
+  /* ── the text view ───────────────────────────────────────────────────── */
+  .ascii { display: none; background: var(--bg); }
+  .ascii-scroll { overflow-x: auto; overflow-y: hidden; padding: 22px 16px 8px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
+  .ascii-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
+  .ascii-box { position: relative; width: max-content; }
+  .adiagram { margin: 0; font: 13px/1.42 var(--font-mono); letter-spacing: 0; white-space: pre; }
+  .adiagram :global(.k-dim)   { color: var(--fg-muted); }
+  .adiagram :global(.k-in)    { color: var(--accent-3); }
+  .adiagram :global(.k-core)  { color: var(--fg); }
+  .adiagram :global(.k-core2) { color: var(--fg-muted); }
+  .adiagram :global(.k-nats)  { color: var(--accent-2); }
+  .adiagram :global(.k-out)   { color: var(--accent); }
+  .adiagram :global(.k-wire)  { color: color-mix(in srgb, var(--fg-muted) 55%, var(--bg)); }
+  .adiagram :global(.k-bnd)   { color: var(--fg-muted); }
+  .adiagram :global(.k-port)  { color: var(--accent); }
+  .packets { position: absolute; top: 0; left: 0; pointer-events: none; }
+  .packets :global(.packet) { position: absolute; top: 0; left: 0; font: 13px/1.42 var(--font-mono); will-change: transform; }
+  .packets :global(.packet.data) { color: var(--success); }
+  .packets :global(.packet.bus)  { color: var(--warn); }
+  .ruler { position: absolute; visibility: hidden; font: 13px/1.42 var(--font-mono); white-space: pre; }
+  .ascii-hint { padding: 0 16px 14px; font: 11px/1.4 var(--font-mono); color: var(--fg-muted); }
+
+  /* ascii shows when it is chosen, or when scripting is off */
+  .bus[data-mode='ascii'] .ascii, :global(html:not(.fx-js)) .ascii { display: block; }
+  .bus[data-mode='ascii'] .viewport, :global(html:not(.fx-js)) .viewport { display: none; }
+  .bus[data-mode='ascii'] .bar, .bus[data-mode='ascii'] .cam, :global(html:not(.fx-js)) .bar, :global(html:not(.fx-js)) .cam { display: none; }
 
   .viewport {
     position: relative; height: clamp(260px, 46vw, 580px); overflow: hidden;
@@ -210,6 +273,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
 
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+  .lower--solo { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 900px) { .lower { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 720px) {
     .cam { display: none; }
@@ -222,6 +286,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
 
 <script>
   import { mountBus } from '../../lib/scenes/bus';
+  import { mountScenes } from '../../lib/scenes/mount';
 
-  for (const root of document.querySelectorAll<HTMLElement>('[data-fx-scene="bus"]')) mountBus(root);
+  mountScenes('bus', (root) => mountBus(root));
 </script>

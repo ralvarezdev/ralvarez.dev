@@ -3,7 +3,8 @@ import { getCollection } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import ConsoleHint from '../components/ConsoleHint.astro';
-import { competitions, education, facts, identity, links, thesis } from '../lib/site';
+import BusScene from '../components/scenes/BusScene.astro';
+import { competitions, education, facts, identity, links, sceneIdentity, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. No nav; the terminal is the page.
 // Content comes from docs/profile.md. Nothing here may describe Automation
@@ -158,6 +159,14 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="cat-line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
         </div>
 
+        <p class="prompt">
+          <span class="ps">~/ralvarez.dev</span> <span class="git">(main)</span>
+          <span class="dollar">$</span> <span class="cmd">./diagram --illustrative</span>
+        </p>
+        <div class="out diagram">
+          <BusScene identity={sceneIdentity} projects={[]} about={false} />
+        </div>
+
         <hr class="div" />
 
         <!-- activity -->
@@ -268,6 +277,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 
   .out {
     margin-top: 10px;
+  }
+  .diagram {
+    margin-top: 14px;
   }
 
   /* ── whoami ── */

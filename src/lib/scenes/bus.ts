@@ -27,9 +27,12 @@
  * something is moving (inertia, easing, a highlight) and stops when it settles.
  */
 
-import { createCamera, createStage, motion, queryParams, readPalette, type Stage } from '../fx';
+import { STORE, createCamera, createStage, motion, queryParams, readPalette, storage, type Stage } from '../fx';
 import { createOrbit, wrapAngle, type Orbit } from '../fx/orbit';
 import { ARCHITECTURE, ROLE_LABEL, TONE_TOKEN, type Architecture } from './bus-model';
+import { buildDiagram } from './bus-ascii/diagram';
+import { requireEl, type SceneHandle } from './mount';
+import { mountAsciiFlow, type AsciiFlow } from './bus-ascii/flow';
 import { buildGeometry } from './bus-geometry';
 import { pickNode } from './bus-pick';
 import { createBusRenderer } from './bus-render';
@@ -42,9 +45,7 @@ export interface BusOptions {
   rate?: number;
 }
 
-export interface BusScene {
-  destroy(): void;
-}
+export type BusScene = SceneHandle;
 
 /** World distance of the camera at zoom 1, and what 1 world unit measures on screen there. */
 const HOME_DIST = 30;
@@ -56,11 +57,7 @@ const WARMUP_STEP = 1 / 60;
 /** Fixed moment shown when motion is reduced and no ?freeze is given. */
 const REST_TIME = 3.5;
 
-const required = <T extends Element>(root: ParentNode, selector: string): T => {
-  const el = root.querySelector<T>(selector);
-  if (!el) throw new Error(`bus: root has no ${selector}`);
-  return el;
-};
+const required = <T extends Element>(root: ParentNode, selector: string): T => requireEl<T>(root, selector, 'bus');
 
 export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   const viewport = required<HTMLElement>(root, '[data-bus-viewport]');
@@ -299,6 +296,30 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     set('zoom', readout.zoom, `${(HOME_DIST / cam.dist).toFixed(2)}×`);
   }
 
+  /* ── the view switch: 3d | ascii ─────────────────────────────────────────
+   * The same architecture twice. The text view is server-rendered (readable with
+   * scripting off); this only toggles it and animates its packets. */
+  const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-bus-mode]')];
+  const asciiPre = root.querySelector<HTMLElement>('[data-ascii-pre]');
+  const asciiLayer = root.querySelector<HTMLElement>('[data-ascii-packets]');
+  const asciiRuler = root.querySelector<HTMLElement>('[data-ascii-ruler]');
+  const asciiFlow: AsciiFlow | null =
+    asciiPre && asciiLayer && asciiRuler
+      ? mountAsciiFlow({ pre: asciiPre, layer: asciiLayer, ruler: asciiRuler }, buildDiagram())
+      : null;
+
+  function setMode(mode: '3d' | 'ascii', remember: boolean): void {
+    if (mode === 'ascii' && !asciiFlow) return;
+    root.dataset.mode = mode;
+    modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.busMode === mode)));
+    asciiFlow?.setActive(mode === 'ascii');
+    if (remember) storage.set(STORE.busView, mode);
+  }
+  modeButtons.forEach((b) =>
+    b.addEventListener('click', () => setMode(b.dataset.busMode === 'ascii' ? 'ascii' : '3d', true), { signal: ac.signal }),
+  );
+  setMode(storage.get(STORE.busView) === 'ascii' ? 'ascii' : '3d', false);
+
   /* ── go ────────────────────────────────────────────────────────────────── */
 
   if (forced && nodes.has(forced)) hoverId = forced;
@@ -311,6 +332,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       cancelAnimationFrame(pump);
       pump = 0;
       ac.abort();
+      asciiFlow?.destroy();
       unsubscribeMotion();
       orbit.destroy();
       stage.destroy();
