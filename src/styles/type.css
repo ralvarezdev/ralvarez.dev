@@ -1,0 +1,93 @@
+/*
+  Typography, in one place.
+
+  Every size, weight, tracking and line-height used by the pages, the HUD kit
+  and the scenes comes from here. Families are --font-sans / --font-mono
+  (tokens.css, swapped by <html data-font>); nothing else names a font.
+
+  Sizes are rem so they follow the reader's browser setting. The step names:
+
+    micro  11px   labels, chips, status bars, timestamps (mono)
+    small  12px   dense secondary text, controls
+    meta   13px   secondary text, tags, table cells
+    ui     14px   interface text that is not body copy
+    body   16px   copy
+    lead / h3 / h2 / h1 / display   the editorial steps (global.css)
+
+  Change a value here and it changes everywhere. The classes at the bottom are
+  the shared patterns; reach for them before writing a new font declaration.
+*/
+
+:root {
+  /* sizes: --fs-micro and --fs-meta are in global.css next to the editorial steps */
+  --fs-micro: 0.6875rem;
+  --fs-small: 0.75rem;
+  --fs-ui: 0.875rem;
+
+  /* inline code sits a touch smaller than the text around it */
+  --fs-code: 0.87em;
+
+  /* weights */
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+  --fw-black: 900;
+
+  /* letter-spacing */
+  --track-display: -0.03em; /* big headings */
+  --track-tight: -0.01em; /* large body text */
+  --track-normal: 0;
+  --track-snug: 0.06em; /* chips, small caps-less mono */
+  --track-wide: 0.1em; /* bars, buttons */
+  --track-label: 0.16em; /* uppercase section labels */
+  --track-wider: 0.22em; /* the loudest uppercase line */
+
+  /* line-height */
+  --lh-none: 1;
+  --lh-tight: 1.2;
+  --lh-ui: 1.4;
+  --lh-body: 1.6;
+}
+
+/* ── shared patterns ─────────────────────────────────────────────────────── */
+
+/* An uppercase mono label: section headings, panel titles, explorer heads. */
+.t-label {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  font-weight: var(--fw-semibold);
+  line-height: var(--lh-none);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  color: var(--fg-muted);
+}
+
+/* Small mono text that is neither a label nor copy: bars, readouts, meta lines. */
+.t-hud {
+  font-family: var(--font-mono);
+  font-size: var(--fs-micro);
+  line-height: var(--lh-ui);
+  letter-spacing: var(--track-wide);
+  color: var(--fg-muted);
+}
+
+/* Secondary text in the page font. */
+.t-meta {
+  font-size: var(--fs-meta);
+  line-height: var(--lh-ui);
+  color: var(--fg-muted);
+}
+
+/* Code, paths, identifiers. */
+.t-mono {
+  font-family: var(--font-mono);
+}
+
+/* A large heading. Size comes from the context (a clamp or a --fs step). */
+.t-display {
+  font-family: var(--font-sans);
+  font-weight: var(--fw-bold);
+  line-height: 1;
+  letter-spacing: var(--track-display);
+}

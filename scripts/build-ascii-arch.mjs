@@ -52,7 +52,7 @@ const splice = (source, [open, close], body, what) => {
   return source.slice(0, i + open.length) + '\n' + body.trimEnd() + '\n' + source.slice(j);
 };
 
-/* ── 1. palette, from the single source of truth ─────────────────────────── */
+/* 1. palette, from the single source of truth */
 function paletteBlock() {
   const tokens = readFileSync(TOKENS, 'utf8');
   const found = [...tokens.matchAll(/\[data-theme='([a-z0-9-]+)'\]\s*\{([^}]*)\}/g)];

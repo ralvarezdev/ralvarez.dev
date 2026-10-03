@@ -33,7 +33,7 @@ const flowSrc = block('FLOW');
 const buildDiagram = new Function(`${buildSrc}\nreturn buildDiagram;`)()();
 const startFlow = new Function(`${flowSrc}\nreturn startFlow;`)();
 
-/* ── DOM shim ───────────────────────────────────────────────────────────── */
+/* DOM shim */
 const CELL_W = 7.8;          // 13px JetBrains Mono advance
 const LINE_H = 13 * 1.42;    // font-size x line-height, as the CSS declares
 const RULER_CHARS = 16;
@@ -105,7 +105,7 @@ let fail = 0;
 const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
 const ok = (m) => console.log(`  ok    ${m}`);
 
-/* ── 1. normal motion ───────────────────────────────────────────────────── */
+/* 1. normal motion */
 {
   const dom = installDom({ reducedMotion: false });
   startFlow(buildDiagram);
@@ -173,7 +173,7 @@ const ok = (m) => console.log(`  ok    ${m}`);
   else ok(`diagram emitted as coloured spans, ${(pre.match(/<span/g) ?? []).length} of them`);
 }
 
-/* ── 2. reduced motion ──────────────────────────────────────────────────── */
+/* 2. reduced motion */
 {
   const dom = installDom({ reducedMotion: true });
   startFlow(buildDiagram);

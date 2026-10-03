@@ -101,8 +101,8 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .head h2 {
     font-size: var(--fs-h1);
-    font-weight: 700;
-    letter-spacing: -0.025em;
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--track-display);
     line-height: 1.15;
     margin-bottom: 12px;
   }
@@ -127,7 +127,7 @@ const toc = headings.filter((h) => h.depth === 2);
     border: 1px solid color-mix(in srgb, var(--accent-3) 18%, transparent);
   }
 
-  /* ── prose ── */
+  /* prose */
   .prose {
     font-size: var(--fs-body);
     line-height: 1.72;
@@ -135,15 +135,15 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .prose :global(h2) {
     font-size: var(--fs-lead);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     color: var(--fg);
-    letter-spacing: -0.015em;
+    letter-spacing: var(--track-tight);
     margin: 40px 0 12px;
     scroll-margin-top: 24px;
   }
   .prose :global(h3) {
     font-size: var(--fs-body);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     color: var(--fg);
     margin: 28px 0 8px;
     scroll-margin-top: 24px;
@@ -164,7 +164,7 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .prose :global(strong) {
     color: var(--fg);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .prose :global(blockquote) {
     border-left: 2px solid var(--accent-2);
@@ -177,7 +177,7 @@ const toc = headings.filter((h) => h.depth === 2);
     border: 1px solid var(--control-border);
     border-radius: var(--r-inline);
     padding: 1px 5px;
-    font-size: 0.87em;
+    font-size: var(--fs-code);
     color: var(--accent-3);
   }
   .prose :global(pre) {
@@ -218,14 +218,14 @@ const toc = headings.filter((h) => h.depth === 2);
     font-size: var(--fs-meta);
   }
 
-  /* ── sidebar slot ── */
+  /* sidebar slot */
   .sb-toc {
     padding: 0 16px;
   }
   .sb-cap {
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
-    letter-spacing: 0.05em;
+    letter-spacing: var(--track-snug);
     color: var(--fg-muted);
     margin-bottom: var(--s-2);
     padding-left: 12px;

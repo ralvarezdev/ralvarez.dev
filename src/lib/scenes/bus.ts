@@ -92,7 +92,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
 
   const coarse = matchMedia('(pointer: coarse)').matches;
 
-  /* ── camera ────────────────────────────────────────────────────────────── */
+  /* camera */
 
   const orbit: Orbit = createOrbit(viewport, cam, {
     home: HOME,
@@ -135,7 +135,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     cam.cy = height * 0.47;
   }
 
-  /* ── one tick of everything that is not the packet stream ──────────────── */
+  /* one tick of everything that is not the packet stream */
 
   /** Returns true while something is still moving. `live` is false for the interaction pump. */
   function tick(dt: number, live: boolean): boolean {
@@ -146,7 +146,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     return moving || !renderer.settled();
   }
 
-  /* ── stage ─────────────────────────────────────────────────────────────── */
+  /* stage */
 
   const stage: Stage = createStage({
     canvas,
@@ -181,7 +181,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     },
   });
 
-  /* ── waking a still frame ──────────────────────────────────────────────── */
+  /* waking a still frame */
 
   function wake(): void {
     if (!stage.still || pump) return; // live: the loop is already drawing every frame
@@ -198,7 +198,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     if (busy && stage.still) pump = requestAnimationFrame(pumpFrame);
   }
 
-  /* ── highlight and tooltip ─────────────────────────────────────────────── */
+  /* highlight and tooltip */
 
   const legend = [...root.querySelectorAll<HTMLElement>('[data-node]')];
 
@@ -254,7 +254,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     listen(b, 'click', () => { pinId = pinId === nodeOf(b) ? null : nodeOf(b); applyActive(); });
   }
 
-  /* ── controls ──────────────────────────────────────────────────────────── */
+  /* controls */
 
   function syncControls(): void {
     // Packets and auto-orbit are motion: with a still frame there is nothing for them to do.
@@ -296,7 +296,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     set('zoom', readout.zoom, `${(HOME_DIST / cam.dist).toFixed(2)}×`);
   }
 
-  /* ── the view switch: 3d | ascii ─────────────────────────────────────────
+  /* the view switch: 3d | ascii
    * The same architecture twice. The text view is server-rendered (readable with
    * scripting off); this only toggles it and animates its packets. */
   const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-bus-mode]')];
@@ -320,7 +320,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   );
   setMode(storage.get(STORE.busView) === 'ascii' ? 'ascii' : '3d', false);
 
-  /* ── go ────────────────────────────────────────────────────────────────── */
+  /* go */
 
   if (forced && nodes.has(forced)) hoverId = forced;
   applyActive();

@@ -50,21 +50,21 @@ console.log('=== diagram ===');
 for (const l of d.lines) console.log(l.text.replace(/\s+$/, ''));
 console.log('=== end ===\n');
 
-/* 1 ── uniform width. A ragged grid means a box edge disagrees with its
+/* 1 uniform width. A ragged grid means a box edge disagrees with its
         neighbour: the commonest way a hand-built diagram goes wrong, and the
         hardest to catch by eye. */
 const widths = new Set(d.lines.map((l) => l.text.length));
 if (widths.size !== 1) bad(`ragged grid, row widths: ${[...widths].join(', ')}`);
 else ok(`uniform width: ${[...widths][0]} columns x ${d.lines.length} rows`);
 
-/* 2 ── nothing outside the grid */
+/* 2 nothing outside the grid */
 const inBounds = ([r, c]) => r >= 0 && r < d.lines.length && c >= 0 && c < d.W;
 const allCells = [...d.journeys.flat(), ...d.busPath];
 const oob = allCells.filter((p) => !inBounds(p));
 if (oob.length) bad(`${oob.length} path cells out of bounds, e.g. ${JSON.stringify(oob[0])}`);
 else ok(`${allCells.length} path cells, all inside the grid`);
 
-/* 3 ── no packet over a letter. This is the check that earns its keep. The
+/* 3 no packet over a letter. This is the check that earns its keep. The
         first draft put the NATS label on the bus line, so every bus packet
         travelled over the word naming the thesis's headline technology. */
 const onText = allCells.filter(([r, c]) => /[A-Za-z0-9]/.test(d.lines[r]?.text[c] ?? ' '));
@@ -73,7 +73,7 @@ if (onText.length) {
   bad(`${onText.length} path cells sit on a letter: ${uniq.slice(0, 12).join(' ')}`);
 } else ok('no flow path crosses a text cell');
 
-/* 4 ── contiguous paths: a jump means a waypoint was skipped */
+/* 4 contiguous paths: a jump means a waypoint was skipped */
 let jumps = 0;
 for (const path of [...d.journeys, d.busPath]) {
   for (let i = 1; i < path.length; i++) {
@@ -85,7 +85,7 @@ for (const path of [...d.journeys, d.busPath]) {
 if (jumps) bad(`${jumps} non-adjacent steps in paths`);
 else ok('all paths contiguous');
 
-/* 5 ── all nine pairings, each spanning the core */
+/* 5 all nine pairings, each spanning the core */
 if (d.journeys.length !== 9) bad(`expected 9 journeys (3 in x 3 out), got ${d.journeys.length}`);
 else {
   const lens = d.journeys.map((p) => p.length);
@@ -106,7 +106,7 @@ if (!d.journeys.every((p) => p.some(([r, c]) => r === g.R_MAIN && c === bR))) en
 if (endpointProblems.length) bad(endpointProblems.join('; '));
 else ok('every journey starts at the field, crosses the core, ends at a consumer');
 
-/* 6 ── the convergence is drawn, not asserted. Every journey must pass both
+/* 6 the convergence is drawn, not asserted. Every journey must pass both
         spines on all three rows; if one skips a spine the diagram claims a
         fan-out it does not have. */
 let spineOk = true;
@@ -125,19 +125,19 @@ if (spineOk) {
   else ok('3 inbound and 3 outbound endpoints, all reached');
 }
 
-/* 7 ── no undefined leaking into the markup. A "[object Object]" diagram is what
+/* 7 no undefined leaking into the markup. A "[object Object]" diagram is what
         the discarded first draft actually rendered, on every single row. */
 if (d.lines.some((l) => /undefined|\[object/.test(l.html))) {
   bad('emitted HTML contains undefined or [object — ships as literal text on the page');
 } else ok('markup clean');
 
-/* 8 ── every role drawn has a rule, or that content renders unstyled */
+/* 8 every role drawn has a rule, or that content renders unstyled */
 const roles = [...new Set(d.lines.flatMap((l) => [...l.html.matchAll(/class="k-([a-z0-9]+)"/g)].map((m) => m[1])))].sort();
 const roleless = roles.filter((r) => !new RegExp('\\.k-' + r + '\\s*\\{').test(html));
 if (roleless.length) bad(`roles drawn with no CSS rule: ${roleless.join(', ')}`);
 else ok(`all ${roles.length} roles styled: ${roles.join(' ')}`);
 
-/* 9 ── exactly one source for colour. A hex literal outside the generated
+/* 9 exactly one source for colour. A hex literal outside the generated
         palette block means a hand-kept second copy of a palette, and a second
         copy is a second thing that can be wrong. This is the check that would
         have caught the Nord/Monochrome 12-digit hex bug on the day it was
@@ -166,7 +166,7 @@ else ok(`all ${roles.length} roles styled: ${roles.join(' ')}`);
   }
 }
 
-/* 10 ── the flow contract. Packets are overlays, so the flow must never assign
+/* 10 the flow contract. Packets are overlays, so the flow must never assign
          to the diagram element's own text — doing so strips every colour span
          on the first frame, which is exactly how the first draft lost its
          palette. Clearing the packet layer is fine and expected. */
@@ -183,7 +183,7 @@ else ok(`all ${roles.length} roles styled: ${roles.join(' ')}`);
   else ok(`flow: ${flow.split('\n').length} lines, overlays only, cancellable, pauses when hidden`);
 }
 
-/* 11 ── the page boots. Checks 1-10 run the extracted functions themselves, so
+/* 11 the page boots. Checks 1-10 run the extracted functions themselves, so
          they stay green even when nothing in the shipped page ever calls them
          — which is exactly how the diagram shipped as an empty box. Look
          outside the spliced blocks for the call that starts it. */

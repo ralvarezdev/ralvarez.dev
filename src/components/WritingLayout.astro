@@ -85,7 +85,7 @@ const isCurrent = (href: string) =>
     padding: 0 clamp(16px, 4vw, 40px);
   }
 
-  /* ── sidebar ── */
+  /* sidebar */
   .sidebar {
     position: sticky;
     top: 0;
@@ -120,7 +120,7 @@ const isCurrent = (href: string) =>
     margin-bottom: 30px;
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     color: var(--fg-muted);
   }
   .sb-logo:hover {
@@ -140,7 +140,7 @@ const isCurrent = (href: string) =>
   }
   .sb-name {
     color: var(--fg);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     font-size: var(--fs-body);
   }
   .sb-role {
@@ -161,7 +161,7 @@ const isCurrent = (href: string) =>
     border-left: 2px solid transparent;
     color: var(--fg-muted);
     font-size: var(--fs-meta);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
   .sb-link:hover {
     color: var(--fg-muted);
@@ -200,7 +200,7 @@ const isCurrent = (href: string) =>
     color: var(--fg-muted);
   }
 
-  /* ── content ── */
+  /* content */
   .content {
     padding: 40px clamp(24px, 4vw, 52px) 100px;
     min-width: 0;
@@ -214,7 +214,7 @@ const isCurrent = (href: string) =>
     white-space: nowrap;
   }
 
-  /* ── mobile ──
+  /* mobile
      A 240px sticky rail next to prose leaves ~120px of reading column on a
      phone. Below 860px the sidebar becomes a header block that scrolls away.
      The post list is dropped — the index already lists every post in the

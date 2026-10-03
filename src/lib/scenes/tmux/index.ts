@@ -56,7 +56,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   const { identity, projects } = data;
   const q = <T extends HTMLElement>(sel: string): T => required<T>(root, sel);
 
-  // ── the pieces ──────────────────────────────────────────────────────────
+  // the pieces
   const term = q('[data-tmux-term]');
   const terminal = createTerminal(q('[data-tmux-log]'), term);
   const list = createProjectList(root);
@@ -76,7 +76,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
     hint: INTRO_HINT,
   });
 
-  // ── the command line ────────────────────────────────────────────────────
+  // the command line
   const input = q<HTMLInputElement>('[data-tmux-cmd]');
   const form = q<HTMLFormElement>('[data-tmux-form]');
   const status = q('[data-tmux-msg]');
@@ -166,7 +166,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   };
   form.addEventListener('submit', onSubmit);
 
-  // ── the loop: the intro and the figure share one clock ──────────────────
+  // the loop: the intro and the figure share one clock
   const loop = createLoop({
     // the whole session, not pane 1: on a narrow screen the figure is below the
     // fold, and the intro in pane 0 must still run while it is read

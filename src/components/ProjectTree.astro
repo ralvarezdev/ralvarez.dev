@@ -20,7 +20,7 @@ import Chip from './hud/Chip.astro';
 ---
 
 <div class="tree-pane">
-  <div class="pane-head">
+  <div class="pane-head t-label">
     <span>Explorer</span>
     <span class="count">{total}</span>
   </div>
@@ -41,7 +41,7 @@ import Chip from './hud/Chip.astro';
     {
       groups.map((group) => (
         <section class="status-group" data-status={group.status}>
-          <h2 class="group-head">
+          <h2 class="group-head t-label">
             <span class="group-name">{group.status}</span>
             <Chip tone={group.status === 'active' ? 'ok' : group.status === 'wip' ? 'warn' : 'dim'}>{group.count}</Chip>
           </h2>
@@ -93,12 +93,6 @@ import Chip from './hud/Chip.astro';
     align-items: center;
     justify-content: space-between;
     padding: 10px 14px 6px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
   }
 
   .count {
@@ -142,12 +136,6 @@ import Chip from './hud/Chip.astro';
     align-items: center;
     gap: 8px;
     padding: 6px 14px 4px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    font-weight: 600;
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
   }
 
   .cat-head {

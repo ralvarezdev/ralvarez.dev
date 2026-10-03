@@ -162,7 +162,7 @@ const { compact = false } = Astro.props;
      it reads as part of the form rather than as a section label. */
   .label {
     font-size: var(--fs-micro);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-snug);
     color: var(--fg-muted);
     margin-bottom: 6px;
   }
@@ -193,7 +193,7 @@ const { compact = false } = Astro.props;
     content: '·';
     margin-left: auto;
     color: var(--accent);
-    font-weight: 700;
+    font-weight: var(--fw-bold);
   }
 
   /* Preview chips. Each declares the colors it previews inline — they must

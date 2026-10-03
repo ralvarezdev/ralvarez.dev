@@ -46,12 +46,12 @@ import '../../styles/fx.css';
     display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px;
     padding: 10px clamp(16px, 4vw, 40px);
     background: var(--bg-elev); border-top: 1px solid var(--border);
-    font: 12px/1.2 var(--font-mono); color: var(--fg-muted);
+    font: var(--fs-small)/1.2 var(--font-mono); color: var(--fg-muted);
   }
   label { display: flex; align-items: center; gap: 6px; }
   select, button {
     background: var(--bg-elev2); color: var(--fg-muted); border: 1px solid var(--control-border);
-    border-radius: var(--r-control, 4px); padding: 4px 8px; font: 12px var(--font-mono); cursor: pointer;
+    border-radius: var(--r-control, 4px); padding: 4px 8px; font: var(--fs-small) var(--font-mono); cursor: pointer;
   }
   select:hover, button:hover { color: var(--fg); border-color: var(--accent); }
   input[type='range'] { width: 84px; accent-color: var(--accent); }

@@ -63,7 +63,7 @@ export interface StatusGroup {
 /**
  * Groups by status then category. Empty statuses are dropped entirely —
  * with three active projects there is no wip or archived bucket, and a
- * dangling `── wip ──` header reads as a bug.
+ * dangling ` wip ` header reads as a bug.
  */
 export function groupProjects(projects: ProjectEntry[]): StatusGroup[] {
   const groups: StatusGroup[] = [];

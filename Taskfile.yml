@@ -109,7 +109,7 @@ tasks:
       - node scripts/verify-ascii-arch.mjs
       - node scripts/verify-ascii-flow.mjs
 
-  # ═══ cyberpunk HUD prototypes ═══════════════════════════════════════════
+  # cyberpunk HUD prototypes
   # Separate from prototypes:verify for the same reason: everything under
   # prototypes/ is a throwaway comparison referenced by nothing in src/. These
   # tasks exist so the claims the pages make stay checkable for as long as the

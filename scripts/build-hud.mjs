@@ -31,7 +31,7 @@ const PROFILE = 'docs/profile.md';
 const OUT = 'prototypes/hud/hud-data.js';
 const OUT_CSS = 'prototypes/hud/hud-palettes.css';
 
-/* ── colour maths: WCAG 2.x relative luminance and contrast ratio ────────── */
+/* colour maths: WCAG 2.x relative luminance and contrast ratio */
 const srgb = (hex) => {
   const h = hex.replace('#', '');
   const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
@@ -45,7 +45,7 @@ const contrast = (a, b) => {
   return (x + 0.05) / (y + 0.05);
 };
 
-/* ── tokens ─────────────────────────────────────────────────────────────── */
+/* tokens */
 const CONTRACT = ['bg', 'bg-elev', 'bg-elev2', 'border', 'fg', 'fg-muted',
   'fg-faint', 'accent', 'accent-2', 'accent-3', 'success', 'warn', 'danger'];
 
@@ -75,7 +75,7 @@ if (!aliasRaw) throw new Error('--control-border alias not found in tokens.css')
 const ALIAS_OF = aliasRaw[1].replace(/^--/, '');
 for (const p of palettes) p.tokens['control-border'] = p.tokens[ALIAS_OF];
 
-/* ── the contrast matrix ─────────────────────────────────────────────────
+/* the contrast matrix
  * The same pairs the audit checks, at the same thresholds, so the HUD and the
  * audit can never disagree about what passes. The pairs are declared once, here,
  * and the audit's own output is diffed against these numbers at the end. */
@@ -110,7 +110,7 @@ const worst = matrix.flatMap((row) => row.values.map((v) => ({ ...v, pair: row.l
   .sort((a, b) => a.ratio - b.ratio);
 const failures = worst.filter((w) => !w.pass);
 
-/* ── cross-check against the audit's own output ─────────────────────────
+/* cross-check against the audit's own output
  * If this generator and scripts/audit-contrast.mjs ever disagree about a ratio,
  * the HUD would be showing numbers the repo's gate does not believe. Parse the
  * audit's printed lines and compare every one of them. */
@@ -140,7 +140,7 @@ function crossCheckAudit() {
   return { compared, mismatches, auditFailures: out.includes('✗') };
 }
 
-/* ── the bio, verbatim ──────────────────────────────────────────────────
+/* the bio, verbatim
  * Extracted from docs/profile.md rather than retyped, so a variant that claims
  * to be showing the real biography cannot quietly be showing a paraphrase.
  * The word count travels with it and the renderer reports what it carried,
@@ -188,7 +188,7 @@ function bio() {
   };
 }
 
-/* ── git history, unfaked ──────────────────────────────────────────────── */
+/* git history, unfaked */
 function history() {
   const raw = execFileSync('git', ['log', '--format=%ad', '--date=short'], { encoding: 'utf8' });
   const perDay = new Map();
@@ -218,7 +218,7 @@ function history() {
   };
 }
 
-/* ── repository shape ────────────────────────────────────────────────────
+/* repository shape
  * Walked in Node rather than shelled out to find/awk. The shell version needed
  * four levels of escaping inside a JS template inside a sh -c, and got it wrong
  * in a way that failed loudly — which is better than failing quietly, but a
@@ -266,7 +266,7 @@ function repo() {
   };
 }
 
-/* ── skills, straight out of the profile ───────────────────────────────── */
+/* skills, straight out of the profile */
 function skills() {
   const src = readFileSync(PROFILE, 'utf8');
   const section = src.split('## Skills')[1]?.split('\n## ')[0] ?? '';
@@ -280,7 +280,7 @@ function skills() {
   return { groups, total: groups.reduce((n, g) => n + g.items.length, 0) };
 }
 
-/* ── the diagram, restated as data so the HUD and the drawing cannot drift ─ */
+/* the diagram, restated as data so the HUD and the drawing cannot drift */
 function diagram() {
   const arch = readFileSync('prototypes/ascii-arch.html', 'utf8');
   const src = arch.split('/*__BEGIN_' + 'BUILD__*/')[1]?.split('/*__END_' + 'BUILD__*/')[0];
@@ -381,7 +381,7 @@ console.log(`wrote ${OUT_CSS}`);
   console.log('spliced palettes into hud.css');
 }
 
-/* ── bundling ─────────────────────────────────────────────────────────
+/* bundling
  * Why the HTML files are generated rather than hand-editable.
  *
  * Every page here was a <script type="module">, which is the right way to write
@@ -479,7 +479,7 @@ function bundle() {
 
 console.log(`bundled ${bundle()} pages`);
 
-/* ── report, and refuse to lie ─────────────────────────────────────────── */
+/* report, and refuse to lie */
 const cc = crossCheckAudit();
 console.log(`wrote ${OUT}`);
 console.log(`  palettes        ${palettes.length} x ${CONTRACT.length} tokens`);

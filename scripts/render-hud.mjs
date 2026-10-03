@@ -130,7 +130,7 @@ function stripTags(html) {
     .replace(/&#(\d+);/g, (_, d) => String.fromCharCode(Number(d)));
 }
 
-/* ── geometric check for a vector instrument ──────────────────────────────
+/* geometric check for a vector instrument
  * Checked here rather than in verify-hud.mjs because the coordinates only exist
  * after the bundle runs: they are template literals in the source, so the static
  * HTML still contains the text "${C}" rather than 220. Reading the file would
@@ -287,7 +287,7 @@ for (const name of names) {
   }
   const grid = stripTags(pre[1]).split('\n');
 
-  /* ── repertoire claims, measured on the grid itself ─────────────────────
+  /* repertoire claims, measured on the grid itself
    *
    * Variants E and G each state on the page what they do not use, and each
    * claim is checked here rather than trusted. This exists because measuring
@@ -337,7 +337,7 @@ for (const name of names) {
   console.log('═'.repeat(Math.max(0, grid[0]?.length ?? 0)));
   console.log(grid.map((l) => l.replace(/\s+$/, '')).join('\n'));
 
-  // ── checks on the rendered output ─────────────────────────────────────
+  // checks on the rendered output
   const widths = grid.map((l) => l.length);
   const maxW = Math.max(...widths);
   if (declared && maxW > Number(declared[1])) {

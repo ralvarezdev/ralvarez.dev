@@ -179,7 +179,7 @@ const tags = ['---', ...header, '---'];
     height: 7px;
     border-radius: 50%;
   }
-  /* ── markdown body ── */
+  /* markdown body */
   .prose {
     font-size: var(--fs-body);
     line-height: 1.7;
@@ -193,8 +193,8 @@ const tags = ['---', ...header, '---'];
     display: flex;
     align-items: center;
     gap: 10px;
-    font: 600 var(--fs-micro) / 1 var(--font-mono);
-    letter-spacing: 0.16em;
+    font: var(--fw-semibold) var(--fs-micro) / 1 var(--font-mono);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--fg-muted);
     margin: 30px 0 12px;
@@ -203,7 +203,7 @@ const tags = ['---', ...header, '---'];
     counter-increment: sec;
     content: counter(sec, decimal-leading-zero);
     color: var(--accent);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
   .prose :global(h2)::after {
     content: '';
@@ -216,7 +216,7 @@ const tags = ['---', ...header, '---'];
   }
   .prose :global(h3) {
     font-size: var(--fs-body);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     color: var(--fg);
     margin: 22px 0 8px;
   }
@@ -236,13 +236,13 @@ const tags = ['---', ...header, '---'];
   }
   .prose :global(strong) {
     color: var(--fg);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .prose :global(code) {
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
     padding: 1px 5px;
-    font-size: 0.87em;
+    font-size: var(--fs-code);
     color: var(--accent-3);
   }
   .prose :global(pre) {

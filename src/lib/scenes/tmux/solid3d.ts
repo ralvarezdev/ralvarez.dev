@@ -82,7 +82,7 @@ export interface Figure {
   draw(grid: Grid, view: FigureView): void;
 }
 
-// ── geometry (world units) ──────────────────────────────────────────────────
+// geometry (world units)
 const SHELL_R = 2.0;
 const SHELL_H = 1.5;
 const CORE_R = 1.4;
@@ -107,7 +107,7 @@ const dot = (a: Vec3, b: Vec3): number => a[0] * b[0] + a[1] * b[1] + a[2] * b[2
 
 const code = (s: string): number => s.charCodeAt(0);
 
-// ── the shapes ──────────────────────────────────────────────────────────────
+// the shapes
 
 const PHI = (1 + Math.sqrt(5)) / 2;
 const ICO_V: Vec3[] = (
@@ -178,7 +178,7 @@ for (let i = 0; i < 6; i++) {
 /** Port directions: from the core to the middle of each side face. */
 const PORT_DIR: Vec3[] = HEX_FACE_N.slice(0, 6);
 
-// ── small vector helpers (allocation-free where it matters) ─────────────────
+// small vector helpers (allocation-free where it matters)
 
 /** Rotation about Y, same convention as the camera's yaw. */
 function rotY(v: Vec3, a: number): Vec3 {
@@ -198,7 +198,7 @@ function viewRot(cam: Camera, v: Vec3): Vec3 {
   return [x1, v[1] * cp - z1 * sp, v[1] * sp + z1 * cp];
 }
 
-// ── the rasteriser ──────────────────────────────────────────────────────────
+// the rasteriser
 
 type PixelFn = (i: number, j: number, idx: number, w0: number, w1: number, w2: number, depth: number) => void;
 

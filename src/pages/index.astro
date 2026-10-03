@@ -67,7 +67,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   </header>
 
   <main>
-    <!-- ── hero ──
+    <!-- hero
          Two columns, deliberately not one. The left is the statement in type;
          the right is the site reporting on itself in monospace. That pairing is
          the whole idea — an engineer's page should look like an instrument, not
@@ -119,7 +119,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
       </Frame>
     </section>
 
-    <!-- ── work ──
+    <!-- work
          Cards in the same frame language as the scene above: corner brackets
          that converge on hover, mono chips for the stack. -->
     <section class="sec" aria-labelledby="work-h">
@@ -151,7 +151,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
       </ul>
     </section>
 
-    <!-- ── now ── -->
+    <!-- now -->
     {
       nowItems.length > 0 && (
         <section class="sec" aria-labelledby="now-h">
@@ -169,7 +169,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
       )
     }
 
-    <!-- ── activity ── -->
+    <!-- activity -->
     <section class="sec" aria-labelledby="activity-h">
       <header class="sec-head">
         <SectionLabel n="04" reveal><span id="activity-h">activity</span></SectionLabel>
@@ -210,7 +210,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
 </Base>
 
 <style>
-  /* ── the readout ──
+  /* the readout
      The one thing on this site that runs instead of depicting. Every value is
      real and comes from the collection: counts, languages, dates, the newest
      commit. An engineer's portfolio made of convincing fake tool chrome is
@@ -265,7 +265,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   }
   .line dd b {
     color: var(--fg);
-    font-weight: 500;
+    font-weight: var(--fw-medium);
   }
   .ok {
     color: var(--success);
@@ -274,7 +274,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     color: var(--accent-3);
   }
 
-  /* ── one orchestrated entrance ──
+  /* one orchestrated entrance
      The site's only load animation. Lines resolve in sequence, once, and the
      cursor settles on the last one. Everything else on every other route
      stays still until touched — a single moment lands; scattered effects read
@@ -311,7 +311,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     }
   }
 
-  /* ── the one decorative mark ──
+  /* the one decorative mark
      A hairline across the top of the viewport and a hairline under the
      masthead. Everything else on this page is text and rules; the previous
      mesh-gradient-plus-perspective-grid background was decoration standing in
@@ -326,7 +326,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     );
   }
 
-  /* ── masthead ── */
+  /* masthead */
   .masthead {
     position: sticky;
     top: 0;
@@ -343,9 +343,9 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   .wordmark {
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     color: var(--fg);
-    letter-spacing: -0.01em;
+    letter-spacing: var(--track-tight);
   }
   .wordmark:hover {
     text-decoration: none;
@@ -382,7 +382,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     margin-inline: auto;
   }
 
-  /* ── stage ──
+  /* stage
      The lidar scene is the first screen. It carries the name, role and tagline;
      the Work table below already lists the projects, so it renders without its
      own cards. */
@@ -391,7 +391,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     padding: var(--s-6) 0 var(--s-5);
   }
 
-  /* ── hero ──
+  /* hero
      Now just the readout: the site reporting on itself, in a fixed measure.
      A monospace column that stretches reads as a table someone forgot to size. */
   .hero {
@@ -407,7 +407,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     color: var(--accent-2);
   }
 
-  /* ── sections ──
+  /* sections
      Same language as the scene: a numbered label with a hairline, then frames
      whose corner brackets converge on hover. */
   .sec {
@@ -430,7 +430,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     margin-bottom: var(--s-4);
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
     color: var(--fg-muted);
   }
@@ -439,7 +439,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     text-decoration: none;
   }
 
-  /* ── work cards ── */
+  /* work cards */
   .grid {
     list-style: none;
     display: grid;
@@ -461,12 +461,12 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     gap: 10px;
   }
   .proj-idx {
-    font: 11px/1 var(--font-mono);
+    font: var(--fs-micro)/1 var(--font-mono);
     color: var(--accent);
   }
   .proj-row h3 {
-    font: 600 17px/1.3 var(--font-mono);
-    letter-spacing: -0.01em;
+    font: var(--fw-semibold) 17px/1.3 var(--font-mono);
+    letter-spacing: var(--track-tight);
   }
   /* Stretched link: the whole card is the target, one tab stop per card. */
   .proj-row h3 a {
@@ -487,12 +487,12 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   }
   .proj-cli {
     margin-left: auto;
-    font: 11px/1 var(--font-mono);
+    font: var(--fs-micro)/1 var(--font-mono);
     color: var(--accent-3);
   }
   .proj-desc {
     margin-top: 8px;
-    font-size: 13px;
+    font-size: var(--fs-meta);
     line-height: 1.5;
     color: var(--fg-muted);
   }
@@ -506,11 +506,11 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     display: flex;
     align-items: center;
     justify-content: space-between;
-    font: 11px/1 var(--font-mono);
+    font: var(--fs-micro)/1 var(--font-mono);
     color: var(--fg-muted);
   }
 
-  /* ── now ── */
+  /* now */
   .sec :global(.now) {
     padding: var(--s-4) var(--s-5);
   }
@@ -518,11 +518,11 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     margin-top: var(--s-3);
     padding-top: var(--s-3);
     border-top: var(--hairline);
-    font: 12px/1.4 var(--font-mono);
+    font: var(--fs-small)/1.4 var(--font-mono);
     color: var(--fg-muted);
   }
 
-  /* ── activity log ── */
+  /* activity log */
   .sec :global(.term) {
     padding: var(--s-4) var(--s-5);
     font-family: var(--font-mono);
@@ -556,7 +556,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     white-space: nowrap;
   }
 
-  /* ── footer ── */
+  /* footer */
   .foot {
     width: min(var(--shell), calc(100% - 2 * var(--gutter)));
     margin: var(--s-6) auto 0;
@@ -590,7 +590,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     color: var(--accent);
   }
 
-  /* ── mobile ──
+  /* mobile
      The readout keeps its monospace grid rather than collapsing to key/value
      pairs, because a two-column dl at 320px wraps the values badly. */
   @media (max-width: 760px) {

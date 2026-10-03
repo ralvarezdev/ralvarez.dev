@@ -65,7 +65,7 @@ export interface BusRenderer {
   anchorOf(id: string): { x: number; y: number } | null;
 }
 
-/* ── tuning ──────────────────────────────────────────────────────────────── */
+/* tuning */
 
 /** Label font size is `scale * LABEL_PER_SCALE`, held between these. 11.5 px is the legibility floor. */
 const LABEL_PER_SCALE = 0.36;
@@ -84,7 +84,7 @@ const LIGHT: Vec3 = (() => {
 
 const GRID = { nx: 17, nz: 13, step: 2, x0: -16, z0: -12 } as const;
 
-/* ── renderer ────────────────────────────────────────────────────────────── */
+/* renderer */
 
 interface Drawable {
   depth: number;

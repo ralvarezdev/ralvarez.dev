@@ -16,7 +16,7 @@
 import type { Vec3 } from '../fx';
 import { validateArchitecture, type ArchNode, type ArchTone, type Architecture } from './bus-model';
 
-/* ── solids ──────────────────────────────────────────────────────────────── */
+/* solids */
 
 export interface Face {
   /** Indices into the prism's `verts`, in drawing order. */
@@ -104,7 +104,7 @@ export interface SceneObject {
   pulse?: (x: number, y: number, z: number) => number;
 }
 
-/* ── routes ──────────────────────────────────────────────────────────────── */
+/* routes */
 
 export interface Route {
   points: Vec3[];
@@ -130,7 +130,7 @@ export function routePosition(route: Route, s: number, out: [number, number, num
   return out;
 }
 
-/* ── layout ──────────────────────────────────────────────────────────────── */
+/* layout */
 
 export interface Layout {
   /** Height of every data pipe, so a packet enters a block through its middle. */

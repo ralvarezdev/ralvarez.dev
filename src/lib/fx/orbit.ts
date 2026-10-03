@@ -22,7 +22,7 @@
 import { clamp, damp } from './math';
 import type { Camera } from './projection';
 
-/* ── pure part ───────────────────────────────────────────────────────────── */
+/* pure part */
 
 export interface OrbitView {
   yaw: number;
@@ -163,7 +163,7 @@ export const distFromPinch = (startDist: number, startSpan: number, span: number
 export const easeDist = (dist: number, target: number, k: number, dt: number): number =>
   Math.exp(damp(Math.log(dist), Math.log(target), k, dt));
 
-/* ── controller ──────────────────────────────────────────────────────────── */
+/* controller */
 
 export interface SwayOptions {
   /** Peak swing either side of the resting yaw, rad. */

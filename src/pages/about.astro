@@ -65,7 +65,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat about.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment"><b>01</b>about</span>
+          <span class="cat-comment t-label"><b>01</b>about</span>
           {
             identity.bio.en.map((line, i) => (
               <span class="cat-line" class:list={[i > 0 && 'spaced']}>
@@ -89,7 +89,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat robotics.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment"><b>02</b>robotics · team lead &amp; main programmer</span>
+          <span class="cat-comment t-label"><b>02</b>robotics · team lead &amp; main programmer</span>
           {
             competitions.map((c) => (
               <div class="log-line">
@@ -113,7 +113,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat facts.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment"><b>03</b>facts</span>
+          <span class="cat-comment t-label"><b>03</b>facts</span>
           {
             facts.map((f) => (
               <div class="fact-line">
@@ -154,7 +154,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat thesis.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment"><b>04</b>thesis</span>
+          <span class="cat-comment t-label"><b>04</b>thesis</span>
           <span class="cat-line spaced">{thesis.summary}</span>
           <span class="cat-line">{thesis.style}. <span class="hl">{thesis.inputs.join(' · ')}</span> in,</span>
           <span class="cat-line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
@@ -195,7 +195,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat memoriam.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment"><b>05</b>in memoriam</span>
+          <span class="cat-comment t-label"><b>05</b>in memoriam</span>
           {memoriam.map((m) => (
             <span class="cat-line">
               <span class="hl">{m.name}</span>
@@ -230,7 +230,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     padding: 48px 24px 80px;
   }
 
-  /* ── terminal window ── */
+  /* terminal window */
   /* .fx-frame supplies the corner brackets; the window keeps its own padding. */
   .win {
     padding: 0;
@@ -282,7 +282,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     padding: 28px 30px 34px;
   }
 
-  /* ── prompt ── */
+  /* prompt */
   .prompt {
     color: var(--fg-faint);
     margin-top: 28px;
@@ -302,7 +302,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     margin-top: 14px;
   }
 
-  /* ── whoami ── */
+  /* whoami */
   .who-role {
     display: block;
     color: var(--fg-muted);
@@ -316,17 +316,13 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     color: var(--fg-muted);
   }
 
-  /* ── cat output ── */
+  /* cat output */
   /* `// 01 ABOUT`: the same numbered label as the home's sections. */
   .cat-comment {
     display: flex;
     align-items: center;
     gap: 10px;
     margin-bottom: 8px;
-    font: 600 var(--fs-micro) / 1 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
   }
   .cat-comment::before {
     content: '';
@@ -335,7 +331,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     background: var(--accent);
   }
   .cat-comment b {
-    font-weight: 500;
+    font-weight: var(--fw-medium);
     color: var(--accent);
   }
   .cat-comment::after {
@@ -355,7 +351,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .hl { color: var(--accent-3); }
   .cat-dim { color: var(--fg-muted); }
 
-  /* ── ls output ── */
+  /* ls output */
   .ls-head {
     display: block;
     color: var(--fg-muted);
@@ -377,7 +373,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .ls-p { color: var(--fg-faint); }
   .ls-n {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
     overflow: hidden;
     text-overflow: ellipsis;
   }
@@ -385,7 +381,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .ls-l { color: var(--accent-3); font-size: var(--fs-meta); }
   .ls-s { color: var(--success); font-size: var(--fs-meta); }
 
-  /* ── facts ── */
+  /* facts */
   .fact-line {
     display: grid;
     grid-template-columns: 11ch minmax(0, 1fr);
@@ -395,7 +391,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .fact-k { color: var(--fg-muted); }
   .fact-v { color: var(--fg); }
 
-  /* ── log lines ── */
+  /* log lines */
   .log-line {
     display: grid;
     grid-template-columns: 11ch 16ch minmax(0, 1fr);
@@ -408,7 +404,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   /* Same chip as the rest of the site. */
   .log-v {
     font-size: var(--fs-micro);
-    letter-spacing: 0.06em;
+    letter-spacing: var(--track-snug);
     color: var(--fg-muted);
     background: color-mix(in srgb, var(--accent) 4%, transparent);
     border: 1px solid var(--border);
@@ -440,7 +436,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     50% { opacity: 0; }
   }
 
-  /* ── mobile ──
+  /* mobile
      Grid rows collapse to two lines: the mono columns stay readable and the
      decorative permission string is dropped first. */
   @media (max-width: 640px) {

@@ -49,7 +49,7 @@
 @property --fx-o { syntax: '<length>'; inherits: false; initial-value: 0px; }
 @property --fx-c { syntax: '<color>'; inherits: false; initial-value: transparent; }
 
-/* ── frame: four corner brackets drawn as backgrounds ────────────────────
+/* frame: four corner brackets drawn as backgrounds
    --fx-o is how far they sit inside the box; lock-on is just --fx-o: 0 -> 8px. */
 .fx-frame {
   --fx-c: var(--fg-faint);
@@ -85,22 +85,21 @@
 .fx-frame.fx-live:hover,
 .fx-frame.fx-live:focus-within { --fx-c: var(--accent); --fx-o: 8px; }
 
-/* ── section label: `// 01 NAME` plus a hairline ───────────────────────── */
+/* section label: `// 01 NAME` plus a hairline */
+/* The type comes from .t-label (type.css); SectionLabel puts both classes on it. */
 .fx-label {
   display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-4, 16px);
-  font: 600 var(--fs-micro, .7rem)/1 var(--font-mono); letter-spacing: .16em;
-  text-transform: uppercase; color: var(--fg-muted);
 }
-.fx-label b { color: var(--accent); font-weight: 500; }
+.fx-label b { color: var(--accent); font-weight: var(--fw-medium); }
 .fx-label::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
 .fx-label::after { content: ""; flex: 1; order: 2; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
 /* The one ornament: a small diamond closing every section label. */
 .fx-orn { order: 3; width: 6px; height: 6px; flex: none; transform: rotate(45deg); border: 1px solid var(--accent); opacity: .7; }
 
-/* ── buttons: clipped corner, a sheen on hover, a brief chromatic split ── */
+/* buttons: clipped corner, a sheen on hover, a brief chromatic split */
 .fx-btn {
   position: relative; display: inline-flex; align-items: center; gap: 8px; overflow: hidden;
-  padding: 13px 22px; font: 600 12px/1 var(--font-mono); letter-spacing: .13em; text-transform: uppercase;
+  padding: 13px 22px; font: var(--fw-semibold) var(--fs-small)/1 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase;
   text-decoration: none; color: var(--bg); background: var(--accent);
   border: 0; cursor: pointer; clip-path: var(--fx-clip);
 }
@@ -124,22 +123,22 @@
 .fx-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
 .fx-link:hover { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; color: var(--accent); }
 
-/* ── chips and readouts ─────────────────────────────────────────────────── */
+/* chips and readouts */
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fx-chip {
-  display: inline-flex; align-items: center; gap: 6px; font: 11px/1 var(--font-mono); letter-spacing: .06em; padding: 5px 8px; color: var(--fg-muted);
+  display: inline-flex; align-items: center; gap: 6px; font: var(--fs-micro)/1 var(--font-mono); letter-spacing: var(--track-snug); padding: 5px 8px; color: var(--fg-muted);
   border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 /* status chips: the colour is the state, which is why plain tags carry none */
 .fx-chip--ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background: color-mix(in srgb, var(--success) 8%, transparent); }
 .fx-chip--warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); }
 .fx-chip--dim { color: var(--fg-muted); }
-.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: 13px/1.5 var(--font-mono); }
+.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: var(--fs-meta)/1.5 var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
 .fx-readout dd { color: var(--fg); }
 @media (max-width: 759px) { .fx-readout { grid-template-columns: 6em 1fr; } }
 
-/* ── ambient: the only things that loop at idle ────────────────────────── */
+/* ambient: the only things that loop at idle */
 .fx-caret::after { content: "▌"; color: var(--accent); animation: fx-blink 1s steps(1) infinite; margin-left: 2px; }
 @keyframes fx-blink { 50% { opacity: 0; } }
 .fx-dot {
@@ -153,14 +152,14 @@
 }
 @keyframes fx-type { to { width: calc(var(--fx-n) * 1ch); } }
 
-/* ── focus ring pulses in ───────────────────────────────────────────────── */
+/* focus ring pulses in */
 :where(.fx-btn, .fx-link, .fx-frame):focus-visible {
   outline: 2px solid var(--accent); outline-offset: 3px;
   animation: fx-fpulse calc(var(--fx-dur-pulse) * var(--fx-speed)) var(--fx-ease);
 }
 @keyframes fx-fpulse { from { outline-offset: 10px; outline-color: transparent; } }
 
-/* ── scan reveal ────────────────────────────────────────────────────────────
+/* scan reveal
    The mask edge is soft (8%) so the leading edge reads as a glow, not a cut.
    --fx-p is registered, so it interpolates. Hidden only once `fx-js` is on
    <html>; without JS everything simply shows. */
@@ -178,15 +177,15 @@
    focus rings and shadows are no longer clipped */
 .fx-js [data-fx-reveal].is-done { -webkit-mask-image: none; mask-image: none; animation: none; }
 
-/* ── section counter ────────────────────────────────────────────────────── */
+/* section counter */
 .fx-counter {
   position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: 5; pointer-events: none;
-  font: 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--fg-muted);
+  font: var(--fs-micro)/1 var(--font-mono); letter-spacing: var(--track-label); color: var(--fg-muted);
 }
-.fx-counter b { color: var(--accent); font-weight: 500; }
+.fx-counter b { color: var(--accent); font-weight: var(--fw-medium); }
 @media (max-width: 759px) { .fx-counter { display: none; } }
 
-/* ── reduced motion: cancel, do not shorten ─────────────────────────────── */
+/* reduced motion: cancel, do not shorten */
 [data-fx-reduce] .fx-frame, [data-fx-reduce] .fx-btn, [data-fx-reduce] .fx-btn::after,
 [data-fx-reduce] .fx-caret::after, [data-fx-reduce] .fx-dot, [data-fx-reduce] .fx-type,
 [data-fx-reduce] .fx-link, [data-fx-reduce] [data-fx-reveal] {
@@ -202,16 +201,16 @@
   .fx-type { width: calc(var(--fx-n) * 1ch); }
 }
 
-/* ── boot sequence overlay (lib/fx/boot.ts) ────────────────────────────── */
+/* boot sequence overlay (lib/fx/boot.ts) */
 .fxb {
   position: fixed; inset: 0; z-index: 200; padding: clamp(24px, 7vw, 96px);
-  background: var(--bg); color: var(--fg-muted); font: 14px/1.9 var(--font-mono); cursor: pointer;
+  background: var(--bg); color: var(--fg-muted); font: var(--fs-ui)/1.9 var(--font-mono); cursor: pointer;
 }
 .fxb pre { margin: 0; font: inherit; white-space: pre-wrap; }
-.fxb-skip { position: absolute; right: 24px; bottom: 20px; font-size: 11px; letter-spacing: .14em; color: var(--fg-muted); }
+.fxb-skip { position: absolute; right: 24px; bottom: 20px; font-size: var(--fs-micro); letter-spacing: var(--track-label); color: var(--fg-muted); }
 .fxb.out { opacity: 0; transition: opacity calc(var(--fx-dur-fade) * var(--fx-speed)); }
 
-/* ── headline decode (lib/fx/decode.ts) ────────────────────────────────── */
+/* headline decode (lib/fx/decode.ts) */
 /* Hidden until its sequence plays. The animation is the safety net: if the
    script never clears the flag, the headline appears after 4s anyway. */
 html[data-fx-intro] [data-fx-decode] { visibility: hidden; animation: fx-intro-fail 0s 4s forwards; }

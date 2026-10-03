@@ -63,7 +63,7 @@ const props = JSON.stringify({ identity });
   .plain {
     display: none;
     margin: 0;
-    font: 600 var(--fs-h3, 1.4rem) var(--font-mono);
+    font: var(--fw-semibold) var(--fs-h3, 1.4rem) var(--font-mono);
     color: var(--fg);
   }
   :global(html:not(.fx-js)) .plain {
@@ -119,8 +119,8 @@ const props = JSON.stringify({ identity });
   }
   .role {
     text-align: center;
-    font: 13px/1.4 var(--font-mono);
-    letter-spacing: 0.16em;
+    font: var(--fs-meta)/1.4 var(--font-mono);
+    letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--fg-muted);
   }

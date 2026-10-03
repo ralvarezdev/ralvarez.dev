@@ -22,7 +22,7 @@ const { Screen, Braille, bar, spark, sparkBraille, RAMP, num, bytes, shortDate }
 // two names for one object in one file is how they drift apart.
 const { HUD } = await import('../prototypes/hud/hud-data.js');
 
-/* ── 1. braille dot mapping ────────────────────────────────────────────────
+/* 1. braille dot mapping
  * The cell is laid out
  *     1 4
  *     2 5
@@ -54,7 +54,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   if (!wrong) ok('braille dot mapping matches all 8 known code points, and the full cell is ⣿');
 }
 
-/* ── 2. braille geometry ────────────────────────────────────────────────── */
+/* 2. braille geometry */
 {
   const b = new Braille(4, 2);
   if (b.pw !== 8 || b.ph !== 8) bad(`Braille(4,2) is ${b.pw}x${b.ph} dots, expected 8x8`);
@@ -84,7 +84,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok('braille geometry: 2x4 subpixels, exact coverage, hollow rings, clipped writes, lines land on target');
 }
 
-/* ── 3. Screen ──────────────────────────────────────────────────────────── */
+/* 3. Screen */
 {
   const s = new Screen(20, 5);
   s.box(0, 0, 20, 5, { style: 'heavy', title: 'T', role: 'hud-dim' });
@@ -144,7 +144,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok('Screen: throws out of bounds, clips data-driven text, emits role runs, rejects unknown styles, keeps all four box corners at every title length');
 }
 
-/* ── 4. meters ──────────────────────────────────────────────────────────── */
+/* 4. meters */
 {
   if (bar(0, 10, 10).length !== 10) bad('bar() length does not match its width');
   if (bar(20, 10, 10).replace(/[·\s]/g, '').length !== 10) bad('bar() did not clamp a value above max');
@@ -171,7 +171,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok('meters: bars clamp, flat series stay flat, sparklines run top-down, no NaN on a zero series');
 }
 
-/* ── 5. formatters ──────────────────────────────────────────────────────── */
+/* 5. formatters */
 {
   if (num(133674) !== '133,674') bad(`num(133674) = ${num(133674)}`);
   if (bytes(900) !== '900 B') bad(`bytes(900) = ${bytes(900)}`);
@@ -181,7 +181,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok('formatters agree with the repo audit formatting');
 }
 
-/* ── 6. the generated dataset ─────────────────────────────────────────────
+/* 6. the generated dataset
  * The whole point of generating it is that it cannot be invented. So the check
  * is that every number in it is still what the repo actually says. */
 {
@@ -289,7 +289,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok('3 projects, all traceable to docs/profile.md — no fictional entries');
 }
 
-/* ── 7. variant discipline ───────────────────────────────────────────────
+/* 7. variant discipline
  * Each variant makes claims about what it does and does not use, in a comment
  * at the top of the file and in prose on the page. A claim in a comment is only
  * worth making if something checks it, so the repertoire of each variant is
@@ -394,7 +394,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   }
 }
 
-/* ── 8. file:// loadability ──────────────────────────────────────────────
+/* 8. file:// loadability
  * Every page here is meant to open by double-clicking it, like the prototypes
  * one directory up. That is not automatic.
  *
@@ -458,7 +458,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok('the bundle is reproducible: the dataset is dated by commit, not by the clock');
 }
 
-/* ── 9. the vector variant's mapping is shared, not copied ────────
+/* 9. the vector variant's mapping is shared, not copied
  * F and D are meant to be a controlled pair: same data, same scale, same
  * mapping, different medium. The mapping itself is checked numerically in
  * scripts/render-hud.mjs, which executes the bundle — the coordinates only

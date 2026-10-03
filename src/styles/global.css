@@ -4,7 +4,7 @@
  * tokens.css — this file owns everything that is not colour.
  */
 
-/* ── geometry tokens ──────────────────────────────────────────────────────
+/* geometry tokens
  * One scale, used everywhere. These existed as nine ad-hoc radius values and
  * a scattering of magic numbers; the point of naming them is that a route
  * cannot quietly invent an eleventh.
@@ -42,7 +42,7 @@
      that boxes were doing. */
   --hairline: 1px solid var(--border);
 
-  /* ── type scale ────────────────────────────────────────────────────────
+  /* type scale
    * A ratio applied on purpose, not a record of nudging. The site previously
    * carried 20 distinct sizes including half-steps (9, 9.5, 10, 10.5 …), which
    * is not a scale — it is the history of making one thing look right in one
@@ -54,7 +54,6 @@
    * setting. The previous px values silently overrode it: someone at 200% text
    * size got 11px metadata and 16px body, because rem was never in play.
    */
-  --fs-micro: 0.656rem; /*  10.5px — mono metadata, timestamps      */
   --fs-meta: 0.812rem; /*  13px   — secondary text, tags           */
   --fs-body: 1rem; /*  16px   — body copy                          */
   --fs-lead: 1.25rem; /*  20px   — article lede, pull quotes         */
@@ -65,7 +64,7 @@
      brief rules out a monster hero; 60px is as large as this page goes. */
   --fs-display: clamp(2.75rem, 6vw, 3.75rem);
 
-  /* ── motion ────────────────────────────────────────────────────────────
+  /* motion
    * One curve, two durations, three named uses. The site had 27 hover states,
    * 4 transitions and no easing function at all — so a state change either
    * snapped in 0ms or eased arbitrarily, and neither felt chosen.
@@ -79,7 +78,7 @@
   --dur-enter: 420ms; /* the one orchestrated entrance on load       */
 }
 
-/* ── reset ── */
+/* reset */
 *,
 *::before,
 *::after {
@@ -131,7 +130,7 @@ pre,
 kbd,
 samp {
   font-family: var(--font-mono);
-  font-size: 0.9em;
+  font-size: var(--fs-code);
 }
 
 a {
@@ -143,7 +142,7 @@ a:hover {
   text-decoration: underline;
 }
 
-/* ── the motion default ─────────────────────────────────────────────────
+/* the motion default
  * The site had 27 hover states, 4 transitions and no easing function, so a
  * state change either snapped in 0ms or eased arbitrarily. Rather than repeat
  * a transition on every hover rule, one rule covers the properties those

@@ -14,7 +14,7 @@ import { groupProjects, isoDate, langColor, repoPath, type ProjectEntry } from '
  *
  * Deviations from x9.html, all recorded in docs/ui-proposals/README.md:
  *   - 26 projects / 4 statuses → the 3 real ones. groupProjects() drops empty
- *     buckets, so no `── wip ──` header can render with nothing under it.
+ *     buckets, so no ` wip ` header can render with nothing under it.
  *   - no stars, no version numbers, no fabricated commit messages. The activity
  *     strip is built from the collection's `updated` dates, like /about and /.
  *   - no `[q] quit` / `[/] filter` — there is no process to quit and no list
@@ -57,7 +57,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   mono
 >
   <div class="tui">
-    <!-- ── titlebar ── -->
+    <!-- titlebar -->
     <header class="bar">
       <span class="brand">ralvarez.dev</span>
       <span class="sep" aria-hidden="true">─</span>
@@ -69,9 +69,9 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     </header>
 
     <div class="grid">
-      <!-- ── index ── -->
+      <!-- index -->
       <nav class="panel fx-frame list" aria-labelledby="list-h">
-        <h2 class="panel-label" id="list-h">Projects</h2>
+        <h2 class="panel-label t-label" id="list-h">Projects</h2>
         <div class="panel-body">
           {
             groups.map((g) => (
@@ -97,12 +97,12 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
         </div>
       </nav>
 
-      <!-- ── focus panels, one per project, all present ── -->
+      <!-- focus panels, one per project, all present -->
       <main class="panels">
         {
           projects.map((p) => (
             <article class="panel fx-frame focus" id={anchor(p)} data-for={p.id} aria-labelledby={`${anchor(p)}-h`}>
-              <h2 class="panel-label" id={`${anchor(p)}-h`}>{p.data.name}</h2>
+              <h2 class="panel-label t-label" id={`${anchor(p)}-h`}>{p.data.name}</h2>
               <div class="panel-body detail">
                 <dl class="meta">
                   <dt>name</dt>
@@ -153,9 +153,9 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
       </main>
     </div>
 
-    <!-- ── activity strip ── -->
+    <!-- activity strip -->
     <section class="panel fx-frame act" aria-labelledby="act-h">
-      <h2 class="panel-label" id="act-h">Activity</h2>
+      <h2 class="panel-label t-label" id="act-h">Activity</h2>
       <div class="panel-body">
         {
           activity.map((p) => (
@@ -188,7 +188,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     font-size: var(--fs-meta);
   }
 
-  /* ── bars ── */
+  /* bars */
   .bar {
     display: flex;
     align-items: center;
@@ -201,7 +201,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   }
   .brand {
     color: var(--accent);
-    font-weight: 700;
+    font-weight: var(--fw-bold);
   }
   .sep {
     color: var(--fg-faint);
@@ -222,7 +222,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     margin-left: 14px;
   }
 
-  /* ── panels ── */
+  /* panels */
   .grid {
     flex: 1;
     display: grid;
@@ -247,10 +247,6 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     align-items: center;
     gap: 10px;
     padding: 12px 12px 0;
-    font: 600 var(--fs-micro) / 1 var(--font-mono);
-    letter-spacing: 0.16em;
-    text-transform: uppercase;
-    color: var(--fg-muted);
   }
   .panel-label::before {
     content: '';
@@ -268,7 +264,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     padding: 12px;
   }
 
-  /* ── index list ── */
+  /* index list */
   .list {
     position: sticky;
     top: 18px;
@@ -285,7 +281,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     padding: 8px 12px 4px;
     font-size: var(--fs-micro);
     color: var(--fg-muted);
-    letter-spacing: 0.08em;
+    letter-spacing: var(--track-wide);
     text-transform: uppercase;
   }
   .group:first-child {
@@ -348,7 +344,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     color: var(--accent);
   }
 
-  /* ── detail ── */
+  /* detail */
   .panels {
     display: flex;
     flex-direction: column;
@@ -373,7 +369,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   }
   .hl {
     color: var(--accent);
-    font-weight: 600;
+    font-weight: var(--fw-semibold);
   }
   .narrative {
     color: var(--fg-muted);
@@ -407,7 +403,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     text-decoration: none;
   }
 
-  /* ── activity strip ── */
+  /* activity strip */
   .act {
     flex-shrink: 0;
     margin: 0 14px 10px;
@@ -440,7 +436,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
     white-space: nowrap;
   }
 
-  /* ── mobile ──
+  /* mobile
      A two-column TUI has no phone equivalent. The index becomes a horizontal
      scroller and the panels stack beneath it. */
   @media (max-width: 860px) {

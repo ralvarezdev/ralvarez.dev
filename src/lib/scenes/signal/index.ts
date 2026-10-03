@@ -51,7 +51,7 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
   let sim: SignalSim | null = null;
   let layout: Layout | null = null;
 
-  // ── tagline: real text stays in the DOM, revealed per character ──
+  // tagline: real text stays in the DOM, revealed per character
   const chars: HTMLElement[] = [];
   const caret = document.createElement('span');
   caret.className = 'sig-caret';
@@ -88,7 +88,7 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
     typed = k;
   }
 
-  // ── HUD ──
+  // HUD
   const city = props.identity.location.split(',')[0]!.trim().toUpperCase();
   const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: CLOCK_ZONE, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
   const tick = (): void => {
@@ -118,7 +118,7 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
     }
   }
 
-  // ── stage ──
+  // stage
   const stage: Stage = createStage({
     canvas,
     host: root,

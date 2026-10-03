@@ -86,7 +86,7 @@ export function createIntro(opts: IntroOptions): Intro {
   const { art, artEl, sweepEl, scriptEl } = opts;
   const cells: Cell[] = [];
 
-  // ── the name ──────────────────────────────────────────────────────────────
+  // the name
   const frag = document.createDocumentFragment();
   let sweepText = '';
   art.rows.forEach((row, r) => {
@@ -162,7 +162,7 @@ export function createIntro(opts: IntroOptions): Intro {
     }
   }
 
-  // ── the highlight sweep ───────────────────────────────────────────────────
+  // the highlight sweep
   let sweepShown = '';
   function sweep(t: number, resting: boolean): void {
     let sx: number;
@@ -177,7 +177,7 @@ export function createIntro(opts: IntroOptions): Intro {
     sweepEl.style.setProperty('--sx', v);
   }
 
-  // ── the typed shell ───────────────────────────────────────────────────────
+  // the typed shell
   const lines: TypedLine[] = [];
   let at = decodedAt;
   const cursor = document.createElement('span');

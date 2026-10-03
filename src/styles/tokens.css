@@ -22,7 +22,7 @@
   --control-border: var(--fg-muted);
 }
 
-/* ── Tokyo Night — default ─────────────────────────────────────────────── */
+/* Tokyo Night — default */
 :root,
 [data-theme='tokyo-night'] {
   --bg: #07080f;
@@ -40,7 +40,7 @@
   --danger: #f7768e;
 }
 
-/* ── Catppuccin Mocha ──────────────────────────────────────────────────── */
+/* Catppuccin Mocha */
 [data-theme='catppuccin-mocha'] {
   --bg: #11111b;
   --bg-elev: #181825;
@@ -57,7 +57,7 @@
   --danger: #f38ba8;
 }
 
-/* ── Nord ──────────────────────────────────────────────────────────────── */
+/* Nord */
 [data-theme='nord'] {
   --bg: #191d24;
   --bg-elev: #2e3440;
@@ -79,7 +79,7 @@
    * semantic slot in the 13-token contract. Available if a route needs it. */
 }
 
-/* ── Dracula ───────────────────────────────────────────────────────────── */
+/* Dracula */
 [data-theme='dracula'] {
   --bg: #0d0f18;
   --bg-elev: #21222c;
@@ -96,7 +96,7 @@
   --danger: #ff5555;
 }
 
-/* ── Gruvbox Dark ──────────────────────────────────────────────────────── */
+/* Gruvbox Dark */
 [data-theme='gruvbox-dark'] {
   --bg: #1d2021;
   --bg-elev: #282828;
@@ -115,7 +115,7 @@
    * Note --border and --fg-faint differ in hue from most other palettes here. */
 }
 
-/* ── Monochrome ────────────────────────────────────────────────────────── */
+/* Monochrome */
 [data-theme='monochrome'] {
   --bg: #020204;
   --bg-elev: #08080e;
@@ -137,7 +137,7 @@
   --danger: #444455;
 }
 
-/* ── Everforest Dark ───────────────────────────────────────────────────── */
+/* Everforest Dark */
 [data-theme='everforest-dark'] {
   --bg: #1b1e1c;
   --bg-elev: #272e33;
@@ -155,7 +155,7 @@
   /* The mockup's 4th accent (#7ec2ce) is dropped for the same reason. */
 }
 
-/* ── Cinematic palettes ──────────────────────────────────────────────────
+/* Cinematic palettes
  * These three are not editor themes. They are grouped separately in the
  * picker ("Cinematic") so the "put this in your editor's theme" idea stays
  * intact rather than being diluted — you can have both your editor and Blade
@@ -219,7 +219,7 @@
   --danger: #ff3b30;
 }
 
-/* ── Font pairings ─────────────────────────────────────────────────────────
+/* Font pairings
  * Two custom properties, swapped by `data-font`. Components reference only
  * var(--font-sans) / var(--font-mono) and never a font name directly.
  */

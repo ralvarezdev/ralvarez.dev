@@ -77,6 +77,11 @@ and the "no shared component library" call above no longer holds. What changed:
   Scenes are presentational and take plain props. The tmux session, the block-ASCII
   name (`NameAscii`) and the other scene code stay in the repo and in `/play` even
   where no page shows them.
+- **Typography.** `src/styles/type.css` holds every size, weight, tracking and
+  line-height as a token (`--fs-micro`, `--fw-semibold`, `--track-label`, ...), plus
+  the shared patterns `.t-label`, `.t-hud`, `.t-meta`, `.t-mono` and `.t-display`.
+  Families are only `--font-sans` / `--font-mono`. New styles use the tokens and
+  classes; a literal `11px` or `600` in a component is a bug.
 - **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
   the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It
