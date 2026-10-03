@@ -12,6 +12,8 @@
  *   projection  perspective camera for 3D scenes
  *   reveal      scan reveal and the section counter
  *   theme       view-transition helpers and the palette switch
+ *   decode      text that resolves from noise
+ *   boot        the typed boot sequence overlay
  */
 export * from './constants';
 export * from './storage';
@@ -24,3 +26,5 @@ export * from './stage';
 export * from './projection';
 export * from './reveal';
 export * from './theme';
+export * from './decode';
+export * from './boot';

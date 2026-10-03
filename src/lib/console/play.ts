@@ -9,7 +9,7 @@
  *               as on its own page and is gone when the frame is removed
  */
 
-import { ATTR, EVENT_REPLAY, initReveal, motion, runTransition, setTheme } from '../fx';
+import { ATTR, EVENT_REPLAY, bootLines, initReveal, motion, runBoot, runTransition, setTheme } from '../fx';
 import { isThemeId } from '../themes';
 import { PLAYABLES } from './catalog';
 
@@ -72,51 +72,8 @@ function reveal(): void {
 }
 
 /** The boot sequence, typed over the page. Any key or a click skips it. */
-async function boot(ctx: PlayContext): Promise<void> {
-  const theme = ctx.themes.find((t) => t.id === root.getAttribute('data-theme'))?.label ?? 'unknown';
-  const lines = [
-    '> ralvarez.dev',
-    `> palette : ${theme}`,
-    `> routes  : ${ctx.routes.map((r) => r.label).join(' · ')}`,
-    '> console : press ` or Ctrl+K',
-    '> ready',
-  ];
-  const el = document.createElement('div');
-  el.className = 'fxb';
-  el.setAttribute('role', 'presentation');
-  const pre = document.createElement('pre');
-  const skip = document.createElement('span');
-  skip.className = 'fxb-skip';
-  skip.textContent = 'any key to skip';
-  el.append(pre, skip);
-  document.body.append(el);
-
-  let done = false;
-  const finish = (): void => {
-    if (done) return;
-    done = true;
-    removeEventListener('keydown', finish);
-    el.classList.add('out');
-    setTimeout(() => el.remove(), scaled(260));
-  };
-  addEventListener('keydown', finish);
-  el.addEventListener('click', finish);
-
-  if (motion.reduced()) {
-    pre.textContent = lines.join('\n');
-    await wait(1600);
-    finish();
-    return;
-  }
-  for (let li = 0; li < lines.length && !done; li++) {
-    for (let ci = 1; ci <= lines[li]!.length && !done; ci++) {
-      pre.textContent = `${lines.slice(0, li).join('\n')}${li ? '\n' : ''}${lines[li]!.slice(0, ci)}`;
-      await wait(scaled(16));
-    }
-    await wait(scaled(140));
-  }
-  await wait(scaled(320));
-  finish();
+function boot(ctx: PlayContext): Promise<void> {
+  return runBoot(bootLines(ctx.themes, ctx.routes));
 }
 
 /** /play/<scene> in a modal frame. Esc, the button, or a click on the backdrop closes it. */

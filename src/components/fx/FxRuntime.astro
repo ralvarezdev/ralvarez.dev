@@ -11,14 +11,28 @@
  */
 import '../../styles/fx.css';
 import '../../styles/fx-transitions.css';
+import { routes } from '../../lib/site';
 ---
 
-<div class="fx-counter" data-fx-counter aria-hidden="true"></div>
+<div class="fx-counter" data-fx-counter data-fx-routes={JSON.stringify(Object.values(routes))} aria-hidden="true"></div>
 <i class="fx-vt-scan" aria-hidden="true"></i>
 <i class="fx-vt-tear" aria-hidden="true"></i>
 
 <script>
-  import { EVENT_REPLAY, initReveal, initSectionCounter } from '../../lib/fx';
+  import {
+    ATTR,
+    DECODE_ATTR,
+    EVENT_REPLAY,
+    SESSION,
+    bootLines,
+    decodeText,
+    freezeParam,
+    initReveal,
+    initSectionCounter,
+    motion,
+    runBoot,
+  } from '../../lib/fx';
+  import { themes } from '../../lib/themes';
 
   const reveal = initReveal();
   window.addEventListener(EVENT_REPLAY, () => reveal.replay());
@@ -26,4 +40,36 @@ import '../../styles/fx-transitions.css';
   const counter = document.querySelector<HTMLElement>('[data-fx-counter]');
   const sections = [...document.querySelectorAll('[data-fx-section]')];
   if (counter && sections.length) initSectionCounter(counter, sections);
+
+  // First visit of the session: the boot sequence on the home, then the
+  // headline decoding in. Each plays once per tab session; the flag is set
+  // before it starts so a reload mid-sequence does not repeat it.
+  const seen = (key: string): boolean => {
+    try {
+      if (sessionStorage.getItem(key)) return true;
+      sessionStorage.setItem(key, '1');
+    } catch {
+      /* storage blocked: play it, the worst case is seeing it again */
+    }
+    return false;
+  };
+
+  async function firstVisit(): Promise<void> {
+    const root = document.documentElement;
+    try {
+      if (freezeParam() !== null || motion.reduced()) return;
+      if (location.pathname === '/' && !seen(SESSION.booted)) {
+        const routes = JSON.parse(counter?.dataset.fxRoutes ?? '[]') as { label: string }[];
+        await runBoot(bootLines(themes, routes));
+      }
+      const name = document.querySelector<HTMLElement>(`[${DECODE_ATTR}]`);
+      if (name && !seen(SESSION.name)) {
+        root.removeAttribute(ATTR.intro);
+        await decodeText(name);
+      }
+    } finally {
+      root.removeAttribute(ATTR.intro);
+    }
+  }
+  void firstVisit();
 </script>

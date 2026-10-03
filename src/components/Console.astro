@@ -231,35 +231,7 @@ import '../styles/fx.css';
     border-top-color: var(--accent);
   }
 
-  /* ── `play` overlays: the boot sequence and the framed scenes ── */
-  .fxb {
-    position: fixed;
-    inset: 0;
-    z-index: 200;
-    padding: clamp(24px, 7vw, 96px);
-    background: var(--bg);
-    color: var(--fg-muted);
-    font: 14px/1.9 var(--font-mono);
-    cursor: pointer;
-  }
-  .fxb pre {
-    margin: 0;
-    font: inherit;
-    white-space: pre-wrap;
-  }
-  .fxb-skip {
-    position: absolute;
-    right: 24px;
-    bottom: 20px;
-    font-size: 11px;
-    letter-spacing: 0.14em;
-    color: var(--fg-faint);
-  }
-  .fxb.out {
-    opacity: 0;
-    transition: opacity calc(240ms * var(--fx-speed));
-  }
-
+  /* ── `play` scenes in a full-screen frame ── */
   dialog.fxp {
     width: 100vw;
     height: 100svh;

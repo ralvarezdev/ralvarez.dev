@@ -14,7 +14,7 @@
  */
 import '../../styles/fx.css';
 import '../../styles/fx-transitions.css';
-import { ATTR, DEFAULT_ROUTE_EFFECT, SPEED_MAX, SPEED_MIN, STORE } from '../../lib/fx/constants';
+import { ATTR, DEFAULT_ROUTE_EFFECT, SESSION, SPEED_MAX, SPEED_MIN, STORE } from '../../lib/fx/constants';
 
 // is:inline scripts are not bundled, so the shared names come in as vars.
 const guard = {
@@ -23,6 +23,7 @@ const guard = {
   defaultEffect: DEFAULT_ROUTE_EFFECT,
   speedMin: SPEED_MIN,
   speedMax: SPEED_MAX,
+  session: SESSION,
 };
 ---
 
@@ -38,6 +39,15 @@ const guard = {
       r.setAttribute(guard.attr.routeEffect, guard.defaultEffect);
     }
     r.classList.add('fx-js');
+
+    // First visit of the session: hold the headline back until its sequence
+    // plays, so it never shows finished text and then re-scrambles. FxRuntime
+    // clears the flag; the CSS also clears it after a few seconds regardless.
+    try {
+      var still = r.hasAttribute(guard.attr.reduce) || /[?&]freeze=/.test(location.search) ||
+        (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
+      if (!still && !sessionStorage.getItem(guard.session.name)) r.setAttribute(guard.attr.intro, '');
+    } catch (e) {}
 
     // `auto` goes by direction: back (glitch cut) when the destination is a
     // page already opened in this tab or the browser's back button is used,

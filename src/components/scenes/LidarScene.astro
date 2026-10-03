@@ -23,7 +23,7 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
 
   <div class="hero">
     <p class="tag">// 01 <b>Perception</b></p>
-    <h1 id="lidar-name" class="fx-caret">{identity.name}</h1>
+    <h1 id="lidar-name" class="fx-caret" data-fx-decode>{identity.name}</h1>
     <p class="role">{identity.role} · {identity.location}</p>
     <p class="tagline">{identity.title}</p>
 
