@@ -87,6 +87,25 @@ export const facts = [
   { key: 'daily', value: 'Fedora, GNOME, Zed, zsh' },
 ] as const;
 
+/**
+ * In memoriam. Wording is adapted from the owner's own memorial.md in the vtitan
+ * repo. See docs/profile.md § In memoriam.
+ */
+export const memoriam = [
+  {
+    name: 'Javier Pérez',
+    href: 'https://github.com/kaucrow',
+    handle: '@kaucrow',
+    years: '2005 – 2026',
+    note: 'my friend and classmate. Thank you for the years in the classroom and the countless hours debugging together. I carry your curiosity and your talent with me.',
+  },
+  {
+    name: 'Luna Margarita',
+    years: '2014 – 2026',
+    note: 'almost twelve years part of our family. Thank you for your company, your nobility and all the love you gave without asking for anything back.',
+  },
+] as const;
+
 /** Featured projects on the home, in order (profile.md § Projects). */
 export const featuredProjects = ['ralvaskills', 'vtitan', 'klevor'] as const;
 

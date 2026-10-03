@@ -107,6 +107,17 @@ Public, light-hearted lines for the site (the about page). Drawn from Hobbies an
 - **Shell:** zsh
 - **Mono font:** GNOME Monospace (current)
 
+## In memoriam
+
+Adapted from the owner's `memorial.md` in the vtitan repo (Spanish original, shortened and translated). Nothing beyond it:
+
+- **Javier Pérez** ([@kaucrow](https://github.com/kaucrow)), 2005 – 2026 — friend and university classmate. The link is approved.
+- **Luna Margarita**, 2014 – 2026 — the family's dog for almost twelve years.
+
+Left out on purpose: the cause of death and the exact dates. The photos from the source are not used.
+
+Placement: a quiet block at the end of `/about`, no animation.
+
 ## Site decisions
 
 - **Languages:** English and Spanish. Build the English site first, then the Spanish version (the bio already has both; `identity.bio.es` stays).

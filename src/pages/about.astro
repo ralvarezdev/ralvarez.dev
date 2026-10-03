@@ -4,7 +4,7 @@ import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import ConsoleHint from '../components/ConsoleHint.astro';
 import BusScene from '../components/scenes/BusScene.astro';
-import { competitions, education, facts, identity, links, sceneIdentity, thesis } from '../lib/site';
+import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. No nav; the terminal is the page.
 // Content comes from docs/profile.md. Nothing here may describe Automation
@@ -186,6 +186,29 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           }
         </div>
 
+        <hr class="div" />
+
+        <!-- in memoriam: quiet, no motion -->
+        <p class="prompt">
+          <span class="ps">~/ralvarez.dev</span> <span class="git">(main)</span>
+          <span class="dollar">$</span> <span class="cmd">cat memoriam.md</span>
+        </p>
+        <div class="out">
+          <span class="cat-comment"><b>05</b>in memoriam</span>
+          {memoriam.map((m) => (
+            <span class="cat-line">
+              <span class="hl">{m.name}</span>
+              {'href' in m && (
+                <>
+                  {' '}
+                  <a href={m.href} rel="noopener">{m.handle}</a>
+                </>
+              )}{' '}
+              <span class="cat-dim">{m.years}</span> — {m.note}
+            </span>
+          ))}
+        </div>
+
         <p class="prompt tail-prompt">
           <span class="ps">~/ralvarez.dev</span> <span class="git">(main)</span>
           <span class="dollar">$</span> <span class="cur" aria-hidden="true"></span>
@@ -340,6 +363,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   }
   .cat-key { color: var(--accent-2); margin-right: 0.6ch; }
   .hl { color: var(--accent-3); }
+  .cat-dim { color: var(--fg-muted); }
 
   /* ── ls output ── */
   .ls-head {
