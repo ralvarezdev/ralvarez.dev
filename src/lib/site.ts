@@ -9,7 +9,6 @@ import type { SceneIdentity } from './scenes/types';
 
 export const identity = {
   name: 'Ramón Álvarez',
-  namePlain: 'Ramon Alvarez',
   title: 'Computer engineer building future solutions',
   location: 'Maracaibo, Venezuela',
   nationality: 'Spanish',

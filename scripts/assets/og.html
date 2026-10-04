@@ -1,0 +1,48 @@
+<!doctype html>
+<meta charset="utf-8" />
+<style>
+  /* Social card, 1200x630. The default palette (Tokyo Night) and the site's
+     own motifs: corner brackets, a block cursor after the name. */
+  @font-face {
+    font-family: 'Inter';
+    font-weight: 100 900;
+    src: url('../../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2-variations');
+  }
+  @font-face {
+    font-family: 'JetBrains Mono';
+    font-weight: 100 800;
+    src: url('../../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+  }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1200px; height: 630px; overflow: hidden; }
+  body {
+    position: relative;
+    background:
+      radial-gradient(ellipse 70% 80% at 78% 40%, rgba(125, 207, 255, 0.10), transparent 70%),
+      #07080f;
+    color: #c0caf5;
+    font-family: 'Inter', sans-serif;
+  }
+  .corner { position: absolute; width: 56px; height: 56px; border: 0 solid #7aa2f7; }
+  .tl { top: 40px; left: 40px; border-top-width: 3px; border-left-width: 3px; }
+  .tr { top: 40px; right: 40px; border-top-width: 3px; border-right-width: 3px; }
+  .bl { bottom: 40px; left: 40px; border-bottom-width: 3px; border-left-width: 3px; }
+  .br { bottom: 40px; right: 40px; border-bottom-width: 3px; border-right-width: 3px; }
+  main { position: absolute; left: 120px; right: 120px; top: 0; bottom: 0; display: flex; flex-direction: column; justify-content: center; }
+  .eyebrow {
+    display: flex; align-items: center; gap: 16px; margin-bottom: 28px;
+    font: 500 22px/1 'JetBrains Mono', monospace; letter-spacing: 0.16em; text-transform: uppercase; color: #8892c8;
+  }
+  .eyebrow::before { content: ''; width: 4px; height: 22px; background: #7aa2f7; }
+  h1 { display: flex; align-items: center; gap: 16px; font-size: 116px; font-weight: 700; line-height: 1; letter-spacing: -0.03em; white-space: nowrap; }
+  h1 i { width: 38px; height: 98px; background: #7aa2f7; }
+  .tagline { margin-top: 32px; font-size: 44px; font-weight: 500; letter-spacing: -0.01em; color: #c0caf5; }
+  .role { margin-top: 26px; font: 400 26px/1.3 'JetBrains Mono', monospace; color: #8892c8; }
+</style>
+<div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
+<main>
+  <p class="eyebrow">ralvarez.dev</p>
+  <h1>Ramón Álvarez<i></i></h1>
+  <p class="tagline">Computer engineer building future solutions</p>
+  <p class="role">Backend Engineer · Maracaibo, Venezuela</p>
+</main>

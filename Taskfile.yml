@@ -59,11 +59,12 @@ tasks:
       - pnpm test
 
   verify:
-    desc: Type-check, test, build, and audit tokens — the full pre-commit gate
+    desc: Type-check, test, build, check links, and audit tokens — the full pre-commit gate
     cmds:
       - task: check
       - task: test
       - task: build
+      - task: links:check
       - task: tokens:audit
       - task: console:verify
 
@@ -92,6 +93,16 @@ tasks:
     desc: Regenerate src/styles/fonts/*.css from the @fontsource packages
     cmds:
       - node scripts/build-fonts.mjs
+
+  assets:build:
+    desc: Render favicon.ico, apple-touch-icon.png and og.png (needs a Chromium; set CHROME)
+    cmds:
+      - node scripts/build-assets.mjs
+
+  links:check:
+    desc: Check that every internal link and anchor in dist/ resolves (run after build)
+    cmds:
+      - node scripts/check-links.mjs
 
   console:verify:
     desc: Check the site console's command layer (no DOM needed)

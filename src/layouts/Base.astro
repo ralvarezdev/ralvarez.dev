@@ -21,13 +21,16 @@ interface Props {
   mono?: boolean;
   /** Embedded demos: no console, not indexed. */
   bare?: boolean;
+  /** Keep a page with the full chrome out of search results (the 404). */
+  noindex?: boolean;
 }
 
-const { title, description, mono = false, bare = false } = Astro.props;
+const { title, description, mono = false, bare = false, noindex = false } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://ralvarez.dev');
 const desc =
   description ??
   `${identity.name} — ${identity.title}. ${identity.location}. ${links.github}`;
+const ogImage = new URL('/og.png', Astro.site ?? 'https://ralvarez.dev');
 ---
 
 <!doctype html>
@@ -38,7 +41,26 @@ const desc =
     <title>{title}</title>
     <meta name="description" content={desc} />
     <link rel="canonical" href={canonical} />
-    {bare && <meta name="robots" content="noindex" />}
+    {(bare || noindex) && <meta name="robots" content="noindex" />}
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="48x48" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {
+      !(bare || noindex) && (
+        <>
+          <meta property="og:type" content="website" />
+          <meta property="og:site_name" content="ralvarez.dev" />
+          <meta property="og:title" content={title} />
+          <meta property="og:description" content={desc} />
+          <meta property="og:url" content={canonical} />
+          <meta property="og:image" content={ogImage} />
+          <meta property="og:image:width" content="1200" />
+          <meta property="og:image:height" content="630" />
+          <meta property="og:image:alt" content={`${identity.name}: ${identity.title}`} />
+          <meta name="twitter:card" content="summary_large_image" />
+        </>
+      )
+    }
 
     <!-- Must be is:inline and first in <head>. A bundled script may run after
          first paint, which defeats the point of this guard. -->
