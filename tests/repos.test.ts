@@ -12,7 +12,13 @@ function frontmatter(source: string): Record<string, string> {
   return Object.fromEntries([...block.matchAll(/^([a-z]+):\s*(\S.*)$/gm)].map((m) => [m[1]!, m[2]!.trim()]));
 }
 
-const projects = readdirSync(new URL('src/content/projects/', ROOT))
+interface Project {
+  id: string;
+  github?: string;
+  public?: string;
+}
+
+const projects: Project[] = readdirSync(new URL('src/content/projects/', ROOT))
   .filter((f) => f.endsWith('.md'))
   .map((f) => ({ id: f.replace(/\.md$/, ''), ...frontmatter(read(`src/content/projects/${f}`)) }));
 
