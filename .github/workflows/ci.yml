@@ -1,0 +1,35 @@
+# Verification only. Deployment is added once the hosting is chosen
+# (docs/ROADMAP.md #4, #8).
+#
+# Runs the same gate as a local commit: `task verify`
+# (type-check, unit tests, build, palette contrast audit, console checks).
+# Tool versions come from mise.toml, so CI and a local checkout agree.
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Verify
+        run: task verify
