@@ -1,5 +1,5 @@
 ---
-/** `// 01 NAME` plus a hairline. `n` is the section number, shown in the accent. */
+/** `| 01 NAME` plus a hairline. `n` is the section number, shown in the accent. The one heading shape for a page section. */
 import '../../styles/fx.css';
 
 interface Props {
@@ -13,5 +13,5 @@ const { n, reveal = false, section = false } = Astro.props;
 ---
 
 <div class="fx-label t-label" data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
-  {n && <b>{n}</b>}<slot /><i class="fx-orn" aria-hidden="true"></i>
+  {n && <b>{n}</b>}<slot />
 </div>

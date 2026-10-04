@@ -22,7 +22,7 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
   <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
   <div class="hero">
-    <p class="tag">// 01 <b>Perception</b></p>
+    <p class="tag t-label"><b>01</b>perception</p>
     <h1 id="lidar-name" class="fx-caret" data-fx-decode>{identity.name}</h1>
     <p class="role">{identity.role} · {identity.location}</p>
     <p class="tagline">{identity.title}</p>
@@ -121,12 +121,9 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
     padding: clamp(36px, 7vh, 84px) var(--pad) 56px;
     max-width: calc(min(600px, 54cqw) + var(--pad));
   }
-  .tag {
-    display: flex; align-items: center; gap: 10px; margin-bottom: 16px;
-    font: var(--fs-small)/1 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase; color: var(--accent);
-  }
-  .tag::before { content: ""; width: 28px; height: 1px; background: var(--accent); }
-  .tag b { font-weight: var(--fw-medium); color: var(--fg-muted); }
+  .tag { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+  .tag::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
+  .tag b { font-weight: var(--fw-medium); color: var(--accent); }
   h1 { font: var(--fw-bold) clamp(40px, 6.2cqw, 68px)/.98 var(--font-sans); letter-spacing: var(--track-display); }
   .role { margin-top: 18px; font: var(--fs-meta)/1.4 var(--font-mono); color: var(--fg-muted); letter-spacing: .02em; }
   .tagline { margin-top: 10px; font: var(--fw-medium) clamp(19px, 1.7vw, 24px)/1.3 var(--font-sans); letter-spacing: var(--track-tight); }

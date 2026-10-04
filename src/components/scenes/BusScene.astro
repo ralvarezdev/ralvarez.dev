@@ -11,6 +11,7 @@
  * slide a block behind the text.
  */
 import Frame from '../hud/Frame.astro';
+import SectionLabel from '../hud/SectionLabel.astro';
 import { links } from '../../lib/site';
 import { ARCHITECTURE as arch, ROLE_LABEL, TONE_TOKEN, legendGroups, neighboursOf } from '../../lib/scenes/bus-model';
 import { buildDiagram } from '../../lib/scenes/bus-ascii/diagram';
@@ -29,7 +30,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
 <section class="bus" data-fx-scene="bus" aria-labelledby={about ? 'bus-name' : undefined} aria-label={about ? undefined : 'Architecture diagram'}>
   <Frame class="stage">
     <header class="head">
-      <span class="sec"><b>{about ? '// 01' : '//'}</b> ARCHITECTURE</span>
+      <span class="sec t-label">{about && <b>01</b>}architecture</span>
       <span class="cap">{arch.caption}</span>
       <span class="cam" aria-hidden="true">
         yaw <b data-bus-yaw>0°</b> pitch <b data-bus-pitch>0°</b> zoom <b data-bus-zoom>1.00×</b>
@@ -87,7 +88,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   <div class:list={['lower', !about && 'lower--solo']}>
     {about && (
     <Frame as="section" class="about">
-      <p class="tag">// 02 ABOUT</p>
+      <SectionLabel n="02">about</SectionLabel>
       <h1 id="bus-name">{identity.name}</h1>
       <p class="tagline">{identity.title}</p>
       <p class="bio">{bio}</p>
@@ -100,7 +101,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
     )}
 
     <Frame as="section" class="nodes" aria-labelledby="bus-nodes">
-      <h2 id="bus-nodes" class="tag">{about ? '// 03' : '//'} NODES</h2>
+      <SectionLabel n={about ? '03' : undefined}><span id="bus-nodes">nodes</span></SectionLabel>
       <p class="note">Hover or focus a node to find it in the diagram. Press to keep it highlighted.</p>
       <div class="groups">
         {
@@ -157,8 +158,9 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .stage { padding: 0; overflow: hidden; }
   .head, .bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 18px; padding: 10px 16px; font: var(--fs-small)/1.6 var(--font-mono); }
   .head { border-bottom: 1px solid var(--border); }
-  .sec { color: var(--fg-muted); letter-spacing: var(--track-wide); font-weight: var(--fw-semibold); }
-  .sec b { color: var(--accent); font-weight: var(--fw-semibold); }
+  .sec { display: inline-flex; align-items: center; gap: 10px; }
+  .sec::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
+  .sec b { color: var(--accent); font-weight: var(--fw-medium); }
   .cap { color: var(--fg); }
   .cam { margin-left: auto; color: var(--fg-muted); font-variant-numeric: tabular-nums; }
   .cam b { color: var(--accent-3); font-weight: var(--fw-medium); }
@@ -247,7 +249,6 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   /* below the stage: about and nodes, never over the canvas */
   .lower { display: grid; gap: var(--s-4, 16px); grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
   .about, .nodes { padding: clamp(16px, 2.4vw, 24px); }
-  .tag { margin: 0 0 10px; font: var(--fw-semibold) var(--fs-small)/1.2 var(--font-mono); letter-spacing: var(--track-wide); color: var(--accent); }
   h1 {
     margin: 0; font-size: clamp(34px, 3.6vw, 48px); font-weight: var(--fw-semibold); line-height: 1.02; letter-spacing: var(--track-display);
     text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);

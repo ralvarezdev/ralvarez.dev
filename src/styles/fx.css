@@ -85,7 +85,7 @@
 .fx-frame.fx-live:hover,
 .fx-frame.fx-live:focus-within { --fx-c: var(--accent); --fx-o: 8px; }
 
-/* section label: `// 01 NAME` plus a hairline */
+/* section label: `| 01 NAME` plus a hairline */
 /* The type comes from .t-label (type.css); SectionLabel puts both classes on it. */
 .fx-label {
   display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-4, 16px);
@@ -93,8 +93,6 @@
 .fx-label b { color: var(--accent); font-weight: var(--fw-medium); }
 .fx-label::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
 .fx-label::after { content: ""; flex: 1; order: 2; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
-/* The one ornament: a small diamond closing every section label. */
-.fx-orn { order: 3; width: 6px; height: 6px; flex: none; transform: rotate(45deg); border: 1px solid var(--accent); opacity: .7; }
 
 /* buttons: clipped corner, a sheen on hover, a brief chromatic split */
 .fx-btn {
@@ -122,6 +120,11 @@
 }
 .fx-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
 .fx-link:hover { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; color: var(--accent); }
+/* a bordered link used as an action: case study, repository, demo */
+.fx-action { display: inline-block; padding: 6px 12px; border: 1px solid var(--control-border); color: var(--fg-muted); text-decoration: none; }
+.fx-action:hover { border-color: var(--accent); color: var(--fg); text-decoration: none; }
+/* links inside markdown prose */
+.fx-prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
 /* chips and readouts */
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
@@ -157,7 +160,7 @@
 @keyframes fx-type { to { width: calc(var(--fx-n) * 1ch); } }
 
 /* focus ring pulses in */
-:where(.fx-btn, .fx-link, .fx-frame):focus-visible {
+:where(.fx-btn, .fx-link, .fx-action, .fx-frame):focus-visible {
   outline: 2px solid var(--accent); outline-offset: 3px;
   animation: fx-fpulse calc(var(--fx-dur-pulse) * var(--fx-speed)) var(--fx-ease);
 }

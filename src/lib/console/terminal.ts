@@ -15,6 +15,7 @@ export interface Terminal {
 
 function anchor(item: LinkItem): HTMLAnchorElement {
   const a = document.createElement('a');
+  a.className = 'fx-link';
   a.href = item.href;
   a.textContent = item.text;
   if (item.external) {

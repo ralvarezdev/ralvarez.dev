@@ -60,9 +60,9 @@ visto en movimiento.
 | # | Pendiente | Esf. | Detalle |
 |---|---|---|---|
 | D-1 | [x] Un solo orden de proyectos | S | Hoy hay cuatro (home; `/now` y `/about`; explorador por categoría; tarjetas de `/projects`). Ordenar en `src/lib/projects.ts` con una regla única. |
-| D-2 | [ ] Un solo ornamento de sección | S | Hay tres: `\| 02 WORK`, `// 01 …` y `01 …` sin marca. Elegir uno o documentar el `//` como propio de las escenas. |
+| D-2 | [x] Un solo ornamento de sección | S | Hay tres: `\| 02 WORK`, `// 01 …` y `01 …` sin marca. Elegir uno o documentar el `//` como propio de las escenas. |
 | D-3 | [x] Un solo chip de estado | S | «active» se ve de cuatro formas. Usar siempre `Chip tone="ok"`. |
-| D-4 | [ ] Un solo estilo de enlace en prosa | S | Hay tres (subrayado con acento, solo color, botón con caja). `.fx-link` para prosa, `.fx-btn` para acciones. |
+| D-4 | [x] Un solo estilo de enlace en prosa | S | Hay tres (subrayado con acento, solo color, botón con caja). `.fx-link` para prosa, `.fx-btn` para acciones. |
 | D-5 | [x] Forma del chip de `writing/[slug]` | S | Redondeado y con tinte `accent-3`; usar el `.fx-chip` común. Igualar el `gap` de `.tags` (5 px en `/now`, 6 px en otros). |
 
 ### Con decisión tuya

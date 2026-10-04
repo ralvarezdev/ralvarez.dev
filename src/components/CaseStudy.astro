@@ -77,17 +77,17 @@ const tags = ['---', ...header, '---'];
         <Chip>updated {isoDate(d.updated)}</Chip>
       </div>
 
-      <div class="prose">
+      <div class="prose fx-prose">
         <slot />
       </div>
 
       <footer class="links">
-        <a href={d.github} rel="noopener noreferrer" target="_blank">
+        <a class="fx-action" href={d.github} rel="noopener noreferrer" target="_blank">
           ↗ github.com/{repoPath(d.github)}
         </a>
         {
           d.demo && (
-            <a href={d.demo} rel="noopener noreferrer" target="_blank">
+            <a class="fx-action" href={d.demo} rel="noopener noreferrer" target="_blank">
               ↗ {d.demo.replace(/^https?:\/\//, '')}
             </a>
           )
@@ -186,7 +186,8 @@ const tags = ['---', ...header, '---'];
     line-height: 1.7;
     color: var(--fg-muted);
   }
-  /* `01 THE PROBLEM`: the numbered label used on the home, counted per page. */
+  /* `| 01 THE PROBLEM`: the section label (hud/SectionLabel) for markdown headings, which cannot
+     use the component. Same type, bar, accent number and hairline; the number is counted per page. */
   .prose {
     counter-reset: sec;
   }
@@ -203,6 +204,8 @@ const tags = ['---', ...header, '---'];
   .prose :global(h2)::before {
     counter-increment: sec;
     content: counter(sec, decimal-leading-zero);
+    padding-left: 12px;
+    background: linear-gradient(var(--accent), var(--accent)) left center / 2px 11px no-repeat;
     color: var(--accent);
     font-weight: var(--fw-medium);
   }
@@ -259,9 +262,6 @@ const tags = ['---', ...header, '---'];
     padding: 0;
     color: var(--fg-muted);
   }
-  .prose :global(a) {
-    color: var(--accent);
-  }
   .prose :global(hr) {
     border: 0;
     border-top: 1px solid var(--border);
@@ -277,16 +277,6 @@ const tags = ['---', ...header, '---'];
     border-top: 1px solid var(--border);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
-  }
-  .links a {
-    padding: 6px 12px;
-    border: 1px solid var(--control-border);
-    color: var(--fg-muted);
-  }
-  .links a:hover {
-    border-color: var(--accent);
-    color: var(--fg);
-    text-decoration: none;
   }
 
   @media (max-width: 700px) {

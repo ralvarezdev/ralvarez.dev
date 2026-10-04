@@ -5,6 +5,7 @@ import ThemePicker from '../components/ThemePicker.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
+import SectionLabel from '../components/hud/SectionLabel.astro';
 import StatusChip from '../components/hud/StatusChip.astro';
 import { sortProjects } from '../lib/projects';
 import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
@@ -65,7 +66,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat about.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment t-label"><b>01</b>about</span>
+          <SectionLabel n="01">about</SectionLabel>
           {
             identity.bio.en.map((line, i) => (
               <span class="cat-line" class:list={[i > 0 && 'spaced']}>
@@ -74,11 +75,11 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
             ))
           }
           <span class="cat-line spaced"><span class="cat-key">email:</span>
-            <a href={`mailto:${links.email}`}>{links.email}</a></span>
+            <a class="fx-link" href={`mailto:${links.email}`}>{links.email}</a></span>
           <span class="cat-line"><span class="cat-key">github:</span>
-            <a href={links.github}>{links.github.replace('https://', '')}</a></span>
+            <a class="fx-link" href={links.github}>{links.github.replace('https://', '')}</a></span>
           <span class="cat-line"><span class="cat-key">linkedin:</span>
-            <a href={links.linkedin}>{links.linkedin.replace('https://', '')}</a></span>
+            <a class="fx-link" href={links.linkedin}>{links.linkedin.replace('https://', '')}</a></span>
         </div>
 
         <hr class="div" />
@@ -89,7 +90,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat robotics.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment t-label"><b>02</b>robotics · team lead &amp; main programmer</span>
+          <SectionLabel n="02">robotics · team lead &amp; main programmer</SectionLabel>
           {
             competitions.map((c) => (
               <div class="log-line">
@@ -113,7 +114,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat facts.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment t-label"><b>03</b>facts</span>
+          <SectionLabel n="03">facts</SectionLabel>
           {
             facts.map((f) => (
               <div class="fact-line">
@@ -154,7 +155,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat thesis.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment t-label"><b>04</b>thesis</span>
+          <SectionLabel n="04">thesis</SectionLabel>
           <span class="cat-line spaced">{thesis.summary}</span>
           <span class="cat-line">{thesis.style}. <span class="hl">{thesis.inputs.join(' · ')}</span> in,</span>
           <span class="cat-line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
@@ -195,14 +196,14 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dollar">$</span> <span class="cmd">cat memoriam.md</span>
         </p>
         <div class="out">
-          <span class="cat-comment t-label"><b>05</b>in memoriam</span>
+          <SectionLabel n="05">in memoriam</SectionLabel>
           {memoriam.map((m) => (
             <span class="cat-line">
               <span class="hl">{m.name}</span>
               {'href' in m && (
                 <>
                   {' '}
-                  <a href={m.href} rel="noopener">{m.handle}</a>
+                  <a class="fx-link" href={m.href} rel="noopener">{m.handle}</a>
                 </>
               )}{' '}
               <span class="cat-dim">{m.years}</span> — {m.note}
@@ -317,29 +318,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   }
 
   /* cat output */
-  /* `// 01 ABOUT`: the same numbered label as the home's sections. */
-  .cat-comment {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 8px;
-  }
-  .cat-comment::before {
-    content: '';
-    width: 2px;
-    height: 11px;
-    background: var(--accent);
-  }
-  .cat-comment b {
-    font-weight: var(--fw-medium);
-    color: var(--accent);
-  }
-  .cat-comment::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, var(--border), transparent);
-  }
   .cat-line {
     display: block;
     color: var(--fg-muted);

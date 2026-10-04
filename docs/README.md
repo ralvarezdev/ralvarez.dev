@@ -86,6 +86,12 @@ and the "no shared component library" call above no longer holds. What changed:
   the one pattern repeated verbatim, `.t-label`. Families are only `--font-sans` /
   `--font-mono`. New styles use the tokens; a literal `11px` or `600` in a
   component is a bug.
+- **Shared UI shapes.** One way to draw each thing that repeats:
+  a section heading is `hud/SectionLabel` (`| 01 NAME` plus a hairline; markdown
+  headings in case studies copy it in CSS); a project status is `hud/StatusChip`;
+  a tag is `Chip`; a link in prose is `.fx-prose a`, a contact or identifier link
+  `.fx-link`, an action link `.fx-action`, a primary action `hud/Button`. Projects
+  are listed with `sortProjects()` everywhere.
 - **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
   the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It

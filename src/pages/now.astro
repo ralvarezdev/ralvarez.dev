@@ -136,12 +136,12 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
                 <p class="summary">{p.data.summary}</p>
 
                 <p class="actions">
-                  <a href={`/projects/${p.id}`}>case study</a>
-                  <a href={p.data.github} rel="noopener noreferrer" target="_blank">
+                  <a class="fx-action" href={`/projects/${p.id}`}>case study</a>
+                  <a class="fx-action" href={p.data.github} rel="noopener noreferrer" target="_blank">
                     github.com/{repoPath(p.data.github)}
                   </a>
                   {p.data.demo && (
-                    <a href={p.data.demo} rel="noopener noreferrer" target="_blank">
+                    <a class="fx-action" href={p.data.demo} rel="noopener noreferrer" target="_blank">
                       demo
                     </a>
                   )}
@@ -382,16 +382,6 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
     margin-top: 18px;
     padding-top: 14px;
     border-top: 1px solid var(--border);
-  }
-  .actions a {
-    padding: 4px 10px;
-    border: 1px solid var(--control-border);
-    color: var(--fg-muted);
-  }
-  .actions a:hover {
-    border-color: var(--accent);
-    color: var(--fg);
-    text-decoration: none;
   }
 
   /* activity strip */
