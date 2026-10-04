@@ -127,6 +127,11 @@ tasks:
     cmds:
       - node scripts/sync-projects.mjs {{.CLI_ARGS}}
 
+  changelog:
+    desc: Regenerate CHANGELOG.md from the Conventional Commits (git-cliff)
+    cmds:
+      - git cliff --config cliff.toml --output CHANGELOG.md
+
   console:verify:
     desc: Check the site console's command layer (no DOM needed)
     cmds:
