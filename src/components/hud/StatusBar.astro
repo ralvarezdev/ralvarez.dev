@@ -86,7 +86,8 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
   }
   .st-nav {
     display: flex;
-    gap: 14px;
+    flex-wrap: wrap;
+    gap: 4px 14px;
   }
   .st-nav a {
     color: inherit;
@@ -130,6 +131,14 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
   .fx-status--accent :global(a:hover) {
     color: inherit;
     text-decoration: underline;
+  }
+
+  /* The console button floats at the bottom right of the screen (Console.astro,
+     40px and 14px from the edge); leave it room so it never covers a link. */
+  @media (pointer: coarse), (max-width: 760px) {
+    .fx-status {
+      padding-right: calc(clamp(12px, 3vw, 24px) + 54px);
+    }
   }
 
   @media (max-width: 640px) {
