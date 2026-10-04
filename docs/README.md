@@ -42,6 +42,10 @@ Locked rationale from the design walkthrough: purpose, audience (superseded),
 content inventory, tone, palette tokens, typography, layout limits. Sections 2
 and 3 carry inline notes about what changed.
 
+### `ROADMAP.md`
+Pending work with priorities, owners and dependencies. A tracker, not a source
+of truth: it does not override anything above.
+
 ### `ui-proposals/`
 Five chosen mockups plus the token and switcher references. Open
 `ui-proposals/variants/index.html` in a browser. See
@@ -79,9 +83,9 @@ and the "no shared component library" call above no longer holds. What changed:
   where no page shows them.
 - **Typography.** `src/styles/type.css` holds every size, weight, tracking and
   line-height as a token (`--fs-micro`, `--fw-semibold`, `--track-label`, ...), plus
-  the shared patterns `.t-label`, `.t-hud`, `.t-meta`, `.t-mono` and `.t-display`.
-  Families are only `--font-sans` / `--font-mono`. New styles use the tokens and
-  classes; a literal `11px` or `600` in a component is a bug.
+  the one pattern repeated verbatim, `.t-label`. Families are only `--font-sans` /
+  `--font-mono`. New styles use the tokens; a literal `11px` or `600` in a
+  component is a bug.
 - **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
   the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It
