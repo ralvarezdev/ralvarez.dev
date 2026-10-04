@@ -58,14 +58,17 @@ design history. `archive/README.md` maps each file to what replaced it.
 ## Status
 
 **Decided:** visual direction, stack, routes, data model, palette, typography,
-audience posture, project inventory.
+audience posture, project inventory, the shared component kit (see the direction
+update below).
 
 **Not decided:**
-- Deployment target (Vercel / Cloudflare Pages / other)
-- Component library — see below; the drift is now measured, not hypothetical
+- Deployment target (Cloudflare Pages / GitHub Pages / other)
 - `/uses` route, currently dropped
+- The open design questions in `ROADMAP.md` (D-6 to D-12)
 
-**Not started:** CI, deployment.
+**Done:** CI is written (`.github/workflows/ci.yml`, `task verify`) but has not
+run on GitHub yet. **Not started:** deployment. Pending work, in order of
+priority, is in `ROADMAP.md`.
 
 ## Direction update (2026-10)
 
@@ -117,36 +120,35 @@ history. Where they disagree with the above, the above wins.
 
 ## Built so far
 
-Routes live in `src/pages/`, components in `src/components/`, the projects
-collection in `src/content/projects/`. `pnpm check` and `pnpm build` are clean;
-`pnpm tokens:audit` gates the palette claims.
+Routes live in `src/pages/`, components in `src/components/` (the shared kit in
+`hud/` and `fx/`), the scenes in `src/components/scenes/` with their logic in
+`src/lib/scenes/`, the projects collection in `src/content/projects/`.
+`task verify` is the gate: type-check, unit tests, build, link check, the palette
+contrast audit and the console checks.
 
-| Route | Layout | Source |
-|-------|--------|--------|
-| `/` | Startup landing | x7 |
-| `/projects`, `/projects/[slug]` | VS Code explorer + case study | x5 |
-| `/now` | TUI dashboard | x9 |
-| `/about` | Terminal session | x1 |
-| `/writing` | Sticky sidebar — index | x3 |
-| `/writing/[slug]` | Sticky sidebar — article | x3 |
+| Route | What it is |
+|-------|------------|
+| `/` | Home: the lidar scene, the `site.status` readout, work, now, activity |
+| `/projects`, `/projects/[slug]` | VS Code explorer and case study |
+| `/now` | TUI dashboard |
+| `/about` | Terminal session: bio, the Signal name, the bus diagram |
+| `/writing`, `/writing/[slug]` | Sticky sidebar, index and article. The index renders an empty state: the mockup's four articles were invented and were not reproduced. Add a file to `src/content/writing/` to publish |
+| `/play/<scene>` | The scenes full screen, one page each (`bus`, `lidar`, `name`, `tmux`); noindex, opened by the console's `play` |
+| `/404` | Terminal-style not-found page |
+| `/console.json`, `/sitemap.xml`, `/robots.txt` | Data for the console; the sitemap and robots for search engines |
 
-All six routes exist. `/writing` renders an empty state: the mockup's four
-articles were invented and were not reproduced. Add a file to
-`src/content/writing/` to publish.
+There is also a development-only `/lab` (`src/lab/lab.astro`, registered by
+`astro.config.mjs` for `astro dev`); `astro build` never sees it.
 
-**On the component-library question.** Six layouts are built and two primitives
-have been extracted: `ProjectCard` (`/` and `/projects`) and `WritingLayout`
-(`/writing` and `/writing/[slug]`). That is the honest signal: the layouts
-genuinely do not want the same components. A nav bar on a terminal session is a
-different object from a nav bar on a startup landing, and forcing a shared `Nav`
-would produce a component with six optional props.
+**One kit, not six layouts.** The routes keep their own metaphor, but a section
+heading, a status, a tag, a link and a button are each one component or class
+(see "Shared UI shapes" above), the site navigation is the status bar on every
+route, and the home adds a masthead. The earlier worry that a shared `Nav` would
+need six optional props did not hold once the status bar took over that job.
 
-What is still duplicated: the site nav appears in three shapes — `/` and `/now`
-as text links, `/about` as a footnote line, `/projects` as VS Code activity-bar
-glyphs. Each matches its layout's metaphor, which is the point. The one that
-should be revisited is the pair of text-link navs, which agree closely enough
-that extraction would be honest rather than tidy.
-
-**On mobile.** `/projects` drops its activity bar below 900px, `/now` collapses
-its index into a horizontal scroller, and `/writing` turns its sidebar into a
-header. All three are designed, not verified on a device.
+**On mobile.** `/projects` drops its activity bar below 900px and shows its
+explorer as one row of project pills, `/now` collapses its index into a
+horizontal scroller, `/writing` turns its sidebar into a header, and the bus
+scene stacks its controls and nodes. All of this was checked in 390px captures,
+and the console button clears the status bar down to 320px; none of it has been
+tried on a device.

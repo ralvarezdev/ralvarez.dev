@@ -1,0 +1,21 @@
+---
+import Base from '../../layouts/Base.astro';
+import LidarScene from '../../components/scenes/LidarScene.astro';
+import { loadSceneProjects } from '../../lib/scene-projects';
+import { sceneIdentity } from '../../lib/site';
+
+/**
+ * /play/lidar: the lidar scene on its own, chrome-free.
+ *
+ * Shown by the console's `play` command in a full-screen <iframe>, so the
+ * scene runs exactly as it does on its page and is torn down by removing the
+ * frame. One file per scene, so each frame loads only its own scene's CSS.
+ * Not linked from anywhere and not indexed.
+ */
+
+const projects = await loadSceneProjects();
+---
+
+<Base title="lidar — ralvarez.dev" bare>
+  <LidarScene identity={sceneIdentity} projects={projects} />
+</Base>

@@ -98,6 +98,12 @@ export function groupProjects(projects: ProjectEntry[]): StatusGroup[] {
   return groups;
 }
 
+/** Position in the profile's featured list; projects outside it rank after it. */
+const featuredRank = (id: string): number => {
+  const i = (featuredProjects as readonly string[]).indexOf(id);
+  return i === -1 ? featuredProjects.length : i;
+};
+
 /**
  * The one order every route uses: most recently updated first. Projects
  * updated on the same day (all three were) fall back to the profile's
@@ -105,11 +111,7 @@ export function groupProjects(projects: ProjectEntry[]): StatusGroup[] {
  * /now, /about and /projects list the same project first.
  */
 export function sortProjects<T extends { id: string; data: { updated: Date } }>(entries: readonly T[]): T[] {
-  const rank = (id: string): number => {
-    const i = (featuredProjects as readonly string[]).indexOf(id);
-    return i === -1 ? featuredProjects.length : i;
-  };
-  return [...entries].sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime() || rank(a.id) - rank(b.id));
+  return [...entries].sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime() || featuredRank(a.id) - featuredRank(b.id));
 }
 
 /** Default project shown when /projects is opened without a slug: most
@@ -121,11 +123,7 @@ export function defaultProject(projects: ProjectEntry[]): ProjectEntry | undefin
 
 /** Entries in the profile's featured order; the rest follow in their given order. */
 export function sortFeatured<T extends { id: string }>(entries: readonly T[]): T[] {
-  const rank = (id: string): number => {
-    const i = (featuredProjects as readonly string[]).indexOf(id);
-    return i === -1 ? featuredProjects.length : i;
-  };
-  return [...entries].sort((a, b) => rank(a.id) - rank(b.id));
+  return [...entries].sort((a, b) => featuredRank(a.id) - featuredRank(b.id));
 }
 
 /** The plain object a scene receives for one public project. */
