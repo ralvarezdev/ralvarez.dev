@@ -62,6 +62,7 @@ tasks:
     desc: Type-check, test, build, check links, and audit tokens — the full pre-commit gate
     cmds:
       - task: check
+      - task: fonts:check
       - task: test
       - task: build
       - task: links:check
@@ -109,6 +110,11 @@ tasks:
     desc: Fail if dist/ links outside profile.md, mentions the employer unapproved, or says "open to work" (run after build)
     cmds:
       - node scripts/check-confidential.mjs
+
+  fonts:check:
+    desc: Fail if src/styles/fonts/*.css differ from what fonts:build would write
+    cmds:
+      - node scripts/build-fonts.mjs --check
 
   console:verify:
     desc: Check the site console's command layer (no DOM needed)
