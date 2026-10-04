@@ -2,11 +2,15 @@
 import '../styles/tokens.css';
 import '../styles/global.css';
 import '../styles/type.css';
+// The default pairing (DEFAULT_PAIRING in lib/fonts). The others load on demand.
+import '../styles/fonts/inter.css';
+import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
+import jetbrainsLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import { identity, links } from '../lib/site';
 import FxHead from '../components/fx/FxHead.astro';
 import FxRuntime from '../components/fx/FxRuntime.astro';
 import Console from '../components/Console.astro';
-import { DEFAULT_PAIRING, PAIRINGS, googleFontsUrl } from '../lib/fonts';
+import { DEFAULT_PAIRING } from '../lib/fonts';
 import { STORE } from '../lib/fx/constants';
 import { DEFAULT_THEME } from '../lib/themes';
 
@@ -20,7 +24,6 @@ interface Props {
 }
 
 const { title, description, mono = false, bare = false } = Astro.props;
-const active = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING) ?? PAIRINGS[0];
 const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://ralvarez.dev');
 const desc =
   description ??
@@ -53,16 +56,10 @@ const desc =
       })();
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!--
-      Only the active pairing is loaded here — two families, not nine. The
-      picker injects the other five on demand. A returning visitor's stored
-      pairing is known at build time only by the client, so the default is
-      rendered and the picker swaps it before first paint of any text that
-      matters; see src/lib/fonts.ts.
-    -->
-    <link rel="stylesheet" href={googleFontsUrl(active.spec)} />
+    <!-- The two files of the default pairing, fetched with the HTML instead of after the CSS.
+         A returning visitor who picked another pairing does not need them; that is the minority. -->
+    <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={jetbrainsLatin} crossorigin />
     <FxHead />
     <slot name="head" />
   </head>

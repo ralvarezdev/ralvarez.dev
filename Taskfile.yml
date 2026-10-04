@@ -88,6 +88,11 @@ tasks:
     cmds:
       - node scripts/audit-contrast.mjs
 
+  fonts:build:
+    desc: Regenerate src/styles/fonts/*.css from the @fontsource packages
+    cmds:
+      - node scripts/build-fonts.mjs
+
   console:verify:
     desc: Check the site console's command layer (no DOM needed)
     cmds:

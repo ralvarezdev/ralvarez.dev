@@ -7,7 +7,7 @@
  * to show color, which a native select cannot.
  *
  * Font pairings load on demand — only the active pairing is in the document.
- * When one is chosen the stylesheet is injected and the swap waits for it, so
+ * When one is chosen its stylesheet is imported and the swap waits for it, so
  * the page never reflows mid-transition. See src/lib/fonts.ts.
  */
 
@@ -44,7 +44,7 @@ const swatchCss = (() => {
   return rules.join('\n  ');
 })();
 
-const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label, spec: p.spec }));
+const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label }));
 
 interface Props {
   /** Terminal routes pass a compact variant that fits the titlebar. */
@@ -88,7 +88,6 @@ const { compact = false } = Astro.props;
           class="opt"
           role="menuitemradio"
           data-set-font={f.id}
-          data-font-spec={f.spec}
           aria-checked="false"
           aria-labelledby="font-label"
         >
@@ -219,16 +218,16 @@ const { compact = false } = Astro.props;
 
 <script>
   // A processed <script> is its own module: frontmatter variables are NOT in
-  // scope here, only its imports. That is why PAIRINGS is imported below rather
-  // than read from the component.
+  // scope here, only its imports. That is why DEFAULT_PAIRING is imported below
+  // rather than read from the component.
 
   /**
    * Delegated on document, and emitted ONCE no matter how many pickers a route
    * renders. The home page renders two — the masthead and the readout bar — and
    * an earlier version used define:vars, which forces is:inline and therefore
    * emits the script verbatim per instance. That registered every listener
-   * twice and doubled the bytes. The pairing specs now ride on the buttons as
-   * data attributes, so no define:vars is needed and the bundler can dedupe.
+   * twice and doubled the bytes. Nothing here needs define:vars, so the bundler
+   * can dedupe it.
    *
    * Font loading is on demand: only the active pairing is in the document.
    * The swap waits on the stylesheet before flipping data-font — without that,
@@ -236,27 +235,39 @@ const { compact = false } = Astro.props;
    * page renders in the fallback before snapping, which is exactly the reflow
    * --dur-swap would then animate.
    */
-  import { PAIRINGS, DEFAULT_PAIRING } from '../lib/fonts';
+  import { DEFAULT_PAIRING } from '../lib/fonts';
   import { EVENT_THEME, STORE } from '../lib/fx/constants';
   import { setTheme } from '../lib/fx/theme';
   import { DEFAULT_THEME, isThemeId, themes } from '../lib/themes';
 
-  const DEFAULT_SPEC = PAIRINGS.find((p) => p.id === DEFAULT_PAIRING)?.spec;
-  const loadedSpecs = new Set<string>();
+  /**
+   * The stylesheet of each pairing. The default one is in every page already
+   * (Base.astro), so it has no entry. Each import is its own chunk: Vite
+   * resolves it once the stylesheet has loaded.
+   */
+  const PAIRING_CSS: Record<string, () => Promise<unknown>> = {
+    ibm: () => import('../styles/fonts/ibm.css'),
+    space: () => import('../styles/fonts/space.css'),
+    dm: () => import('../styles/fonts/dm.css'),
+    outfit: () => import('../styles/fonts/outfit.css'),
+    mono: () => import('../styles/fonts/mono.css'),
+  };
+  const loading = new Map<string, Promise<void>>();
 
-  function loadPairing(spec: string): Promise<void> {
-    if (loadedSpecs.has(spec)) return Promise.resolve();
-    loadedSpecs.add(spec);
-    return new Promise((resolve) => {
-      const link = document.createElement('link');
-      link.rel = 'stylesheet';
-      link.href = `https://fonts.googleapis.com/css2?family=${spec}&display=swap`;
+  function loadPairing(id: string): Promise<void> {
+    const load = PAIRING_CSS[id];
+    if (!load || id === DEFAULT_PAIRING) return Promise.resolve();
+    let pending = loading.get(id);
+    if (!pending) {
       // Resolve on error too: a font that never arrives must not leave the
       // picker stuck with a pending swap.
-      link.onload = () => resolve();
-      link.onerror = () => resolve();
-      document.head.append(link);
-    });
+      pending = load().then(
+        () => undefined,
+        () => undefined,
+      );
+      loading.set(id, pending);
+    }
+    return pending;
   }
 
   const LABELS: Record<string, string> = Object.fromEntries(themes.map((t) => [t.id, t.label]));
@@ -275,11 +286,7 @@ const { compact = false } = Astro.props;
       .forEach((el) => el.setAttribute('aria-checked', String(el.dataset.setTheme === id)));
   }
 
-  /**
-   * @param spec Google Fonts css2 spec for the pairing. Read off the button
-   *   that was clicked, so this needs no serialised map in the bundle.
-   */
-  function applyFont(id: string, spec: string, immediate = false) {
+  function applyFont(id: string, immediate = false) {
     const commit = () => {
       document.documentElement.setAttribute('data-font', id);
       document
@@ -289,7 +296,7 @@ const { compact = false } = Astro.props;
     if (immediate) {
       commit();
     } else {
-      void loadPairing(spec).then(commit);
+      void loadPairing(id).then(commit);
     }
     try {
       localStorage.setItem(STORE.font, id);
@@ -297,10 +304,6 @@ const { compact = false } = Astro.props;
       /* see above */
     }
   }
-
-  /** The spec for a pairing id, from whichever picker rendered it. */
-  const specFor = (id: string): string | undefined =>
-    document.querySelector<HTMLElement>(`[data-set-font="${id}"]`)?.dataset.fontSpec;
 
   function closeAll() {
     document.querySelectorAll<HTMLElement>('[data-panel]').forEach((p) => (p.hidden = true));
@@ -322,14 +325,11 @@ const { compact = false } = Astro.props;
   {
     const root = document.documentElement;
     applyTheme(root.getAttribute('data-theme') ?? DEFAULT_THEME);
-    const stored = root.getAttribute('data-font') ?? 'inter';
-    const spec = specFor(stored);
-    if (spec) {
-      // Leave the attribute as the guard set it, so nothing flashes, and just
-      // fetch the CSS. Selecting the pairing again is then free.
-      if (spec !== DEFAULT_SPEC) void loadPairing(spec);
-      applyFont(stored, spec, true);
-    }
+    const stored = root.getAttribute('data-font') ?? DEFAULT_PAIRING;
+    // Leave the attribute as the guard set it, so nothing flashes, and just
+    // fetch the CSS. Selecting the pairing again is then free.
+    void loadPairing(stored);
+    applyFont(stored, true);
   }
 
   document.addEventListener('click', (e) => {
@@ -358,8 +358,8 @@ const { compact = false } = Astro.props;
     }
 
     const fontBtn = target.closest<HTMLElement>('[data-set-font]');
-    if (fontBtn?.dataset.setFont && fontBtn.dataset.fontSpec) {
-      applyFont(fontBtn.dataset.setFont, fontBtn.dataset.fontSpec);
+    if (fontBtn?.dataset.setFont) {
+      applyFont(fontBtn.dataset.setFont);
       return;
     }
 

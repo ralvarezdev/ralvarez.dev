@@ -43,7 +43,7 @@ visto en movimiento.
 
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
-| 9 | [ ] Autoalojar las fuentes | Yo | M | `Base.astro` carga una hoja de Google Fonts bloqueante (tercero, primer pintado). Migrar a archivos propios con `font-display: swap`, solo las dos familias activas, y mantener la carga bajo demanda de los otros pares en `src/lib/fonts.ts`. Re-medir con `task size`. |
+| 9 | [x] Autoalojar las fuentes | Yo | M | `Base.astro` carga una hoja de Google Fonts bloqueante (tercero, primer pintado). Migrar a archivos propios con `font-display: swap`, solo las dos familias activas, y mantener la carga bajo demanda de los otros pares en `src/lib/fonts.ts`. Re-medir con `task size`. Hecho: `scripts/build-fonts.mjs`, `task fonts:build`. Medido: ninguna petición externa; la pareja por defecto son 2 woff2 (86,6 KB), y `task size` ahora los cuenta. Al elegir otra pareja se descargan solo sus archivos. |
 | 10 | [x] LinkedIn se sale de la pantalla en `/about` (móvil) | Yo | S | `overflow-wrap: anywhere` en `.cat-line`. |
 | 11 | [x] Etiquetas de sección de dos líneas se pisan | Yo | S | `.t-label` usa `--lh-none`; pasar a `--lh-tight`. Visible en «ROBOTICS · TEAM LEAD & MAIN PROGRAMMER». |
 | 12 | [x] «Ramon Alvarez» sin acentos en `/writing` | Yo | S | `WritingLayout.astro` usa `identity.namePlain`; usar `identity.name`. |
