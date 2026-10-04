@@ -9,22 +9,23 @@ Esfuerzo: S = menos de 1 h, M = unas horas, L = más de medio día.
 
 ## Estado (2026-10-04)
 
-Hecho y verificado con `task verify` (tipos, 55 pruebas, build, contraste,
-consola):
+Hecho y verificado con `task verify` (tipos, 116 pruebas, build, enlaces,
+contraste, consola), y también en un clon limpio:
 
-- [x] Auditoría de contraste ampliada (`accent` y `accent-2` sobre `--bg-elev`,
-  `success`/`warn`/`danger` sobre ambas superficies, chips con tinte del 8 %,
-  `--bg` sobre `warn`). Tres `--danger` corregidos: Nord, Gruvbox, Monochrome.
-- [x] `task size` informa por ruta (`scripts/report-size.mjs`).
-- [x] `vitest` con pruebas de `math`, `palette` y `orbit` (`tests/fx/`).
-  `task test` forma parte de `task verify`.
-- [x] Arreglos pequeños de estilo (#10, #11, #12, #17), comprobados con
-  captura de `/about` en 390 px.
-- [x] Clases `.t-hud`, `.t-meta`, `.t-mono` y `.t-display` eliminadas; solo
-  queda `.t-label`.
+- [x] Todo lo que no depende de decisiones tuyas: #1, #6, #7, #9 a #17, #21 a #23
+  y #25; deriva de diseño D-1 a D-5; tokens T-1 a T-3.
+- [x] Auditoría de contraste ampliada (estados, chips, barra) y tres `--danger`
+  corregidos; `task size` por ruta, con fuentes; vitest; fuentes propias en lugar
+  de Google Fonts; SEO básico (favicon, Open Graph, sitemap, robots, 404);
+  verificador de enlaces; dependabot; CI escrito.
 
-La verificación visual fue con capturas estáticas (`?freeze=`). Nada se ha
-visto en movimiento.
+**Sin hacer porque depende de ti:** #2 y #3 (revisión en movimiento y móvil
+real), #4 (hosting), D-6 a D-12 y T-4, #18 a #20. **Aplazado a propósito:** #24.
+**Pendiente de medir en hardware real:** #26.
+
+La verificación visual fue con capturas estáticas y con Chromium headless
+(Playwright suelto para comportamiento: foco, movimiento reducido, fuentes,
+consola). Nada se ha visto en movimiento ni en un dispositivo.
 
 ## P0: bloquea publicar
 
@@ -34,7 +35,7 @@ visto en movimiento.
 | 2 | [ ] Revisión en el navegador, en movimiento (antes #1) | Tú | M | Cada fallo con ruta y síntoma. Arranque de la primera visita y decodificado de la home; Signal vivo (puntero, fluidez); transiciones de ruta y paleta (`wipe`, `tear`, `fade`, `circle`); revelado al hacer scroll; filas de `site.status` (en capturas headless salen atenuadas; con movimiento reducido las 7 filas aparecen, así que es un artefacto de captura: confirma que en tu navegador resuelven en secuencia); barra de estado y tipografía (11 px). |
 | 3 | [ ] Móvil real (antes #2) | Tú | M | Consola con teclado en pantalla, escenas `play` a pantalla completa, Signal compacto en `/about`. Solo se vieron capturas de 390 px. |
 | 4 | [ ] Decisión de hosting (antes #3) | Tú | S | Cloudflare Pages, GitHub Pages u otro. Bloquea el paso de despliegue, no el CI de verificación. |
-| 5 | [ ] CI con GitHub Actions (antes #4) | Yo | M | Escrito `.github/workflows/ci.yml`: `task verify` con las versiones de `mise.toml`. Falta la primera ejecución real en GitHub (no probado en local: `act` no está configurado) y añadir el despliegue al elegir hosting. |
+| 5 | [ ] CI con GitHub Actions (antes #4) | Yo | M | Escrito `.github/workflows/ci.yml`: `task verify` con las versiones de `mise.toml`. Probado en un clon limpio: `pnpm install --frozen-lockfile` y `task verify` pasan (`act` no está configurado, así que el workflow en sí no se ha ejecutado). Falta la primera ejecución real en GitHub y añadir el despliegue al elegir hosting. |
 | 6 | [x] Revisión de confidencialidad | Yo | S | Barrer el repo contra `docs/profile.md`: nada de trabajo de Automation Labs, ningún proyecto no público, ningún «open to work», redes sin enlazar siguen sin enlazar, sin secretos en `docs/` ni `prototypes/` si se publican. Resultado (2026-10-04): sin hallazgos. «Automation Labs» solo aparece como empleador y rol, igual que en `profile.md`; todas las URL externas del sitio construido están en `profile.md` (GitHub, LinkedIn, los tres repos, klevor y skills, y `@kaucrow`, aprobado); ninguna otra red, ningún enlace a la tesis ni a Lightning Bolt; nada de «open to work»; sin secretos en los 230 archivos versionados ni en el historial. Si el repositorio es público, `docs/profile.md` también lo es (incluye datos como la nacionalidad y el portátil): es decisión tuya. |
 | 7 | [x] Pasada pre-publicación | Yo | M | Open Graph y Twitter cards con imagen social; `sitemap` y `robots.txt`; comprobar que `Base.astro` enlaza el favicon (`public/favicon.ico` y `.svg` existen); página 404; enlaces rotos; `<title>` y `description` por ruta; decidir si hay analítica. Hecho: favicon propio (el que había era el logo de Astro) con `.ico` y `apple-touch-icon`; Open Graph y Twitter card con `og.png` (`task assets:build`); `sitemap.xml` y `robots.txt`; página 404; `task links:check` (285 enlaces y anclas internos, ya dentro de `task verify`); enlaces externos comprobados una vez (todos 200; LinkedIn responde 999, su respuesta anti-bot). Sin analítica: no hay ninguna instalada; si la quieres, dímelo (Cloudflare Web Analytics no usa cookies). |
 | 8 | [ ] Push y despliegue (antes #5) | Yo, con tu orden | S | Subir commits, desplegar y comprobar el sitio publicado. Depende de 1 a 7 y del hosting (#4). **Ojo:** hoy `https://ralvarez.dev/` redirige a `https://klevor.ralvarez.dev/`; hay que cambiar esa regla (DNS o redirección) al desplegar. |
