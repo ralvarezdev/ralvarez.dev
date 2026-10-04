@@ -8,9 +8,10 @@ import LidarScene from '../components/scenes/LidarScene.astro';
 import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import Chip from '../components/hud/Chip.astro';
+import StatusChip from '../components/hud/StatusChip.astro';
 import Readout from '../components/hud/Readout.astro';
 import ConsoleHint from '../components/ConsoleHint.astro';
-import { isoDate, sortFeatured, toSceneProject, type ProjectEntry } from '../lib/projects';
+import { isoDate, sortFeatured, sortProjects, toSceneProject, type ProjectEntry } from '../lib/projects';
 
 /**
  * / — Editorial (Swiss).
@@ -35,8 +36,9 @@ import { isoDate, sortFeatured, toSceneProject, type ProjectEntry } from '../lib
  * gradient was doing.
  */
 
-const projects = (await getCollection('projects', ({ data }) => data.public))
-  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+const projects = sortProjects(
+  (await getCollection('projects', ({ data }) => data.public)) as unknown as ProjectEntry[],
+);
 
 const featured = sortFeatured(projects);
 const sceneProjects = featured.map(toSceneProject);
@@ -141,7 +143,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
                 <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
                 <p class="proj-meta">
                   <span>{p.data.lang}</span>
-                  <Chip tone={p.data.status === 'active' ? 'ok' : p.data.status === 'wip' ? 'warn' : 'dim'}>● {p.data.status}</Chip>
+                  <StatusChip status={p.data.status} />
                   <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
                 </p>
               </Frame>

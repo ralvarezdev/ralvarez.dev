@@ -9,6 +9,7 @@
  */
 
 import Chip from './hud/Chip.astro';
+import StatusChip from './hud/StatusChip.astro';
 import { isoDate, langColor, repoPath, type ProjectEntry } from '../lib/projects';
 
 interface Props {
@@ -72,7 +73,7 @@ const tags = ['---', ...header, '---'];
           <span class="dot" style={`background:${langColor(d.lang)}`}></span>
           {d.lang}
         </Chip>
-        <Chip tone={d.status === 'active' ? 'ok' : d.status === 'wip' ? 'warn' : 'dim'}>● {d.status}</Chip>
+        <StatusChip status={d.status} />
         <Chip>updated {isoDate(d.updated)}</Chip>
       </div>
 

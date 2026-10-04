@@ -2,6 +2,7 @@ import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { aboutParagraphs } from '../lib/scenes/tmux/profile';
 import { projectTag } from '../lib/scenes/tmux/commands';
+import { sortProjects } from '../lib/projects';
 import { facts, links, routes, sceneIdentity } from '../lib/site';
 import { themes } from '../lib/themes';
 
@@ -12,7 +13,7 @@ import { themes } from '../lib/themes';
  * Public projects only; built from the same sources as the pages.
  */
 export const GET: APIRoute = async () => {
-  const projects = (await getCollection('projects', ({ data }) => data.public)).map((p) => ({
+  const projects = sortProjects(await getCollection('projects', ({ data }) => data.public)).map((p) => ({
     id: p.id,
     name: p.data.name,
     tag: projectTag({ stack: p.data.tags, cli: p.data.cli }),

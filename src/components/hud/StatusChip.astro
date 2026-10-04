@@ -1,0 +1,28 @@
+---
+/**
+ * A project status, the one way the site shows it: a glyph and the word, in
+ * the colour of the state. `chip` (default) is the boxed chip for cards and
+ * detail views; `text` is the same colour without the box, for dense rows
+ * such as the /now list and the `ls` listing on /about.
+ */
+import '../../styles/fx.css';
+import Chip from './Chip.astro';
+import { statusGlyph, statusTone } from '../../lib/projects';
+
+interface Props {
+  status: string;
+  variant?: 'chip' | 'text';
+}
+
+const { status, variant = 'chip' } = Astro.props;
+const tone = statusTone(status);
+const label = `${statusGlyph(status)} ${status}`;
+---
+
+{
+  variant === 'chip' ? (
+    <Chip tone={tone}>{label}</Chip>
+  ) : (
+    <span class={`fx-state fx-state--${tone}`}>{label}</span>
+  )
+}

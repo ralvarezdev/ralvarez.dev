@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
-import type { ProjectEntry } from '../../lib/projects';
+import { sortProjects, type ProjectEntry } from '../../lib/projects';
 
 /**
  * /projects/[slug] — the case study for one project, in the VS Code editor pane.
@@ -19,9 +19,9 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const projects = (await getCollection('projects'))
-  .filter((p) => p.data.public)
-  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+const projects = sortProjects(
+  (await getCollection('projects')).filter((p) => p.data.public) as unknown as ProjectEntry[],
+);
 
 const { Content } = await render(project);
 ---

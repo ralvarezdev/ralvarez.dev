@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
-import { defaultProject, groupProjects, type ProjectEntry } from '../../lib/projects';
+import { defaultProject, groupProjects, sortProjects, type ProjectEntry } from '../../lib/projects';
 
 /**
  * /projects — no slug. Renders the most recently updated active project, per
@@ -11,9 +11,9 @@ import { defaultProject, groupProjects, type ProjectEntry } from '../../lib/proj
  * this route exists so /projects is a valid entry point rather than a 404.
  */
 
-const projects = (await getCollection('projects'))
-  .filter((p) => p.data.public)
-  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+const projects = sortProjects(
+  (await getCollection('projects')).filter((p) => p.data.public) as unknown as ProjectEntry[],
+);
 
 const current = defaultProject(projects);
 const groups = groupProjects(projects);

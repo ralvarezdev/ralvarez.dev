@@ -133,6 +133,10 @@
 .fx-chip--ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background: color-mix(in srgb, var(--success) 8%, transparent); }
 .fx-chip--warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); }
 .fx-chip--dim { color: var(--fg-muted); }
+/* the same state colours without the box, for dense rows */
+.fx-state { white-space: nowrap; color: var(--fg-muted); }
+.fx-state--ok { color: var(--success); }
+.fx-state--warn { color: var(--warn); }
 .fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: var(--fs-meta)/1.5 var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
 .fx-readout dd { color: var(--fg); }

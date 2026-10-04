@@ -5,15 +5,15 @@ import ThemePicker from '../components/ThemePicker.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
+import StatusChip from '../components/hud/StatusChip.astro';
+import { sortProjects } from '../lib/projects';
 import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. No nav; the terminal is the page.
 // Content comes from docs/profile.md. Nothing here may describe Automation
 // Labs work beyond the role title.
 
-const projects = (await getCollection('projects'))
-  .filter((p) => p.data.public)
-  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime());
+const projects = sortProjects((await getCollection('projects')).filter((p) => p.data.public));
 
 const activity = projects
   .map((p) => ({ name: p.data.cli ?? p.data.name, kind: 'commit', date: p.data.updated }))
@@ -140,7 +140,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
                 <span class="ls-n">{p.id}</span>
                 <span class="ls-d">{iso(p.data.updated)}</span>
                 <span class="ls-l">{p.data.lang.toLowerCase()}</span>
-                <span class="ls-s">● {p.data.status}</span>
+                <span class="ls-s"><StatusChip status={p.data.status} variant="text" /></span>
               </a>
             ))
           }
@@ -380,7 +380,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   }
   .ls-d { color: var(--fg-muted); font-size: var(--fs-meta); }
   .ls-l { color: var(--accent-3); font-size: var(--fs-meta); }
-  .ls-s { color: var(--success); font-size: var(--fs-meta); }
+  .ls-s { font-size: var(--fs-meta); }
 
   /* facts */
   .fact-line {

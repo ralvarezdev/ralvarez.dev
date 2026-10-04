@@ -4,7 +4,8 @@ import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import Chip from '../components/hud/Chip.astro';
-import { groupProjects, isoDate, langColor, repoPath, type ProjectEntry } from '../lib/projects';
+import StatusChip from '../components/hud/StatusChip.astro';
+import { groupProjects, isoDate, langColor, repoPath, sortProjects, type ProjectEntry } from '../lib/projects';
 
 /**
  * /now — TUI dashboard (x9).
@@ -26,8 +27,9 @@ import { groupProjects, isoDate, langColor, repoPath, type ProjectEntry } from '
  *     projects every panel is shown instead. See "No hidden content" below.
  */
 
-const projects = (await getCollection('projects', ({ data }) => data.public))
-  .sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime()) as unknown as ProjectEntry[];
+const projects = sortProjects(
+  (await getCollection('projects', ({ data }) => data.public)) as unknown as ProjectEntry[],
+);
 
 const groups = groupProjects(projects);
 const activity = projects.slice(0, 5);
@@ -47,8 +49,6 @@ const summary = [
 ].join(' · ');
 
 const anchor = (p: ProjectEntry) => `now-${p.id}`;
-const STATUS_GLYPH: Record<string, string> = { active: '●', wip: '◐', archived: '○' };
-const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
 ---
 
 <Base
@@ -85,8 +85,8 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
                       <span class="lang" style={`color:${langColor(p.data.lang)}`}>
                         {p.data.lang}
                       </span>
-                      <span class="status" data-status={p.data.status}>
-                        {glyph(p.data.status)} {p.data.status}
+                      <span class="status">
+                        <StatusChip status={p.data.status} variant="text" />
                       </span>
                     </a>
                   )),
@@ -117,7 +117,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
                   <dd style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</dd>
                   <dt>status</dt>
                   <dd>
-                    <Chip tone={p.data.status === 'active' ? 'ok' : p.data.status === 'wip' ? 'warn' : 'dim'}>{`${glyph(p.data.status)} ${p.data.status}`}</Chip>
+                    <StatusChip status={p.data.status} />
                   </dd>
                   <dt>category</dt>
                   <dd>{p.data.category}</dd>
@@ -126,7 +126,7 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
                   <dt>focus</dt>
                   <dd class="narrative">{p.data.focus ?? p.data.summary}</dd>
                   <dt>tags</dt>
-                  <dd class="tags">
+                  <dd class="fx-chips">
                     {p.data.tags.map((t) => (
                       <Chip>{t}</Chip>
                     ))}
@@ -162,8 +162,8 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
             <a class="act-row" href={`/projects/${p.id}`}>
               <span class="act-date">{isoDate(p.data.updated)}</span>
               <span class="act-repo">{p.id}</span>
-              <span class="status" data-status={p.data.status}>
-                {p.data.status}
+              <span class="status">
+                <StatusChip status={p.data.status} variant="text" />
               </span>
               <span class="act-msg">{p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.</span>
             </a>
@@ -326,13 +326,6 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   .status {
     font-size: var(--fs-micro);
     white-space: nowrap;
-    color: var(--fg-muted);
-  }
-  .status[data-status='active'] {
-    color: var(--success);
-  }
-  .status[data-status='wip'] {
-    color: var(--warn);
   }
 
   /* Anchor target: the panel you jumped to marks itself. */
@@ -374,10 +367,8 @@ const glyph = (s: string) => STATUS_GLYPH[s] ?? '○';
   .narrative {
     color: var(--fg-muted);
   }
-  .tags {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
+  .meta dd.fx-chips {
+    margin-top: 0;
   }
   .summary {
     color: var(--fg-muted);

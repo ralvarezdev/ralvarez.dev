@@ -11,6 +11,13 @@ import type { SceneProject } from './scenes/types';
 export const STATUS_ORDER = ['active', 'wip', 'archived'] as const;
 export type Status = (typeof STATUS_ORDER)[number];
 
+const STATUS_GLYPH: Record<string, string> = { active: '●', wip: '◐', archived: '○' };
+const STATUS_TONE: Record<string, 'ok' | 'warn' | 'dim'> = { active: 'ok', wip: 'warn', archived: 'dim' };
+
+/** The mark and the colour of a status, defined once for every place that shows one. */
+export const statusGlyph = (status: string): string => STATUS_GLYPH[status] ?? '○';
+export const statusTone = (status: string): 'ok' | 'warn' | 'dim' => STATUS_TONE[status] ?? 'dim';
+
 export const CATEGORY_LABEL: Record<string, string> = {
   tooling: 'tooling',
   robotics: 'robotics',
@@ -91,12 +98,25 @@ export function groupProjects(projects: ProjectEntry[]): StatusGroup[] {
   return groups;
 }
 
+/**
+ * The one order every route uses: most recently updated first. Projects
+ * updated on the same day (all three were) fall back to the profile's
+ * featured order instead of the collection's alphabetical one, so the home,
+ * /now, /about and /projects list the same project first.
+ */
+export function sortProjects<T extends { id: string; data: { updated: Date } }>(entries: readonly T[]): T[] {
+  const rank = (id: string): number => {
+    const i = (featuredProjects as readonly string[]).indexOf(id);
+    return i === -1 ? featuredProjects.length : i;
+  };
+  return [...entries].sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime() || rank(a.id) - rank(b.id));
+}
+
 /** Default project shown when /projects is opened without a slug: most
  *  recently updated active project, falling back to newest of any status. */
 export function defaultProject(projects: ProjectEntry[]): ProjectEntry | undefined {
   const active = projects.filter((p) => p.data.status === 'active');
-  const pool = active.length ? active : projects;
-  return [...pool].sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime())[0];
+  return sortProjects(active.length ? active : projects)[0];
 }
 
 /** Entries in the profile's featured order; the rest follow in their given order. */

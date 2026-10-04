@@ -6,7 +6,7 @@
  * with DOM filtering, not an island — no framework runtime for hiding rows.
  */
 
-import { groupProjects, langColor, type ProjectEntry } from '../lib/projects';
+import { groupProjects, langColor, statusTone, type ProjectEntry } from '../lib/projects';
 
 interface Props {
   projects: ProjectEntry[];
@@ -43,7 +43,7 @@ import Chip from './hud/Chip.astro';
         <section class="status-group" data-status={group.status}>
           <h2 class="group-head t-label">
             <span class="group-name">{group.status}</span>
-            <Chip tone={group.status === 'active' ? 'ok' : group.status === 'wip' ? 'warn' : 'dim'}>{group.count}</Chip>
+            <Chip tone={statusTone(group.status)}>{group.count}</Chip>
           </h2>
 
           {group.categories.map((cat) => (
