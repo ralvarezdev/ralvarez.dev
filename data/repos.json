@@ -1,0 +1,8 @@
+{
+  "comment": "The only repositories the site may list or sync. A repo that is not here is never read, never linked and never added, whatever its visibility. Adding one is a reviewed change: also list its URL in docs/profile.md (the confidentiality check requires it) and write its case study in src/content/projects/<id>.md.",
+  "repos": [
+    { "id": "ralvaskills", "repo": "ralvarezdev/ralvaskills" },
+    { "id": "vtitan", "repo": "teamvoltimor/vtitan" },
+    { "id": "klevor", "repo": "teamsteelbot/klevor" }
+  ]
+}
