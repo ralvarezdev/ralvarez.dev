@@ -122,6 +122,11 @@ tasks:
     cmds:
       - node scripts/lint-content.mjs
 
+  projects:sync:
+    desc: Compare the allowed repos with GitHub (report only; pass -- --write, or -- --scaffold owner/repo --category tooling)
+    cmds:
+      - node scripts/sync-projects.mjs {{.CLI_ARGS}}
+
   console:verify:
     desc: Check the site console's command layer (no DOM needed)
     cmds:

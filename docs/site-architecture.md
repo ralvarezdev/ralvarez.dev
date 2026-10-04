@@ -302,6 +302,15 @@ specified a live GitHub fetch at build time. Rejected: there are 3 public
 projects, each with a hand-written description that reads better than generated
 metadata, and a live fetch risks exposing private repos and unreviewed commits.
 
+**What `task projects:sync` is, and is not.** It is not the live fetch that was
+rejected: nothing is fetched at build time. It is a writer that a person
+reviews. It only requests the repositories on `data/repos.json`; it reports
+what GitHub says against each project file (private, renamed, archived,
+homepage, language, topics, a push long after `updated`); `--write` applies
+only `status: archived` and `demo`; `--scaffold` writes a draft file for an
+allowed repo that has none. The summary, the sections, category, focus,
+`pinned` and `updated` stay hand-written.
+
 ```yaml
 ---
 name: ralvaskills
