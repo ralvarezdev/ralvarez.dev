@@ -64,9 +64,10 @@ pnpm astro dev stop
   stylesheet loads.
 - **All 10 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`,
   plus the inverted pairs where an accent surface carries `--bg` text (the
-  primary CTA and the /projects statusbar), plus a non-text check at 3:1 for
-  control boundaries. Two tokens were substituted from the mockup values to get
-  there, and two 12-digit hex values were invalid CSS that the browser was
+  primary CTA and the status bar), the state colours (`--success`, `--warn`,
+  `--danger`) as text and as 8% chip tints, plus a non-text check at 3:1 for
+  control boundaries. Five tokens were substituted from the mockup values to
+  get there (two `--accent-3`, three `--danger`), and two 12-digit hex values were invalid CSS that the browser was
   silently discarding. Re-run `task tokens:audit` if you change a palette — the
   script is the only thing keeping that claim honest.
 - **Palettes are grouped.** Seven real editor themes under "Editor", three

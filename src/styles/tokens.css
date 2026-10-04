@@ -74,7 +74,8 @@
   --accent-3: #8fbcbb;
   --success: #a3be8c;
   --warn: #ebcb8b;
-  --danger: #bf616a;
+  /* #bf616a (mockup) fails AA as text: 4.13:1 on --bg, 3.05:1 on --bg-elev. */
+  --danger: #e88a94;
   /* The mockup's 4th accent (aurora violet #b48ead) is dropped — it has no
    * semantic slot in the 13-token contract. Available if a route needs it. */
 }
@@ -110,7 +111,8 @@
   --accent-3: #8ec07c;
   --success: #b8bb26;
   --warn: #fabd2f;
-  --danger: #fb4934;
+  /* #fb4934 (mockup) is 4.29:1 on --bg-elev; the console prints errors in it. */
+  --danger: #fc6a55;
   /* The mockup's 4th accent (orange #fe8019) is dropped for the same reason.
    * Note --border and --fg-faint differ in hue from most other palettes here. */
 }
@@ -134,7 +136,9 @@
   --accent-3: #8888dd;
   --success: #888899;
   --warn: #bbbbcc;
-  --danger: #444455;
+  /* #444455 is 2.1:1, unreadable as text. Kept grey, ordered by lightness:
+     success < warn < danger. */
+  --danger: #ddddee;
 }
 
 /* Everforest Dark */

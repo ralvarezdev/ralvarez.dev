@@ -32,6 +32,18 @@ function luminance(hex) {
   return 0.2126 * r + 0.7152 * g + 0.0722 * b;
 }
 
+/** `color-mix(in srgb, over pct%, under)` for two 6-digit hex values. */
+function mix(over, under, pct) {
+  const o = over.replace('#', '');
+  const u = under.replace('#', '');
+  const out = [0, 2, 4].map((i) => {
+    const a = parseInt(o.slice(i, i + 2), 16);
+    const b = parseInt(u.slice(i, i + 2), 16);
+    return Math.round(a * pct + b * (1 - pct)).toString(16).padStart(2, '0');
+  });
+  return `#${out.join('')}`;
+}
+
 function contrast(fg, bg) {
   const a = luminance(fg);
   const b = luminance(bg);
@@ -120,6 +132,30 @@ const CHECKS = [
   ['accent-2', 'bg'],
   ['accent-3', 'bg'],
   ['accent-3', 'bg-elev'],
+  // Added with the status bar and the state chips: --accent is text on
+  // --bg-elev in the bar's resting state, and the three state colours are text
+  // on both surfaces (console output, chips, now/about readouts).
+  ['accent', 'bg-elev'],
+  ['accent-2', 'bg-elev'],
+  ['success', 'bg'],
+  ['success', 'bg-elev'],
+  ['warn', 'bg'],
+  ['warn', 'bg-elev'],
+  ['danger', 'bg'],
+  ['danger', 'bg-elev'],
+];
+
+/**
+ * Status chips (.fx-chip--ok / --warn) tint their own background with 8% of
+ * the state colour, which lowers the contrast of the text a little. Each entry
+ * is [text token, surface token, tint %]; the background is the tint mixed over
+ * the surface, as color-mix(in srgb) does.
+ */
+const TINTED = [
+  ['success', 'bg', 0.08],
+  ['success', 'bg-elev', 0.08],
+  ['warn', 'bg', 0.08],
+  ['warn', 'bg-elev', 0.08],
 ];
 
 /**
@@ -144,6 +180,7 @@ const INVERTED = [
   ['bg', 'accent'],
   ['bg', 'accent-2'],
   ['bg', 'success'],
+  ['bg', 'warn'],
 ];
 
 let failures = 0;
@@ -156,7 +193,7 @@ for (const { name, tokens, malformed } of blocks) {
     continue;
   }
 
-  const all = [...CHECKS, ...INVERTED];
+  const all = [...CHECKS, ...INVERTED, ...TINTED.map(([f, b]) => [f, b])];
   const missing = all.flatMap(([f, b]) => (tokens[f] && tokens[b] ? [] : [`${f}/${b}`]));
   if (missing.length) {
     console.error(`\n✗ ${name} — missing tokens: ${missing.join(', ')}`);
@@ -173,6 +210,19 @@ for (const { name, tokens, malformed } of blocks) {
       `  ${ok ? '✓' : '✗'} ${(fgKey + '/' + bgKey).padEnd(20)} ${ratio
         .toFixed(2)
         .padStart(6)}:1   ${tokens[fgKey]} on ${tokens[bgKey]}`,
+    );
+  }
+
+  console.log('  -- tinted chips --');
+  for (const [fgKey, surfaceKey, pct] of TINTED) {
+    const bg = mix(tokens[fgKey], tokens[surfaceKey], pct);
+    const ratio = contrast(tokens[fgKey], bg);
+    const ok = ratio >= MIN;
+    if (!ok) failures += 1;
+    console.log(
+      `  ${ok ? '✓' : '✗'} ${(fgKey + '/' + surfaceKey + '+' + pct * 100 + '%').padEnd(20)} ${ratio
+        .toFixed(2)
+        .padStart(6)}:1   ${tokens[fgKey]} on ${bg}`,
     );
   }
 
