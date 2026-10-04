@@ -197,6 +197,54 @@ import Chip from './hud/Chip.astro';
     font-size: var(--fs-meta);
     color: var(--fg-muted);
   }
+
+  /* On a phone the tree is one scrolling row of project pills above the
+     editor instead of a tall panel. The group and category headings stay in
+     the document for screen readers. */
+  @media (max-width: 900px) {
+    .tree-pane {
+      border-right: 0;
+    }
+    .pane-head {
+      display: none;
+    }
+    .group-head,
+    .cat-head {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .filter {
+      padding: 8px 10px 4px;
+    }
+    .tree {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      padding: 4px 10px 10px;
+    }
+    .status-group,
+    .category,
+    ul {
+      display: flex;
+      gap: 8px;
+    }
+    .file {
+      padding: 5px 10px;
+      border: 1px solid var(--control-border);
+      white-space: nowrap;
+    }
+    .file.active {
+      border-color: var(--accent);
+    }
+    .file-cli {
+      margin-left: 4px;
+    }
+  }
 </style>
 
 <script>

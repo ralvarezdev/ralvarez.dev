@@ -31,7 +31,7 @@ visto en movimiento.
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
 | 1 | [x] Commitear el trabajo pendiente | Yo | S | Dos commits: `test` + auditoría + `task size`, y `style` de tipografía y docs. Antes, `task verify`. |
-| 2 | [ ] Revisión en el navegador, en movimiento (antes #1) | Tú | M | Cada fallo con ruta y síntoma. Arranque de la primera visita y decodificado de la home; Signal vivo (puntero, fluidez); transiciones de ruta y paleta (`wipe`, `tear`, `fade`, `circle`); revelado al hacer scroll; filas de `site.status` (en la captura salen atenuadas o ausentes, `console` y `last`; probable revelado a medias, sin confirmar); barra de estado y tipografía (11 px). |
+| 2 | [ ] Revisión en el navegador, en movimiento (antes #1) | Tú | M | Cada fallo con ruta y síntoma. Arranque de la primera visita y decodificado de la home; Signal vivo (puntero, fluidez); transiciones de ruta y paleta (`wipe`, `tear`, `fade`, `circle`); revelado al hacer scroll; filas de `site.status` (en capturas headless salen atenuadas; con movimiento reducido las 7 filas aparecen, así que es un artefacto de captura: confirma que en tu navegador resuelven en secuencia); barra de estado y tipografía (11 px). |
 | 3 | [ ] Móvil real (antes #2) | Tú | M | Consola con teclado en pantalla, escenas `play` a pantalla completa, Signal compacto en `/about`. Solo se vieron capturas de 390 px. |
 | 4 | [ ] Decisión de hosting (antes #3) | Tú | S | Cloudflare Pages, GitHub Pages u otro. Bloquea el paso de despliegue, no el CI de verificación. |
 | 5 | [ ] CI con GitHub Actions (antes #4) | Yo | M | Escrito `.github/workflows/ci.yml`: `task verify` con las versiones de `mise.toml`. Falta la primera ejecución real en GitHub (no probado en local: `act` no está configurado) y añadir el despliegue al elegir hosting. |
@@ -47,8 +47,8 @@ visto en movimiento.
 | 10 | [x] LinkedIn se sale de la pantalla en `/about` (móvil) | Yo | S | `overflow-wrap: anywhere` en `.cat-line`. |
 | 11 | [x] Etiquetas de sección de dos líneas se pisan | Yo | S | `.t-label` usa `--lh-none`; pasar a `--lh-tight`. Visible en «ROBOTICS · TEAM LEAD & MAIN PROGRAMMER». |
 | 12 | [x] «Ramon Alvarez» sin acentos en `/writing` | Yo | S | `WritingLayout.astro` usa `identity.namePlain`; usar `identity.name`. |
-| 13 | [ ] `/play/bus` en móvil | Yo | M | Lista de nodos en columnas de distinta altura con hueco; la fila de controles deja «reset view» sola. |
-| 14 | [ ] Puntos débiles de escenas (antes #11) | Yo | M | Etiquetas NATS y DOMAIN solapadas en el bus (móvil); corchetes de `site.status` tapados por su barra de título; el explorador del IDE ocupa mucho antes del contenido en móvil; barra de `lab` en móvil (ver D-9). |
+| 13 | [x] `/play/bus` en móvil | Yo | M | Lista de nodos en columnas de distinta altura con hueco; la fila de controles deja «reset view» sola. |
+| 14 | [x] Puntos débiles de escenas (antes #11) | Yo | M | Hecho: corchetes de `site.status` (la barra de título ya no los tapa) y explorador del IDE en móvil (una fila de pastillas). Etiquetas NATS y DOMAIN: no se reproducen a 390 px (zoom 3×: ninguna etiqueta pisa a otra, solo «NATS» cae sobre la barra que nombra). Pendiente solo la barra de `lab` en móvil, que depende de D-9. |
 | 15 | [ ] Rendimiento del Signal (antes #6) | Yo, con datos tuyos | M | El prototipo midió hasta 20 ms por cuadro con render por software. Medir aquí y ajustar la densidad del modo compacto. |
 | 16 | [ ] Accesibilidad (antes #10) | Mitad y mitad | M | Modal de la consola y marcos de `play` con lector de pantalla (tú); teclado solo (tú); «reducir movimiento» cancela el Signal y el arranque (yo, con prueba); foco visible en todos los controles; el botón `>_` móvil no debe tapar contenido. |
 | 17 | [x] `font-size: max(13px, 16px)` en `Console.astro` | Yo | S | Siempre vale 16 px; escribir `16px` y dejar el comentario sobre el zoom de iOS. |

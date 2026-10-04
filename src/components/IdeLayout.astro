@@ -190,8 +190,9 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
   }
 
   /* mobile
-     IDE chrome is a desktop concept. Below 900px the explorer becomes a
-     disclosure above the editor, and the activity bar is dropped entirely. */
+     IDE chrome is a desktop concept. Below 900px the explorer becomes a strip
+     of project pills above the editor (see ProjectTree), and the activity bar
+     is dropped entirely. */
   @media (max-width: 900px) {
     .actbar {
       display: none;
