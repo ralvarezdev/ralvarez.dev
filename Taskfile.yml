@@ -53,10 +53,16 @@ tasks:
     cmds:
       - pnpm preview
 
+  test:
+    desc: Run the unit tests (math, palette, orbit)
+    cmds:
+      - pnpm test
+
   verify:
-    desc: Type-check, build, and audit tokens — the full pre-commit gate
+    desc: Type-check, test, build, and audit tokens — the full pre-commit gate
     cmds:
       - task: check
+      - task: test
       - task: build
       - task: tokens:audit
       - task: console:verify
@@ -68,14 +74,9 @@ tasks:
       - task: preview
 
   size:
-    desc: Report the shipped JS and CSS in dist/_astro (raw and gzip)
+    desc: Report the JS and CSS each built route loads (gzip), after a build
     cmds:
-      - |
-        for ext in js css; do
-          raw=$(cat dist/_astro/*.$ext 2>/dev/null | wc -c)
-          gz=$(cat dist/_astro/*.$ext 2>/dev/null | gzip -9 | wc -c)
-          echo "$ext: $raw B raw, $gz B gzip"
-        done
+      - node scripts/report-size.mjs
 
   clean:
     desc: Remove build output and Astro's type cache
