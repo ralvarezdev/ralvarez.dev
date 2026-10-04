@@ -117,6 +117,14 @@ and the "no shared component library" call above no longer holds. What changed:
   `data/confidentiality.json`; wording that says the owner is looking for work;
   and any private term in `CONFIDENTIAL_TERMS` or the gitignored
   `.confidential-terms`. To link somewhere new, add it to `profile.md` first.
+- **Writing the site's text.** Four skills in `.claude/skills/` guide a coding
+  agent through it, on one method (`site-authoring`: evidence, interview, a draft
+  where every sentence has a source the owner confirmed, approval, the profile
+  first): `site-add-project`, `site-update-now`, `site-write-post` and
+  `site-profile-edit`. The gates above enforce the limits whatever the agent does;
+  a `PostToolUse` hook (`.claude/settings.json`) runs the content lint and the
+  parity test after each edit. `task projects:sync` is the only thing that reads
+  GitHub, and only for the repositories on `data/repos.json`.
 - **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
   the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It
