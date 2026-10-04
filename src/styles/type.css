@@ -14,8 +14,10 @@
     body   16px   copy
     lead / h3 / h2 / h1 / display   the editorial steps (global.css)
 
-  Change a value here and it changes everywhere. The classes at the bottom are
-  the shared patterns; reach for them before writing a new font declaration.
+  Change a value here and it changes everywhere. Components compose these
+  tokens themselves; the one pattern repeated verbatim is .t-label at the
+  bottom. Add a class there only once a second place needs the exact same
+  declarations.
 */
 
 :root {
@@ -50,44 +52,15 @@
   --lh-body: 1.6;
 }
 
-/* ── shared patterns ─────────────────────────────────────────────────────── */
+/* Shared pattern */
 
 /* An uppercase mono label: section headings, panel titles, explorer heads. */
 .t-label {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   font-weight: var(--fw-semibold);
-  line-height: var(--lh-none);
+  line-height: var(--lh-tight);
   letter-spacing: var(--track-label);
   text-transform: uppercase;
   color: var(--fg-muted);
-}
-
-/* Small mono text that is neither a label nor copy: bars, readouts, meta lines. */
-.t-hud {
-  font-family: var(--font-mono);
-  font-size: var(--fs-micro);
-  line-height: var(--lh-ui);
-  letter-spacing: var(--track-wide);
-  color: var(--fg-muted);
-}
-
-/* Secondary text in the page font. */
-.t-meta {
-  font-size: var(--fs-meta);
-  line-height: var(--lh-ui);
-  color: var(--fg-muted);
-}
-
-/* Code, paths, identifiers. */
-.t-mono {
-  font-family: var(--font-mono);
-}
-
-/* A large heading. Size comes from the context (a clamp or a --fs step). */
-.t-display {
-  font-family: var(--font-sans);
-  font-weight: var(--fw-bold);
-  line-height: 1;
-  letter-spacing: var(--track-display);
 }
