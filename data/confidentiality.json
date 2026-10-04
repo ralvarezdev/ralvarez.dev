@@ -1,0 +1,12 @@
+{
+  "employer": "Automation Labs",
+  "comment": "Every mention of the employer in the built site must be one of these exact phrases (docs/profile.md: the role and the employer are public, the work is not). To allow a new one, add it here: the review of this file is the review of the mention.",
+  "approvedMentions": [
+    "Backend Engineer at Automation Labs",
+    "Backend Engineer · Automation Labs",
+    "Backend Engineer en Automation Labs",
+    "Automation Labs, where we build AI solutions for industry",
+    "Automation Labs, donde desarrollamos soluciones de IA para la industria",
+    "company:`Automation Labs`"
+  ]
+}

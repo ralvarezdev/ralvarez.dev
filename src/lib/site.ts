@@ -14,10 +14,8 @@ export const identity = {
   nationality: 'Spanish',
   role: 'Backend Engineer',
   company: 'Automation Labs',
-  /** Employment is remote and current. Never describe the work itself. */
-  confidentiality:
-    'Automation Labs work is confidential. Nothing about their projects, ' +
-    'systems, or clients appears on this site.',
+  // Employment is remote and current. Never describe the work itself: see docs/profile.md
+  // and `task confidential:check`, which fails on a mention that is not approved.
   languages: ['Spanish', 'English'],
   coding: ['Go', 'Python', 'JavaScript', 'C++'],
   /** Rust is limited per profile.md — excluded from language listings. */

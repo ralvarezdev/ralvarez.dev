@@ -101,6 +101,12 @@ and the "no shared component library" call above no longer holds. What changed:
   a tag is `Chip`; a link in prose is `.fx-prose a`, a contact or identifier link
   `.fx-link`, an action link `.fx-action`, a primary action `hud/Button`. Projects
   are listed with `sortProjects()` everywhere.
+- **Confidentiality gate.** `task confidential:check` (part of `task verify`)
+  reads the built site and fails on: an external URL that `profile.md` does not
+  list; a mention of the employer that is not one of the phrases in
+  `data/confidentiality.json`; wording that says the owner is looking for work;
+  and any private term in `CONFIDENTIAL_TERMS` or the gitignored
+  `.confidential-terms`. To link somewhere new, add it to `profile.md` first.
 - **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
   the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It

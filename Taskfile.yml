@@ -65,6 +65,7 @@ tasks:
       - task: test
       - task: build
       - task: links:check
+      - task: confidential:check
       - task: tokens:audit
       - task: console:verify
 
@@ -103,6 +104,11 @@ tasks:
     desc: Check that every internal link and anchor in dist/ resolves (run after build)
     cmds:
       - node scripts/check-links.mjs
+
+  confidential:check:
+    desc: Fail if dist/ links outside profile.md, mentions the employer unapproved, or says "open to work" (run after build)
+    cmds:
+      - node scripts/check-confidential.mjs
 
   console:verify:
     desc: Check the site console's command layer (no DOM needed)

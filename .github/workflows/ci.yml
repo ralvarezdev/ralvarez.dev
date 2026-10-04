@@ -33,3 +33,7 @@ jobs:
 
       - name: Verify
         run: task verify
+        env:
+          # Private terms (client or internal project names) the build must not
+          # contain. Optional: set it as a repository secret, comma separated.
+          CONFIDENTIAL_TERMS: ${{ secrets.CONFIDENTIAL_TERMS }}
