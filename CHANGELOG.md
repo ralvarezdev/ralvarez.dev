@@ -112,6 +112,7 @@ All notable changes to ralvarez.dev. Generated from the commit history
 
 ### CI
 
+- Let a project repository trigger the sync when it publishes a release (0d368c9)
 - A daily workflow that syncs the allowed repos and opens a pull request (4e362d3)
 - Run task verify on push and pull request (9272b01)
 
@@ -122,6 +123,7 @@ All notable changes to ralvarez.dev. Generated from the commit history
 
 ### Chores
 
+- **changelog:** Generate CHANGELOG.md from the commits with git-cliff (1b7bc86)
 - **claude:** Check content and the profile after every edit (b5959a9)
 - **ci:** Fail when the generated font stylesheets drift from their sources (820e12d)
 - **tooling:** Add vitest and a per-route size report (3fee86b)

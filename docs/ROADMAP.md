@@ -5,129 +5,112 @@ contenido: eso lo definen `README.md` y `profile.md`. Aquí solo se lleva la
 cuenta de lo que falta. Al cerrar un punto se marca `[x]`.
 
 Esfuerzo: S = menos de 1 h, M = unas horas, L = más de medio día.
-«Antes #N» enlaza con la numeración de la lista anterior.
 
-## Estado (2026-10-04)
+## Estado (2026-10-05)
 
-Hecho y verificado con `task verify` (tipos, 116 pruebas, build, enlaces,
-contraste, consola), y también en un clon limpio:
-
-- [x] Todo lo que no depende de decisiones tuyas: #1, #6, #7, #9 a #17, #21 a #23
-  y #25; deriva de diseño D-1 a D-5; tokens T-1 a T-3.
-- [x] Auditoría de contraste ampliada (estados, chips, barra) y tres `--danger`
-  corregidos; `task size` por ruta, con fuentes; vitest; fuentes propias en lugar
-  de Google Fonts; SEO básico (favicon, Open Graph, sitemap, robots, 404);
-  verificador de enlaces; dependabot; CI escrito.
-
-**Sin hacer porque depende de ti:** #2 y #3 (revisión en movimiento y móvil
-real), #4 (hosting), D-6 a D-12 y T-4, #18 a #20. **Aplazado a propósito:** #24.
-**Pendiente de medir en hardware real:** #26.
+`task verify` pasa (tipos, hojas de fuentes, lint de contenido, 222 pruebas,
+build, enlaces, confidencialidad, contraste, consola), también en un clon
+limpio. Hay commits locales sin subir.
 
 La verificación visual fue con capturas estáticas y con Chromium headless
 (Playwright suelto para comportamiento: foco, movimiento reducido, fuentes,
 consola). Nada se ha visto en movimiento ni en un dispositivo.
 
+**Hecho** (detalle en el historial de commits y en `CHANGELOG.md`):
+
+- Auditoría de contraste ampliada, `--danger` corregido en tres paletas.
+- Deriva de diseño unificada: orden de proyectos, chip de estado, chip de
+  etiquetas, etiqueta de sección, estilos de enlace; tokens de `line-height`.
+- Bus, `site.status` y explorador del IDE en móvil; botón de la consola sin
+  tapar la barra de estado; filtro con contorno.
+- Fuentes propias en lugar de Google Fonts, con comprobación de deriva.
+- SEO: favicon propio, Open Graph, sitemap, robots, 404, verificador de enlaces.
+- Pruebas ampliadas (de 55 a 222): fx, escenas, orden y estado de proyectos,
+  paridad `profile.md` ↔ `site.ts`, confidencialidad, lint de contenido,
+  sincronización, skills.
+- Confidencialidad en la puerta de CI: URL fuera de `profile.md`, menciones del
+  empleador no aprobadas, «open to work», términos privados.
+- Automatización: lista de repos permitidos, campo `draft`, `task content:lint`,
+  `task projects:sync` (informe, `--write`, `--scaffold`), workflow diario con PR,
+  plantilla `notify-site.yml`, hook de Claude Code, changelog con git-cliff,
+  dependabot, y cinco skills de redacción.
+- Medido: reducir movimiento detiene arranque, Lidar y Signal; el modal de la
+  consola mantiene el foco; el Signal compacto va a 60 fps en render por
+  software.
+
 ## P0: bloquea publicar
 
+| # | Pendiente | Quién | Esf. | Depende de |
+|---|---|---|---|---|
+| 1 | [ ] Revisión en el navegador, en movimiento: arranque de la primera visita, Signal vivo, transiciones (`wipe`, `tear`, `fade`, `circle`), revelado al hacer scroll (incluidas las filas de `site.status`), tipografía y barra de estado. Cada fallo con ruta y síntoma | Tú | M | |
+| 2 | [ ] Móvil real: consola con teclado, escenas `play` a pantalla completa, Signal compacto en `/about` | Tú | M | |
+| 3 | [ ] Decidir hosting: Cloudflare Pages, GitHub Pages u otro | Tú | S | |
+| 4 | [ ] Decidir si el repositorio es público. Si lo es, `docs/profile.md` también (incluye nacionalidad y datos del portátil) | Tú | S | |
+| 5 | [ ] Cambiar la regla por la que `https://ralvarez.dev/` redirige hoy a `https://klevor.ralvarez.dev/` | Tú (DNS) / yo (config) | S | 3 |
+| 6 | [ ] Subir los commits y comprobar la primera ejecución real de los workflows (`ci`, `sync-projects`) | Yo, con tu orden | S | 4 |
+| 7 | [ ] Añadir el despliegue al workflow, desplegar y comprobar el sitio publicado (rutas, fuentes, paleta guardada, consola, Open Graph) | Yo | M | 3, 5, 6 |
+
+## P1: antes o justo después de publicar
+
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
-| 1 | [x] Commitear el trabajo pendiente | Yo | S | Dos commits: `test` + auditoría + `task size`, y `style` de tipografía y docs. Antes, `task verify`. |
-| 2 | [ ] Revisión en el navegador, en movimiento (antes #1) | Tú | M | Cada fallo con ruta y síntoma. Arranque de la primera visita y decodificado de la home; Signal vivo (puntero, fluidez); transiciones de ruta y paleta (`wipe`, `tear`, `fade`, `circle`); revelado al hacer scroll; filas de `site.status` (en capturas headless salen atenuadas; con movimiento reducido las 7 filas aparecen, así que es un artefacto de captura: confirma que en tu navegador resuelven en secuencia); barra de estado y tipografía (11 px). |
-| 3 | [ ] Móvil real (antes #2) | Tú | M | Consola con teclado en pantalla, escenas `play` a pantalla completa, Signal compacto en `/about`. Solo se vieron capturas de 390 px. |
-| 4 | [ ] Decisión de hosting (antes #3) | Tú | S | Cloudflare Pages, GitHub Pages u otro. Bloquea el paso de despliegue, no el CI de verificación. |
-| 5 | [ ] CI con GitHub Actions (antes #4) | Yo | M | Escrito `.github/workflows/ci.yml`: `task verify` con las versiones de `mise.toml`. Probado en un clon limpio: `pnpm install --frozen-lockfile` y `task verify` pasan (`act` no está configurado, así que el workflow en sí no se ha ejecutado). Falta la primera ejecución real en GitHub y añadir el despliegue al elegir hosting. |
-| 6 | [x] Revisión de confidencialidad | Yo | S | Barrer el repo contra `docs/profile.md`: nada de trabajo de Automation Labs, ningún proyecto no público, ningún «open to work», redes sin enlazar siguen sin enlazar, sin secretos en `docs/` ni `prototypes/` si se publican. Resultado (2026-10-04): sin hallazgos. «Automation Labs» solo aparece como empleador y rol, igual que en `profile.md`; todas las URL externas del sitio construido están en `profile.md` (GitHub, LinkedIn, los tres repos, klevor y skills, y `@kaucrow`, aprobado); ninguna otra red, ningún enlace a la tesis ni a Lightning Bolt; nada de «open to work»; sin secretos en los 230 archivos versionados ni en el historial. Si el repositorio es público, `docs/profile.md` también lo es (incluye datos como la nacionalidad y el portátil): es decisión tuya. |
-| 7 | [x] Pasada pre-publicación | Yo | M | Open Graph y Twitter cards con imagen social; `sitemap` y `robots.txt`; comprobar que `Base.astro` enlaza el favicon (`public/favicon.ico` y `.svg` existen); página 404; enlaces rotos; `<title>` y `description` por ruta; decidir si hay analítica. Hecho: favicon propio (el que había era el logo de Astro) con `.ico` y `apple-touch-icon`; Open Graph y Twitter card con `og.png` (`task assets:build`); `sitemap.xml` y `robots.txt`; página 404; `task links:check` (285 enlaces y anclas internos, ya dentro de `task verify`); enlaces externos comprobados una vez (todos 200; LinkedIn responde 999, su respuesta anti-bot). Sin analítica: no hay ninguna instalada; si la quieres, dímelo (Cloudflare Web Analytics no usa cookies). |
-| 8 | [ ] Push y despliegue (antes #5) | Yo, con tu orden | S | Subir commits, desplegar y comprobar el sitio publicado. Depende de 1 a 7 y del hosting (#4). **Ojo:** hoy `https://ralvarez.dev/` redirige a `https://klevor.ralvarez.dev/`; hay que cambiar esa regla (DNS o redirección) al desplegar. |
+| 8 | [ ] Lector de pantalla: modal de la consola y marcos de `play` | Tú | S | El resto de la accesibilidad está comprobado |
+| 9 | [ ] Medir el Signal a pantalla completa en tu equipo y en un móvil | Tú | S | En Chromium sin GPU va a 30 fps en reposo y 20 con el puntero. Si es malo en hardware real, añadir un regulador de calidad (M) |
+| 10 | [ ] Decidir D-6 a D-12 | Tú | M | D-6 tipografía de cuerpo en `/about` y `/now` (mono o sans); D-7 cabecera común y posición del selector; D-8 barra azul solo en `/projects`; D-9 qué hacer con `lab`; D-10 qué copia del rol sobra; D-11 color de lenguajes; D-12 confirmar la home |
+| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10 |
+| 12 | [ ] Decidir si `/writing` queda enlazada vacía y qué hacer con «Beyond code» | Tú | S | Si cambia `about`, primero `docs/profile.md` |
+| 13 | [ ] Decidir si hay analítica | Tú | S | Hoy no hay ninguna; Cloudflare Web Analytics no usa cookies |
+| 14 | [x] Guardia de confidencialidad en CI | Yo | S | `task confidential:check`; términos privados por `CONFIDENTIAL_TERMS` o `.confidential-terms` (secret opcional del repositorio) |
+| 15 | [x] Comprobar en CI que las hojas de fuentes generadas coinciden con su fuente | Yo | S | `task fonts:check` |
 
-## P1: calidad antes de publicar
+## P2: automatización
 
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
-| 9 | [x] Autoalojar las fuentes | Yo | M | `Base.astro` carga una hoja de Google Fonts bloqueante (tercero, primer pintado). Migrar a archivos propios con `font-display: swap`, solo las dos familias activas, y mantener la carga bajo demanda de los otros pares en `src/lib/fonts.ts`. Re-medir con `task size`. Hecho: `scripts/build-fonts.mjs`, `task fonts:build`. Medido: ninguna petición externa; la pareja por defecto son 2 woff2 (86,6 KB), y `task size` ahora los cuenta. Al elegir otra pareja se descargan solo sus archivos. |
-| 10 | [x] LinkedIn se sale de la pantalla en `/about` (móvil) | Yo | S | `overflow-wrap: anywhere` en `.cat-line`. |
-| 11 | [x] Etiquetas de sección de dos líneas se pisan | Yo | S | `.t-label` usa `--lh-none`; pasar a `--lh-tight`. Visible en «ROBOTICS · TEAM LEAD & MAIN PROGRAMMER». |
-| 12 | [x] «Ramon Alvarez» sin acentos en `/writing` | Yo | S | `WritingLayout.astro` usa `identity.namePlain`; usar `identity.name`. |
-| 13 | [x] `/play/bus` en móvil | Yo | M | Lista de nodos en columnas de distinta altura con hueco; la fila de controles deja «reset view» sola. |
-| 14 | [x] Puntos débiles de escenas (antes #11) | Yo | M | Hecho: corchetes de `site.status` (la barra de título ya no los tapa) y explorador del IDE en móvil (una fila de pastillas). Etiquetas NATS y DOMAIN: no se reproducen a 390 px (zoom 3×: ninguna etiqueta pisa a otra, solo «NATS» cae sobre la barra que nombra). Pendiente solo la barra de `lab` en móvil, que depende de D-9. |
-| 15 | [x] Rendimiento del Signal (antes #6) | Yo, con datos tuyos | M | Medido con Chromium headless sin GPU (render por software, el peor caso): el Signal compacto de `/about` va a 60 fps (p95 16,8 ms), también a 390 px con DPR 3 y moviendo el puntero, así que no hace falta tocar su densidad. A pantalla completa (`/play/name`, 1280×800) baja a 30 fps en reposo y 20 con el puntero en movimiento; con una GPU real debería ir bien. Sigue pendiente la medida en tu equipo y en un móvil (ver P3 #26). |
-| 16 | [~] Accesibilidad (antes #10) | Mitad y mitad | M | Modal de la consola y marcos de `play` con lector de pantalla (tú); teclado solo (tú); «reducir movimiento» cancela el Signal y el arranque (yo, con prueba); foco visible en todos los controles; el botón `>_` móvil no debe tapar contenido. Comprobado con navegador real: «reducir movimiento» detiene el arranque, el Lidar y el Signal (1 fotograma distinto en 1,2 s); el modal de la consola abre con el foco en el campo, lo mantiene dentro, ejecuta comandos, y Escape lo cierra devolviendo el foco; todas las paradas de Tab de las 9 rutas tienen indicador (la tarjeta de la home lo tiene en su marco); arreglado: el botón `>_` tapaba «writing» de la barra de estado a 320 px, y el campo de filtro de `/projects` perdía el contorno. **Pendiente tuyo:** lector de pantalla (modal y marcos de `play`). |
-| 17 | [x] `font-size: max(13px, 16px)` en `Console.astro` | Yo | S | Siempre vale 16 px; escribir `16px` y dejar el comentario sobre el zoom de iOS. |
-
-## P2: consistencia de diseño
-
-### Deriva a unificar (sin decisión de diseño)
-
-| # | Pendiente | Esf. | Detalle |
-|---|---|---|---|
-| D-1 | [x] Un solo orden de proyectos | S | Hoy hay cuatro (home; `/now` y `/about`; explorador por categoría; tarjetas de `/projects`). Ordenar en `src/lib/projects.ts` con una regla única. |
-| D-2 | [x] Un solo ornamento de sección | S | Hay tres: `\| 02 WORK`, `// 01 …` y `01 …` sin marca. Elegir uno o documentar el `//` como propio de las escenas. |
-| D-3 | [x] Un solo chip de estado | S | «active» se ve de cuatro formas. Usar siempre `Chip tone="ok"`. |
-| D-4 | [x] Un solo estilo de enlace en prosa | S | Hay tres (subrayado con acento, solo color, botón con caja). `.fx-link` para prosa, `.fx-btn` para acciones. |
-| D-5 | [x] Forma del chip de `writing/[slug]` | S | Redondeado y con tinte `accent-3`; usar el `.fx-chip` común. Igualar el `gap` de `.tags` (5 px en `/now`, 6 px en otros). |
-
-### Con decisión tuya
-
-| # | Pendiente | Decisión | Detalle |
-|---|---|---|---|
-| D-6 | [ ] Tipografía de cuerpo | ¿`/about` y `/now` mono por intención? | Home, `/projects` y `/writing` usan sans en la prosa; `/about` y `/now` mono entero, con tamaños distintos. Propuesta: mono para chrome y datos, sans para prosa corrida, un solo tamaño. |
-| D-7 | [ ] Cabeceras y selector de paleta | ¿Cabecera común? | Cinco patrones de navegación. Mínimo: el selector siempre arriba a la derecha (hoy abajo a la izquierda en `/writing`). |
-| D-8 | [ ] Barra de estado azul solo en `/projects` | ¿Guiño al IDE o deriva? | Si es guiño, documentarlo aquí y en `docs/README.md`. |
-| D-9 | [ ] `src/lab/lab.astro` | ¿Página interna o se quita? | Sin ruta no se puede ver ni auditar. Si se queda, darle ruta bajo `/lab` y migrarla a tokens. |
-| D-10 | [ ] Redundancia de rol y empresa (antes #17) | ¿Cuál sobra? | Aparece en el hero, en `site.status` y en la barra de `/writing`. |
-| D-11 | [ ] Color de lenguajes | ¿Con color o sin? | `/now` y `/about` colorean Python y Go; la home usa chips neutros. |
-| D-12 | [ ] Home y nombre (antes #13) | Confirmar | Decodificado simple en la home; Signal en `play name` y `/about`. Si se quiere otro arranque, hace falta la referencia. |
-
-### Tokens pendientes
-
-| # | Pendiente | Esf. | Detalle |
-|---|---|---|---|
-| T-1 | [x] 26 `line-height` con número suelto | M | En `CaseStudy`, `BusScene`, `LidarScene`, `TmuxSession` y `WritingLayout`. Usar `--lh-*`; añadir token si falta un valor (1.55, 1.7, 1.75). |
-| T-2 | [x] `clamp()` de títulos grandes y tamaños de canvas | S | Pasar a tokens (`--fs-hero`, etc.) o documentar la excepción en `type.css`. |
-| T-3 | [x] `letter-spacing` literal en `LidarScene.astro` | S | Usar `--track-*`. |
-| T-4 | [ ] Migrar `src/lab/` a tokens | S | Depende de D-9. |
+| A-1 | [x] Lista de repos permitidos | Yo | S | `data/repos.json`, con pruebas |
+| A-2 | [x] Sincronización con GitHub | Yo | M | `task projects:sync`: informe, `--write` (solo `status: archived` y `demo`), `--scaffold`. No es el fetch en el build que se descartó: lo revisa una persona |
+| A-3 | [x] Workflow programado con PR diario | Yo | M | `.github/workflows/sync-projects.yml`. Pendiente: activar «Allow GitHub Actions to create and approve pull requests» y, opcional, el secret `SYNC_PR_TOKEN` (sin él, el PR no dispara el CI) |
+| A-4 | [~] Changelog | Yo | M | Hecho: `cliff.toml`, `CHANGELOG.md` y `task changelog`. Pendiente: dónde se publica (`/changelog`, dentro de `/writing`, o solo en el repositorio), y los releases por proyecto desde GitHub Releases |
+| A-5 | [ ] Decidir qué significa `updated` | Tú | S | Hoy es manual a propósito. Propuesta: fecha del último release, no del último commit |
+| A-6 | [x] Paridad `profile.md` ↔ `site.ts` | Yo | M | `tests/profile-parity.test.ts`; encontró y corrigió «I've led» |
+| A-7 | [x] Campo `draft` en el esquema | Yo | S | Fuera de páginas, sitemap, `console.json` y escenas; todo se lee por `src/lib/content.ts` |
+| A-8 | [x] `task content:lint` | Yo | M | Confidencialidad para todo, completitud solo para lo publicado |
+| A-9 | [~] Skills de redacción | Yo, entrevistándote | M cada una | Hechas: `site-authoring`, `site-add-project`, `site-update-now`, `site-write-post`, `site-profile-edit`. Pendiente: probarlas contigo en una entrevista real, que es donde se ve si la guía de voz suena a ti |
+| A-10 | [x] Hook de Claude Code | Yo | S | `.claude/settings.json`: lint y paridad tras cada edición de contenido o del perfil |
+| A-11 | [ ] MCP `site-content` | Yo | L | Capa fina sobre los scripts, con herramientas tipadas y validación en el servidor. Solo si las skills demuestran que lo necesitas o quieres editar desde otros clientes |
+| A-12 | [x] Aviso al publicar un release en un proyecto | Yo | S | `docs/templates/notify-site.yml` y el disparo `repository_dispatch` en el workflow. Opcional: sin él, basta el cron diario |
 
 ## P3: después
 
 | # | Pendiente | Esf. | Detalle |
 |---|---|---|---|
-| 18 | [ ] Versión en español (antes #14) | L | Enrutado i18n, traducir todo (incluido el in memoriam y los datos de `site.ts`), consola y `console.json` bilingües. `identity.bio.es` ya existe. Después de D-1 a D-12, para no traducir copy que va a cambiar. |
-| 19 | [ ] Párrafo «Beyond code» de `about` (antes #15) | S | Sin decidir. Si cambia, actualizar primero `docs/profile.md`. |
-| 20 | [ ] `/writing` vacío (antes #16) | S | Muestra «Nothing published yet». Decidir si queda enlazada en el menú y la barra de estado, o se quita hasta que haya posts. |
-| 21 | [x] Actualizar «Built so far» de `docs/README.md` (antes #19) | S | Describe la versión editorial antigua. |
-| 22 | [x] Pruebas ampliadas (antes #8, resto) | M | Hecho: 116 pruebas (de 55). Nuevas: `projection`, `sortProjects` y el estado, `writing`, `themes` (cada tema tiene bloque en `tokens.css`, cada pareja de fuentes tiene su hoja generada y sus tokens), `bus-model`, `bus-geometry`, `bus-sim`, `insideFace` y que cada escena de `play` tenga su página. Comprobado con mutaciones que fallan cuando deben. Decidido no hacer: migrar `verify-console.mjs` a vitest (ya funciona y está en la puerta; no aporta); `loop.ts` y `lidar-*` dependen del DOM o del canvas y su prueba real es el navegador. Sin script de capturas de humo en el repo: necesitaría un Chromium; el método que uso (Playwright suelto, `--timeout=5000`) queda aquí documentado. |
-| 23 | [x] Peso de `/about` y de `/play/*` (antes #7, resto) | M | Remedido tras D-1 a D-5 y T-1 (gzip, con los 86,6 KB de fuentes de la pareja por defecto): `/about` 125 KB (la más pesada: 20 de JS por el Signal), home 110 KB, `/projects` 104 KB. Los marcos `/play` cargaban el CSS de las cuatro escenas (13,3 KB); `/play/[scene]` pasó a una página por escena y ahora cargan 6,9 a 8,7 KB. |
-| 24 | [ ] `wake()` en `loop.ts` (antes #18) | M | Aplazado a propósito: el bombeo del bus anima por tiempo e inercia; moverlo al kit es riesgo sin beneficio claro. |
-| 25 | [x] Actualización de dependencias | S | `.github/dependabot.yml`: npm semanal (minor y patch agrupados) y Actions mensual. Se activa al subir el repo a GitHub; las herramientas de `mise.toml` quedan fuera. |
-| 26 | [ ] Signal a pantalla completa en render por software | M | `/play/name` a 1280×800 va a 30 fps en reposo y 20 con el puntero en movimiento en Chromium headless sin GPU. Con GPU debería ir bien: confirmar en tu equipo y en un móvil (cada cuadro hace 1 a 3 `drawImage` por partícula, unas 4000, con composición aditiva, más tres pasadas de bloom). Si sale mal en hardware real, añadir un regulador de calidad (bajar densidad o resolución cuando el cuadro supere el presupuesto). |
+| 16 | [ ] Versión en español | L | Enrutado i18n, todo traducido, consola y `console.json` bilingües. Encaja con una skill `site-translate`. Mejor después de los puntos 10 y 11 |
+| 17 | [ ] `wake()` en `loop.ts` | M | Aplazado a propósito: el bombeo del bus anima por tiempo e inercia; moverlo al kit es riesgo sin beneficio claro |
+| 18 | [ ] Pruebas de `loop.ts` y `lidar-*` | M | Dependen del DOM y del canvas: se harían con Playwright, que hoy no es dependencia del repo |
+| 19 | [ ] Seguir bajando el peso de `/about` (125 KB gzip, 20 de JS por el Signal) | M | No es urgente |
 
 Código sin referenciar a propósito (no borrar): `NameAscii` con
 `name-ascii.ts`, la sesión tmux y la figura hexagonal (sigue en `play tmux`).
-`intro` ya no está en el catálogo de `play`.
 
 ## Orden recomendado
 
-| Fase | Contenido | Quién |
-|---|---|---|
-| A. Ya | #1, #5 (solo verificación), #10, #11, #12, #17 | Yo |
-| B. En paralelo | #2 y #3: revisión en movimiento y en móvil real | Tú |
-| C. Con tus decisiones | D-6 a D-12 y hosting (#4) | Tú |
-| D. Diseño | D-1 a D-5, T-1 a T-4, #13, #14 | Yo |
-| E. Rendimiento y fuentes | #9, #15, #16, #23 | Yo (mide) + tú (medida real y lector de pantalla) |
-| F. Cierre pre-publicación | #6, #7, #8 | Yo |
-| G. Después | #18 a #25 | Yo |
+1. **Tú, en paralelo:** 1, 2, 3, 4, 8, 13.
+2. **Con tus decisiones del punto 10:** implementar el 11.
+3. **Con el hosting:** 5, 6, 7.
+4. **Cuando se suba al repositorio:** activar el ajuste de Actions para A-3,
+   comprobar el primer PR de sincronización y probar las skills (A-9) con un caso
+   real.
+5. **Después:** A-5, A-4 (dónde publicar), A-11 si hace falta, y el español (16).
 
 ## Decisiones que necesito
 
-1. Hosting (#4).
+1. Hosting (3) y si el repositorio es público (4).
 2. D-6: ¿mono entero en `/about` y `/now` es intención o inercia?
 3. D-7 y D-8: ¿cabecera común, y barra azul solo en `/projects`?
 4. D-9: ¿`lab` se queda o se quita?
 5. D-10 y D-11: qué copia del rol sobra y si los lenguajes llevan color.
 6. D-12: confirmar la home con decodificado simple.
-7. #20 y #19: `/writing` enlazada o no, y qué hacer con «Beyond code».
-
-## No revisado
-
-Hasta cerrar #6 y #7 no se ha mirado: confidencialidad del repo completo, SEO
-y compartir, 404, enlaces rotos y analítica.
+7. 12: `/writing` enlazada o no, y qué hacer con «Beyond code».
+8. A-5: qué significa `updated`.
+9. A-4: dónde se publica el changelog.
+10. 13: analítica.
