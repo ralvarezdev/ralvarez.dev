@@ -81,9 +81,9 @@ visto en movimiento.
 
 | # | Pendiente | Esf. | Detalle |
 |---|---|---|---|
-| T-1 | [ ] 26 `line-height` con número suelto | M | En `CaseStudy`, `BusScene`, `LidarScene`, `TmuxSession` y `WritingLayout`. Usar `--lh-*`; añadir token si falta un valor (1.55, 1.7, 1.75). |
-| T-2 | [ ] `clamp()` de títulos grandes y tamaños de canvas | S | Pasar a tokens (`--fs-hero`, etc.) o documentar la excepción en `type.css`. |
-| T-3 | [ ] `letter-spacing` literal en `LidarScene.astro` | S | Usar `--track-*`. |
+| T-1 | [x] 26 `line-height` con número suelto | M | En `CaseStudy`, `BusScene`, `LidarScene`, `TmuxSession` y `WritingLayout`. Usar `--lh-*`; añadir token si falta un valor (1.55, 1.7, 1.75). |
+| T-2 | [x] `clamp()` de títulos grandes y tamaños de canvas | S | Pasar a tokens (`--fs-hero`, etc.) o documentar la excepción en `type.css`. |
+| T-3 | [x] `letter-spacing` literal en `LidarScene.astro` | S | Usar `--track-*`. |
 | T-4 | [ ] Migrar `src/lab/` a tokens | S | Depende de D-9. |
 
 ## P3: después

@@ -104,19 +104,19 @@ const toc = headings.filter((h) => h.depth === 2);
     font-size: var(--fs-h1);
     font-weight: var(--fw-bold);
     letter-spacing: var(--track-display);
-    line-height: 1.15;
+    line-height: var(--lh-tight);
     margin-bottom: 12px;
   }
   .desc {
     color: var(--fg-muted);
     font-size: var(--fs-body);
-    line-height: 1.6;
+    line-height: var(--lh-body);
   }
 
   /* prose */
   .prose {
     font-size: var(--fs-body);
-    line-height: 1.72;
+    line-height: var(--lh-prose);
     color: var(--fg-muted);
   }
   .prose :global(h2) {
@@ -223,7 +223,7 @@ const toc = headings.filter((h) => h.depth === 2);
     border-radius: var(--r-control);
     font-size: var(--fs-meta);
     color: var(--fg-muted);
-    line-height: 1.4;
+    line-height: var(--lh-ui);
   }
   .sb-list a:hover {
     color: var(--fg-muted);

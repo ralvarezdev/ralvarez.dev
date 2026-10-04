@@ -97,7 +97,7 @@
 /* buttons: clipped corner, a sheen on hover, a brief chromatic split */
 .fx-btn {
   position: relative; display: inline-flex; align-items: center; gap: 8px; overflow: hidden;
-  padding: 13px 22px; font: var(--fw-semibold) var(--fs-small)/1 var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase;
+  padding: 13px 22px; font: var(--fw-semibold) var(--fs-small) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase;
   text-decoration: none; color: var(--bg); background: var(--accent);
   border: 0; cursor: pointer; clip-path: var(--fx-clip);
 }
@@ -129,7 +129,7 @@
 /* chips and readouts */
 .fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .fx-chip {
-  display: inline-flex; align-items: center; gap: 6px; font: var(--fs-micro)/1 var(--font-mono); letter-spacing: var(--track-snug); padding: 5px 8px; color: var(--fg-muted);
+  display: inline-flex; align-items: center; gap: 6px; font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-snug); padding: 5px 8px; color: var(--fg-muted);
   border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 /* status chips: the colour is the state, which is why plain tags carry none */
@@ -140,7 +140,7 @@
 .fx-state { white-space: nowrap; color: var(--fg-muted); }
 .fx-state--ok { color: var(--success); }
 .fx-state--warn { color: var(--warn); }
-.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: var(--fs-meta)/1.5 var(--font-mono); }
+.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: var(--fs-meta) / var(--lh-normal) var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
 .fx-readout dd { color: var(--fg); }
 @media (max-width: 759px) { .fx-readout { grid-template-columns: 6em 1fr; } }
@@ -187,7 +187,7 @@
 /* section counter */
 .fx-counter {
   position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: 5; pointer-events: none;
-  font: var(--fs-micro)/1 var(--font-mono); letter-spacing: var(--track-label); color: var(--fg-muted);
+  font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); color: var(--fg-muted);
 }
 .fx-counter b { color: var(--accent); font-weight: var(--fw-medium); }
 @media (max-width: 759px) { .fx-counter { display: none; } }
@@ -211,7 +211,7 @@
 /* boot sequence overlay (lib/fx/boot.ts) */
 .fxb {
   position: fixed; inset: 0; z-index: 200; padding: clamp(24px, 7vw, 96px);
-  background: var(--bg); color: var(--fg-muted); font: var(--fs-ui)/1.9 var(--font-mono); cursor: pointer;
+  background: var(--bg); color: var(--fg-muted); font: var(--fs-ui) / var(--lh-loose) var(--font-mono); cursor: pointer;
 }
 .fxb pre { margin: 0; font: inherit; white-space: pre-wrap; }
 .fxb-skip { position: absolute; right: 24px; bottom: 20px; font-size: var(--fs-micro); letter-spacing: var(--track-label); color: var(--fg-muted); }

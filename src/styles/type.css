@@ -14,6 +14,12 @@
     body   16px   copy
     lead / h3 / h2 / h1 / display   the editorial steps (global.css)
 
+  Fluid sizes in the scenes (the name, the hero title, its tagline) are written
+  as clamp() in the scene that owns them, in rem: each is tuned to one canvas,
+  and the container units (cqw) only resolve there. Canvas text sizes are read
+  by scripts and stay in px. Both are the known exceptions to "everything is a
+  token here".
+
   Change a value here and it changes everywhere. Components compose these
   tokens themselves; the one pattern repeated verbatim is .t-label at the
   bottom. Add a class there only once a second place needs the exact same
@@ -48,8 +54,12 @@
   /* line-height */
   --lh-none: 1;
   --lh-tight: 1.2;
+  --lh-snug: 1.3;
   --lh-ui: 1.4;
+  --lh-normal: 1.5;
   --lh-body: 1.6;
+  --lh-prose: 1.7; /* long-form reading: case studies and posts */
+  --lh-loose: 1.9; /* the boot log */
 }
 
 /* Shared pattern */

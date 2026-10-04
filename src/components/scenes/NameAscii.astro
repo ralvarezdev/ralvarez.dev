@@ -89,7 +89,7 @@ const props = JSON.stringify({ identity });
     font-family: var(--font-mono);
     white-space: pre;
     letter-spacing: 0;
-    line-height: 1;
+    line-height: var(--lh-none);
     font-size: calc(160cqw / var(--cols, 60));
   }
   .artpre :global(.b) {
@@ -119,7 +119,7 @@ const props = JSON.stringify({ identity });
   }
   .role {
     text-align: center;
-    font: var(--fs-meta)/1.4 var(--font-mono);
+    font: var(--fs-meta) / var(--lh-ui) var(--font-mono);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--fg-muted);
