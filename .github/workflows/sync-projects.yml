@@ -19,6 +19,10 @@ on:
   schedule:
     - cron: '17 6 * * *'
   workflow_dispatch:
+  # Sent by a project repository when it publishes a release
+  # (docs/templates/notify-site.yml). Optional: the daily run catches it anyway.
+  repository_dispatch:
+    types: [project-released]
 
 permissions:
   contents: write

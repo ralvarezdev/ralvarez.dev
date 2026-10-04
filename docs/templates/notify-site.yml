@@ -1,0 +1,39 @@
+# Copy this file to .github/workflows/notify-site.yml in a project repository
+# (one of the repositories in data/repos.json) to refresh the site as soon as a
+# release is published, instead of waiting for the daily sync.
+#
+# It sends a `project-released` event to the site's repository, which runs the
+# sync-projects workflow there. The sync only reads the allowed repositories and
+# opens a pull request; nothing reaches the site without a review.
+#
+# Setup, once per project repository:
+#   - Add the secret SITE_DISPATCH_TOKEN: a fine-grained token that can write to
+#     the site's repository (Contents: read and write). It cannot be the default
+#     token, which has no access to another repository.
+#   - Keep it optional. A repository owned by an organisation you do not control
+#     may not let you add secrets; the daily sync catches the release anyway.
+
+name: notify-site
+
+on:
+  release:
+    types: [published]
+
+permissions: {}
+
+jobs:
+  notify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Tell the site a release was published
+        env:
+          TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          curl --fail-with-body -sS -X POST \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $TOKEN" \
+            https://api.github.com/repos/ralvarezdev/ralvarez.dev/dispatches \
+            -d "{\"event_type\":\"project-released\",\"client_payload\":{\"repo\":\"$REPO\",\"tag\":\"$TAG\"}}"

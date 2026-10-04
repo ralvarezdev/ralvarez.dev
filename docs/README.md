@@ -124,7 +124,9 @@ and the "no shared component library" call above no longer holds. What changed:
   `site-profile-edit`. The gates above enforce the limits whatever the agent does;
   a `PostToolUse` hook (`.claude/settings.json`) runs the content lint and the
   parity test after each edit. `task projects:sync` is the only thing that reads
-  GitHub, and only for the repositories on `data/repos.json`.
+  GitHub, and only for the repositories on `data/repos.json`; a workflow runs it
+  daily and opens a pull request, and `docs/templates/notify-site.yml` is the
+  optional file a project repository can add to trigger it on a release.
 - **Status bar.** Every route ends with the shared `hud/StatusBar`: where you are,
   the palette, whether motion is on, and how to open the console.
 - **Console.** Any page opens a command line with `` ` `` or Ctrl/Cmd+K. It
