@@ -1,0 +1,62 @@
+# Compares the allowed repositories (data/repos.json) with GitHub every day and
+# opens a pull request when a mechanical fact changed (a repository archived, a
+# homepage moved). Everything else is only reported, in the run's summary.
+#
+# A person reads the pull request: nothing here reaches the site unreviewed.
+# The job fails (and GitHub emails the owner) when an allowed repository is no
+# longer public, was renamed, or is gone.
+#
+# Setup, once:
+#   - Settings > Actions > General > "Allow GitHub Actions to create and approve
+#     pull requests".
+#   - Optional secret SYNC_PR_TOKEN, a fine-grained token with contents and pull
+#     requests write access. A pull request opened with the default token does not
+#     start the CI workflow; with this one it does.
+
+name: sync-projects
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: sync-projects
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: jdx/mise-action@v2
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Compare with GitHub and apply the mechanical fixes
+        run: node scripts/sync-projects.mjs --write --report sync-report.md
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+
+      - name: Show the report
+        if: always()
+        run: |
+          if [ -f sync-report.md ]; then cat sync-report.md >> "$GITHUB_STEP_SUMMARY"; fi
+
+      - name: Open a pull request if a project file changed
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: ${{ secrets.SYNC_PR_TOKEN || github.token }}
+          add-paths: src/content/projects/*.md
+          branch: automation/sync-projects
+          delete-branch: true
+          commit-message: 'chore(content): sync the projects with GitHub'
+          title: 'chore(content): sync the projects with GitHub'
+          body-path: sync-report.md

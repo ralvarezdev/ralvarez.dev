@@ -36,3 +36,4 @@ Thumbs.db
 # Test / coverage
 coverage/
 *.lcov.confidential-terms
+sync-report.md
