@@ -23,7 +23,7 @@ export const identity = {
     en: [
       "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions.",
       'I completed my computer engineering studies at Universidad Rafael Urdaneta, Cum Laude, and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry.',
-      'I care about distributed systems, clean architecture and developer tooling, and I have led teams to national robotics competitions, designing the architecture, programming the robots and training their models.',
+      "I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
     ],
     es: [
       'Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro.',
