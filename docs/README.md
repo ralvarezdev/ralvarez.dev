@@ -101,6 +101,10 @@ and the "no shared component library" call above no longer holds. What changed:
   a tag is `Chip`; a link in prose is `.fx-prose a`, a contact or identifier link
   `.fx-link`, an action link `.fx-action`, a primary action `hud/Button`. Projects
   are listed with `sortProjects()` everywhere.
+- **Drafts.** `draft: true` in a project's or post's frontmatter keeps it out of
+  every page, the sitemap, `console.json` and the scenes. All reads go through
+  `src/lib/content.ts` (`getPublicProjects`, `getPublishedPosts`), never
+  `getCollection` directly.
 - **Confidentiality gate.** `task confidential:check` (part of `task verify`)
   reads the built site and fails on: an external URL that `profile.md` does not
   list; a mention of the employer that is not one of the phrases in

@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublicProjects } from '../lib/content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
@@ -14,7 +14,7 @@ import { competitions, education, facts, identity, links, memoriam, sceneIdentit
 // Content comes from docs/profile.md. Nothing here may describe Automation
 // Labs work beyond the role title.
 
-const projects = sortProjects((await getCollection('projects')).filter((p) => p.data.public));
+const projects = sortProjects(await getPublicProjects());
 
 const activity = projects
   .map((p) => ({ name: p.data.cli ?? p.data.name, kind: 'commit', date: p.data.updated }))

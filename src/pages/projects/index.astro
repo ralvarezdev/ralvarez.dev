@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublicProjects } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
@@ -12,7 +12,7 @@ import { defaultProject, groupProjects, sortProjects, type ProjectEntry } from '
  */
 
 const projects = sortProjects(
-  (await getCollection('projects')).filter((p) => p.data.public) as unknown as ProjectEntry[],
+  (await getPublicProjects()) as unknown as ProjectEntry[],
 );
 
 const current = defaultProject(projects);

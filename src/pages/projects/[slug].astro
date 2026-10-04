@@ -1,5 +1,6 @@
 ---
-import { getCollection, render } from 'astro:content';
+import { render } from 'astro:content';
+import { getPublicProjects } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
@@ -11,7 +12,7 @@ import { sortProjects, type ProjectEntry } from '../../lib/projects';
  */
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects', ({ data }) => data.public);
+  const projects = await getPublicProjects();
   return projects.map((project) => ({
     params: { slug: project.id },
     props: { project },
@@ -20,7 +21,7 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const projects = sortProjects(
-  (await getCollection('projects')).filter((p) => p.data.public) as unknown as ProjectEntry[],
+  (await getPublicProjects()) as unknown as ProjectEntry[],
 );
 
 const { Content } = await render(project);

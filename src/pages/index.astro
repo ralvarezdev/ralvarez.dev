@@ -1,7 +1,7 @@
 ---
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
-import { getCollection } from 'astro:content';
+import { getPublicProjects } from '../lib/content';
 import { identity, links, routes, sceneIdentity } from '../lib/site';
 import StatusBar from '../components/hud/StatusBar.astro';
 import LidarScene from '../components/scenes/LidarScene.astro';
@@ -37,7 +37,7 @@ import { isoDate, sortFeatured, sortProjects, toSceneProject, type ProjectEntry 
  */
 
 const projects = sortProjects(
-  (await getCollection('projects', ({ data }) => data.public)) as unknown as ProjectEntry[],
+  (await getPublicProjects()) as unknown as ProjectEntry[],
 );
 
 const featured = sortFeatured(projects);

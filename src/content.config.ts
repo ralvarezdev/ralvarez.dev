@@ -37,6 +37,8 @@ const projects = defineCollection({
     pinned: z.boolean().default(false),
     /** Never set true for anything not publicly visible. */
     public: z.boolean().default(true),
+    /** A work in progress: kept out of every page, the sitemap, the console and the scenes until it is false. */
+    draft: z.boolean().default(false),
   }),
 });
 
@@ -63,6 +65,8 @@ const writing = defineCollection({
      * build for a number nobody verifies.
      */
     minutes: z.number().int().positive(),
+    /** Kept out of the index, the sitemap and the route until it is false. */
+    draft: z.boolean().default(false),
   }),
 });
 

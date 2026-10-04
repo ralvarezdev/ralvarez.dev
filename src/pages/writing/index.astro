@@ -1,5 +1,5 @@
 ---
-import { getCollection } from 'astro:content';
+import { getPublishedPosts } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import WritingLayout from '../../components/WritingLayout.astro';
 import { isoDate, monthYear, readingTime, sortPosts } from '../../lib/writing';
@@ -17,7 +17,7 @@ import { links } from '../../lib/site';
  * sidebar and /writing/[slug] all read from the collection.
  */
 
-const posts = sortPosts(await getCollection('writing'));
+const posts = sortPosts(await getPublishedPosts());
 ---
 
 <Base

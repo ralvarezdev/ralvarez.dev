@@ -1,5 +1,5 @@
 import type { APIRoute } from 'astro';
-import { getCollection } from 'astro:content';
+import { getPublicProjects, getPublishedPosts } from '../lib/content';
 import { isoDate } from '../lib/projects';
 import { routes } from '../lib/site';
 
@@ -12,8 +12,8 @@ export const GET: APIRoute = async ({ site }) => {
   const origin = site ?? new URL('https://ralvarez.dev');
   const slashed = (path: string): string => (path === '/' ? path : `${path.replace(/\/$/, '')}/`);
 
-  const projects = await getCollection('projects', ({ data }) => data.public);
-  const posts = await getCollection('writing');
+  const projects = await getPublicProjects();
+  const posts = await getPublishedPosts();
 
   const entries: { path: string; lastmod?: Date }[] = [
     ...Object.values(routes).map((r) => ({ path: slashed(r.href) })),
