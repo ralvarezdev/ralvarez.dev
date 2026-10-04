@@ -63,6 +63,7 @@ tasks:
     cmds:
       - task: check
       - task: fonts:check
+      - task: content:lint
       - task: test
       - task: build
       - task: links:check
@@ -115,6 +116,11 @@ tasks:
     desc: Fail if src/styles/fonts/*.css differ from what fonts:build would write
     cmds:
       - node scripts/build-fonts.mjs --check
+
+  content:lint:
+    desc: Lint src/content (employer never mentioned, links in profile.md, the three sections, no placeholders)
+    cmds:
+      - node scripts/lint-content.mjs
 
   console:verify:
     desc: Check the site console's command layer (no DOM needed)

@@ -105,6 +105,12 @@ and the "no shared component library" call above no longer holds. What changed:
   every page, the sitemap, `console.json` and the scenes. All reads go through
   `src/lib/content.ts` (`getPublicProjects`, `getPublishedPosts`), never
   `getCollection` directly.
+- **Content lint.** `task content:lint` (part of `task verify`) checks every file
+  in `src/content`. For all files, drafts included: the employer is never
+  mentioned, no "open to work" wording, every link is listed in `profile.md`, and
+  a project is on `data/repos.json` at its own repository. For published files:
+  the three sections (The problem, Approach, What I wanted to learn) in order and
+  not empty, no placeholder, a real post body, no date in the future.
 - **Confidentiality gate.** `task confidential:check` (part of `task verify`)
   reads the built site and fails on: an external URL that `profile.md` does not
   list; a mention of the employer that is not one of the phrases in
