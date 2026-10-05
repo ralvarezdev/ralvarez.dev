@@ -55,7 +55,7 @@ jobs:
           if [ -f sync-report.md ]; then cat sync-report.md >> "$GITHUB_STEP_SUMMARY"; fi
 
       - name: Open a pull request if a project file changed
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           token: ${{ secrets.SYNC_PR_TOKEN || github.token }}
           add-paths: src/content/projects/*.md
