@@ -3,6 +3,7 @@ import { getPublicProjects } from '../lib/content';
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
@@ -219,6 +220,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     </div>
 
   </div>
+  <SiteFooter width="820px" />
   <StatusBar />
 </Base>
 

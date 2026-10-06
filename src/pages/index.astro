@@ -2,8 +2,9 @@
 import Base from '../layouts/Base.astro';
 import ThemePicker from '../components/ThemePicker.astro';
 import { getPublicProjects } from '../lib/content';
-import { identity, links, routes, sceneIdentity } from '../lib/site';
+import { identity, routes, sceneIdentity } from '../lib/site';
 import StatusBar from '../components/hud/StatusBar.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import LidarScene from '../components/scenes/LidarScene.astro';
 import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
@@ -197,17 +198,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     </section>
   </main>
 
-  <footer class="foot">
-    <p class="foot-id">
-      {identity.name}<br />
-      <span class="foot-loc">{identity.location}</span>
-    </p>
-    <nav class="foot-nav" aria-label="Elsewhere">
-      <a href={`mailto:${links.email}`}>{links.email}</a>
-      <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
-      <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
-    </nav>
-  </footer>
+  <SiteFooter />
   <StatusBar />
 </Base>
 
@@ -371,8 +362,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   }
 
   .masthead,
-  main,
-  .foot {
+  main {
     --gutter: clamp(var(--s-4), 5vw, var(--s-7));
   }
   main {
@@ -553,40 +543,6 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     white-space: nowrap;
   }
 
-  /* footer */
-  .foot {
-    width: min(var(--shell), calc(100% - 2 * var(--gutter)));
-    margin: var(--s-6) auto 0;
-    padding: var(--s-5) 0 var(--s-7);
-    border-top: var(--hairline);
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--s-5);
-    align-items: flex-end;
-    justify-content: space-between;
-  }
-  .foot-id {
-    font-size: var(--fs-body);
-    color: var(--fg-muted);
-    line-height: var(--lh-body);
-  }
-  .foot-loc {
-    color: var(--fg-muted);
-    font-size: var(--fs-meta);
-  }
-  .foot-nav {
-    display: flex;
-    gap: var(--s-5);
-  }
-  .foot-nav a {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    color: var(--fg-muted);
-  }
-  .foot-nav a:hover {
-    color: var(--accent);
-  }
-
   /* mobile
      The readout keeps its monospace grid rather than collapsing to key/value
      pairs, because a two-column dl at 320px wraps the values badly. */
@@ -610,9 +566,6 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     }
     .log-note {
       display: none;
-    }
-    .foot {
-      align-items: flex-start;
     }
   }
 
