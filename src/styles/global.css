@@ -36,7 +36,23 @@
   /* Measure. Brief § Layout: ~70ch for reading, wider for grids. */
   --measure: 68ch;
   --measure-wide: 78ch;
+
+  /* Width ladder
+   * Every route sits on one of three rungs, and its footer follows it. The
+   * masthead is always on --shell so the wordmark, nav and picker never move
+   * between pages, whatever the route below it is.
+   *   --shell-narrow  the terminal window (/about)
+   *   --shell         reading and editorial pages (/, /projects, /writing)
+   *   --shell-wide    the dashboard (/now)
+   */
+  --shell-narrow: 820px;
   --shell: 1100px;
+  --shell-wide: 1440px;
+  --gutter: clamp(var(--s-4), 5vw, var(--s-7));
+
+  /* Height of the sticky masthead, for layouts that fill the viewport below
+     it. It is 0 on a phone, where the masthead is two rows and scrolls away. */
+  --mast-h: 50px;
 
   /* Hairline. One border colour, one width — hairlines do the structural work
      that boxes were doing. */
@@ -77,6 +93,15 @@
   --dur-swap: 240ms; /* theme and font changes, colour only         */
   --dur-enter: 420ms; /* the one orchestrated entrance on load       */
 }
+
+/* Breakpoints
+ * Media queries cannot read custom properties, so the two the chrome uses are
+ * written out and kept here:
+ *   640px   phone: the masthead wraps, grids collapse to one column, the
+ *           console is a floating button
+ *   900px   tablet: two-pane layouts (explorer, sidebar, /now) stack
+ * Scene-internal queries (bus, tmux, lidar, signal) answer to their own
+ * canvas, not to the page, and are not on this ladder. */
 
 /* reset */
 *,

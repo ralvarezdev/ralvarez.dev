@@ -8,20 +8,20 @@
  * survive a phone viewport. See docs/site-architecture.md ¬ß Nav placement.
  */
 
-import ThemePicker from './ThemePicker.astro';
+import Masthead from './Masthead.astro';
 import ProjectTree from './ProjectTree.astro';
 import StatusBar from './hud/StatusBar.astro';
 import SiteFooter from './SiteFooter.astro';
-import { defaultProject, type ProjectEntry } from '../lib/projects';
+import type { ProjectEntry } from '../lib/projects';
 
 interface Props {
   projects: ProjectEntry[];
+  /** The open file. Left out on the index, where no file is open. */
   activeSlug?: string;
   title: string;
 }
 const { projects, activeSlug, title } = Astro.props;
 
-const open = activeSlug ?? defaultProject(projects)?.id;
 const statusCounts = projects.reduce<Record<string, number>>((acc, p) => {
   acc[p.data.status] = (acc[p.data.status] ?? 0) + 1;
   return acc;
@@ -31,6 +31,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
   .join(' ¬∑ ')}`;
 ---
 
+<Masthead />
 <slot name="chrome" />
 
 <div class="ide">
@@ -39,7 +40,6 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
       <span class="d r"></span><span class="d y"></span><span class="d g"></span>
     </span>
     <span class="win-title">ralvarez.dev ‚Äî {title}</span>
-    <span class="picker"><ThemePicker compact /></span>
   </header>
 
   <div class="workspace">
@@ -59,18 +59,18 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
     </nav>
 
     <div class="sidebar" data-sidebar>
-      <ProjectTree projects={projects} activeSlug={open} />
+      <ProjectTree projects={projects} activeSlug={activeSlug} />
     </div>
 
     <main class="content" id="main">
       <div class="editor">
         <slot />
-        <SiteFooter width="960px" start />
+        <SiteFooter width="calc(var(--shell) - 52px)" bottom />
       </div>
     </main>
   </div>
 
-  <StatusBar tone="accent">
+  <StatusBar>
     <span><span class="branch" aria-hidden="true">‚ëÇ</span> main</span>
     <span><span class="dot-status" aria-hidden="true">‚óè</span> {summary}</span>
   </StatusBar>
@@ -80,7 +80,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
   .ide {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--mast-h));
   }
 
   .titlebar {
@@ -115,10 +115,6 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .picker {
-    flex-shrink: 0;
   }
 
   .workspace {
@@ -187,12 +183,12 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
     display: flex;
     flex-direction: column;
   }
-  /* The editor keeps a readable measure on wide screens instead of stretching
-     across a 3440px window. Left-aligned, as an editor's text is. */
+  /* The editor fills the pane. The measure is kept by what is inside it (the
+     case study centres its column on --shell and lets its bars run full width),
+     so a 3440px window gets a centred column, not a band cut off mid-screen. */
   .editor {
     flex: 1;
     width: 100%;
-    max-width: 1100px;
     display: flex;
     flex-direction: column;
   }
@@ -218,15 +214,6 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} ¬
       max-height: 46vh;
       border-right: 0;
       border-bottom: 1px solid var(--border);
-    }
-  }
-
-  @media (max-width: 480px) {
-    .win-title {
-      display: none;
-    }
-    .right {
-      display: none;
     }
   }
 </style>

@@ -24,7 +24,7 @@ const posts = sortPosts(await getPublishedPosts());
   title="writing — ralvarez.dev"
   description="Posts will appear here once they exist."
 >
-  <WritingLayout title="Writing">
+  <WritingLayout title="Writing" rail={posts.length > 0}>
     <div class="sb-list" data-kind="list" slot="sidebar">
       {
         posts.length > 0 && (

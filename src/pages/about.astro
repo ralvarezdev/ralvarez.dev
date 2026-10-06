@@ -1,7 +1,7 @@
 ---
 import { getPublicProjects } from '../lib/content';
 import Base from '../layouts/Base.astro';
-import ThemePicker from '../components/ThemePicker.astro';
+import Masthead from '../components/Masthead.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import BusScene from '../components/scenes/BusScene.astro';
@@ -11,7 +11,8 @@ import StatusChip from '../components/hud/StatusChip.astro';
 import { sortProjects } from '../lib/projects';
 import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
 
-// Layout: x1 — full terminal session. No nav; the terminal is the page.
+// Layout: x1 — full terminal session. The window is the page; the shared
+// masthead above it is the way out.
 // Content comes from docs/profile.md. Nothing here may describe Automation
 // Labs work beyond the role title.
 
@@ -30,6 +31,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Backend systems, distributed architecture, and developer tooling.`}
   mono
 >
+  <Masthead />
   <div class="shell">
     <div class="win fx-frame">
       <div class="titlebar">
@@ -37,9 +39,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
           <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
         </span>
         <span class="win-title">ralvarez.dev — zsh</span>
-        <span class="picker-slot">
-          <ThemePicker compact />
-        </span>
       </div>
 
       <div class="session">
@@ -220,7 +219,7 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     </div>
 
   </div>
-  <SiteFooter width="820px" />
+  <SiteFooter width="var(--shell-narrow)" />
   <StatusBar />
 </Base>
 
@@ -228,9 +227,9 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
   .shell {
     position: relative;
     z-index: 1;
-    max-width: 820px;
+    max-width: var(--shell-narrow);
     margin: 0 auto;
-    padding: 48px 24px 80px;
+    padding: var(--s-6) 24px 80px;
   }
 
   /* terminal window */
@@ -275,10 +274,6 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
     font-size: var(--fs-meta);
     color: var(--fg-muted);
     pointer-events: none;
-  }
-
-  .picker-slot {
-    margin-left: auto;
   }
 
   .session {

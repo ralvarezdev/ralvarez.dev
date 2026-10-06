@@ -2,48 +2,66 @@
 import { getPublicProjects } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
-import CaseStudy from '../../components/CaseStudy.astro';
-import { defaultProject, groupProjects, sortProjects, type ProjectEntry } from '../../lib/projects';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import SectionLabel from '../../components/hud/SectionLabel.astro';
+import { sortProjects, type ProjectEntry } from '../../lib/projects';
 
 /**
- * /projects — no slug. Renders the most recently updated active project, per
- * docs/site-architecture.md § /projects. The tree and tabs are the navigation;
- * this route exists so /projects is a valid entry point rather than a 404.
+ * /projects — no slug. The index: every project as a card, in the same editor
+ * pane a case study opens in, with no file open in the explorer. It used to open
+ * the newest case study under a "pick a project" line, which showed a visitor an
+ * empty state instead of the work.
  */
 
 const projects = sortProjects(
   (await getPublicProjects()) as unknown as ProjectEntry[],
 );
-
-const current = defaultProject(projects);
-const groups = groupProjects(projects);
 ---
 
 <Base
   title="projects — ralvarez.dev"
   description="Open-source projects: developer tooling and robotics."
 >
-  <IdeLayout projects={projects} activeSlug={current?.id} title="projects">
-    {
-      current && (
-        <CaseStudy project={current}>
-          <p>
-            Pick a project from the explorer to read its case study. This is{' '}
-            <a href={`/projects/${current.id}`}>{current.id}</a>, the most
-            recently updated.
-          </p>
-          <h2>Everything here</h2>
-          <ul>
-            {groups.map((g) =>
-              g.categories.map((c) => (
-                <li>
-                  <strong>{c.label}</strong> — {c.projects.map((p) => p.id).join(', ')}
-                </li>
-              )),
-            )}
-          </ul>
-        </CaseStudy>
-      )
-    }
+  <IdeLayout projects={projects} title="projects">
+    <article class="index">
+      <nav class="crumb" aria-label="Breadcrumb">
+        <span class="here">projects</span>
+      </nav>
+      <div class="body">
+        <SectionLabel n="01" reveal><span>all projects</span></SectionLabel>
+        <ProjectGrid projects={projects} />
+      </div>
+    </article>
   </IdeLayout>
 </Base>
+
+<style>
+  .index {
+    --col-start: max(0px, calc((100% - var(--shell)) / 2));
+    flex: 1;
+    min-width: 0;
+    background: var(--bg);
+  }
+  /* The same bar a case study opens with, so moving between the two does not
+     move the editor's top edge. */
+  .crumb {
+    padding: 6px 16px 6px calc(var(--col-start) + 16px);
+    font-size: var(--fs-meta);
+    color: var(--fg-muted);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-elev);
+  }
+  .here {
+    color: var(--fg);
+  }
+  .body {
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding: var(--s-5) var(--s-5) var(--s-6);
+  }
+  @media (max-width: 640px) {
+    .body {
+      padding: var(--s-4) var(--s-4) var(--s-5);
+    }
+  }
+</style>

@@ -1,15 +1,14 @@
 ---
 import Base from '../layouts/Base.astro';
-import ThemePicker from '../components/ThemePicker.astro';
+import Masthead from '../components/Masthead.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
 import { getPublicProjects } from '../lib/content';
-import { identity, routes, sceneIdentity } from '../lib/site';
+import { identity, sceneIdentity } from '../lib/site';
 import StatusBar from '../components/hud/StatusBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import LidarScene from '../components/scenes/LidarScene.astro';
 import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
-import Chip from '../components/hud/Chip.astro';
-import StatusChip from '../components/hud/StatusChip.astro';
 import Readout from '../components/hud/Readout.astro';
 import ConsoleHint from '../components/ConsoleHint.astro';
 import { isoDate, sortFeatured, sortProjects, toSceneProject, type ProjectEntry } from '../lib/projects';
@@ -52,22 +51,13 @@ const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
 const activeCount = projects.filter((p) => p.data.status === 'active').length;
 const latest = projects[0];
 
-const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
 ---
 
 <Base
   title="ralvarez.dev — Ramón Álvarez"
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
-  <div class="rule-top" aria-hidden="true"></div>
-
-  <header class="masthead">
-    <a class="wordmark" href="/">ralvarez<span class="dot">.</span>dev</a>
-    <nav class="mast-nav" aria-label="Site">
-      {navLinks.map((l) => <a href={l.href}>{l.label}</a>)}
-    </nav>
-    <ThemePicker compact />
-  </header>
+  <Masthead />
 
   <main>
     <!-- hero
@@ -130,28 +120,7 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
         <SectionLabel n="02" reveal><span id="work-h">work</span></SectionLabel>
         <a class="sec-link" href="/projects">all projects →</a>
       </header>
-      <ul class="grid">
-        {
-          featured.map((p, i) => (
-            <li data-fx-reveal>
-              <Frame as="article" live notch class="proj">
-                <div class="proj-row">
-                  <span class="proj-idx">{String(i + 1).padStart(2, '0')}</span>
-                  <h3><a href={`/projects/${p.id}`}>{p.id}</a></h3>
-                  {p.data.cli && <code class="proj-cli">{p.data.cli}</code>}
-                </div>
-                <p class="proj-desc">{p.data.summary}</p>
-                <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
-                <p class="proj-meta">
-                  <span>{p.data.lang}</span>
-                  <StatusChip status={p.data.status} />
-                  <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
-                </p>
-              </Frame>
-            </li>
-          ))
-        }
-      </ul>
+      <ProjectGrid projects={featured} />
     </section>
 
     <!-- now -->
@@ -303,68 +272,6 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     }
   }
 
-  /* the one decorative mark
-     A hairline across the top of the viewport and a hairline under the
-     masthead. Everything else on this page is text and rules; the previous
-     mesh-gradient-plus-perspective-grid background was decoration standing in
-     for structure. */
-  .rule-top {
-    height: 2px;
-    background: linear-gradient(
-      90deg,
-      var(--accent) 0%,
-      var(--accent-2) 34%,
-      transparent 72%
-    );
-  }
-
-  /* masthead */
-  .masthead {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    gap: var(--s-5);
-    /* Full-bleed bar, but its content lines up with the shell below. */
-    padding: var(--s-3) max(var(--gutter), calc((100% - var(--shell)) / 2));
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(16px);
-    border-bottom: var(--hairline);
-  }
-  .wordmark {
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    font-weight: var(--fw-semibold);
-    color: var(--fg);
-    letter-spacing: var(--track-tight);
-  }
-  .wordmark:hover {
-    text-decoration: none;
-    color: var(--accent);
-  }
-  .dot {
-    color: var(--accent);
-  }
-  .mast-nav {
-    display: flex;
-    gap: var(--s-4);
-    margin-left: auto;
-  }
-  .mast-nav a {
-    color: var(--fg-muted);
-    font-size: var(--fs-meta);
-    transition: color var(--dur-instant) var(--ease);
-  }
-  .mast-nav a:hover {
-    color: var(--fg);
-    text-decoration: none;
-  }
-
-  .masthead,
-  main {
-    --gutter: clamp(var(--s-4), 5vw, var(--s-7));
-  }
   main {
     padding: 0 var(--gutter);
   }
@@ -426,77 +333,6 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     text-decoration: none;
   }
 
-  /* work cards */
-  .grid {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-    gap: var(--s-4);
-  }
-  .grid > li {
-    display: flex;
-  }
-  .grid :global(.proj) {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    padding: var(--s-4) var(--s-4) var(--s-3);
-  }
-  .proj-row {
-    display: flex;
-    align-items: baseline;
-    gap: 10px;
-  }
-  .proj-idx {
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
-    color: var(--accent);
-  }
-  .proj-row h3 {
-    font: var(--fw-semibold) 17px / var(--lh-snug) var(--font-mono);
-    letter-spacing: var(--track-tight);
-  }
-  /* Stretched link: the whole card is the target, one tab stop per card. */
-  .proj-row h3 a {
-    color: var(--fg);
-    text-decoration: none;
-  }
-  .proj-row h3 a::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-  }
-  .proj-row h3 a:focus-visible {
-    outline: none;
-  }
-  .grid :global(.proj):has(h3 a:focus-visible) {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-  }
-  .proj-cli {
-    margin-left: auto;
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
-    color: var(--accent-3);
-  }
-  .proj-desc {
-    margin-top: 8px;
-    font-size: var(--fs-meta);
-    line-height: var(--lh-normal);
-    color: var(--fg-muted);
-  }
-  .grid :global(.fx-chips) {
-    margin-top: 10px;
-    gap: 5px;
-  }
-  .proj-meta {
-    margin-top: auto;
-    padding-top: var(--s-3);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
-    color: var(--fg-muted);
-  }
-
   /* now */
   .sec :global(.now) {
     padding: var(--s-4) var(--s-5);
@@ -546,12 +382,9 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
   /* mobile
      The readout keeps its monospace grid rather than collapsing to key/value
      pairs, because a two-column dl at 320px wraps the values badly. */
-  @media (max-width: 760px) {
+  @media (max-width: 640px) {
     .hero {
       padding: 0 0 var(--s-6);
-    }
-    .mast-nav {
-      gap: var(--s-3);
     }
     /* The readout's 92px key column is the widest fixed thing on the page. At
        320px that leaves ~180px of value, so the key column collapses and the
@@ -566,22 +399,6 @@ const navLinks = [routes.projects, routes.now, routes.writing, routes.about];
     }
     .log-note {
       display: none;
-    }
-  }
-
-  /* Below 480px the nav has four items plus a picker and stops fitting on one
-     line with the wordmark. Two rows is better than a horizontal scroller. */
-  @media (max-width: 480px) {
-    .masthead {
-      flex-wrap: wrap;
-      row-gap: var(--s-2);
-    }
-    .mast-nav {
-      order: 3;
-      width: 100%;
-      margin-left: 0;
-      padding-top: var(--s-2);
-      border-top: var(--hairline);
     }
   }
 </style>

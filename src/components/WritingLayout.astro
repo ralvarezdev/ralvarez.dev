@@ -2,10 +2,12 @@
 /**
  * Shared chrome for /writing and /writing/[slug] — the sticky sidebar from x3.
  *
- * The sidebar is the navigation for both routes. On the index it holds the post
- * list; on an article it holds that article's table of contents. The two
- * differ, so the middle of the sidebar is a slot rather than a prop — a
- * `variant="toc"` boolean would need the layout to know about both.
+ * The sidebar holds what is specific to the route: the post list on the index,
+ * that article's table of contents on an article. The two differ, so it is a
+ * slot rather than a prop — a `variant="toc"` boolean would need the layout to
+ * know about both. The way around the site (wordmark, pages, palette) is the
+ * shared masthead, and who this is and where to reach them is the footer, so
+ * neither is repeated in the rail.
  *
  * The mockup's sidebar also carries an avatar, a search box, a "shipping rsk
  * v1.0" status chip and a uses link. Dropped:
@@ -14,86 +16,68 @@
  *   - `uses` is not a route (see docs/site-architecture.md § Route map)
  */
 
-import ThemePicker from './ThemePicker.astro';
+import Masthead from './Masthead.astro';
 import StatusBar from './hud/StatusBar.astro';
 import SiteFooter from './SiteFooter.astro';
-import { identity, links, routes } from '../lib/site';
 
 interface Props {
   title: string;
+  /** Draw the sidebar. The index turns it off while there is nothing to list. */
+  rail?: boolean;
 }
-const { title } = Astro.props;
-
-const path = Astro.url.pathname;
-const nav = [routes.projects, routes.writing, routes.now, routes.about];
-const isCurrent = (href: string) =>
-  href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`);
+const { title, rail = true } = Astro.props;
 ---
 
-<div class="page">
-  <aside class="sidebar">
-    <div class="sb-inner">
-      <a class="sb-logo" href="/">
-        <span class="dot" aria-hidden="true"></span>
-        ralvarez.dev
-      </a>
-
-      <div class="sb-id">
-        <p class="sb-name">{identity.name}</p>
-        <p class="sb-role">{identity.role} · {identity.company}</p>
-      </div>
-
-      <nav class="sb-nav" aria-label="Site">
-        {nav.map((r) => (
-          <a href={r.href} class:list={['sb-link', isCurrent(r.href) && 'active']} aria-current={isCurrent(r.href) ? 'page' : undefined}>
-            {r.label}
-          </a>
-        ))}
-      </nav>
-
-      <!-- Post list on the index, table of contents on an article. -->
-      <div class="sb-slot">
-        <slot name="sidebar" />
-      </div>
-
-      <div class="sb-foot">
-        <nav class="sb-social" aria-label="Elsewhere">
-          <a href={links.github} rel="noopener noreferrer" target="_blank">github</a>
-          <a href={links.linkedin} rel="noopener noreferrer" target="_blank">linkedin</a>
-          <a href={`mailto:${links.email}`}>email</a>
-        </nav>
-        <ThemePicker compact />
-      </div>
-    </div>
-  </aside>
+<Masthead />
+<div class:list={['page', { 'no-rail': !rail }]}>
+  {
+    rail && (
+      <aside class="sidebar">
+        <div class="sb-inner">
+          <!-- Post list on the index, table of contents on an article. -->
+          <div class="sb-slot">
+            <slot name="sidebar" />
+          </div>
+        </div>
+      </aside>
+    )
+  }
 
   <main class="content" id="main">
     <h1 class="sr-only">{title}</h1>
     <slot />
   </main>
 </div>
-<SiteFooter width="1060px" />
+<SiteFooter />
 <StatusBar />
 
 <style>
   .page {
     position: relative;
     z-index: 1;
-    max-width: 1060px;
+    /* The same edges as the masthead and the footer. */
+    width: min(var(--shell), calc(100% - 2 * var(--gutter)));
     margin: 0 auto;
     display: grid;
     grid-template-columns: 240px 1fr;
     gap: 0;
-    padding: 0 clamp(16px, 4vw, 40px);
+    /* Keeps the footer and the status bar at the bottom of the window while
+       there is little to show (the empty index). 187px is the footer plus its
+       margin and the status bar. */
+    min-height: calc(100vh - var(--mast-h) - 187px);
+  }
+  .page.no-rail {
+    grid-template-columns: minmax(0, 1fr);
   }
 
   /* sidebar */
   .sidebar {
     position: sticky;
-    top: 0;
+    top: var(--mast-h);
     align-self: start;
-    /* The status bar closes the page below the sidebar; leave it room so the page does not scroll for it alone. */
-    height: calc(100vh - var(--fx-bar-h, 30px));
+    /* The masthead is above and the status bar closes the page below; leave
+       both room so the page does not scroll for the sidebar alone. */
+    height: calc(100vh - var(--mast-h) - var(--fx-bar-h, 30px));
     border-right: 1px solid var(--border);
     display: flex;
     flex-direction: column;
@@ -114,98 +98,18 @@ const isCurrent = (href: string) =>
     background: var(--border);
   }
 
-  .sb-logo {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 0 28px;
-    margin-bottom: 30px;
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-    font-weight: var(--fw-semibold);
-    color: var(--fg-muted);
-  }
-  .sb-logo:hover {
-    text-decoration: none;
-    color: var(--fg);
-  }
-  .dot {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--accent-2);
-  }
-
-  .sb-id {
-    padding: 0 28px;
-    margin-bottom: 24px;
-  }
-  .sb-name {
-    color: var(--fg);
-    font-weight: var(--fw-semibold);
-    font-size: var(--fs-body);
-  }
-  .sb-role {
-    color: var(--fg-muted);
-    font-size: var(--fs-meta);
-    line-height: var(--lh-normal);
-  }
-
-  .sb-nav {
-    display: flex;
-    flex-direction: column;
-    gap: 1px;
-    padding: 0 16px;
-    margin-bottom: 26px;
-  }
-  .sb-link {
-    padding: 7px 12px;
-    border-left: 2px solid transparent;
-    color: var(--fg-muted);
-    font-size: var(--fs-meta);
-    font-weight: var(--fw-medium);
-  }
-  .sb-link:hover {
-    color: var(--fg-muted);
-    background: var(--bg-elev);
-    text-decoration: none;
-  }
-  .sb-link.active {
-    color: var(--fg);
-    background: var(--bg-elev);
-    border-left-color: var(--accent);
-  }
-
   .sb-slot {
     flex: 1;
     min-height: 0;
-  }
-
-  .sb-foot {
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-    padding: 20px 28px 0;
-    margin-top: 16px;
-    border-top: 1px solid var(--border);
-  }
-  .sb-social {
-    display: flex;
-    gap: 10px;
-  }
-  .sb-social a {
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-  }
-  .sb-social a:hover {
-    color: var(--fg-muted);
   }
 
   /* content */
   .content {
     padding: 40px clamp(24px, 4vw, 52px) 100px;
     min-width: 0;
+  }
+  .no-rail .content {
+    padding-left: 0;
   }
   .sr-only {
     position: absolute;
@@ -218,13 +122,13 @@ const isCurrent = (href: string) =>
 
   /* mobile
      A 240px sticky rail next to prose leaves ~120px of reading column on a
-     phone. Below 860px the sidebar becomes a header block that scrolls away.
-     The post list is dropped — the index already lists every post in the
-     content column, so repeating it in a collapsed rail is noise. A table of
-     contents is kept, because it is the only way to navigate a long article. */
-  @media (max-width: 860px) {
+     phone. Below 900px the sidebar becomes a block that scrolls away. The post
+     list is dropped — the index already lists every post in the content column,
+     so repeating it in a collapsed rail is noise. A table of contents is kept,
+     because it is the only way to navigate a long article. */
+  @media (max-width: 900px) {
     .page {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .sidebar {
       position: static;
@@ -232,18 +136,12 @@ const isCurrent = (href: string) =>
       border-right: 0;
       border-bottom: 1px solid var(--border);
     }
+    .sidebar:has(:global([data-kind='list'])) {
+      display: none;
+    }
     .sb-inner {
       padding: 24px 0 18px;
       overflow: visible;
-    }
-    .sb-slot[data-kind='list'] {
-      display: none;
-    }
-    .sb-nav {
-      flex-direction: row;
-      flex-wrap: wrap;
-      gap: 4px;
-      margin-bottom: 0;
     }
     .content {
       padding: 26px 0 64px;

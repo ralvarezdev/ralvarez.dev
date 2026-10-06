@@ -1,0 +1,102 @@
+---
+/**
+ * The header every route shares: wordmark, the four pages, the palette picker.
+ *
+ * It is always on --shell, so on a wide screen the three never move between
+ * routes. What changes from route to route is what sits below it: a hero, a
+ * terminal window, a TUI, an editor, a sidebar. The metaphors stay; the way
+ * around the site does not.
+ */
+import ThemePicker from './ThemePicker.astro';
+import { routes } from '../lib/site';
+
+const path = Astro.url.pathname;
+const nav = [routes.projects, routes.now, routes.writing, routes.about];
+const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
+---
+
+<header class="masthead">
+  <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>ralvarez<span class="dot">.</span>dev</a>
+  <nav class="mast-nav" aria-label="Site">
+    {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
+  </nav>
+  <ThemePicker compact />
+</header>
+
+<style>
+  .masthead {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    gap: var(--s-5);
+    height: var(--mast-h);
+    /* Full-bleed bar, but its content lines up with --shell. */
+    padding: 0 max(var(--gutter), calc((100% - var(--shell)) / 2));
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(16px);
+    border-bottom: var(--hairline);
+  }
+  /* The one decorative mark: a hairline across the top of the viewport. */
+  .masthead::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto;
+    height: 2px;
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 34%, transparent 72%);
+  }
+  .wordmark {
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-semibold);
+    color: var(--fg);
+    letter-spacing: var(--track-tight);
+  }
+  .wordmark:hover {
+    text-decoration: none;
+    color: var(--accent);
+  }
+  .dot {
+    color: var(--accent);
+  }
+  .mast-nav {
+    display: flex;
+    gap: var(--s-4);
+    margin-left: auto;
+  }
+  .mast-nav a {
+    color: var(--fg-muted);
+    font-size: var(--fs-meta);
+  }
+  .mast-nav a:hover,
+  .mast-nav a[aria-current='page'] {
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  /* Phone: wordmark and picker on the first row, the pages on a second, and
+     the bar scrolls away instead of taking a tenth of the screen. */
+  @media (max-width: 640px) {
+    :global(:root) {
+      --mast-h: 0px;
+    }
+    .masthead {
+      position: static;
+      height: auto;
+      flex-wrap: wrap;
+      gap: var(--s-2) var(--s-4);
+      padding-block: var(--s-3);
+    }
+    .masthead :global(.picker) {
+      margin-left: auto;
+    }
+    .mast-nav {
+      order: 3;
+      width: 100%;
+      margin-left: 0;
+      padding-top: var(--s-2);
+      border-top: var(--hairline);
+    }
+  }
+</style>

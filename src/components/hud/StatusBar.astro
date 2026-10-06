@@ -135,16 +135,21 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
 
   /* The console button floats at the bottom right of the screen (Console.astro,
      40px and 14px from the edge); leave it room so it never covers a link. */
-  @media (pointer: coarse), (max-width: 760px) {
+  @media (pointer: coarse), (max-width: 640px) {
     .fx-status {
       padding-right: calc(clamp(12px, 3vw, 24px) + 54px);
     }
   }
 
-  @media (max-width: 640px) {
+  /* Whenever the floating button is there (the same condition as above), it is
+     the way in; the hint beside it would be a second launcher. */
+  @media (pointer: coarse), (max-width: 640px) {
     .st-console {
-      flex-basis: 100%;
+      display: none;
     }
+  }
+
+  @media (max-width: 640px) {
     .st-right {
       margin-left: 0;
     }

@@ -3,16 +3,17 @@ import Base from '../layouts/Base.astro';
 import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
-import ThemePicker from '../components/ThemePicker.astro';
+import Masthead from '../components/Masthead.astro';
 import { routes } from '../lib/site';
 
 /**
- * Served for any address that does not exist. The same shell as the other
- * terminal routes, and a way back to each of them.
+ * Served for any address that does not exist. The shared masthead is the way
+ * back; the card lists the pages as well, because it is what you read first.
  */
 ---
 
 <Base title="Not found — ralvarez.dev" description="There is nothing at this address." mono noindex>
+  <Masthead />
   <main class="nf">
     <Frame class="card">
       <SectionLabel n="404">not found</SectionLabel>
@@ -22,7 +23,6 @@ import { routes } from '../lib/site';
       <nav class="routes" aria-label="Pages">
         {Object.values(routes).map((r) => <a class="fx-action" href={r.href}>{r.label}</a>)}
       </nav>
-      <div class="picker"><ThemePicker /></div>
     </Frame>
   </main>
   <StatusBar label="404" />
@@ -30,7 +30,7 @@ import { routes } from '../lib/site';
 
 <style>
   .nf {
-    min-height: calc(100vh - 40px);
+    min-height: calc(100vh - var(--mast-h) - 40px);
     display: grid;
     place-items: center;
     padding: var(--s-5);
@@ -64,9 +64,6 @@ import { routes } from '../lib/site';
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-    margin-top: var(--s-5);
-  }
-  .picker {
     margin-top: var(--s-5);
   }
 </style>

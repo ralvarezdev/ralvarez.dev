@@ -59,7 +59,7 @@ import '../styles/fx.css';
     border-color: var(--accent);
   }
   /* No keyboard to press ` on: show the button. */
-  @media (pointer: coarse), (max-width: 760px) {
+  @media (pointer: coarse), (max-width: 640px) {
     .fxc-launch {
       display: inline-flex;
     }
@@ -100,7 +100,7 @@ import '../styles/fx.css';
       animation: none;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 640px) {
     dialog.fxc {
       margin-top: var(--fxc-top, 8px);
       height: min(var(--fxc-h, 62svh), 520px);
@@ -189,7 +189,7 @@ import '../styles/fx.css';
     flex-wrap: wrap;
     gap: 4px 16px;
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .fxc-log .o {
       grid-template-columns: minmax(0, 1fr);
     }

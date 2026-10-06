@@ -1,7 +1,7 @@
 ---
 import { getPublicProjects } from '../lib/content';
 import Base from '../layouts/Base.astro';
-import ThemePicker from '../components/ThemePicker.astro';
+import Masthead from '../components/Masthead.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import Chip from '../components/hud/Chip.astro';
@@ -11,8 +11,8 @@ import { groupProjects, isoDate, langColor, repoPath, sortProjects, type Project
 /**
  * /now — TUI dashboard (x9).
  *
- * Per docs/site-architecture.md § /now: titlebar · project list · focus panel ·
- * activity strip · keybinding bar.
+ * Per docs/site-architecture.md § /now: summary bar · project list · focus panel ·
+ * activity strip · keybinding bar. The titlebar is the shared masthead.
  *
  * Deviations from x9.html, all recorded in docs/ui-proposals/README.md:
  *   - 26 projects / 4 statuses → the 3 real ones. groupProjects() drops empty
@@ -57,17 +57,15 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
   description={`What Ramón Álvarez is working on right now: active projects, current focus, and recent activity.`}
   mono
 >
+  <Masthead />
   <div class="tui">
-    <!-- titlebar -->
-    <header class="bar">
-      <span class="brand">ralvarez.dev</span>
-      <span class="sep" aria-hidden="true">─</span>
+    <!-- summary bar -->
+    <div class="bar">
       <span class="item">{summary}</span>
       <span class="ship">
         shipping<span class="val">{shipping}</span>
       </span>
-      <span class="picker"><ThemePicker compact /></span>
-    </header>
+    </div>
 
     <div class="grid">
       <!-- index -->
@@ -176,7 +174,7 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
     <!-- Only real affordances: x9.html's [j] [k] [/] [?] [q] are keys for a
          process that is not running behind a URL. -->
   </div>
-  <SiteFooter width="1440px" />
+  <SiteFooter width="var(--shell-wide)" />
   <StatusBar>
     <span>{projects.length} in flight</span>
   </StatusBar>
@@ -186,49 +184,38 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
   .tui {
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
+    min-height: calc(100vh - var(--mast-h));
     font-size: var(--fs-meta);
   }
 
-  /* bars */
+  /* summary bar: full-bleed, its content on the same edges as the grid */
   .bar {
     display: flex;
     align-items: center;
-    gap: 0;
-    padding: 6px 14px;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding: 6px max(14px, calc((100% - var(--shell-wide)) / 2 + 14px));
     background: var(--bg-elev);
     border-bottom: 1px solid var(--border);
     font-size: var(--fs-meta);
     flex-wrap: wrap;
   }
-  .brand {
-    color: var(--accent);
-    font-weight: var(--fw-bold);
-  }
-  .sep {
-    color: var(--fg-faint);
-    margin: 0 10px;
-  }
   .item {
     color: var(--fg-muted);
   }
   .ship {
-    margin-left: auto;
     color: var(--fg-muted);
   }
   .ship .val {
     color: var(--success);
     margin-left: 5px;
   }
-  .picker {
-    margin-left: 14px;
-  }
 
   /* panels */
   .grid {
     flex: 1;
     width: 100%;
-    max-width: 1440px;
+    max-width: var(--shell-wide);
     margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(240px, 300px) 1fr;
@@ -392,7 +379,7 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
   /* activity strip */
   .act {
     flex-shrink: 0;
-    width: min(1412px, calc(100% - 28px));
+    width: min(calc(var(--shell-wide) - 28px), calc(100% - 28px));
     margin: 0 auto 10px;
   }
   .act .panel-body {
@@ -426,7 +413,7 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
   /* mobile
      A two-column TUI has no phone equivalent. The index becomes a horizontal
      scroller and the panels stack beneath it. */
-  @media (max-width: 860px) {
+  @media (max-width: 900px) {
     .grid {
       grid-template-columns: 1fr;
       padding: 14px 10px 8px;

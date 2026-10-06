@@ -106,11 +106,15 @@ const tags = ['---', ...header, '---'];
     background: var(--bg);
   }
 
+  /* The bars (breadcrumb, frontmatter) run the full width of the pane; what is
+     inside them starts where the column does. The column is --shell, centred in
+     the pane: on a window narrower than that the offset is 0 and nothing moves. */
   .crumb {
+    --col-start: max(0px, calc((100% - var(--shell)) / 2));
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 6px 16px;
+    padding: 6px 16px 6px calc(var(--col-start) + 16px);
     font-size: var(--fs-meta);
     color: var(--fg-muted);
     border-bottom: 1px solid var(--border);
@@ -160,12 +164,14 @@ const tags = ['---', ...header, '---'];
     color: var(--fg-muted);
     font-style: italic;
     padding-right: 20px;
+    padding-left: max(0px, calc((100% - var(--shell)) / 2));
     overflow-x: auto;
   }
 
   .body {
     padding: 22px 26px 40px;
     max-width: 78ch;
+    margin-left: max(0px, calc((100% - var(--shell)) / 2));
   }
 
   .doc-meta {
@@ -279,7 +285,7 @@ const tags = ['---', ...header, '---'];
     font-size: var(--fs-meta);
   }
 
-  @media (max-width: 700px) {
+  @media (max-width: 640px) {
     .body {
       padding: 18px 16px 32px;
     }

@@ -143,7 +143,7 @@
 .fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: var(--fs-meta) / var(--lh-normal) var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
 .fx-readout dd { color: var(--fg); }
-@media (max-width: 759px) { .fx-readout { grid-template-columns: 6em 1fr; } }
+@media (max-width: 640px) { .fx-readout { grid-template-columns: 6em 1fr; } }
 
 /* ambient: the only things that loop at idle */
 .fx-caret::after { content: "▌"; color: var(--accent); animation: fx-blink 1s steps(1) infinite; margin-left: 2px; }
@@ -190,7 +190,7 @@
   font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); color: var(--fg-muted);
 }
 .fx-counter b { color: var(--accent); font-weight: var(--fw-medium); }
-@media (max-width: 759px) { .fx-counter { display: none; } }
+@media (max-width: 640px) { .fx-counter { display: none; } }
 
 /* reduced motion: cancel, do not shorten */
 [data-fx-reduce] .fx-frame, [data-fx-reduce] .fx-btn, [data-fx-reduce] .fx-btn::after,

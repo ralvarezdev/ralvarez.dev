@@ -138,6 +138,17 @@ and the "no shared component library" call above no longer holds. What changed:
 - **Idle motion.** Nothing loops at idle except the status dot, the caret, and the
   scenes themselves (the lidar sweep, the bus packets, the 3D orbit), each of which
   stops under reduced motion or when off screen.
+- **Shared shell.** Every route starts with `Masthead` (wordmark, the four pages,
+  the palette picker), always on `--shell`, so those three never move between
+  pages. Below it each route keeps its metaphor (hero, terminal window, TUI,
+  editor, sidebar). Widths are three rungs in `global.css`: `--shell-narrow`
+  820 (`/about`), `--shell` 1100 (`/`, `/projects`, `/writing`) and `--shell-wide`
+  1440 (`/now`); `SiteFooter` takes one of them. Chrome breakpoints are 640
+  (phone) and 900 (tablet) only; scene-internal queries are not on that ladder.
+  `ProjectGrid` is the one list of project cards (home and `/projects`), and
+  `/projects` opens on it instead of on a case study. The status bar is the same
+  on every route (`tone="accent"` stays as an unused option for D-8), and it
+  drops its console hint wherever the floating console button is shown.
 - **Single sources.** `src/lib/site.ts` is the profile data; `src/lib/fx/constants.ts`
   holds storage keys, attributes and bounds shared with the inline guards.
 
