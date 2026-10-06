@@ -32,35 +32,35 @@ const lineCount = shipping ? 7 : 6;
     <span>site.status</span>
   </div>
   <dl class="readout-body" style={`--rows: ${Math.ceil(lineCount / 2)}`}>
-    <div class="line" style="--n: 1">
+    <div class="line fx-readout" style="--n: 1">
       <dt>role</dt>
       <dd><b>{identity.role}</b> · {identity.company}</dd>
     </div>
-    <div class="line" style="--n: 2">
+    <div class="line fx-readout" style="--n: 2">
       <dt>based</dt>
       <dd>{identity.location}</dd>
     </div>
-    <div class="line" style="--n: 3">
+    <div class="line fx-readout" style="--n: 3">
       <dt>languages</dt>
       <dd class="cy">{identity.coding.join(' · ')}</dd>
     </div>
-    <div class="line" style="--n: 4">
+    <div class="line fx-readout" style="--n: 4">
       <dt>projects</dt>
       <dd><b>{projects.length}</b> public, <span class="ok">{activeCount} active</span></dd>
     </div>
     {
       shipping && (
-        <div class="line" style="--n: 5">
+        <div class="line fx-readout" style="--n: 5">
           <dt>shipping</dt>
           <dd><a href={`/projects/${shipping.id}`}><b>{shipping.data.cli}</b></a> — the CLI for {shipping.id}</dd>
         </div>
       )
     }
-    <div class="line" style="--n: 6">
+    <div class="line fx-readout" style="--n: 6">
       <dt>console</dt>
       <dd><ConsoleHint /> — try <b>help</b></dd>
     </div>
-    <div class="line" style="--n: 7">
+    <div class="line fx-readout" style="--n: 7">
       <dt>last</dt>
       <dd>{latest ? isoDate(latest.data.updated) : '—'} · {latest?.id ?? '—'}</dd>
     </div>
@@ -89,28 +89,15 @@ const lineCount = shipping ? 7 : 6;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     grid-template-rows: repeat(var(--rows), auto);
     grid-auto-flow: column;
-    column-gap: var(--s-6);
+    gap: var(--s-1h) var(--s-6);
     padding: var(--s-3) var(--s-4) var(--s-4);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
   }
+  /* Each line is a .fx-readout row (the shared key / value layout); this only
+     adds the baseline alignment and the entrance. */
   .line {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: var(--s-3);
     align-items: baseline;
-    padding: 3px 0;
-    color: var(--fg-muted);
-  }
-  .line dt {
-    color: var(--fg-muted);
-  }
-  .line dd {
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
   .line dd b {
-    color: var(--fg);
     font-weight: var(--fw-medium);
   }
   .ok {
@@ -146,17 +133,14 @@ const lineCount = shipping ? 7 : 6;
     }
   }
 
-  /* The 92px key column is the widest fixed thing on the page. At 320px that
-     leaves ~180px of value, so the key sits above its value instead. */
+  /* One column on a phone. .fx-readout already puts each key above its value
+     there, and its dd margin spaces the lines, so the grid adds no gap. */
   @media (max-width: 640px) {
     .readout-body {
       grid-template-columns: minmax(0, 1fr);
       grid-template-rows: none;
       grid-auto-flow: row;
-    }
-    .line {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
+      row-gap: 0;
     }
   }
 </style>

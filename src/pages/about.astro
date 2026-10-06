@@ -87,14 +87,16 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
 
         <TerminalBlock cmd="cat facts.md" divider>
           <SectionLabel n="03">facts</SectionLabel>
-          {
-            facts.map((f) => (
-              <div class="fact-line">
-                <span class="fact-k">{f.key}</span>
-                <span class="fact-v">{f.value}</span>
-              </div>
-            ))
-          }
+          <dl class="facts fx-readout">
+            {
+              facts.map((f) => (
+                <>
+                  <dt>{f.key}</dt>
+                  <dd>{f.value}</dd>
+                </>
+              ))
+            }
+          </dl>
         </TerminalBlock>
 
         <TerminalBlock cmd="ls -la ~/projects/" divider>
@@ -257,14 +259,9 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   .ls-s { font-size: var(--fs-meta); }
 
   /* facts */
-  .fact-line {
-    display: grid;
-    grid-template-columns: 11ch minmax(0, 1fr);
-    gap: 0 var(--s-2h);
-    padding: var(--s-half) 0;
+  .facts {
+    --readout-fs: 1em;
   }
-  .fact-k { color: var(--fg-muted); }
-  .fact-v { color: var(--fg); }
 
   /* mobile
      Grid rows collapse to two lines: the mono columns stay readable and the

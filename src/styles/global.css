@@ -83,6 +83,10 @@
   --shell: 1100px;
   --gutter: clamp(var(--s-4), 5vw, var(--s-7));
 
+  /* Key column of every key / value readout (.fx-readout): site.status, the /now
+     panels, the /about facts. Wide enough for "languages" and "category". */
+  --readout-key: 5.75rem; /* 92px */
+
   /* Height of the sticky masthead, for layouts that fill the viewport below
      it. It is 0 on a phone, where the masthead is two rows and scrolls away. */
   --mast-h: 50px;

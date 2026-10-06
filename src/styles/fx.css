@@ -143,9 +143,13 @@
 .fx-state { white-space: nowrap; color: var(--fg-muted); }
 .fx-state--ok { color: var(--success); }
 .fx-state--warn { color: var(--warn); }
-.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: var(--s-1h) var(--s-3h); font: var(--fs-meta) / var(--lh-normal) var(--font-mono); }
+/* Key / value rows, the one layout for every readout. It goes on a <dl> of dt/dd
+   pairs, or on a <div> wrapping one pair when the rows need their own element
+   (site.status staggers its rows in). --readout-fs lets a terminal keep its own
+   text size. */
+.fx-readout { display: grid; grid-template-columns: var(--readout-key) minmax(0, 1fr); gap: var(--s-1h) var(--s-3); font: var(--readout-fs, var(--fs-meta)) / var(--lh-normal) var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
-.fx-readout dd { color: var(--fg); }
+.fx-readout dd { min-width: 0; overflow-wrap: anywhere; color: var(--fg); }
 /* On a phone the key sits above its value: a key column leaves a sliver of value. */
 @media (max-width: 640px) { .fx-readout { grid-template-columns: minmax(0, 1fr); gap: 0; } .fx-readout dd { margin-bottom: var(--s-2h); } }
 

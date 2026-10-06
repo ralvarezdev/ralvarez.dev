@@ -17,7 +17,7 @@ const anchor = nowAnchor(p.id);
 ---
 
 <Panel as="article" class="now-focus" id={anchor} labelId={`${anchor}-h`} title={p.data.name} data-for={p.id}>
-  <dl class="meta">
+  <dl class="meta fx-readout">
     <dt>name</dt>
     <dd class="hl">{p.data.name}</dd>
     {p.data.cli && (
@@ -75,17 +75,7 @@ const anchor = nowAnchor(p.id);
     --panel-pad: var(--s-4) 20px;
   }
   .meta {
-    display: grid;
-    grid-template-columns: 84px 1fr;
-    gap: var(--s-1h) 0;
     margin-bottom: var(--s-4);
-  }
-  .meta dt {
-    color: var(--fg-muted);
-  }
-  .meta dd {
-    min-width: 0;
-    overflow-wrap: anywhere;
   }
   .hl {
     color: var(--accent);
