@@ -82,7 +82,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       --mast-h: 0px;
     }
     .masthead {
-      position: static;
+      /* relative, not static: a static bar drops its z-index, and the
+         backdrop-filter still traps the picker panel in the masthead's
+         stacking context, so the hero painted over the open dropdown. */
+      position: relative;
       height: auto;
       flex-wrap: wrap;
       gap: var(--s-2) var(--s-4);
