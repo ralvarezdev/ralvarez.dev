@@ -141,7 +141,7 @@ const toc = headings.filter((h) => h.depth === 2);
   .prose :global(ul),
   .prose :global(ol) {
     margin: 0 0 var(--s-4);
-    padding-left: 22px;
+    padding-left: var(--s-5);
   }
   .prose :global(li) {
     margin-bottom: var(--s-1h);
@@ -163,7 +163,7 @@ const toc = headings.filter((h) => h.depth === 2);
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
     border-radius: var(--r-inline);
-    padding: 1px 5px;
+    padding: 1px var(--s-1h);
     font-size: var(--fs-code);
     color: var(--accent-3);
   }
@@ -173,7 +173,7 @@ const toc = headings.filter((h) => h.depth === 2);
     border-radius: var(--r-control);
     padding: var(--s-3h) var(--s-4);
     overflow-x: auto;
-    margin-bottom: 18px;
+    margin-bottom: var(--s-4);
   }
   .prose :global(pre code) {
     background: none;
@@ -220,7 +220,7 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .sb-list a {
     display: block;
-    padding: 5px var(--s-3);
+    padding: var(--s-1h) var(--s-3);
     border-radius: var(--r-control);
     font-size: var(--fs-meta);
     color: var(--fg-muted);
@@ -232,7 +232,7 @@ const toc = headings.filter((h) => h.depth === 2);
     text-decoration: none;
   }
   .sb-all {
-    margin-top: 18px;
+    margin-top: var(--s-4);
     padding-left: var(--s-3);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);

@@ -4,6 +4,7 @@ import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import Masthead from '../components/Masthead.astro';
+import SiteFooter from '../components/SiteFooter.astro';
 import { routes } from '../lib/site';
 
 /**
@@ -25,12 +26,13 @@ import { routes } from '../lib/site';
       </nav>
     </Frame>
   </main>
+  <SiteFooter />
   <StatusBar label="404" />
 </Base>
 
 <style>
   .nf {
-    min-height: calc(100vh - var(--mast-h) - 40px);
+    min-height: 60vh;
     display: grid;
     place-items: center;
     padding: var(--s-5);

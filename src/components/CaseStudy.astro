@@ -139,7 +139,9 @@ const tags = ['---', ...header, '---'];
   .header-block {
     display: flex;
     border-bottom: 1px solid var(--border);
-    padding: var(--s-4) 0 18px;
+    padding: var(--s-4) 0 var(--s-4);
+    /* The gutter and the code sit together on the centred column, level with the body below. */
+    padding-left: max(0px, calc((100% - var(--shell)) / 2));
     background: color-mix(in srgb, var(--bg-elev) 40%, transparent);
   }
 
@@ -151,7 +153,7 @@ const tags = ['---', ...header, '---'];
     padding-right: var(--s-3);
     text-align: right;
     font-family: var(--font-mono);
-    font-size: var(--fs-micro);
+    font-size: var(--fs-meta);
     line-height: var(--lh-prose);
     color: var(--fg-faint);
     user-select: none;
@@ -164,12 +166,11 @@ const tags = ['---', ...header, '---'];
     color: var(--fg-muted);
     font-style: italic;
     padding-right: 20px;
-    padding-left: max(0px, calc((100% - var(--shell)) / 2));
     overflow-x: auto;
   }
 
   .body {
-    padding: 22px 26px 40px;
+    padding: var(--s-5) 26px 40px;
     max-width: 78ch;
     margin-left: max(0px, calc((100% - var(--shell)) / 2));
   }
@@ -178,7 +179,7 @@ const tags = ['---', ...header, '---'];
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
-    margin-bottom: 22px;
+    margin-bottom: var(--s-5);
   }
 
   .dot {
@@ -228,7 +229,7 @@ const tags = ['---', ...header, '---'];
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     color: var(--fg);
-    margin: 22px 0 var(--s-2);
+    margin: var(--s-5) 0 var(--s-2);
   }
   .prose :global(p) {
     margin-bottom: var(--s-3h);
@@ -239,7 +240,7 @@ const tags = ['---', ...header, '---'];
     padding-left: 20px;
   }
   .prose :global(li) {
-    margin-bottom: 5px;
+    margin-bottom: var(--s-1h);
   }
   .prose :global(li)::marker {
     color: var(--fg-faint);
@@ -251,7 +252,7 @@ const tags = ['---', ...header, '---'];
   .prose :global(code) {
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
-    padding: 1px 5px;
+    padding: 1px var(--s-1h);
     font-size: var(--fs-code);
     color: var(--accent-3);
   }
@@ -277,9 +278,9 @@ const tags = ['---', ...header, '---'];
   .links {
     display: flex;
     flex-wrap: wrap;
-    gap: 18px;
+    gap: var(--s-4);
     margin-top: var(--s-6);
-    padding-top: 18px;
+    padding-top: var(--s-4);
     border-top: 1px solid var(--border);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
@@ -287,7 +288,7 @@ const tags = ['---', ...header, '---'];
 
   @media (max-width: 640px) {
     .body {
-      padding: 18px var(--s-4) var(--s-6);
+      padding: var(--s-4) var(--s-4) var(--s-6);
     }
     /* Gutter line numbers are decorative on mobile and cost horizontal room. */
     .gutter {

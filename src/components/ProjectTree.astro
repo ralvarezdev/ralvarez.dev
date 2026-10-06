@@ -111,7 +111,7 @@ import Chip from './hud/Chip.astro';
     background: color-mix(in srgb, var(--bg) 55%, transparent);
     border: 1px solid var(--control-border);
     border-radius: var(--r-control);
-    padding: 5px 9px;
+    padding: var(--s-1h) 9px;
     font-family: var(--font-sans);
     font-size: var(--fs-meta);
     color: var(--fg);
@@ -138,7 +138,7 @@ import Chip from './hud/Chip.astro';
   }
 
   .cat-head {
-    padding: 3px var(--s-3h) var(--s-half) 22px;
+    padding: 3px var(--s-3h) var(--s-half) var(--s-5);
     font-size: var(--fs-micro);
     color: var(--fg-muted);
   }
@@ -233,7 +233,7 @@ import Chip from './hud/Chip.astro';
       gap: var(--s-2);
     }
     .file {
-      padding: 5px var(--s-2h);
+      padding: var(--s-1h) var(--s-2h);
       border: 1px solid var(--control-border);
       white-space: nowrap;
     }

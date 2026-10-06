@@ -48,6 +48,13 @@ const { projects } = Astro.props as Props;
   .grid > li {
     display: flex;
   }
+  /* Two columns with an odd count leave one card alone on the last row; it
+     takes the full row instead. Above this range the grid fits three across. */
+  @media (min-width: 641px) and (max-width: 960px) {
+    .grid > li:last-child:nth-child(odd) {
+      grid-column: 1 / -1;
+    }
+  }
   .grid :global(.proj) {
     flex: 1;
     display: flex;
@@ -97,7 +104,7 @@ const { projects } = Astro.props as Props;
   }
   .grid :global(.fx-chips) {
     margin-top: var(--s-2h);
-    gap: 5px;
+    gap: var(--s-1h);
   }
   .proj-meta {
     margin-top: auto;
