@@ -1,0 +1,26 @@
+# Cloudflare Pages response headers. Copied to dist/ as is.
+#
+# SAMEORIGIN, not DENY: the console's `play` command shows /play/* in a
+# full-screen iframe of the site itself.
+#
+# No Content-Security-Policy on purpose. The theme guard and the first-visit
+# boot are inline scripts and the build emits inline styles, so a policy would
+# need hashes that change with every build.
+
+/*
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: SAMEORIGIN
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(), microphone=(), geolocation=()
+
+# Hashed by the build, so they never change under the same name.
+/_astro/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Fixed names, replaced in place when they change.
+/og.png
+  Cache-Control: public, max-age=86400
+/favicon.*
+  Cache-Control: public, max-age=86400
+/apple-touch-icon.png
+  Cache-Control: public, max-age=86400
