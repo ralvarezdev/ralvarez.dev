@@ -97,7 +97,7 @@ se elige al crearlo y no se puede pasar a Git después.
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
 | 10 | [ ] Decidir D-7 a D-12 | Tú | M | D-6 decidido: prosa en sans, etiquetas y claves en mono (aplicado en `/about` y `/now`); D-7 cabecera común y posición del selector; D-8 barra azul solo en `/projects`; D-9 qué hacer con `lab`; D-10 qué copia del rol sobra; D-11 color de lenguajes; D-12 confirmar la home. Bloquea el 11 y el 16 |
-| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10. D-6 ya está; falta unificar las lecturas clave/valor (`Readout`, `/now`, `/about`) |
+| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10. D-6 y la unificación de las lecturas clave/valor (`.fx-readout`: `site.status`, `/now`, `/about`, `lab`) ya están hechos |
 | 12 | [ ] Decidir si `/writing` queda enlazada vacía y qué hacer con «Beyond code» | Tú | S | Si cambia `about`, primero `docs/profile.md` |
 | — | [x] Decidir sobre el cromo duplicado del IDE | Tú | S | Decidido: se quita la barra de título (semáforo y `ralvarez.dev — …`). El masthead hace de barra de título y `/projects` lleva un `h1` oculto. La columna de iconos sigue |
 | — | [x] Decidir sobre el borde izquierdo de `/now` | Tú | S | Decidido: `/now` pasa al escalón `--shell`. Se elimina `--shell-wide`; la escalera queda en dos escalones |
