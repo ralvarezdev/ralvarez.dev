@@ -1,0 +1,34 @@
+---
+/**
+ * One command and its output in a terminal session: a prompt, then the output
+ * in the default slot. `divider` draws the rule that separates it from the
+ * block above; `figure` gives the output a little more room, for a diagram.
+ */
+import Prompt from './Prompt.astro';
+
+interface Props {
+  cmd: string;
+  divider?: boolean;
+  flush?: boolean;
+  figure?: boolean;
+}
+const { cmd, divider = false, flush = false, figure = false } = Astro.props;
+---
+
+{divider && <hr class="div" />}
+<Prompt flush={flush}>{cmd}</Prompt>
+<div class:list={['out', { figure }]}><slot /></div>
+
+<style>
+  .out {
+    margin-top: var(--s-2h);
+  }
+  .out.figure {
+    margin-top: var(--s-3h);
+  }
+  .div {
+    border: 0;
+    border-top: var(--hairline);
+    margin: var(--term-gap) 0;
+  }
+</style>

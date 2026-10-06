@@ -1,0 +1,152 @@
+---
+/**
+ * The site reporting on itself, in mono. The one thing here that runs instead
+ * of depicting: every value is real and comes from the collection (counts,
+ * languages, dates, the newest commit), so the moment a project is archived a
+ * number moves without anyone editing a file. An engineer's portfolio made of
+ * convincing fake tool chrome is self-defeating; this is the site admitting it
+ * is a real thing.
+ */
+import Frame from '../hud/Frame.astro';
+import ConsoleHint from '../ConsoleHint.astro';
+import { identity } from '../../lib/site';
+import { isoDate, shippingProject, type ProjectEntry } from '../../lib/projects';
+
+interface Props {
+  /** Every public project, newest first. */
+  projects: ProjectEntry[];
+}
+const { projects } = Astro.props;
+
+const activeCount = projects.filter((p) => p.data.status === 'active').length;
+const latest = projects[0];
+const shipping = shippingProject(projects);
+---
+
+<Frame class="readout" style="padding: 0">
+  <div class="readout-bar">
+    <span class="fx-dot" aria-hidden="true"></span>
+    <span>site.status</span>
+  </div>
+  <dl class="readout-body">
+    <div class="line" style="--n: 1">
+      <dt>role</dt>
+      <dd><b>{identity.role}</b> · {identity.company}</dd>
+    </div>
+    <div class="line" style="--n: 2">
+      <dt>based</dt>
+      <dd>{identity.location}</dd>
+    </div>
+    <div class="line" style="--n: 3">
+      <dt>languages</dt>
+      <dd class="cy">{identity.coding.join(' · ')}</dd>
+    </div>
+    <div class="line" style="--n: 4">
+      <dt>projects</dt>
+      <dd><b>{projects.length}</b> public, <span class="ok">{activeCount} active</span></dd>
+    </div>
+    {
+      shipping && (
+        <div class="line" style="--n: 5">
+          <dt>shipping</dt>
+          <dd><a href={`/projects/${shipping.id}`}><b>{shipping.data.cli}</b></a> — the CLI for {shipping.id}</dd>
+        </div>
+      )
+    }
+    <div class="line" style="--n: 6">
+      <dt>console</dt>
+      <dd><ConsoleHint /> — try <b>help</b></dd>
+    </div>
+    <div class="line" style="--n: 7">
+      <dt>last</dt>
+      <dd>{latest ? isoDate(latest.data.updated) : '—'} · {latest?.id ?? '—'}</dd>
+    </div>
+  </dl>
+</Frame>
+
+<style>
+  .readout-bar {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3);
+    border-bottom: var(--hairline);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--fg-muted);
+  }
+  .readout-bar :global(.fx-dot) {
+    --fx-dot-size: 6px;
+    margin-right: 0;
+    flex-shrink: 0;
+  }
+
+  .readout-body {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    column-gap: var(--s-6);
+    padding: var(--s-3) var(--s-4) var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+  }
+  .line {
+    display: grid;
+    grid-template-columns: 92px minmax(0, 1fr);
+    gap: var(--s-3);
+    align-items: baseline;
+    padding: 3px 0;
+    color: var(--fg-muted);
+  }
+  .line dt {
+    color: var(--fg-muted);
+  }
+  .line dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .line dd b {
+    color: var(--fg);
+    font-weight: var(--fw-medium);
+  }
+  .ok {
+    color: var(--success);
+  }
+  .cy {
+    color: var(--accent-3);
+  }
+
+  /* One orchestrated entrance. Lines resolve in sequence, once, so the sequence
+     reads top to bottom: each starts a stagger step after the one above. */
+  .line {
+    --lead: 60ms;
+    animation: resolve var(--dur-enter) var(--ease) both;
+    animation-delay: calc(var(--lead) + (var(--n) - 1) * var(--fx-dur-stagger));
+  }
+  @keyframes resolve {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Reduced motion removes the sequence, not the content: the lines are simply
+     present. `both` would otherwise hold them at opacity 0 if the animation
+     were merely shortened rather than cancelled. */
+  @media (prefers-reduced-motion: reduce) {
+    .line {
+      animation: none;
+    }
+  }
+
+  /* The 92px key column is the widest fixed thing on the page. At 320px that
+     leaves ~180px of value, so the key sits above its value instead. */
+  @media (max-width: 640px) {
+    .line {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 0;
+    }
+  }
+</style>

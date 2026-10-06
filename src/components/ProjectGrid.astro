@@ -57,14 +57,14 @@ const { projects } = Astro.props as Props;
   .proj-row {
     display: flex;
     align-items: baseline;
-    gap: 10px;
+    gap: var(--s-2h);
   }
   .proj-idx {
     font: var(--fs-micro) / var(--lh-none) var(--font-mono);
     color: var(--accent);
   }
   .proj-row h3 {
-    font: var(--fw-semibold) 17px / var(--lh-snug) var(--font-mono);
+    font: var(--fw-semibold) var(--fs-card) / var(--lh-snug) var(--font-mono);
     letter-spacing: var(--track-tight);
   }
   /* Stretched link: the whole card is the target, one tab stop per card. */
@@ -90,13 +90,13 @@ const { projects } = Astro.props as Props;
     color: var(--accent-3);
   }
   .proj-desc {
-    margin-top: 8px;
+    margin-top: var(--s-2);
     font-size: var(--fs-meta);
     line-height: var(--lh-normal);
     color: var(--fg-muted);
   }
   .grid :global(.fx-chips) {
-    margin-top: 10px;
+    margin-top: var(--s-2h);
     gap: 5px;
   }
   .proj-meta {

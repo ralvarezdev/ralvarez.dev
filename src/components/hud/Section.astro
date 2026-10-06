@@ -1,0 +1,53 @@
+---
+/**
+ * A numbered page section: `| 02 WORK`, an optional link on the right, then the
+ * content. The label is revealed with the scan sweep and names the section for
+ * assistive technology.
+ */
+import SectionLabel from './SectionLabel.astro';
+
+interface Props {
+  n: string;
+  label: string;
+  href?: string;
+  linkLabel?: string;
+}
+const { n, label, href, linkLabel } = Astro.props;
+const id = `${label}-h`;
+---
+
+<section class="sec" aria-labelledby={id}>
+  <header class="sec-head">
+    <SectionLabel n={n} reveal><span id={id}>{label}</span></SectionLabel>
+    {href && <a class="sec-link" href={href}>{linkLabel}</a>}
+  </header>
+  <slot />
+</section>
+
+<style>
+  .sec {
+    max-width: var(--shell);
+    margin-inline: auto;
+    padding: var(--s-5) 0 var(--s-6);
+  }
+  .sec-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-4);
+  }
+  .sec-head :global(.fx-label) {
+    flex: 1;
+  }
+  .sec-link {
+    margin-bottom: var(--s-4);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-wide);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .sec-link:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+</style>

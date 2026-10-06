@@ -4,9 +4,11 @@ import Base from '../layouts/Base.astro';
 import Masthead from '../components/Masthead.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
-import Chip from '../components/hud/Chip.astro';
-import StatusChip from '../components/hud/StatusChip.astro';
-import { groupProjects, isoDate, langColor, repoPath, sortProjects, type ProjectEntry } from '../lib/projects';
+import Panel from '../components/hud/Panel.astro';
+import ActivityLog from '../components/hud/ActivityLog.astro';
+import ProjectIndex from '../components/now/ProjectIndex.astro';
+import ProjectPanel from '../components/now/ProjectPanel.astro';
+import { activityRows, shippingProject, sortProjects, summarizeProjects, type ProjectEntry } from '../lib/projects';
 
 /**
  * /now — TUI dashboard (x9).
@@ -32,24 +34,12 @@ const projects = sortProjects(
   (await getPublicProjects()) as unknown as ProjectEntry[],
 );
 
-const groups = groupProjects(projects);
-const activity = projects.slice(0, 5);
+const activity = activityRows(projects.slice(0, 5), { links: true });
 
-/** "shipping rsk" in the titlebar. Falls back to the repo name when no project
+/** "shipping rsk" in the summary bar. Falls back to the repo name when no project
  *  has a CLI of its own — never a version number, which nothing tracks. */
-const shipping = projects.find((p) => p.data.cli)?.data.cli ?? projects[0]?.id;
-
-const counts = projects.reduce<Record<string, number>>((acc, p) => {
-  acc[p.data.status] = (acc[p.data.status] ?? 0) + 1;
-  return acc;
-}, {});
-
-const summary = [
-  `${projects.length} project${projects.length === 1 ? '' : 's'}`,
-  ...Object.entries(counts).map(([s, n]) => `${n} ${s}`),
-].join(' · ');
-
-const anchor = (p: ProjectEntry) => `now-${p.id}`;
+const shipping = shippingProject(projects)?.data.cli ?? projects[0]?.id;
+const summary = summarizeProjects(projects);
 ---
 
 <Base
@@ -68,108 +58,17 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
     </div>
 
     <div class="grid">
-      <!-- index -->
-      <nav class="panel fx-frame list" aria-labelledby="list-h">
-        <h2 class="panel-label t-label" id="list-h">Projects</h2>
-        <div class="panel-body">
-          {
-            groups.map((g) => (
-              <>
-                <p class="group">{g.status} <span class="count">{g.count}</span></p>
-                {g.categories.map((c) =>
-                  c.projects.map((p) => (
-                    <a class="row" href={`#${anchor(p)}`} data-for={p.id}>
-                      <span class="cur" aria-hidden="true">▶</span>
-                      <span class="name">{p.id}</span>
-                      <span class="lang" style={`color:${langColor(p.data.lang)}`}>
-                        {p.data.lang}
-                      </span>
-                      <span class="status">
-                        <StatusChip status={p.data.status} variant="text" />
-                      </span>
-                    </a>
-                  )),
-                )}
-              </>
-            ))
-          }
-        </div>
-      </nav>
+      <ProjectIndex projects={projects} />
 
       <!-- focus panels, one per project, all present -->
       <main class="panels">
-        {
-          projects.map((p) => (
-            <article class="panel fx-frame focus" id={anchor(p)} data-for={p.id} aria-labelledby={`${anchor(p)}-h`}>
-              <h2 class="panel-label t-label" id={`${anchor(p)}-h`}>{p.data.name}</h2>
-              <div class="panel-body detail">
-                <dl class="meta">
-                  <dt>name</dt>
-                  <dd class="hl">{p.data.name}</dd>
-                  {p.data.cli && (
-                    <>
-                      <dt>cli</dt>
-                      <dd class="hl">{p.data.cli}</dd>
-                    </>
-                  )}
-                  <dt>lang</dt>
-                  <dd style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</dd>
-                  <dt>status</dt>
-                  <dd>
-                    <StatusChip status={p.data.status} />
-                  </dd>
-                  <dt>category</dt>
-                  <dd>{p.data.category}</dd>
-                  <dt>updated</dt>
-                  <dd>{isoDate(p.data.updated)}</dd>
-                  <dt>focus</dt>
-                  <dd class="narrative">{p.data.focus ?? p.data.summary}</dd>
-                  <dt>tags</dt>
-                  <dd class="fx-chips">
-                    {p.data.tags.map((t) => (
-                      <Chip>{t}</Chip>
-                    ))}
-                  </dd>
-                </dl>
-
-                <p class="summary">{p.data.summary}</p>
-
-                <p class="actions">
-                  <a class="fx-action" href={`/projects/${p.id}`}>case study</a>
-                  <a class="fx-action" href={p.data.github} rel="noopener noreferrer" target="_blank">
-                    github.com/{repoPath(p.data.github)}
-                  </a>
-                  {p.data.demo && (
-                    <a class="fx-action" href={p.data.demo} rel="noopener noreferrer" target="_blank">
-                      demo
-                    </a>
-                  )}
-                </p>
-              </div>
-            </article>
-          ))
-        }
+        {projects.map((p) => <ProjectPanel project={p} />)}
       </main>
     </div>
 
-    <!-- activity strip -->
-    <section class="panel fx-frame act" aria-labelledby="act-h">
-      <h2 class="panel-label t-label" id="act-h">Activity</h2>
-      <div class="panel-body">
-        {
-          activity.map((p) => (
-            <a class="act-row" href={`/projects/${p.id}`}>
-              <span class="act-date">{isoDate(p.data.updated)}</span>
-              <span class="act-repo">{p.id}</span>
-              <span class="status">
-                <StatusChip status={p.data.status} variant="text" />
-              </span>
-              <span class="act-msg">{p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.</span>
-            </a>
-          ))
-        }
-      </div>
-    </section>
+    <Panel class="now-act" labelId="act-h" title="Activity">
+      <ActivityLog rows={activity} variant="status" />
+    </Panel>
 
     <!-- Only real affordances: x9.html's [j] [k] [/] [?] [q] are keys for a
          process that is not running behind a URL. -->
@@ -200,9 +99,7 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
     font-size: var(--fs-meta);
     flex-wrap: wrap;
   }
-  .item {
-    color: var(--fg-muted);
-  }
+  .item,
   .ship {
     color: var(--fg-muted);
   }
@@ -219,241 +116,33 @@ const anchor = (p: ProjectEntry) => `now-${p.id}`;
     margin-inline: auto;
     display: grid;
     grid-template-columns: minmax(240px, 300px) 1fr;
-    gap: 10px;
-    padding: 18px 14px 10px;
+    gap: var(--s-2h);
+    padding: 18px var(--s-3h) var(--s-2h);
     align-items: start;
     min-height: 0;
   }
-
-  /* .fx-frame supplies the border, ground and corner brackets. */
-  .panel {
-    display: flex;
-    flex-direction: column;
-    padding: 0;
-    min-width: 0;
-    scroll-margin-top: 20px;
-  }
-  /* `| NAME` plus a hairline: the same label as the home's sections. */
-  .panel-label {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 12px 12px 0;
-  }
-  .panel-label::before {
-    content: '';
-    width: 2px;
-    height: 11px;
-    background: var(--accent);
-  }
-  .panel-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: linear-gradient(90deg, var(--border), transparent);
-  }
-  .panel-body {
-    padding: 12px;
-  }
-
-  /* index list */
-  .list {
-    position: sticky;
-    top: 18px;
-  }
-  .list .panel-body {
-    padding: 8px 0;
-  }
-  /* The status bucket header in a TUI panel — lazygit/k9s render these
-     uppercase, and this is a depiction of one. Not an editorial eyebrow. */
-  .group {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 8px 12px 4px;
-    font-size: var(--fs-micro);
-    color: var(--fg-muted);
-    letter-spacing: var(--track-wide);
-    text-transform: uppercase;
-  }
-  .group:first-child {
-    padding-top: 2px;
-  }
-  .group .count {
-    opacity: 0.7;
-  }
-
-  .row {
-    display: grid;
-    grid-template-columns: 14px 1fr auto auto;
-    align-items: center;
-    gap: 0 10px;
-    padding: 4px 12px 4px 8px;
-    color: inherit;
-  }
-  .row:hover {
-    background: color-mix(in srgb, var(--accent) 8%, transparent);
-    text-decoration: none;
-  }
-  .row:hover .name {
-    color: var(--fg);
-  }
-  .cur {
-    color: var(--accent);
-    font-size: var(--fs-micro);
-    text-align: center;
-    visibility: hidden;
-  }
-  .name {
-    color: var(--fg-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .lang {
-    font-size: var(--fs-micro);
-    white-space: nowrap;
-  }
-
-  .status {
-    font-size: var(--fs-micro);
-    white-space: nowrap;
-  }
-
-  /* Anchor target: the panel you jumped to marks itself. */
-  .focus:target {
-    --fx-c: var(--accent);
-    --fx-o: 6px;
-  }
-  .focus:target .panel-label {
-    color: var(--accent);
-  }
-
-  /* detail */
   .panels {
     display: flex;
     flex-direction: column;
-    gap: 10px;
+    gap: var(--s-2h);
     min-width: 0;
-  }
-  .detail {
-    padding: 16px 20px;
-  }
-  .meta {
-    display: grid;
-    grid-template-columns: 84px 1fr;
-    gap: 7px 0;
-    margin-bottom: 18px;
-  }
-  .meta dt {
-    color: var(--fg-muted);
-  }
-  .meta dd {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .hl {
-    color: var(--accent);
-    font-weight: var(--fw-semibold);
-  }
-  .narrative {
-    color: var(--fg-muted);
-  }
-  .meta dd.fx-chips {
-    margin-top: 0;
-  }
-  .summary {
-    color: var(--fg-muted);
-    line-height: var(--lh-body);
-    max-width: 62ch;
-  }
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 18px;
-    padding-top: 14px;
-    border-top: 1px solid var(--border);
   }
 
   /* activity strip */
-  .act {
+  :global(.now-act) {
+    --panel-pad: var(--s-1) 0;
     flex-shrink: 0;
     width: min(calc(var(--shell-wide) - 28px), calc(100% - 28px));
-    margin: 0 auto 10px;
-  }
-  .act .panel-body {
-    padding: 4px 0;
-  }
-  .act-row {
-    display: grid;
-    grid-template-columns: 11ch 14ch 8ch minmax(0, 1fr);
-    gap: 12px;
-    align-items: baseline;
-    padding: 3px 12px;
-    color: inherit;
-  }
-  .act-row:hover {
-    background: color-mix(in srgb, var(--accent) 6%, transparent);
-    text-decoration: none;
-  }
-  .act-date {
-    color: var(--fg-muted);
-  }
-  .act-repo {
-    color: var(--accent-2);
-  }
-  .act-msg {
-    color: var(--fg-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    margin: 0 auto var(--s-2h);
   }
 
-  /* mobile
-     A two-column TUI has no phone equivalent. The index becomes a horizontal
-     scroller and the panels stack beneath it. */
   @media (max-width: 900px) {
     .grid {
       grid-template-columns: 1fr;
-      padding: 14px 10px 8px;
+      padding: var(--s-3h) var(--s-2h) var(--s-2);
     }
-    .list {
-      position: static;
-    }
-    .list .panel-body {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding: 10px 8px;
-    }
-    .group {
-      display: none;
-    }
-    .row {
-      grid-template-columns: auto;
-      border: 1px solid var(--control-border);
-      border-radius: var(--r-control);
-      padding: 6px 10px;
-      flex-shrink: 0;
-    }
-    .row .cur,
-    .row .lang,
-    .row .status {
-      display: none;
-    }
-    .detail {
-      padding: 14px 16px;
-    }
-    .act {
-      margin: 0 10px 8px;
-    }
-    .act-row {
-      grid-template-columns: 96px 1fr;
-    }
-    .act-row .status,
-    .act-msg {
-      display: none;
+    :global(.now-act) {
+      margin: 0 var(--s-2h) var(--s-2);
     }
     .ship {
       display: none;

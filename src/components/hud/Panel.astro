@@ -1,0 +1,42 @@
+---
+/**
+ * A TUI panel: a corner-bracket frame, a `| TITLE` label with its hairline, and
+ * a padded body. The label is the heading of the panel, so it names it for
+ * assistive technology; `labelId` is that heading's id.
+ */
+import type { HTMLAttributes } from 'astro/types';
+import SectionLabel from './SectionLabel.astro';
+
+interface Props extends HTMLAttributes<'section'> {
+  title: string;
+  labelId: string;
+  as?: 'section' | 'article' | 'nav' | 'aside';
+  /** A class for the body, so the panel's user can shape what is inside it. */
+  bodyClass?: string;
+}
+const { title, labelId, as: Tag = 'section', class: cls, bodyClass, ...rest } = Astro.props;
+---
+
+<Tag class:list={['panel fx-frame', cls]} aria-labelledby={labelId} {...rest}>
+  <SectionLabel as="h2" id={labelId} class="panel-label">{title}</SectionLabel>
+  <div class:list={['panel-body', bodyClass]}><slot /></div>
+</Tag>
+
+<style>
+  /* .fx-frame supplies the border, ground and corner brackets. */
+  .panel {
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    min-width: 0;
+    scroll-margin-top: 20px;
+  }
+  .panel :global(.panel-label) {
+    padding: var(--s-3) var(--s-3) 0;
+    margin-bottom: 0;
+  }
+  /* A panel's user sets --panel-pad on the panel to change the body's padding. */
+  .panel-body {
+    padding: var(--panel-pad, var(--s-3));
+  }
+</style>

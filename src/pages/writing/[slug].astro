@@ -87,16 +87,16 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .head {
     margin-bottom: 34px;
-    padding-bottom: 24px;
+    padding-bottom: var(--s-5);
     border-bottom: 1px solid var(--border);
   }
   .meta {
     display: flex;
-    gap: 8px;
+    gap: var(--s-2);
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--fg-muted);
-    margin-bottom: 12px;
+    margin-bottom: var(--s-3);
   }
   .sep {
     opacity: 0.6;
@@ -106,7 +106,7 @@ const toc = headings.filter((h) => h.depth === 2);
     font-weight: var(--fw-bold);
     letter-spacing: var(--track-display);
     line-height: var(--lh-tight);
-    margin-bottom: 12px;
+    margin-bottom: var(--s-3);
   }
   .desc {
     color: var(--fg-muted);
@@ -125,26 +125,26 @@ const toc = headings.filter((h) => h.depth === 2);
     font-weight: var(--fw-semibold);
     color: var(--fg);
     letter-spacing: var(--track-tight);
-    margin: 40px 0 12px;
+    margin: 40px 0 var(--s-3);
     scroll-margin-top: 24px;
   }
   .prose :global(h3) {
     font-size: var(--fs-body);
     font-weight: var(--fw-semibold);
     color: var(--fg);
-    margin: 28px 0 8px;
+    margin: 28px 0 var(--s-2);
     scroll-margin-top: 24px;
   }
   .prose :global(p) {
-    margin-bottom: 16px;
+    margin-bottom: var(--s-4);
   }
   .prose :global(ul),
   .prose :global(ol) {
-    margin: 0 0 16px;
+    margin: 0 0 var(--s-4);
     padding-left: 22px;
   }
   .prose :global(li) {
-    margin-bottom: 6px;
+    margin-bottom: var(--s-1h);
   }
   .prose :global(li)::marker {
     color: var(--fg-faint);
@@ -155,8 +155,8 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .prose :global(blockquote) {
     border-left: 2px solid var(--accent-2);
-    padding-left: 16px;
-    margin: 0 0 16px;
+    padding-left: var(--s-4);
+    margin: 0 0 var(--s-4);
     color: var(--fg-muted);
   }
   .prose :global(code) {
@@ -171,7 +171,7 @@ const toc = headings.filter((h) => h.depth === 2);
     background: var(--bg-elev);
     border: var(--hairline);
     border-radius: var(--r-control);
-    padding: 14px 16px;
+    padding: var(--s-3h) var(--s-4);
     overflow-x: auto;
     margin-bottom: 18px;
   }
@@ -184,7 +184,7 @@ const toc = headings.filter((h) => h.depth === 2);
   .prose :global(hr) {
     border: 0;
     border-top: 1px solid var(--border);
-    margin: 32px 0;
+    margin: var(--s-6) 0;
   }
   /* Heading anchors get an id from Astro; make them visible on hover rather
      than hiding them, so the TOC links have somewhere to land visibly. */
@@ -202,7 +202,7 @@ const toc = headings.filter((h) => h.depth === 2);
 
   /* sidebar slot */
   .sb-toc {
-    padding: 0 16px;
+    padding: 0 var(--s-4);
   }
   .sb-cap {
     font-family: var(--font-mono);
@@ -210,7 +210,7 @@ const toc = headings.filter((h) => h.depth === 2);
     letter-spacing: var(--track-snug);
     color: var(--fg-muted);
     margin-bottom: var(--s-2);
-    padding-left: 12px;
+    padding-left: var(--s-3);
   }
   .sb-list {
     list-style: none;
@@ -220,7 +220,7 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .sb-list a {
     display: block;
-    padding: 5px 12px;
+    padding: 5px var(--s-3);
     border-radius: var(--r-control);
     font-size: var(--fs-meta);
     color: var(--fg-muted);
@@ -233,7 +233,7 @@ const toc = headings.filter((h) => h.depth === 2);
   }
   .sb-all {
     margin-top: 18px;
-    padding-left: 12px;
+    padding-left: var(--s-3);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
   }

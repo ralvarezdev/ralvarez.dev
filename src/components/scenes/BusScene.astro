@@ -184,7 +184,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .ascii-scroll { overflow-x: auto; overflow-y: hidden; padding: 22px 16px 8px; scrollbar-width: thin; scrollbar-color: var(--border) transparent; }
   .ascii-scroll:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
   .ascii-box { position: relative; width: max-content; }
-  .adiagram { margin: 0; font: var(--fs-meta) / var(--lh-ui) var(--font-mono); letter-spacing: 0; white-space: pre; }
+  .adiagram { margin: 0; font: var(--fs-meta) / var(--lh-ui) var(--font-mono); letter-spacing: var(--track-normal); white-space: pre; }
   .adiagram :global(.k-dim)   { color: var(--fg-muted); }
   .adiagram :global(.k-in)    { color: var(--accent-3); }
   .adiagram :global(.k-core)  { color: var(--fg); }
@@ -220,9 +220,9 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
 
   /* tooltip: follows the active node, inside the viewport so it can never leave the stage */
   .tip {
-    position: absolute; z-index: 2; pointer-events: none; width: max-content; max-width: min(270px, 70%);
+    position: absolute; z-index: var(--z-raised); pointer-events: none; width: max-content; max-width: min(270px, 70%);
     padding: 9px 12px 10px; border: 1px solid var(--accent); background: color-mix(in srgb, var(--bg-elev) 94%, transparent);
-    font-family: var(--font-mono); opacity: 0; transform: translateY(4px); transition: opacity .12s, transform .12s;
+    font-family: var(--font-mono); opacity: 0; transform: translateY(4px); transition: opacity var(--dur-instant), transform var(--dur-instant);
   }
   .tip[data-show] { opacity: 1; transform: none; }
   .tip b { display: block; font-size: var(--fs-ui); font-weight: var(--fw-semibold); color: var(--fg); }

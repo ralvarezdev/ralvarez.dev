@@ -11,6 +11,7 @@
     small  12px   dense secondary text, controls
     meta   13px   secondary text, tags, table cells
     ui     14px   interface text that is not body copy
+    card   17px   a card's title
     body   16px   copy
     lead / h3 / h2 / h1 / display   the editorial steps (global.css)
 
@@ -31,6 +32,7 @@
   --fs-micro: 0.6875rem;
   --fs-small: 0.75rem;
   --fs-ui: 0.875rem;
+  --fs-card: 1.0625rem; /* 17px: a card's title, between ui and lead */
 
   /* inline code sits a touch smaller than the text around it */
   --fs-code: 0.87em;

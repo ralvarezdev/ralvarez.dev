@@ -1,0 +1,119 @@
+---
+/**
+ * One project on /now: its facts as key / value rows, the summary, and the way
+ * to the case study and the code. Every panel is on the page at once, so the
+ * focus text is reachable by keyboard and screen reader, not only the selected one.
+ */
+import Panel from '../hud/Panel.astro';
+import Chip from '../hud/Chip.astro';
+import StatusChip from '../hud/StatusChip.astro';
+import { isoDate, langColor, nowAnchor, repoPath, type ProjectEntry } from '../../lib/projects';
+
+interface Props {
+  project: ProjectEntry;
+}
+const { project: p } = Astro.props;
+const anchor = nowAnchor(p.id);
+---
+
+<Panel as="article" class="now-focus" id={anchor} labelId={`${anchor}-h`} title={p.data.name} data-for={p.id}>
+  <dl class="meta">
+    <dt>name</dt>
+    <dd class="hl">{p.data.name}</dd>
+    {p.data.cli && (
+      <>
+        <dt>cli</dt>
+        <dd class="hl">{p.data.cli}</dd>
+      </>
+    )}
+    <dt>lang</dt>
+    <dd style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</dd>
+    <dt>status</dt>
+    <dd>
+      <StatusChip status={p.data.status} />
+    </dd>
+    <dt>category</dt>
+    <dd>{p.data.category}</dd>
+    <dt>updated</dt>
+    <dd>{isoDate(p.data.updated)}</dd>
+    <dt>focus</dt>
+    <dd class="narrative">{p.data.focus ?? p.data.summary}</dd>
+    <dt>tags</dt>
+    <dd class="fx-chips">
+      {p.data.tags.map((t) => (
+        <Chip>{t}</Chip>
+      ))}
+    </dd>
+  </dl>
+
+  <p class="summary">{p.data.summary}</p>
+
+  <p class="actions">
+    <a class="fx-action" href={`/projects/${p.id}`}>case study</a>
+    <a class="fx-action" href={p.data.github} rel="noopener noreferrer" target="_blank">
+      github.com/{repoPath(p.data.github)}
+    </a>
+    {p.data.demo && (
+      <a class="fx-action" href={p.data.demo} rel="noopener noreferrer" target="_blank">
+        demo
+      </a>
+    )}
+  </p>
+</Panel>
+
+<style>
+  /* Anchor target: the panel you jumped to marks itself. */
+  :global(.now-focus:target) {
+    --fx-c: var(--accent);
+    --fx-o: 6px;
+  }
+  :global(.now-focus:target .panel-label) {
+    color: var(--accent);
+  }
+
+  :global(.now-focus) {
+    --panel-pad: var(--s-4) 20px;
+  }
+  .meta {
+    display: grid;
+    grid-template-columns: 84px 1fr;
+    gap: 7px 0;
+    margin-bottom: 18px;
+  }
+  .meta dt {
+    color: var(--fg-muted);
+  }
+  .meta dd {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .hl {
+    color: var(--accent);
+    font-weight: var(--fw-semibold);
+  }
+  .narrative {
+    color: var(--fg-muted);
+  }
+  .meta dd.fx-chips {
+    margin-top: 0;
+  }
+  .summary {
+    color: var(--fg-muted);
+    line-height: var(--lh-body);
+    max-width: 62ch;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+    margin-top: 18px;
+    padding-top: var(--s-3h);
+    border-top: 1px solid var(--border);
+  }
+
+  @media (max-width: 900px) {
+    :global(.now-focus) {
+      --panel-pad: var(--s-3h) var(--s-4);
+    }
+  }
+</style>

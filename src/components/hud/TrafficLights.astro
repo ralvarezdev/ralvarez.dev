@@ -1,0 +1,22 @@
+---
+/** The three window dots of a terminal or editor title bar. Decorative. */
+---
+
+<span class="dots" aria-hidden="true"><span class="d r"></span><span class="d y"></span><span class="d g"></span></span>
+
+<style>
+  .dots {
+    display: flex;
+    gap: var(--s-1h);
+    flex-shrink: 0;
+  }
+  .d {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    opacity: 0.85;
+  }
+  .r { background: var(--danger); }
+  .y { background: var(--warn); }
+  .g { background: var(--success); }
+</style>

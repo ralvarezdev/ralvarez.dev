@@ -100,7 +100,7 @@ const posts = sortPosts(await getPublishedPosts());
   .kicker {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: var(--s-2h);
     margin-bottom: var(--s-4);
   }
   .kicker::before {
@@ -136,11 +136,11 @@ const posts = sortPosts(await getPublishedPosts());
   }
   .meta {
     display: flex;
-    gap: 8px;
+    gap: var(--s-2);
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
     color: var(--fg-muted);
-    margin-bottom: 8px;
+    margin-bottom: var(--s-2);
   }
   .sep {
     opacity: 0.6;
@@ -167,13 +167,13 @@ const posts = sortPosts(await getPublishedPosts());
   .tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
-    margin-top: 10px;
+    gap: var(--s-1h);
+    margin-top: var(--s-2h);
   }
   .tag {
     font-family: var(--font-mono);
     font-size: var(--fs-micro);
-    padding: 4px 8px;
+    padding: var(--s-1) var(--s-2);
     letter-spacing: var(--track-snug);
     color: var(--fg-muted);
     background: color-mix(in srgb, var(--accent) 4%, transparent);
@@ -188,7 +188,7 @@ const posts = sortPosts(await getPublishedPosts());
     line-height: var(--lh-prose);
   }
   .empty p + p {
-    margin-top: 14px;
+    margin-top: var(--s-3h);
   }
   .empty-lead {
     font-size: var(--fs-lead);
@@ -205,7 +205,7 @@ const posts = sortPosts(await getPublishedPosts());
      the layout only supplies the box. Astro scopes both to this file, so the
      rules reach the slotted markup. */
   .sb-list {
-    padding: 0 16px;
+    padding: 0 var(--s-4);
   }
   .sb-cap {
     font-family: var(--font-mono);
@@ -213,7 +213,7 @@ const posts = sortPosts(await getPublishedPosts());
     letter-spacing: var(--track-snug);
     color: var(--fg-muted);
     margin-bottom: var(--s-2);
-    padding-left: 12px;
+    padding-left: var(--s-3);
   }
   .sb-posts {
     list-style: none;
@@ -223,7 +223,7 @@ const posts = sortPosts(await getPublishedPosts());
   }
   .sb-posts a {
     display: block;
-    padding: 6px 12px;
+    padding: var(--s-1h) var(--s-3);
     border-radius: var(--r-control);
     font-size: var(--fs-meta);
     color: var(--fg-muted);

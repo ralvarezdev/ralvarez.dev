@@ -1,0 +1,130 @@
+---
+/**
+ * The index panel of /now: every project, grouped by status and category, as
+ * links to its panel on the same page. On a phone it becomes a strip of pills.
+ */
+import Panel from '../hud/Panel.astro';
+import StatusChip from '../hud/StatusChip.astro';
+import { groupProjects, langColor, nowAnchor, type ProjectEntry } from '../../lib/projects';
+
+interface Props {
+  projects: ProjectEntry[];
+}
+const { projects } = Astro.props;
+const groups = groupProjects(projects);
+---
+
+<Panel as="nav" class="now-index" labelId="list-h" title="Projects" bodyClass="now-index-body">
+  {
+    groups.map((g) => (
+      <>
+        <p class="group">{g.status} <span class="count">{g.count}</span></p>
+        {g.categories.map((c) =>
+          c.projects.map((p) => (
+            <a class="row" href={`#${nowAnchor(p.id)}`} data-for={p.id}>
+              <span class="cur" aria-hidden="true">▶</span>
+              <span class="name">{p.id}</span>
+              <span class="lang" style={`color:${langColor(p.data.lang)}`}>
+                {p.data.lang}
+              </span>
+              <span class="status">
+                <StatusChip status={p.data.status} variant="text" />
+              </span>
+            </a>
+          )),
+        )}
+      </>
+    ))
+  }
+</Panel>
+
+<style>
+  :global(.now-index) {
+    --panel-pad: var(--s-2) 0;
+    position: sticky;
+    top: 18px;
+  }
+  /* The status bucket header in a TUI panel — lazygit/k9s render these
+     uppercase, and this is a depiction of one. Not an editorial eyebrow. */
+  .group {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    padding: var(--s-2) var(--s-3) var(--s-1);
+    font-size: var(--fs-micro);
+    color: var(--fg-muted);
+    letter-spacing: var(--track-wide);
+    text-transform: uppercase;
+  }
+  .group:first-child {
+    padding-top: var(--s-half);
+  }
+  .group .count {
+    opacity: 0.7;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: 14px 1fr auto auto;
+    align-items: center;
+    gap: 0 var(--s-2h);
+    padding: var(--s-1) var(--s-3) var(--s-1) var(--s-2);
+    color: inherit;
+  }
+  .row:hover {
+    background: color-mix(in srgb, var(--accent) 8%, transparent);
+    text-decoration: none;
+  }
+  .row:hover .name {
+    color: var(--fg);
+  }
+  .cur {
+    color: var(--accent);
+    font-size: var(--fs-micro);
+    text-align: center;
+    visibility: hidden;
+  }
+  .name {
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .lang {
+    font-size: var(--fs-micro);
+    white-space: nowrap;
+  }
+  .status {
+    font-size: var(--fs-micro);
+    white-space: nowrap;
+  }
+
+  /* A two-column TUI has no phone equivalent. The index becomes a horizontal
+     scroller and the panels stack beneath it. */
+  @media (max-width: 900px) {
+    :global(.now-index) {
+      --panel-pad: var(--s-2h) var(--s-2);
+      position: static;
+    }
+    :global(.now-index-body) {
+      display: flex;
+      gap: var(--s-2);
+      overflow-x: auto;
+    }
+    .group {
+      display: none;
+    }
+    .row {
+      grid-template-columns: auto;
+      border: 1px solid var(--control-border);
+      border-radius: var(--r-control);
+      padding: var(--s-1h) var(--s-2h);
+      flex-shrink: 0;
+    }
+    .row .cur,
+    .row .lang,
+    .row .status {
+      display: none;
+    }
+  }
+</style>

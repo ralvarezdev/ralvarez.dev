@@ -54,7 +54,7 @@ const { title, rail = true } = Astro.props;
 <style>
   .page {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     /* The same edges as the masthead and the footer. */
     width: min(var(--shell), calc(100% - 2 * var(--gutter)));
     margin: 0 auto;
@@ -140,7 +140,7 @@ const { title, rail = true } = Astro.props;
       display: none;
     }
     .sb-inner {
-      padding: 24px 0 18px;
+      padding: var(--s-5) 0 18px;
       overflow: visible;
     }
     .content {

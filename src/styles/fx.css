@@ -88,7 +88,7 @@
 /* section label: `| 01 NAME` plus a hairline */
 /* The type comes from .t-label (type.css); SectionLabel puts both classes on it. */
 .fx-label {
-  display: flex; align-items: center; gap: 10px; margin-bottom: var(--s-4, 16px);
+  display: flex; align-items: center; gap: var(--s-2h); margin-bottom: var(--s-4, 16px);
 }
 .fx-label b { color: var(--accent); font-weight: var(--fw-medium); }
 .fx-label::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
@@ -96,7 +96,7 @@
 
 /* buttons: clipped corner, a sheen on hover, a brief chromatic split */
 .fx-btn {
-  position: relative; display: inline-flex; align-items: center; gap: 8px; overflow: hidden;
+  position: relative; display: inline-flex; align-items: center; gap: var(--s-2); overflow: hidden;
   padding: 13px 22px; font: var(--fw-semibold) var(--fs-small) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase;
   text-decoration: none; color: var(--bg); background: var(--accent);
   border: 0; cursor: pointer; clip-path: var(--fx-clip);
@@ -121,15 +121,18 @@
 .fx-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
 .fx-link:hover { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; color: var(--accent); }
 /* a bordered link used as an action: case study, repository, demo */
-.fx-action { display: inline-block; padding: 6px 12px; border: 1px solid var(--control-border); color: var(--fg-muted); text-decoration: none; }
+.fx-action { display: inline-block; padding: var(--s-1h) var(--s-3); border: 1px solid var(--control-border); color: var(--fg-muted); text-decoration: none; }
 .fx-action:hover { border-color: var(--accent); color: var(--fg); text-decoration: none; }
 /* links inside markdown prose */
 .fx-prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
 
+/* a key cap: the `Ctrl` and `K` of the console hint */
+.fx-key { font: inherit; padding: 0 5px; border: 1px solid var(--control-border); color: var(--fg); }
+
 /* chips and readouts */
-.fx-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.fx-chips { display: flex; flex-wrap: wrap; gap: var(--s-1h); margin-top: var(--s-3); }
 .fx-chip {
-  display: inline-flex; align-items: center; gap: 6px; font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-snug); padding: 5px 8px; color: var(--fg-muted);
+  display: inline-flex; align-items: center; gap: var(--s-1h); font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-snug); padding: 5px var(--s-2); color: var(--fg-muted);
   border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 /* status chips: the colour is the state, which is why plain tags carry none */
@@ -140,16 +143,23 @@
 .fx-state { white-space: nowrap; color: var(--fg-muted); }
 .fx-state--ok { color: var(--success); }
 .fx-state--warn { color: var(--warn); }
-.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: 6px 14px; font: var(--fs-meta) / var(--lh-normal) var(--font-mono); }
+.fx-readout { display: grid; grid-template-columns: 8.5em 1fr; gap: var(--s-1h) var(--s-3h); font: var(--fs-meta) / var(--lh-normal) var(--font-mono); }
 .fx-readout dt { color: var(--fg-muted); }
 .fx-readout dd { color: var(--fg); }
 @media (max-width: 640px) { .fx-readout { grid-template-columns: 6em 1fr; } }
 
 /* ambient: the only things that loop at idle */
-.fx-caret::after { content: "▌"; color: var(--accent); animation: fx-blink 1s steps(1) infinite; margin-left: 2px; }
+.fx-caret::after { content: "▌"; color: var(--accent); animation: fx-blink var(--dur-blink) steps(1) infinite; margin-left: var(--s-half); }
+/* the block cursor that ends a prompt */
+.fx-cursor {
+  display: inline-block; width: 8px; height: 14px; background: var(--accent); vertical-align: middle;
+  animation: fx-blink var(--dur-blink) steps(1) infinite;
+}
 @keyframes fx-blink { 50% { opacity: 0; } }
+/* a live status dot; --fx-dot-size resizes it where it sits in a tighter row */
 .fx-dot {
-  display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--success); margin-right: 8px;
+  --fx-dot-size: 8px;
+  display: inline-block; width: var(--fx-dot-size); height: var(--fx-dot-size); border-radius: 50%; background: var(--success); margin-right: var(--s-2);
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); animation: fx-dot 2.2s ease-out infinite;
 }
 @keyframes fx-dot { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
@@ -186,7 +196,7 @@
 
 /* section counter */
 .fx-counter {
-  position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: 5; pointer-events: none;
+  position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: var(--z-hud); pointer-events: none;
   font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); color: var(--fg-muted);
 }
 .fx-counter b { color: var(--accent); font-weight: var(--fw-medium); }
@@ -194,14 +204,14 @@
 
 /* reduced motion: cancel, do not shorten */
 [data-fx-reduce] .fx-frame, [data-fx-reduce] .fx-btn, [data-fx-reduce] .fx-btn::after,
-[data-fx-reduce] .fx-caret::after, [data-fx-reduce] .fx-dot, [data-fx-reduce] .fx-type,
+[data-fx-reduce] .fx-caret::after, [data-fx-reduce] .fx-cursor, [data-fx-reduce] .fx-dot, [data-fx-reduce] .fx-type,
 [data-fx-reduce] .fx-link, [data-fx-reduce] [data-fx-reveal] {
   animation: none !important; transition: none !important;
 }
 [data-fx-reduce] [data-fx-reveal] { -webkit-mask-image: none; mask-image: none; }
 [data-fx-reduce] .fx-type { width: calc(var(--fx-n) * 1ch); }
 @media (prefers-reduced-motion: reduce) {
-  .fx-frame, .fx-btn, .fx-btn::after, .fx-caret::after, .fx-dot, .fx-type, .fx-link, [data-fx-reveal] {
+  .fx-frame, .fx-btn, .fx-btn::after, .fx-caret::after, .fx-cursor, .fx-dot, .fx-type, .fx-link, [data-fx-reveal] {
     animation: none !important; transition: none !important;
   }
   [data-fx-reveal] { -webkit-mask-image: none; mask-image: none; }
@@ -210,7 +220,7 @@
 
 /* boot sequence overlay (lib/fx/boot.ts) */
 .fxb {
-  position: fixed; inset: 0; z-index: 200; padding: clamp(24px, 7vw, 96px);
+  position: fixed; inset: 0; z-index: var(--z-boot); padding: clamp(24px, 7vw, 96px);
   background: var(--bg); color: var(--fg-muted); font: var(--fs-ui) / var(--lh-loose) var(--font-mono); cursor: pointer;
 }
 .fxb pre { margin: 0; font: inherit; white-space: pre-wrap; }

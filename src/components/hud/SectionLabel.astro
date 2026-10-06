@@ -7,11 +7,15 @@ interface Props {
   reveal?: boolean;
   /** Marks this as a section for the counter in FxRuntime. */
   section?: boolean;
+  /** The element, so a label can be the heading it labels. */
+  as?: 'div' | 'h2' | 'h3';
+  id?: string;
+  class?: string;
 }
 
-const { n, reveal = false, section = false } = Astro.props;
+const { n, reveal = false, section = false, as: Tag = 'div', id, class: cls } = Astro.props;
 ---
 
-<div class="fx-label t-label" data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
+<Tag id={id} class:list={['fx-label t-label', cls]} data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
   {n && <b>{n}</b>}<slot />
-</div>
+</Tag>

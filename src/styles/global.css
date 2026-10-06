@@ -32,6 +32,41 @@
   --s-6: 32px;
   --s-7: 48px;
   --s-8: 72px;
+  /* Half steps, for the gaps and paddings of dense mono UI (chips, rows, bars)
+     that sit between two whole steps. */
+  --s-half: 2px;
+  --s-1h: 6px;
+  --s-2h: 10px;
+  --s-3h: 14px;
+  /* The vertical rhythm of a terminal session: the gap between one command's
+     output and the next prompt. */
+  --term-gap: 28px;
+
+  /* Layers. A new overlay takes a name here instead of inventing a number. */
+  --z-below: 0; /* ambient texture behind the page */
+  --z-base: 1; /* content and chrome that must sit above that texture */
+  --z-raised: 2; /* labels and corners drawn over a scene */
+  --z-above: 3; /* scene controls over those labels */
+  --z-hud: 5; /* the section counter */
+  --z-controls: 20; /* a sticky control strip inside a panel */
+  --z-overlay: 60; /* popovers and the route transition layer */
+  --z-launcher: 70; /* the floating console button */
+  --z-sticky: 100; /* the masthead */
+  --z-boot: 200; /* the first-visit boot screen, above everything */
+
+  /* Depth. Black and white at fixed alpha, because a shadow darkens whatever
+     palette is under it. */
+  --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.5);
+  --shadow-window:
+    0 0 0 1px rgb(255 255 255 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.05),
+    0 30px 100px rgb(0 0 0 / 0.8);
+  --scanlines: repeating-linear-gradient(
+    0deg,
+    rgb(0 0 0 / 0.03) 0px,
+    rgb(0 0 0 / 0.03) 1px,
+    transparent 1px,
+    transparent 3px
+  );
 
   /* Measure. Brief § Layout: ~70ch for reading, wider for grids. */
   --measure: 68ch;
@@ -92,6 +127,7 @@
   --dur-instant: 120ms; /* hover, focus, active — state feedback      */
   --dur-swap: 240ms; /* theme and font changes, colour only         */
   --dur-enter: 420ms; /* the one orchestrated entrance on load       */
+  --dur-blink: 1s; /* a caret's full on-off cycle                 */
 }
 
 /* Breakpoints

@@ -1,0 +1,28 @@
+---
+/**
+ * A shell prompt line: `~/ralvarez.dev (main)$ command`. The command is the
+ * default slot; with none, the prompt ends on a blinking cursor.
+ */
+interface Props {
+  /** Drop the space above, for the first line of a session. */
+  flush?: boolean;
+}
+const { flush = false } = Astro.props;
+const hasCommand = Astro.slots.has('default');
+---
+
+<p class:list={['prompt', { flush }]}><span class="ps">~/ralvarez.dev</span> <span class="git">(main)</span><span class="dollar">$</span> {hasCommand ? <span class="cmd"><slot /></span> : <span class="fx-cursor" aria-hidden="true"></span>}</p>
+
+<style>
+  .prompt {
+    color: var(--fg-faint);
+    margin-top: var(--term-gap);
+  }
+  .prompt.flush {
+    margin-top: 0;
+  }
+  .ps { color: var(--accent-2); }
+  .git { color: var(--success); }
+  .dollar { color: var(--fg-faint); }
+  .cmd { color: var(--fg); }
+</style>

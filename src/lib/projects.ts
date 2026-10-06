@@ -137,3 +137,51 @@ export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);
 /** Redacts the origin — the tree and breadcrumb should read as a path, not a
  *  URL, which is how a file explorer presents it. */
 export const repoPath = (github: string): string => github.replace(/^https:\/\/github\.com\//, '');
+
+/** How many projects sit in each status, in the order the statuses first appear. */
+export function countByStatus(projects: readonly { data: { status: string } }[]): Record<string, number> {
+  return projects.reduce<Record<string, number>>((acc, p) => {
+    acc[p.data.status] = (acc[p.data.status] ?? 0) + 1;
+    return acc;
+  }, {});
+}
+
+/** "3 projects · 2 active · 1 wip": the headline of a listing (the /now bar, the IDE status bar). */
+export function summarizeProjects(projects: readonly { data: { status: string } }[]): string {
+  const counts = Object.entries(countByStatus(projects)).map(([status, n]) => `${n} ${status}`);
+  return [`${projects.length} project${projects.length === 1 ? '' : 's'}`, ...counts].join(' · ');
+}
+
+/** The first sentence of a project's summary, for a one-line row. */
+export const summaryLine = (summary: string): string => `${summary.replace(/\s+/g, ' ').trim().split('.')[0]}.`;
+
+/** The project that ships a command-line tool of its own, if any: what "shipping" points at. */
+export const shippingProject = <T extends { data: { cli?: string } }>(projects: readonly T[]): T | undefined =>
+  projects.find((p) => p.data.cli);
+
+/** One row of a dated list (see hud/ActivityLog). */
+export interface LogRow {
+  date: string;
+  /** Set when `date` is a real date, so it is marked up as one. */
+  datetime?: string;
+  name: string;
+  note?: string;
+  status?: string;
+  kind?: string;
+  href?: string;
+}
+
+/** Projects as rows of an activity list: newest as given, a line each, linked to the case study if asked. */
+export function activityRows(projects: readonly ProjectEntry[], opts: { links?: boolean } = {}): LogRow[] {
+  return projects.map((p) => ({
+    date: isoDate(p.data.updated),
+    datetime: isoDate(p.data.updated),
+    name: p.id,
+    note: summaryLine(p.data.summary),
+    status: p.data.status,
+    href: opts.links ? `/projects/${p.id}` : undefined,
+  }));
+}
+
+/** The element id of a project's panel on /now, shared by the panel and the index that links to it. */
+export const nowAnchor = (id: string): string => `now-${id}`;

@@ -1,0 +1,126 @@
+---
+/**
+ * A dated list in mono: one row per entry, the columns lined up. Three shapes
+ * of the same list, because the same data is shown three ways:
+ *   note    date, name, a one-line note        (the home's `tail` of activity)
+ *   status  date, name, state, a one-line note (the /now strip; rows are links)
+ *   kind    date, name, a chip                 (the /about log and robotics list)
+ * It takes the font of whatever it sits in.
+ */
+import '../../styles/fx.css';
+import Chip from './Chip.astro';
+import StatusChip from './StatusChip.astro';
+import type { LogRow } from '../../lib/projects';
+
+interface Props {
+  rows: LogRow[];
+  variant?: 'note' | 'status' | 'kind';
+}
+const { rows, variant = 'note' } = Astro.props;
+---
+
+<ul class={`log log--${variant}`}>
+  {
+    rows.map((r) => {
+      const Row = r.href ? 'a' : 'div';
+      return (
+        <li>
+          <Row class="row" href={r.href}>
+            {r.datetime ? <time class="d" datetime={r.datetime}>{r.date}</time> : <span class="d">{r.date}</span>}
+            <span class="n">{r.name}</span>
+            {variant === 'status' && r.status && <span class="s"><StatusChip status={r.status} variant="text" /></span>}
+            {variant === 'kind' && r.kind && <Chip>{r.kind}</Chip>}
+            {variant !== 'kind' && r.note && <span class="t">{r.note}</span>}
+          </Row>
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  .log {
+    list-style: none;
+  }
+  .row {
+    display: grid;
+    align-items: baseline;
+    color: inherit;
+  }
+  .d {
+    color: var(--fg-muted);
+  }
+  .t {
+    min-width: 0;
+    color: var(--fg-muted);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .s {
+    font-size: var(--fs-micro);
+    white-space: nowrap;
+  }
+
+  .log--note .row {
+    grid-template-columns: 92px 120px minmax(0, 1fr);
+    gap: var(--s-4);
+    padding: 3px 0;
+  }
+  .log--note .n {
+    color: var(--accent-3);
+  }
+
+  .log--status .row {
+    grid-template-columns: 11ch 14ch 8ch minmax(0, 1fr);
+    gap: var(--s-3);
+    padding: 3px var(--s-3);
+  }
+  .log--status a.row:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+    text-decoration: none;
+  }
+  .log--status .n {
+    color: var(--accent-2);
+  }
+
+  .log--kind .row {
+    grid-template-columns: 11ch 16ch minmax(0, 1fr);
+    gap: 0 var(--s-2h);
+    padding: var(--s-half) 0;
+  }
+  .log--kind .n {
+    color: var(--accent-3);
+  }
+  .log--kind .row :global(.fx-chip) {
+    width: fit-content;
+  }
+
+  /* The note is what goes first when the row runs out of room. */
+  @media (max-width: 640px) {
+    .log--note .row {
+      grid-template-columns: 84px minmax(0, 1fr);
+      row-gap: 0;
+    }
+    .log--note .t {
+      display: none;
+    }
+    .log--kind .row {
+      grid-template-columns: 11ch minmax(0, 1fr);
+      row-gap: var(--s-half);
+      padding: var(--s-1) 0;
+    }
+    .log--kind .row :global(.fx-chip) {
+      grid-column: 2;
+    }
+  }
+  @media (max-width: 900px) {
+    .log--status .row {
+      grid-template-columns: 96px minmax(0, 1fr);
+    }
+    .log--status .s,
+    .log--status .t {
+      display: none;
+    }
+  }
+</style>

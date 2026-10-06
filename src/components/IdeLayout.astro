@@ -12,7 +12,8 @@ import Masthead from './Masthead.astro';
 import ProjectTree from './ProjectTree.astro';
 import StatusBar from './hud/StatusBar.astro';
 import SiteFooter from './SiteFooter.astro';
-import type { ProjectEntry } from '../lib/projects';
+import TrafficLights from './hud/TrafficLights.astro';
+import { summarizeProjects, type ProjectEntry } from '../lib/projects';
 
 interface Props {
   projects: ProjectEntry[];
@@ -22,13 +23,7 @@ interface Props {
 }
 const { projects, activeSlug, title } = Astro.props;
 
-const statusCounts = projects.reduce<Record<string, number>>((acc, p) => {
-  acc[p.data.status] = (acc[p.data.status] ?? 0) + 1;
-  return acc;
-}, {});
-const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â· ${Object.entries(statusCounts)
-  .map(([s, n]) => `${n} ${s}`)
-  .join(' Â· ')}`;
+const summary = summarizeProjects(projects);
 ---
 
 <Masthead />
@@ -36,9 +31,7 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
 
 <div class="ide">
   <header class="titlebar">
-    <span class="dots" aria-hidden="true">
-      <span class="d r"></span><span class="d y"></span><span class="d g"></span>
-    </span>
+    <TrafficLights />
     <span class="win-title">ralvarez.dev â€” {title}</span>
   </header>
 
@@ -86,26 +79,11 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
   .titlebar {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 7px 12px;
+    gap: var(--s-3);
+    padding: 7px var(--s-3);
     background: var(--bg-elev2);
     border-bottom: 1px solid var(--border);
   }
-
-  .dots {
-    display: flex;
-    gap: 6px;
-    flex-shrink: 0;
-  }
-  .d {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    opacity: 0.85;
-  }
-  .d.r { background: var(--danger); }
-  .d.y { background: var(--warn); }
-  .d.g { background: var(--success); }
 
   .win-title {
     flex: 1;
@@ -128,8 +106,8 @@ const summary = `${projects.length} project${projects.length === 1 ? '' : 's'} Â
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 2px;
-    padding: 8px 0;
+    gap: var(--s-half);
+    padding: var(--s-2) 0;
     background: var(--bg-elev2);
     border-right: 1px solid var(--border);
     flex-shrink: 0;

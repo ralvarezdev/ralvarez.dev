@@ -7,6 +7,7 @@
  * `compact` sits inside a page (a whoami, a header): no tagline, no HUD, fewer
  * particles. Without scripts the real name is a plain heading.
  */
+import '../../styles/fx.css';
 import type { SceneProps } from '../../lib/scenes/types';
 
 interface Props extends Pick<SceneProps, 'identity'> {
@@ -140,7 +141,7 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
 
   .tag {
     position: relative;
-    z-index: 2;
+    z-index: var(--z-raised);
     margin: 4px 0 0;
     max-width: 92%;
     text-align: center;
@@ -164,16 +165,11 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
     vertical-align: -0.12em;
     margin: 0 1px;
     background: var(--accent);
-    animation: sig-blink 1s steps(1) infinite;
-  }
-  @keyframes sig-blink {
-    50% {
-      opacity: 0;
-    }
+    animation: fx-blink var(--dur-blink) steps(1) infinite;
   }
   .loc {
     position: relative;
-    z-index: 2;
+    z-index: var(--z-raised);
     margin: 16px 0 0;
     max-width: 92%;
     text-align: center;
@@ -218,7 +214,7 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
   .br.brr { bottom: 12px; right: clamp(14px, 3vw, 32px); border-bottom-width: 2px; border-right-width: 2px; }
   .hud {
     position: absolute;
-    z-index: 2;
+    z-index: var(--z-raised);
     margin: 0;
     font: var(--fs-micro) / var(--lh-ui) var(--font-mono);
     letter-spacing: var(--track-label);

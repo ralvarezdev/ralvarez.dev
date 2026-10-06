@@ -8,32 +8,21 @@ import StatusBar from '../components/hud/StatusBar.astro';
 import SiteFooter from '../components/SiteFooter.astro';
 import LidarScene from '../components/scenes/LidarScene.astro';
 import Frame from '../components/hud/Frame.astro';
-import SectionLabel from '../components/hud/SectionLabel.astro';
+import Section from '../components/hud/Section.astro';
 import Readout from '../components/hud/Readout.astro';
-import ConsoleHint from '../components/ConsoleHint.astro';
-import { isoDate, sortFeatured, sortProjects, toSceneProject, type ProjectEntry } from '../lib/projects';
+import ActivityLog from '../components/hud/ActivityLog.astro';
+import SiteStatus from '../components/home/SiteStatus.astro';
+import { activityRows, sortFeatured, sortProjects, toSceneProject, type ProjectEntry } from '../lib/projects';
 
 /**
- * / — Editorial (Swiss).
+ * / — the front page: the lidar scene that carries the name, the site reporting
+ * on itself, then the work, what is current and the latest activity.
  *
- * The brief's archetype, taken literally: type does the work. Left-aligned on
- * a measure, generous whitespace, monospace as the accent voice. See
- * docs/brief.md § 5.
- *
- * x7.html was a startup landing — centred display name, mesh gradient, 104px
- * gradient-filled headline. That is the generic treatment the brief rules out
- * ("modest type scale… no monster heroes", references rauno.me / paco.me /
- * linear.app). The layout is rebuilt rather than restyled; the deviations are
- * recorded in docs/ui-proposals/README.md.
- *
- * Three of the previous elements are gone:
- *   - the "open to work" badge, the "see all 26 projects" link, the hiring
- *     CTA (profile.md says the opposite of all three)
- *   - the gradient-filled headline and the mesh/perspective-grid background
- *   - the uppercase tracked eyebrows above every section
- *
- * What replaces them: a baseline rule and a type scale that does the work the
- * gradient was doing.
+ * Each block is a component or a shared kit piece (`home/SiteStatus`,
+ * `ProjectGrid`, `hud/Section`, `hud/ActivityLog`); this file only decides
+ * their order and derives what they show from the collection. There is no
+ * "open to work" badge, hiring call to action or count of projects that are not
+ * on the site: profile.md says the opposite of all of them.
  */
 
 const projects = sortProjects(
@@ -43,13 +32,8 @@ const projects = sortProjects(
 const featured = sortFeatured(projects);
 const sceneProjects = featured.map(toSceneProject);
 
-const activity = projects.slice(0, 5);
+const activity = activityRows(projects.slice(0, 5));
 const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
-
-/** Readout values. All derived, never written by hand — the moment a project
- *  is archived the number moves without anyone editing this file. */
-const activeCount = projects.filter((p) => p.data.status === 'active').length;
-const latest = projects[0];
 
 ---
 
@@ -60,111 +44,41 @@ const latest = projects[0];
   <Masthead />
 
   <main>
-    <!-- hero
-         Two columns, deliberately not one. The left is the statement in type;
-         the right is the site reporting on itself in monospace. That pairing is
-         the whole idea — an engineer's page should look like an instrument, not
-         like a picture of an instrument. -->
+    <!-- stage: the first screen. The scene carries the name, role and tagline. -->
     <section class="stage" aria-label="Introduction">
       <LidarScene identity={sceneIdentity} projects={sceneProjects} cards={false} />
     </section>
 
     <section class="hero">
-      <!-- The readout. Every value below is derived from src/content — the
-           counts, the languages, the date. Nothing here is a placeholder, which
-           is the point: the site is reporting, not performing. -->
-      <Frame class="readout" style="padding: 0">
-        <div class="readout-bar">
-          <span class="live" aria-hidden="true"></span>
-          <span>site.status</span>
-          <span class="grow"></span>
-        </div>
-        <dl class="readout-body">
-          <div class="line">
-            <dt>role</dt>
-            <dd><b>{identity.role}</b> · {identity.company}</dd>
-          </div>
-          <div class="line">
-            <dt>based</dt>
-            <dd>{identity.location}</dd>
-          </div>
-          <div class="line">
-            <dt>languages</dt>
-            <dd class="cy">{identity.coding.join(' · ')}</dd>
-          </div>
-          <div class="line">
-            <dt>projects</dt>
-            <dd><b>{projects.length}</b> public, <span class="ok">{activeCount} active</span></dd>
-          </div>
-          <div class="line">
-            <dt>shipping</dt>
-            <dd><a href="/projects/ralvaskills"><b>rsk</b></a> — the CLI for ralvaskills</dd>
-          </div>
-          <div class="line">
-            <dt>console</dt>
-            <dd><ConsoleHint /> — try <b>help</b></dd>
-          </div>
-          <div class="line">
-            <dt>last</dt>
-            <dd>{latest ? isoDate(latest.data.updated) : '—'} · {latest?.id ?? '—'}</dd>
-          </div>
-        </dl>
-      </Frame>
+      <SiteStatus projects={projects} />
     </section>
 
     <!-- work
          Cards in the same frame language as the scene above: corner brackets
          that converge on hover, mono chips for the stack. -->
-    <section class="sec" aria-labelledby="work-h">
-      <header class="sec-head">
-        <SectionLabel n="02" reveal><span id="work-h">work</span></SectionLabel>
-        <a class="sec-link" href="/projects">all projects →</a>
-      </header>
+    <Section n="02" label="work" href="/projects" linkLabel="all projects →">
       <ProjectGrid projects={featured} />
-    </section>
+    </Section>
 
-    <!-- now -->
     {
       nowItems.length > 0 && (
-        <section class="sec" aria-labelledby="now-h">
-          <header class="sec-head">
-            <SectionLabel n="03" reveal><span id="now-h">now</span></SectionLabel>
-            <a class="sec-link" href="/now">dashboard →</a>
-          </header>
+        <Section n="03" label="now" href="/now" linkLabel="dashboard →">
           <Frame class="now" reveal>
             <Readout
               items={nowItems.map((p) => ({ key: p.id, value: p.data.focus ?? '', href: `/projects/${p.id}` }))}
             />
             <p class="now-tail">Building this site in Astro.</p>
           </Frame>
-        </section>
+        </Section>
       )
     }
 
-    <!-- activity -->
-    <section class="sec" aria-labelledby="activity-h">
-      <header class="sec-head">
-        <SectionLabel n="04" reveal><span id="activity-h">activity</span></SectionLabel>
-      </header>
+    <Section n="04" label="activity">
       <Frame class="term" reveal>
         <p class="term-cmd"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
-        <ul class="log">
-          {
-            activity.map((p) => (
-              <li class="log-row">
-                <time class="log-date" datetime={isoDate(p.data.updated)}>
-                  {isoDate(p.data.updated)}
-                </time>
-                <span class="log-name">{p.id}</span>
-                <span class="log-note">
-                  {p.data.summary.replace(/\s+/g, ' ').trim().split('.')[0]}.
-                </span>
-              </li>
-            ))
-          }
-        </ul>
+        <ActivityLog rows={activity} variant="note" />
       </Frame>
-    </section>
+    </Section>
   </main>
 
   <SiteFooter />
@@ -172,106 +86,6 @@ const latest = projects[0];
 </Base>
 
 <style>
-  /* the readout
-     The one thing on this site that runs instead of depicting. Every value is
-     real and comes from the collection: counts, languages, dates, the newest
-     commit. An engineer's portfolio made of convincing fake tool chrome is
-     self-defeating; this is the site admitting it is a real thing. */
-  .readout-bar {
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-    padding: var(--s-2) var(--s-3);
-    border-bottom: var(--hairline);
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    color: var(--fg-muted);
-  }
-  .live {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--success);
-    flex-shrink: 0;
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 55%, transparent);
-    animation: pulse 2.4s var(--ease) infinite;
-  }
-  @keyframes pulse {
-    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 50%, transparent); }
-    70%, 100% { box-shadow: 0 0 0 7px transparent; }
-  }
-  .readout-bar .grow {
-    margin-left: auto;
-  }
-
-  .readout-body {
-    padding: var(--s-3) var(--s-4) var(--s-4);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-  }
-  .line {
-    display: grid;
-    grid-template-columns: 92px minmax(0, 1fr);
-    gap: var(--s-3);
-    align-items: baseline;
-    padding: 3px 0;
-    color: var(--fg-muted);
-  }
-  .line dt {
-    color: var(--fg-muted);
-  }
-  .line dd {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  .line dd b {
-    color: var(--fg);
-    font-weight: var(--fw-medium);
-  }
-  .ok {
-    color: var(--success);
-  }
-  .cy {
-    color: var(--accent-3);
-  }
-
-  /* one orchestrated entrance
-     The site's only load animation. Lines resolve in sequence, once, and the
-     cursor settles on the last one. Everything else on every other route
-     stays still until touched — a single moment lands; scattered effects read
-     as generated. Delays are cumulative so the sequence reads top to bottom. */
-  .readout-body .line {
-    animation: resolve var(--dur-enter) var(--ease) both;
-  }
-  .readout-body .line:nth-child(1) { animation-delay: 60ms; }
-  .readout-body .line:nth-child(2) { animation-delay: 130ms; }
-  .readout-body .line:nth-child(3) { animation-delay: 200ms; }
-  .readout-body .line:nth-child(4) { animation-delay: 270ms; }
-  .readout-body .line:nth-child(5) { animation-delay: 340ms; }
-  .readout-body .line:nth-child(6) { animation-delay: 410ms; }
-  .readout-body .line:nth-child(7) { animation-delay: 480ms; }
-  @keyframes resolve {
-    from {
-      opacity: 0;
-      transform: translateY(4px);
-    }
-    to {
-      opacity: 1;
-      transform: none;
-    }
-  }
-  /* Reduced motion removes the sequence, not the content: the lines are simply
-     present. `both` would otherwise hold them at opacity 0 if the animation
-     were merely shortened rather than cancelled. */
-  @media (prefers-reduced-motion: reduce) {
-    .readout-body .line {
-      animation: none;
-    }
-    .live {
-      animation: none;
-    }
-  }
-
   main {
     padding: 0 var(--gutter);
   }
@@ -305,36 +119,8 @@ const latest = projects[0];
     color: var(--accent-2);
   }
 
-  /* sections
-     Same language as the scene: a numbered label with a hairline, then frames
-     whose corner brackets converge on hover. */
-  .sec {
-    max-width: var(--shell);
-    padding: var(--s-5) 0 var(--s-6);
-  }
-  .sec-head {
-    display: flex;
-    align-items: center;
-    gap: var(--s-4);
-  }
-  .sec-head :global(.fx-label) {
-    flex: 1;
-  }
-  .sec-link {
-    margin-bottom: var(--s-4);
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
-    letter-spacing: var(--track-wide);
-    text-transform: uppercase;
-    color: var(--fg-muted);
-  }
-  .sec-link:hover {
-    color: var(--accent);
-    text-decoration: none;
-  }
-
   /* now */
-  .sec :global(.now) {
+  main :global(.now) {
     padding: var(--s-4) var(--s-5);
   }
   .now-tail {
@@ -346,7 +132,7 @@ const latest = projects[0];
   }
 
   /* activity log */
-  .sec :global(.term) {
+  main :global(.term) {
     padding: var(--s-4) var(--s-5);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
@@ -355,50 +141,10 @@ const latest = projects[0];
     margin-bottom: var(--s-3);
     color: var(--fg-muted);
   }
-  .log {
-    list-style: none;
-  }
-  .log-row {
-    display: grid;
-    grid-template-columns: 92px 120px minmax(0, 1fr);
-    gap: var(--s-4);
-    align-items: baseline;
-    padding: 3px 0;
-  }
-  .log-date {
-    color: var(--fg-muted);
-  }
-  .log-name {
-    color: var(--accent-3);
-  }
-  .log-note {
-    min-width: 0;
-    color: var(--fg-muted);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
 
-  /* mobile
-     The readout keeps its monospace grid rather than collapsing to key/value
-     pairs, because a two-column dl at 320px wraps the values badly. */
   @media (max-width: 640px) {
     .hero {
       padding: 0 0 var(--s-6);
-    }
-    /* The readout's 92px key column is the widest fixed thing on the page. At
-       320px that leaves ~180px of value, so the key column collapses and the
-       key sits above its value instead. */
-    .line {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 0;
-    }
-    .log-row {
-      grid-template-columns: 84px minmax(0, 1fr);
-      row-gap: 0;
-    }
-    .log-note {
-      display: none;
     }
   }
 </style>

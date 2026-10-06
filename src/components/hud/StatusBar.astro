@@ -48,11 +48,11 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
 <style>
   .fx-status {
     position: relative;
-    z-index: 1;
+    z-index: var(--z-base);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 18px;
+    gap: var(--s-1h) 18px;
     padding: 7px clamp(12px, 3vw, 24px);
     background: var(--bg-elev);
     border-top: 1px solid var(--border);
@@ -79,7 +79,7 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 6px 18px;
+    gap: var(--s-1h) 18px;
   }
   .st-item {
     white-space: nowrap;
@@ -87,7 +87,7 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
   .st-nav {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px 14px;
+    gap: var(--s-1) var(--s-3h);
   }
   .st-nav a {
     color: inherit;
@@ -106,12 +106,6 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
     color: var(--accent);
     text-decoration: none;
   }
-  .fx-status :global(kbd) {
-    font: inherit;
-    padding: 0 5px;
-    border: 1px solid var(--control-border);
-    color: var(--fg);
-  }
 
   .fx-status--accent {
     background: var(--accent);
@@ -124,7 +118,7 @@ const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_
   .fx-status--accent .st-route {
     color: inherit;
   }
-  .fx-status--accent :global(kbd) {
+  .fx-status--accent :global(.fx-key) {
     color: inherit;
     border-color: color-mix(in srgb, var(--bg) 50%, transparent);
   }

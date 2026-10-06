@@ -100,7 +100,19 @@ and the "no shared component library" call above no longer holds. What changed:
   headings in case studies copy it in CSS); a project status is `hud/StatusChip`;
   a tag is `Chip`; a link in prose is `.fx-prose a`, a contact or identifier link
   `.fx-link`, an action link `.fx-action`, a primary action `hud/Button`. Projects
-  are listed with `sortProjects()` everywhere.
+  are listed with `sortProjects()` everywhere. Also shared: a numbered page
+  section is `hud/Section`; a TUI panel is `hud/Panel` (padding via `--panel-pad`);
+  a dated list is `hud/ActivityLog` (`note`, `status`, `kind`; rows from
+  `activityRows()`); a shell line is `hud/Prompt` and a command with its output
+  `hud/TerminalBlock`; the window dots are `hud/TrafficLights`; the project cards
+  are `ProjectGrid`; a key cap is `.fx-key`, a block cursor `.fx-cursor`, a live
+  dot `.fx-dot`. The "3 projects · 2 active" line is `summarizeProjects()`.
+- **No literals for what a token names.** Colours, type, motion, layers
+  (`--z-*`), depth (`--shadow-*`) and spacing come from `global.css`/`type.css`.
+  Spacing is the 4px scale plus half steps (`--s-half`, `--s-1h`, `--s-2h`,
+  `--s-3h`) and `--term-gap` for a terminal session. A `px` literal in a
+  padding, margin or gap, a number in `z-index`, or a duration in `ms` is a bug
+  unless it is a one-off tuned to a single canvas (the scenes).
 - **Drafts.** `draft: true` in a project's or post's frontmatter keeps it out of
   every page, the sitemap, `console.json` and the scenes. All reads go through
   `src/lib/content.ts` (`getPublicProjects`, `getPublishedPosts`), never

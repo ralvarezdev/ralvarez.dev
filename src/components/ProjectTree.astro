@@ -92,16 +92,16 @@ import Chip from './hud/Chip.astro';
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 14px 6px;
+    padding: var(--s-2h) var(--s-3h) var(--s-1h);
   }
 
   .count {
     font-family: var(--font-mono);
-    letter-spacing: 0;
+    letter-spacing: var(--track-normal);
   }
 
   .filter {
-    padding: 4px 10px 8px;
+    padding: var(--s-1) var(--s-2h) var(--s-2);
   }
   /* --control-border, not --hairline: you have to be able to see this boundary
      to know there is a field to type in. --border is ~1.2–2.1:1 on every
@@ -127,18 +127,18 @@ import Chip from './hud/Chip.astro';
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding-bottom: 16px;
+    padding-bottom: var(--s-4);
   }
 
   .group-head {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 6px 14px 4px;
+    gap: var(--s-2);
+    padding: var(--s-1h) var(--s-3h) var(--s-1);
   }
 
   .cat-head {
-    padding: 3px 14px 2px 22px;
+    padding: 3px var(--s-3h) var(--s-half) 22px;
     font-size: var(--fs-micro);
     color: var(--fg-muted);
   }
@@ -155,7 +155,7 @@ import Chip from './hud/Chip.astro';
     display: flex;
     align-items: baseline;
     gap: 7px;
-    padding: 4px 14px 4px 34px;
+    padding: var(--s-1) var(--s-3h) var(--s-1) 34px;
     border-left: 2px solid transparent;
     font-size: var(--fs-meta);
     color: var(--fg-muted);
@@ -192,7 +192,7 @@ import Chip from './hud/Chip.astro';
   }
 
   .empty {
-    padding: 14px;
+    padding: var(--s-3h);
     font-size: var(--fs-meta);
     color: var(--fg-muted);
   }
@@ -217,23 +217,23 @@ import Chip from './hud/Chip.astro';
       white-space: nowrap;
     }
     .filter {
-      padding: 8px 10px 4px;
+      padding: var(--s-2) var(--s-2h) var(--s-1);
     }
     .tree {
       display: flex;
-      gap: 8px;
+      gap: var(--s-2);
       overflow-x: auto;
       overflow-y: hidden;
-      padding: 4px 10px 10px;
+      padding: var(--s-1) var(--s-2h) var(--s-2h);
     }
     .status-group,
     .category,
     ul {
       display: flex;
-      gap: 8px;
+      gap: var(--s-2);
     }
     .file {
-      padding: 5px 10px;
+      padding: 5px var(--s-2h);
       border: 1px solid var(--control-border);
       white-space: nowrap;
     }
@@ -241,7 +241,7 @@ import Chip from './hud/Chip.astro';
       border-color: var(--accent);
     }
     .file-cli {
-      margin-left: 4px;
+      margin-left: var(--s-1);
     }
   }
 </style>
