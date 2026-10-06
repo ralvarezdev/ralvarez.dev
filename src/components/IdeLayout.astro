@@ -1,7 +1,9 @@
 ---
 /**
  * Shared chrome for /projects and /projects/[slug] — the VS Code window from
- * x5. Both routes render inside this; only the editor pane differs.
+ * x5. Both routes render inside this; only the editor pane differs. The shared
+ * masthead above is the window's title bar; the mockup's own traffic-light bar
+ * would be a second header saying the same thing.
  *
  * The chrome is desktop-first by nature. Below 900px the sidebar becomes a
  * collapsible drawer and the activity bar drops, because IDE chrome does not
@@ -12,7 +14,6 @@ import Masthead from './Masthead.astro';
 import ProjectTree from './ProjectTree.astro';
 import StatusBar from './hud/StatusBar.astro';
 import SiteFooter from './SiteFooter.astro';
-import TrafficLights from './hud/TrafficLights.astro';
 import { summarizeProjects, type ProjectEntry } from '../lib/projects';
 
 interface Props {
@@ -30,14 +31,9 @@ const summary = summarizeProjects(projects);
 <slot name="chrome" />
 
 <div class="ide">
-  <header class="titlebar">
-    <TrafficLights />
-    <span class="win-title">ralvarez.dev — {title}</span>
-  </header>
-
   <div class="workspace">
     <!-- The mockup's fourth icon is a gear pointing at Settings. There are no
-         settings on this site — the theme picker lives in the titlebar — so it
+         settings on this site — the theme picker lives in the masthead — so it
          is replaced by a real destination rather than kept as a dead control.
 
          Glyphs are restricted to characters already proven to render in this
@@ -56,6 +52,7 @@ const summary = summarizeProjects(projects);
     </div>
 
     <main class="content" id="main">
+      <h1 class="sr-only">{title}</h1>
       <div class="editor">
         <slot />
         <SiteFooter width="calc(var(--shell) - 52px)" bottom />
@@ -76,22 +73,12 @@ const summary = summarizeProjects(projects);
     min-height: calc(100vh - var(--mast-h));
   }
 
-  .titlebar {
-    display: flex;
-    align-items: center;
-    gap: var(--s-3);
-    padding: var(--s-1h) var(--s-3);
-    background: var(--bg-elev2);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .win-title {
-    flex: 1;
-    text-align: center;
-    font-size: var(--fs-meta);
-    color: var(--fg-muted);
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
     overflow: hidden;
-    text-overflow: ellipsis;
+    clip-path: inset(50%);
     white-space: nowrap;
   }
 
