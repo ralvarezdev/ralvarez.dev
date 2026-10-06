@@ -66,9 +66,14 @@ const { width = 'var(--shell)', bottom = false } = Astro.props as Props;
     color: var(--accent);
   }
 
+  /* Phone: the address on its own line and the two profiles together beneath
+     it. Left to wrap, "LinkedIn" fell alone onto a third line at 320px. */
   @media (max-width: 640px) {
     .foot {
       align-items: flex-start;
+    }
+    .foot-nav a:first-child {
+      flex-basis: 100%;
     }
   }
 </style>
