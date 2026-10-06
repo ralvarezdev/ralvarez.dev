@@ -96,11 +96,11 @@ se elige al crearlo y no se puede pasar a Git después.
 
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
-| 10 | [ ] Decidir D-6 a D-12 | Tú | M | D-6 tipografía de cuerpo en `/about` y `/now` (mono o sans); D-7 cabecera común y posición del selector; D-8 barra azul solo en `/projects`; D-9 qué hacer con `lab`; D-10 qué copia del rol sobra; D-11 color de lenguajes; D-12 confirmar la home. Bloquea el 11 y el 16 |
-| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10 |
+| 10 | [ ] Decidir D-7 a D-12 | Tú | M | D-6 decidido: prosa en sans, etiquetas y claves en mono (aplicado en `/about` y `/now`); D-7 cabecera común y posición del selector; D-8 barra azul solo en `/projects`; D-9 qué hacer con `lab`; D-10 qué copia del rol sobra; D-11 color de lenguajes; D-12 confirmar la home. Bloquea el 11 y el 16 |
+| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10. D-6 ya está; falta unificar las lecturas clave/valor (`Readout`, `/now`, `/about`) |
 | 12 | [ ] Decidir si `/writing` queda enlazada vacía y qué hacer con «Beyond code» | Tú | S | Si cambia `about`, primero `docs/profile.md` |
-| — | [ ] Decidir sobre el cromo duplicado del IDE | Tú | S | Hoy el IDE tiene el masthead más su barra de semáforo, y la columna de iconos es una cuarta forma de navegar. Quitar la barra de título es un cambio de una línea que devuelve ~35 px |
-| — | [ ] Decidir sobre el borde izquierdo de `/now` | Tú | S | `/now` está en el escalón de 1440 y el masthead en el de 1100, así que el borde izquierdo se mueve en esa página |
+| — | [x] Decidir sobre el cromo duplicado del IDE | Tú | S | Decidido: se quita la barra de título (semáforo y `ralvarez.dev — …`). El masthead hace de barra de título y `/projects` lleva un `h1` oculto. La columna de iconos sigue |
+| — | [x] Decidir sobre el borde izquierdo de `/now` | Tú | S | Decidido: `/now` pasa al escalón `--shell`. Se elimina `--shell-wide`; la escalera queda en dos escalones |
 | — | [ ] Mover dos bloques de texto incrustados a `profile.md` y `site.ts` | Tú, luego yo | S | «Building this site in Astro.» en la home, y el párrafo de robótica en `/about`. Primero el perfil, luego extender la prueba de paridad |
 
 ## P2: pulido
@@ -153,7 +153,7 @@ Código sin referenciar a propósito (no borrar): `NameAscii` con
 
 1. 26: fusionar a `main` después de tu revisión, o seguir revisando.
 2. 4: repositorio público o privado.
-3. 10: D-6 a D-12, más la barra de título del IDE y el borde de `/now`.
+3. 10: D-7 a D-12.
 4. 12: `/writing` enlazada o no, y «Beyond code».
 5. 13: analítica.
 6. 24: si puedo cerrar el PR #4.

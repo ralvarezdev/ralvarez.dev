@@ -60,12 +60,12 @@ First impression. One job: communicate who you are and direct visitors to the ri
 
 Both routes share the same layout. The file explorer tree on the left acts as the project browser — clicking a file navigates between projects without leaving the VS Code aesthetic.
 
-On `/projects` (no slug), the most recently updated active project is shown by default.
+On `/projects` (no slug), the grid of all projects is shown.
 On `/projects/[slug]`, that project's case study is the open file.
 
 **Layout:**
 ```
-titlebar   ralvarez.dev — [project name]
+masthead   (shared; it is the window's title bar)
 tab bar    [main.go ×]  [README.md ×]  [docs ×]
 ────────────────────────────────────────────────────────────────────────────
 file tree (3 projects)        editor pane
@@ -288,13 +288,12 @@ the palette, whether motion is on, how to open the console). This replaced the
 earlier plan of one nav chrome per metaphor; `README.md` ("Shared shell") is the
 source of truth.
 
-Widths are three rungs in `global.css`, and `SiteFooter` takes one of them:
+Widths are two rungs in `global.css`, and `SiteFooter` takes one of them:
 
 | Rung | Width | Routes |
 |------|-------|--------|
 | `--shell-narrow` | 820 | `/about` |
-| `--shell` | 1100 | `/`, `/projects`, `/writing` |
-| `--shell-wide` | 1440 | `/now` |
+| `--shell` | 1100 | `/`, `/projects`, `/writing`, `/now` |
 
 Chrome breakpoints are 640 (phone) and 900 (tablet) only; scene-internal
 queries are not on that ladder.

@@ -153,9 +153,9 @@ and the "no shared component library" call above no longer holds. What changed:
 - **Shared shell.** Every route starts with `Masthead` (wordmark, the four pages,
   the palette picker), always on `--shell`, so those three never move between
   pages. Below it each route keeps its metaphor (hero, terminal window, TUI,
-  editor, sidebar). Widths are three rungs in `global.css`: `--shell-narrow`
-  820 (`/about`), `--shell` 1100 (`/`, `/projects`, `/writing`) and `--shell-wide`
-  1440 (`/now`); `SiteFooter` takes one of them. Chrome breakpoints are 640
+  editor, sidebar). Widths are two rungs in `global.css`: `--shell-narrow`
+  820 (`/about`) and `--shell` 1100 (every other route, `/now` included, so the
+  left edge matches the masthead); `SiteFooter` takes one of them. Chrome breakpoints are 640
   (phone) and 900 (tablet) only; scene-internal queries are not on that ladder.
   `ProjectGrid` is the one list of project cards (home and `/projects`), and
   `/projects` opens on it instead of on a case study. The status bar is the same
