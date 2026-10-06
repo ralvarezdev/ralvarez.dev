@@ -170,7 +170,7 @@ const tags = ['---', ...header, '---'];
   }
 
   .body {
-    padding: var(--s-5) 26px 40px;
+    padding: var(--s-5) var(--s-5) 40px;
     max-width: 78ch;
     margin-left: max(0px, calc((100% - var(--shell)) / 2));
   }
@@ -259,7 +259,7 @@ const tags = ['---', ...header, '---'];
   .prose :global(pre) {
     background: var(--bg-elev);
     border: var(--hairline);
-    padding: 13px var(--s-4);
+    padding: var(--s-3h) var(--s-4);
     overflow-x: auto;
     margin-bottom: var(--s-4);
   }
@@ -272,7 +272,7 @@ const tags = ['---', ...header, '---'];
   .prose :global(hr) {
     border: 0;
     border-top: 1px solid var(--border);
-    margin: 26px 0;
+    margin: var(--s-5) 0;
   }
 
   .links {

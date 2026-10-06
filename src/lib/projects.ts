@@ -114,13 +114,6 @@ export function sortProjects<T extends { id: string; data: { updated: Date } }>(
   return [...entries].sort((a, b) => b.data.updated.getTime() - a.data.updated.getTime() || featuredRank(a.id) - featuredRank(b.id));
 }
 
-/** Default project shown when /projects is opened without a slug: most
- *  recently updated active project, falling back to newest of any status. */
-export function defaultProject(projects: ProjectEntry[]): ProjectEntry | undefined {
-  const active = projects.filter((p) => p.data.status === 'active');
-  return sortProjects(active.length ? active : projects)[0];
-}
-
 /** Entries in the profile's featured order; the rest follow in their given order. */
 export function sortFeatured<T extends { id: string }>(entries: readonly T[]): T[] {
   return [...entries].sort((a, b) => featuredRank(a.id) - featuredRank(b.id));

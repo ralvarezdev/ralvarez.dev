@@ -28,31 +28,42 @@ interface Props {
 const { title, rail = true } = Astro.props;
 ---
 
-<Masthead />
-<div class:list={['page', { 'no-rail': !rail }]}>
-  {
-    rail && (
-      <aside class="sidebar">
-        <div class="sb-inner">
-          <!-- Post list on the index, table of contents on an article. -->
-          <div class="sb-slot">
-            <slot name="sidebar" />
+<div class="writing">
+  <Masthead />
+  <div class:list={['page', { 'no-rail': !rail }]}>
+    {
+      rail && (
+        <aside class="sidebar">
+          <div class="sb-inner">
+            <!-- Post list on the index, table of contents on an article. -->
+            <div class="sb-slot">
+              <slot name="sidebar" />
+            </div>
           </div>
-        </div>
-      </aside>
-    )
-  }
+        </aside>
+      )
+    }
 
-  <main class="content" id="main">
-    <h1 class="sr-only">{title}</h1>
-    <slot />
-  </main>
+    <main class="content" id="main">
+      <h1 class="sr-only">{title}</h1>
+      <slot />
+    </main>
+  </div>
+  <SiteFooter />
+  <StatusBar />
 </div>
-<SiteFooter />
-<StatusBar />
 
 <style>
+  /* A column at least as tall as the window: the page takes the slack, so the
+     footer and the status bar stay at the bottom while there is little to show
+     (the empty index) and nothing here depends on how tall they are. */
+  .writing {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
   .page {
+    flex: 1;
     position: relative;
     z-index: var(--z-base);
     /* The same edges as the masthead and the footer. */
@@ -61,10 +72,6 @@ const { title, rail = true } = Astro.props;
     display: grid;
     grid-template-columns: 240px 1fr;
     gap: 0;
-    /* Keeps the footer and the status bar at the bottom of the window while
-       there is little to show (the empty index). 187px is the footer plus its
-       margin and the status bar. */
-    min-height: calc(100vh - var(--mast-h) - 187px);
   }
   .page.no-rail {
     grid-template-columns: minmax(0, 1fr);
@@ -144,7 +151,7 @@ const { title, rail = true } = Astro.props;
       overflow: visible;
     }
     .content {
-      padding: 26px 0 64px;
+      padding: var(--s-5) 0 64px;
     }
   }
 </style>
