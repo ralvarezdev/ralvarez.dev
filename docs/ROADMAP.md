@@ -88,7 +88,7 @@ se elige al crearlo y no se puede pasar a Git después.
 | 8 | [ ] Lector de pantalla: modal de la consola y marcos de `play`. También el masthead nuevo y los encabezados `Section` | Tú | S | El resto de la accesibilidad está comprobado |
 | 9 | [ ] Medir el Signal a pantalla completa en tu equipo y en un móvil | Tú | S | En Chromium sin GPU va a 30 fps en reposo y 20 con el puntero. Si es malo en hardware real, añadir un regulador de calidad (M) |
 | 13 | [ ] Decidir si hay analítica | Tú | S | Hoy no hay ninguna; Cloudflare Web Analytics no usa cookies |
-| — | [ ] Comprobar 320 px en el resto de paletas | Yo | S | Esta ronda solo Tokyo Night y Dracula |
+| — | [x] Comprobar 320 px en el resto de paletas | Yo | S | 10 paletas × 7 rutas a 320 px: sin desbordes ni errores; contraste AA en las 10 |
 | 14 | [x] Guardia de confidencialidad en CI | Yo | S | `task confidential:check` |
 | 15 | [x] Comprobar en CI que las hojas de fuentes generadas coinciden con su fuente | Yo | S | `task fonts:check` |
 
@@ -107,8 +107,8 @@ se elige al crearlo y no se puede pasar a Git después.
 
 | # | Pendiente | Esf. | Detalle |
 |---|---|---|---|
-| — | [ ] Enlace huérfano del pie a 320 px | S | «LinkedIn» cae solo |
-| — | [ ] Solape del lanzador | S | La barra flotante `>_` tapa parte de las filas de `site.status` en tableta |
+| — | [x] Enlace huérfano del pie a 320 px | S | En móvil el correo va en su línea y GitHub y LinkedIn juntos debajo |
+| — | [x] Solape del lanzador | S | Solo aparece en móvil y táctil. El botón `>_` se oculta al bajar y vuelve al subir, al enfocarlo o al parar el scroll |
 | — | [ ] Barra de estado de `/writing` | S | Está fijada con una constante de 187 px que asume la altura actual del pie; se desplaza si el pie cambia. Sustituirla por una regla de layout |
 | — | [ ] Literales fuera de escala que quedan | S | 9, 7 y 26 px en el cromo y 13 px en algunos sitios. Los literales de las escenas se dejan a propósito |
 | — | [ ] Borrar `defaultProject()` en `src/lib/projects.ts` | S | Ya no se usa. También el `tone="accent"` sin usar de `StatusBar` si D-8 se resuelve |
