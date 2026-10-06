@@ -6,17 +6,19 @@ cuenta de lo que falta. Al cerrar un punto se marca `[x]`.
 
 Esfuerzo: S = menos de 1 h, M = unas horas, L = más de medio día.
 
-## Estado (2026-10-05)
+## Estado (2026-10-06)
 
 `task verify` pasa (tipos, hojas de fuentes, lint de contenido, 222 pruebas,
 build, enlaces, confidencialidad, contraste, consola), también en un clon
-limpio. Todo está subido a GitHub (repositorio privado) y `ci` ya ha corrido en
-verde en `main` y en los PRs de Dependabot. `sync-projects` aún no se ha
-ejecutado.
+limpio. `ci` está en verde en `main` (run `37404696306`, 2026-10-06) y
+`sync-projects` ya corrió por programación (run `37470605253`), sin PR porque no
+había cambios. El repositorio sigue privado.
 
-La verificación visual fue con capturas estáticas y con Chromium headless
-(Playwright suelto para comportamiento: foco, movimiento reducido, fuentes,
-consola). Nada se ha visto en movimiento ni en un dispositivo.
+La rama `feat/shared-shell` lleva 3 commits sobre `main` (`acfd048`, `78c3218`,
+`f776143`): sin subir y sin fusionar, así que el sitio en vivo todavía tiene el
+diseño anterior. `task verify` pasa en local y las capturas a 320, 390, 768,
+1440 y 2560 px no muestran desbordes ni errores de página. El sitio no se ha
+visto en movimiento ni en un móvil real.
 
 **Hecho** (detalle en el historial de commits y en `CHANGELOG.md`):
 
@@ -39,6 +41,16 @@ consola). Nada se ha visto en movimiento ni en un dispositivo.
 - Medido: reducir movimiento detiene arranque, Lidar y Signal; el modal de la
   consola mantiene el foco; el Signal compacto va a 60 fps en render por
   software.
+- Masthead compartido y escalera de anchos: `--shell-narrow` 820 (`/about`),
+  `--shell` 1100 (`/`, `/projects`, `/writing`) y `--shell-wide` 1440 (`/now`);
+  `SiteFooter` toma uno de los tres.
+- Extracciones de layout: `Prompt`, `TerminalBlock`, `ActivityLog`, `Panel`,
+  `Section`, `TrafficLights`, `SiteStatus`, `ProjectIndex` y `ProjectPanel`; los
+  resúmenes de proyecto pasan a `lib/projects.ts`.
+- Tokens: medios pasos de espaciado, escala de `z-index`, sombras y tiempos de
+  permanencia. Los 5, 18 y 22 px ajustados a tokens.
+- Huérfano de la rejilla en tableta, ajuste de `site.status`, pie en la 404 y
+  banda del caso de estudio en pantallas anchas con el canal de código alineado.
 
 ## P0: bloquea publicar
 
@@ -54,27 +66,54 @@ se elige al crearlo y no se puede pasar a Git después.
 | 21 | [x] `task smoke -- URL`: rutas del sitemap, 404, cabeceras, caché, fuentes y `og.png`. Probado contra `pnpm preview` (las cabeceras se omiten en localhost, porque `preview` ignora `_headers`) | Yo | S–M | |
 | 7 | [x] Primer despliegue a la URL `*.pages.dev`, con tu orden expresa, y pasar `task smoke` allí | Yo | S | 3b, 20, 21 |
 | 5 | [x] Asociar `ralvarez.dev` al proyecto y quitar la regla que redirige a `klevor.ralvarez.dev`, todo en la misma sesión. Después, `task smoke` contra `https://ralvarez.dev` | Tú (panel), yo (smoke) | S | 7 |
-| 1 | [ ] Revisión en navegador, en movimiento: arranque de la primera visita, Signal vivo, transiciones (`wipe`, `tear`, `fade`, `circle`), revelado al hacer scroll (incluidas las filas de `site.status`), tipografía y barra de estado. Cada fallo con ruta y síntoma. Mejor sobre la `*.pages.dev`, antes del 5 | Tú | M | 7 |
-| 2 | [ ] Móvil real: consola con teclado, escenas `play` a pantalla completa, Signal compacto en `/about` | Tú | M | 7 |
-| 4 | [ ] Decidir si el repositorio pasa a público (hoy es privado). Si lo hace, sacar o recortar `docs/profile.md` (nacionalidad en la línea 17, datos del portátil en la 103). No hace falta para desplegar | Tú | S | |
+| 1 | [ ] Revisión en navegador, en movimiento: masthead, banda del IDE, arranque de la primera visita, Signal, transiciones (`wipe`, `tear`, `fade`, `circle`), revelado al hacer scroll (incluidas las filas de `site.status`) y barra de estado. Cada fallo con ruta y síntoma | Tú | M | |
+| 2 | [ ] Móvil real: masthead a dos filas, rejilla de la home, readouts con la clave encima del valor, pie a 320 y 390 px, consola con teclado y escenas `play`. Puedo reiniciar el servidor con `--host` | Tú | M | |
+| 26 | [ ] Decidir fusionar `feat/shared-shell`: pasar a `main`, desplegar y correr `task smoke`. Después de 1 y 2 | Tú | S | 1, 2 |
+| 4 | [ ] Decidir si el repositorio pasa a público (hoy es privado). Si lo hace, sacar o recortar `docs/profile.md` (nacionalidad en la línea 17, datos del portátil en la 103) | Tú | S | |
 
 ## P1: antes o justo después de publicar
 
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
+| — | [x] Comprobar el resultado de `ci` en `main` | Yo | S | Verde: run `37404696306` (2026-10-06) |
+| — | [x] Actualizar `docs/ROADMAP.md` (este archivo) | Yo | S | Solo edición local |
+| — | [x] Arreglar `docs/site-architecture.md`: describía la colocación de nav por ruta | Yo | S | Ahora describe el masthead compartido y las tres anchuras |
+| — | [ ] Dependabot alerta #1 (alta): `http-cache-semantics` | Yo, luego tú decides | S | `pnpm why` → transitiva de `astro@7.3.5`; GHSA-ch52-4w7c-c8xp, sin versión parcheada. Es de build, no sirve respuestas. Descartar como «no afectado» o esperar parche |
 | 22 | [ ] Job de GitHub Actions que despliega solo si `ci` pasa en `main` | Yo | S | Tras el primer despliegue manual y con los secrets creados |
-| 23 | [ ] Commit de lo pendiente: `public/_headers`, el roadmap, `task deploy`, `task smoke` | Yo, con tu orden | S | Dos o tres commits con `commit-author` |
+| 23 | [x] Commit de lo pendiente: `public/_headers`, el roadmap, `task deploy`, `task smoke` | Yo, con tu orden | S | Dos o tres commits con `commit-author` |
 | 24 | [ ] Dependabot: cerrar #4 (`@types/node` 22→26, con Node 22 fijado) y añadir una regla que ignore las versiones mayores. Revisar #1 (`mise-action` 2→4), #2 (`checkout` 4→7) y #3 (`create-pull-request` 7→8, solo lo usa `sync-projects`) | Tú decides, yo actúo | S | Cerrar un PR es una acción en GitHub y necesito tu orden |
-| 6 | [ ] Ejecutar `sync-projects` por primera vez y revisar el resultado | Yo, con tu orden | S | `ci` ya pasó en GitHub |
+| 3b-bis | [ ] Añadir los secrets `CLOUDFLARE_API_TOKEN` y `CLOUDFLARE_ACCOUNT_ID` en GitHub | Tú | S | Bloquea el 22 |
+| 6 | [ ] Ejecutar `sync-projects` por primera vez y revisar el resultado | Yo, con tu orden | S | La programación ya corrió sin cambios; falta la revisión humana |
 | A-3 | [ ] Activar «Allow GitHub Actions to create and approve pull requests». Opcional: los secrets `SYNC_PR_TOKEN` (sin él el PR no dispara el CI) y `CONFIDENTIAL_TERMS` | Tú | S | |
-| 8 | [ ] Lector de pantalla: modal de la consola y marcos de `play` | Tú | S | El resto de la accesibilidad está comprobado |
+| 8 | [ ] Lector de pantalla: modal de la consola y marcos de `play`. También el masthead nuevo y los encabezados `Section` | Tú | S | El resto de la accesibilidad está comprobado |
 | 9 | [ ] Medir el Signal a pantalla completa en tu equipo y en un móvil | Tú | S | En Chromium sin GPU va a 30 fps en reposo y 20 con el puntero. Si es malo en hardware real, añadir un regulador de calidad (M) |
+| 13 | [ ] Decidir si hay analítica | Tú | S | Hoy no hay ninguna; Cloudflare Web Analytics no usa cookies |
+| — | [ ] Comprobar 320 px en el resto de paletas | Yo | S | Esta ronda solo Tokyo Night y Dracula |
+| 14 | [x] Guardia de confidencialidad en CI | Yo | S | `task confidential:check` |
+| 15 | [x] Comprobar en CI que las hojas de fuentes generadas coinciden con su fuente | Yo | S | `task fonts:check` |
+
+## P1: diseño y contenido
+
+| # | Pendiente | Quién | Esf. | Detalle |
+|---|---|---|---|---|
 | 10 | [ ] Decidir D-6 a D-12 | Tú | M | D-6 tipografía de cuerpo en `/about` y `/now` (mono o sans); D-7 cabecera común y posición del selector; D-8 barra azul solo en `/projects`; D-9 qué hacer con `lab`; D-10 qué copia del rol sobra; D-11 color de lenguajes; D-12 confirmar la home. Bloquea el 11 y el 16 |
 | 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10 |
 | 12 | [ ] Decidir si `/writing` queda enlazada vacía y qué hacer con «Beyond code» | Tú | S | Si cambia `about`, primero `docs/profile.md` |
-| 13 | [ ] Decidir si hay analítica | Tú | S | Hoy no hay ninguna; Cloudflare Web Analytics no usa cookies |
-| 14 | [x] Guardia de confidencialidad en CI | Yo | S | `task confidential:check` |
-| 15 | [x] Comprobar en CI que las hojas de fuentes generadas coinciden con su fuente | Yo | S | `task fonts:check` |
+| — | [ ] Decidir sobre el cromo duplicado del IDE | Tú | S | Hoy el IDE tiene el masthead más su barra de semáforo, y la columna de iconos es una cuarta forma de navegar. Quitar la barra de título es un cambio de una línea que devuelve ~35 px |
+| — | [ ] Decidir sobre el borde izquierdo de `/now` | Tú | S | `/now` está en el escalón de 1440 y el masthead en el de 1100, así que el borde izquierdo se mueve en esa página |
+| — | [ ] Mover dos bloques de texto incrustados a `profile.md` y `site.ts` | Tú, luego yo | S | «Building this site in Astro.» en la home, y el párrafo de robótica en `/about`. Primero el perfil, luego extender la prueba de paridad |
+
+## P2: pulido
+
+| # | Pendiente | Esf. | Detalle |
+|---|---|---|---|
+| — | [ ] Enlace huérfano del pie a 320 px | S | «LinkedIn» cae solo |
+| — | [ ] Solape del lanzador | S | La barra flotante `>_` tapa parte de las filas de `site.status` en tableta |
+| — | [ ] Barra de estado de `/writing` | S | Está fijada con una constante de 187 px que asume la altura actual del pie; se desplaza si el pie cambia. Sustituirla por una regla de layout |
+| — | [ ] Literales fuera de escala que quedan | S | 9, 7 y 26 px en el cromo y 13 px en algunos sitios. Los literales de las escenas se dejan a propósito |
+| — | [ ] Borrar `defaultProject()` en `src/lib/projects.ts` | S | Ya no se usa. También el `tone="accent"` sin usar de `StatusBar` si D-8 se resuelve |
+| — | [ ] Comentario de cabecera obsoleto en `index.astro` | S | Ya lo reescribí; solo comprobar |
+| — | [x] Selector de tema quedaba bajo el hero en móvil | S | La barra del masthead pasaba a `position: static` en ≤640px, perdía el `z-index` y el panel quedaba atrapado en su contexto de apilado (el `backdrop-filter` lo mantiene). Ahora es `position: relative`. Comprobado con hit-test a 320/390/1440 |
 
 ## P2: Klevor y automatización
 
@@ -94,25 +133,30 @@ Hechos: A-1, A-2, A-6, A-7, A-8, A-10, A-12.
 |---|---|---|---|
 | 16 | [ ] Versión en español | L | Enrutado i18n, todo traducido, consola y `console.json` bilingües. Encaja con una skill `site-translate`. Mejor después de los puntos 10 y 11 |
 | 17 | [ ] `wake()` en `loop.ts` | M | Aplazado a propósito |
-| 18 | [ ] Pruebas de `loop.ts` y `lidar-*` | M | Necesitan Playwright, que hoy no es dependencia del repositorio |
+| 18 | [ ] Pruebas de `loop.ts` y `lidar-*` | M | Necesitan Playwright, que hoy no es dependencia del repositorio. Añadirlo como devDependency también permitiría comprobaciones de regresión visual |
 | 19 | [ ] Seguir bajando el peso de `/about` (125 KB gzip, 20 de JS por el Signal) | M | No es urgente |
+| — | [ ] Fijar `wrangler` como devDependency | S | `task deploy` lo descarga en cada ejecución |
 
 Código sin referenciar a propósito (no borrar): `NameAscii` con
 `name-ascii.ts`, la sesión tmux y la figura hexagonal (sigue en `play tmux`).
 
 ## Orden recomendado
 
-1. **Hecho:** 3, 3a, 3b, 20, 21, 7 y 5.
-2. **Tú:** revisión en movimiento y en móvil (1 y 2), ya sobre `ralvarez.dev`.
-3. **Yo:** 22, 23 y 24, y después 6 con A-3.
-4. **Con tus decisiones del 10:** 11. Después Klevor (25), A-5, A-4, A-9 y el español.
+1. **Tú:** revisión en movimiento y en móvil (1 y 2), ya sobre `ralvarez.dev` o la `*.pages.dev`. Puedo reiniciar el servidor con `--host`.
+2. **Yo:** comprobar `ci`, triar `http-cache-semantics`, actualizar el roadmap y `site-architecture.md`. **Hecho.**
+3. **Tú:** decidir el 26 (fusionar), y después 10, 12 y 13. **Yo:** el 11.
+4. **Tú:** los secrets de Cloudflare en GitHub. **Yo:** el 22.
+5. **Tú:** A-3. **Yo:** el 24 y después el 6.
+6. Klevor (25), A-5, A-4, A-9 y la versión en español.
 
 ## Decisiones que necesito
 
-1. 4: repositorio público o privado.
-2. 10: D-6 a D-12.
-3. 12: `/writing` enlazada o no, y «Beyond code».
-4. 13: analítica.
-5. A-5 y A-4: qué es `updated` y dónde va el changelog.
+1. 26: fusionar a `main` después de tu revisión, o seguir revisando.
+2. 4: repositorio público o privado.
+3. 10: D-6 a D-12, más la barra de título del IDE y el borde de `/now`.
+4. 12: `/writing` enlazada o no, y «Beyond code».
+5. 13: analítica.
 6. 24: si puedo cerrar el PR #4.
-7. 25: si migras Klevor, y si antes o después de publicar el portfolio.
+7. A-5 y A-4: qué es `updated` y dónde va el changelog.
+8. 25: si migras Klevor.
+9. Los dos bloques de texto incrustados: cuál es el texto real.

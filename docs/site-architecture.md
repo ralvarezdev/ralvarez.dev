@@ -280,18 +280,37 @@ All color and font tokens are CSS custom properties on `[data-theme]` and `[data
 
 ### Nav placement per layout
 
-| Route | Layout | Nav style |
-|-------|--------|-----------|
-| `/` | x7 | Full nav bar — logo + links (`projects · now · about · writing`) + pickers |
-| `/projects`, `/projects/[slug]` | x5 | Window titlebar + tab bar + statusbar. Pickers in titlebar right. |
-| `/now` | x9 | TUI titlebar — aggregate stats + pickers |
-| `/about` | x1 | No nav — terminal fills the viewport |
-| `/writing`, `/writing/[slug]` | x3 | Sidebar contains logo + nav + pickers |
+The nav is no longer per-layout. Every route starts with the same shared
+`Masthead` — wordmark, the four page links and the palette picker — pinned to
+`--shell`, so those never move between pages. Below it each route keeps its own
+metaphor, and every route ends with the same shared `StatusBar` (where you are,
+the palette, whether motion is on, how to open the console). This replaced the
+earlier plan of one nav chrome per metaphor; `README.md` ("Shared shell") is the
+source of truth.
 
-`/writing` is deferred with no content, so its nav link must not render until
-the first post exists — an empty index is worse than a missing link. x3 is the
-most expensive layout in the set; do not build it before there is an article to
-put in it.
+Widths are three rungs in `global.css`, and `SiteFooter` takes one of them:
+
+| Rung | Width | Routes |
+|------|-------|--------|
+| `--shell-narrow` | 820 | `/about` |
+| `--shell` | 1100 | `/`, `/projects`, `/writing` |
+| `--shell-wide` | 1440 | `/now` |
+
+Chrome breakpoints are 640 (phone) and 900 (tablet) only; scene-internal
+queries are not on that ladder.
+
+What differs per route is the metaphor below the masthead, not the chrome:
+
+| Route | Metaphor below the masthead |
+|-------|------------------------------|
+| `/` | Startup hero + lidar scene |
+| `/projects`, `/projects/[slug]` | VS Code explorer + case study |
+| `/now` | TUI dashboard |
+| `/about` | Terminal session |
+| `/writing`, `/writing/[slug]` | Sticky sidebar |
+
+`/writing` is linked from the masthead today even though its index is empty;
+whether it stays linked is open (ROADMAP item 12).
 
 ### Data source
 
