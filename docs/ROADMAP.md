@@ -109,10 +109,10 @@ se elige al crearlo y no se puede pasar a Git después.
 |---|---|---|---|
 | — | [x] Enlace huérfano del pie a 320 px | S | En móvil el correo va en su línea y GitHub y LinkedIn juntos debajo |
 | — | [x] Solape del lanzador | S | Solo aparece en móvil y táctil. El botón `>_` se oculta al bajar y vuelve al subir, al enfocarlo o al parar el scroll |
-| — | [ ] Barra de estado de `/writing` | S | Está fijada con una constante de 187 px que asume la altura actual del pie; se desplaza si el pie cambia. Sustituirla por una regla de layout |
-| — | [ ] Literales fuera de escala que quedan | S | 9, 7 y 26 px en el cromo y 13 px en algunos sitios. Los literales de las escenas se dejan a propósito |
-| — | [ ] Borrar `defaultProject()` en `src/lib/projects.ts` | S | Ya no se usa. También el `tone="accent"` sin usar de `StatusBar` si D-8 se resuelve |
-| — | [ ] Comentario de cabecera obsoleto en `index.astro` | S | Ya lo reescribí; solo comprobar |
+| — | [x] Barra de estado de `/writing` | S | Una columna flex de al menos `100svh` en la que la página toma el resto; ya no hay constante de 187 px |
+| — | [x] Literales fuera de escala que quedan | S | Los 7, 9, 13 y 26 px de relleno y huecos pasan a tokens. Quedan a propósito: los puntos de 7 px, los efectos (`fx.css`, transiciones), las escenas y `lab` (T-4) |
+| — | [x] Borrar `defaultProject()` en `src/lib/projects.ts` | S | Hecho. Queda el `tone="accent"` sin usar de `StatusBar` hasta que se resuelva D-8 |
+| — | [x] Comentario de cabecera obsoleto en `index.astro` | S | Comprobado: describe la página tal como está |
 | — | [x] Selector de tema quedaba bajo el hero en móvil | S | La barra del masthead pasaba a `position: static` en ≤640px, perdía el `z-index` y el panel quedaba atrapado en su contexto de apilado (el `backdrop-filter` lo mantiene). Ahora es `position: relative`. Comprobado con hit-test a 320/390/1440 |
 
 ## P2: Klevor y automatización
