@@ -91,13 +91,18 @@ const anchor = nowAnchor(p.id);
     color: var(--accent);
     font-weight: var(--fw-semibold);
   }
+  /* Prose is in the sans face, like the project cards; the keys, the chips and
+     the rest of the panel stay mono. */
   .narrative {
+    font-family: var(--font-sans);
+    line-height: var(--lh-normal);
     color: var(--fg-muted);
   }
   .meta dd.fx-chips {
     margin-top: 0;
   }
   .summary {
+    font-family: var(--font-sans);
     color: var(--fg-muted);
     line-height: var(--lh-body);
     max-width: 62ch;
@@ -109,6 +114,12 @@ const anchor = nowAnchor(p.id);
     margin-top: var(--s-4);
     padding-top: var(--s-3h);
     border-top: 1px solid var(--border);
+  }
+  /* A repository path has no spaces to break at: on a 320px phone it has to
+     wrap inside the panel instead of pushing the page sideways. */
+  .actions a {
+    max-width: 100%;
+    overflow-wrap: anywhere;
   }
 
   @media (max-width: 900px) {

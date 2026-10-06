@@ -53,7 +53,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
           <span class="who-role">
             {identity.role} at {identity.company}<span class="sep"> · </span>{identity.location}
           </span>
-          <span class="who-note">
+          <span class="who-note prose">
             {langs}. {education.degree}, {education.school} ({education.years}),{' '}
             <span class="hl">{education.honours}</span>.
           </span>
@@ -63,7 +63,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
           <SectionLabel n="01">about</SectionLabel>
           {
             identity.bio.en.map((line, i) => (
-              <span class="cat-line" class:list={[i > 0 && 'spaced']}>
+              <span class="cat-line prose" class:list={[i > 0 && 'spaced']}>
                 {line}
               </span>
             ))
@@ -79,7 +79,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
         <TerminalBlock cmd="cat robotics.md" divider>
           <SectionLabel n="02">robotics · team lead &amp; main programmer</SectionLabel>
           <ActivityLog rows={robotics} variant="kind" />
-          <span class="cat-line spaced">
+          <span class="cat-line prose spaced">
             Architecture, robot code, and model training. Qualified for nationals;
             not a win — the engineering is the point.
           </span>
@@ -114,7 +114,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
 
         <TerminalBlock cmd="cat thesis.md" divider>
           <SectionLabel n="04">thesis</SectionLabel>
-          <span class="cat-line spaced">{thesis.summary}</span>
+          <span class="cat-line prose spaced">{thesis.summary}</span>
           <span class="cat-line">{thesis.style}. <span class="hl">{thesis.inputs.join(' · ')}</span> in,</span>
           <span class="cat-line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
         </TerminalBlock>
@@ -204,6 +204,13 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
     display: block;
     margin-top: var(--s-2);
     color: var(--fg-muted);
+  }
+
+  /* The sentences are in the sans face; the commands, keys, links and listings
+     around them stay mono. */
+  .prose {
+    font-family: var(--font-sans);
+    line-height: var(--lh-body);
   }
 
   /* cat output */

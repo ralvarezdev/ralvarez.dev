@@ -73,16 +73,14 @@
   --measure-wide: 78ch;
 
   /* Width ladder
-   * Every route sits on one of three rungs, and its footer follows it. The
+   * Every route sits on one of two rungs, and its footer follows it. The
    * masthead is always on --shell so the wordmark, nav and picker never move
    * between pages, whatever the route below it is.
    *   --shell-narrow  the terminal window (/about)
-   *   --shell         reading and editorial pages (/, /projects, /writing)
-   *   --shell-wide    the dashboard (/now)
+   *   --shell         everything else (/, /projects, /writing, /now)
    */
   --shell-narrow: 820px;
   --shell: 1100px;
-  --shell-wide: 1440px;
   --gutter: clamp(var(--s-4), 5vw, var(--s-7));
 
   /* Height of the sticky masthead, for layouts that fill the viewport below
