@@ -1,6 +1,8 @@
 ---
 import Base from '../layouts/Base.astro';
 import Workspace from '../components/Workspace.astro';
+import PixelMark from '../components/PixelMark.astro';
+import { javierMark } from '../lib/memoriam-art';
 import StatusBar from '../components/hud/StatusBar.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
@@ -89,16 +91,21 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
         <TerminalBlock cmd="cat memoriam.md" divider>
           <SectionLabel n="05">in memoriam</SectionLabel>
           {memoriam.map((m) => (
-            <span class="cat-line">
-              <span class="hl">{m.name}</span>
-              {'href' in m && (
-                <>
-                  {' '}
-                  <a class="fx-link" href={m.href} rel="noopener">{m.handle}</a>
-                </>
-              )}{' '}
-              <span class="cat-dim">{m.years}</span> — {m.note}
-            </span>
+            <div class="mem">
+              {m.name === 'Javier Pérez' && (
+                <PixelMark rows={javierMark} label="A bird against a night sky, in pixels" size="96px" />
+              )}
+              <span class="cat-line">
+                <span class="hl">{m.name}</span>
+                {'href' in m && (
+                  <>
+                    {' '}
+                    <a class="fx-link" href={m.href} rel="noopener">{m.handle}</a>
+                  </>
+                )}{' '}
+                <span class="cat-dim">{m.years}</span> — {m.note}
+              </span>
+            </div>
           ))}
         </TerminalBlock>
 
@@ -183,6 +190,20 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   .cat-key { color: var(--accent-2); margin-right: 0.6ch; }
   .hl { color: var(--accent-3); }
   .cat-dim { color: var(--fg-muted); }
+
+  /* in memoriam */
+  .mem {
+    display: flex;
+    gap: var(--s-4);
+    align-items: flex-start;
+    color: var(--fg-muted);
+  }
+  .mem + .mem {
+    margin-top: var(--s-4);
+  }
+  .mem .cat-line {
+    color: var(--fg);
+  }
 
   /* facts */
   .facts {

@@ -1,0 +1,42 @@
+---
+/**
+ * A small piece of pixel art drawn from a grid of strings: `#` is a filled
+ * cell, anything else is left empty so the page shows through. Cells are
+ * merged into runs per row, so a 46 by 46 grid is a few hundred rects, not
+ * two thousand. It takes the colour of the text around it and never moves.
+ */
+interface Props {
+  rows: readonly string[];
+  /** Describes the picture; leave it out and the mark is hidden from assistive technology. */
+  label?: string;
+  size?: string;
+}
+const { rows, label, size = '64px' } = Astro.props;
+
+const cols = Math.max(...rows.map((r) => r.length));
+const runs: { x: number; y: number; w: number }[] = [];
+rows.forEach((row, y) => {
+  for (const m of row.matchAll(/#+/g)) runs.push({ x: m.index ?? 0, y, w: m[0].length });
+});
+---
+
+<svg
+  class="pixel-mark"
+  viewBox={`0 0 ${cols} ${rows.length}`}
+  width={size}
+  height={size}
+  shape-rendering="crispEdges"
+  role={label ? 'img' : undefined}
+  aria-label={label}
+  aria-hidden={label ? undefined : 'true'}
+>
+  {runs.map((r) => <rect x={r.x} y={r.y} width={r.w} height="1" />)}
+</svg>
+
+<style>
+  .pixel-mark {
+    display: block;
+    flex: none;
+    fill: currentColor;
+  }
+</style>
