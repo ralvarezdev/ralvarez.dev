@@ -1,78 +1,38 @@
 ---
 /**
- * Shared chrome for /projects and /projects/[slug] — the VS Code window from
- * x5. Both routes render inside this; only the editor pane differs. The shared
- * masthead above is the window's title bar; the mockup's own traffic-light bar
- * would be a second header saying the same thing.
- *
- * The chrome is desktop-first by nature. Below 900px the sidebar becomes a
- * collapsible drawer and the activity bar drops, because IDE chrome does not
- * survive a phone viewport. See docs/site-architecture.md § Nav placement.
+ * Shared chrome for /projects and /projects/[slug]: the editor pane inside the
+ * workspace frame. Both routes render inside this; only the open file differs.
+ * The file tree is the workspace explorer, so this layout no longer carries a
+ * second sidebar or an activity bar of its own.
  */
 
-import Masthead from './Masthead.astro';
-import ProjectTree from './ProjectTree.astro';
+import Workspace from './Workspace.astro';
 import StatusBar from './hud/StatusBar.astro';
-import SiteFooter from './SiteFooter.astro';
 import { summarizeProjects, type ProjectEntry } from '../lib/projects';
 
 interface Props {
   projects: ProjectEntry[];
-  /** The open file. Left out on the index, where no file is open. */
-  activeSlug?: string;
   title: string;
 }
-const { projects, activeSlug, title } = Astro.props;
+const { projects, title } = Astro.props;
 
 const summary = summarizeProjects(projects);
 ---
 
-<Masthead />
-<slot name="chrome" />
-
-<div class="ide">
-  <div class="workspace">
-    <!-- The mockup's fourth icon is a gear pointing at Settings. There are no
-         settings on this site — the theme picker lives in the masthead — so it
-         is replaced by a real destination rather than kept as a dead control.
-
-         Glyphs are restricted to characters already proven to render in this
-         stack (⊞ ⌘ ⌂), the same Unicode block as ⊞, and Latin-1. A Dingbats
-         arrow looked better and fell back to tofu on at least one platform. -->
-    <nav class="actbar" aria-label="Sections">
-      <a href="/projects" class="ab active" title="Explorer" aria-current="page">⊞</a>
-      <a href="/now" class="ab" title="Now">≡</a>
-      <a href="/writing" class="ab" title="Writing">¶</a>
-      <a href="/about" class="ab" title="About">⌘</a>
-      <a href="/" class="ab bottom" title="Home">⌂</a>
-    </nav>
-
-    <div class="sidebar" data-sidebar>
-      <ProjectTree projects={projects} activeSlug={activeSlug} />
+<Workspace>
+  <main class="content" id="main">
+    <h1 class="sr-only">{title}</h1>
+    <div class="editor">
+      <slot />
     </div>
-
-    <main class="content" id="main">
-      <h1 class="sr-only">{title}</h1>
-      <div class="editor">
-        <slot />
-        <SiteFooter width="calc(var(--shell) - 52px)" bottom />
-      </div>
-    </main>
-  </div>
-
-  <StatusBar>
-    <span><span class="branch" aria-hidden="true">⑂</span> main</span>
-    <span><span class="dot-status" aria-hidden="true">●</span> {summary}</span>
-  </StatusBar>
-</div>
+  </main>
+</Workspace>
+<StatusBar>
+  <span><span class="branch" aria-hidden="true">⑂</span> main</span>
+  <span><span class="dot-status" aria-hidden="true">●</span> {summary}</span>
+</StatusBar>
 
 <style>
-  .ide {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100vh - var(--mast-h));
-  }
-
   .sr-only {
     position: absolute;
     width: 1px;
@@ -82,68 +42,7 @@ const summary = summarizeProjects(projects);
     white-space: nowrap;
   }
 
-  .workspace {
-    flex: 1;
-    display: flex;
-    min-height: 0;
-  }
-
-  /* activity bar */
-  .actbar {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: var(--s-half);
-    padding: var(--s-2) 0;
-    background: var(--bg-elev2);
-    border-right: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .ab {
-    position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: var(--r-control);
-    color: var(--fg-faint);
-    font-size: var(--fs-body);
-  }
-  .ab:hover {
-    color: var(--fg-muted);
-    text-decoration: none;
-  }
-  .ab.active {
-    color: var(--fg);
-  }
-  /* The active indicator on VS Code's activity bar is square on the outer edge
-     and rounded where it meets the icon. Not expressible as a single token —
-     two of its three sides are zero. */
-  .ab.active::before {
-    content: '';
-    position: absolute;
-    left: -8px;
-    top: 6px;
-    bottom: 6px;
-    width: 2px;
-    border-radius: 0 var(--r-inline) var(--r-inline) 0;
-    background: var(--fg);
-  }
-  .ab.bottom {
-    margin-top: auto;
-  }
-
-  .sidebar {
-    width: 258px;
-    flex-shrink: 0;
-    display: flex;
-    flex-direction: column;
-    min-height: 0;
-  }
-
   .content {
-    flex: 1;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -161,24 +60,5 @@ const summary = summarizeProjects(projects);
   .branch,
   .dot-status {
     opacity: 0.8;
-  }
-
-  /* mobile
-     IDE chrome is a desktop concept. Below 900px the explorer becomes a strip
-     of project pills above the editor (see ProjectTree), and the activity bar
-     is dropped entirely. */
-  @media (max-width: 900px) {
-    .actbar {
-      display: none;
-    }
-    .workspace {
-      flex-direction: column;
-    }
-    .sidebar {
-      width: 100%;
-      max-height: 46vh;
-      border-right: 0;
-      border-bottom: 1px solid var(--border);
-    }
   }
 </style>

@@ -31,7 +31,7 @@ const { Content } = await render(project);
   title={`${project.data.name} — projects — ralvarez.dev`}
   description={project.data.summary.replace(/\s+/g, ' ').trim()}
 >
-  <IdeLayout projects={projects} activeSlug={project.id} title={project.id}>
+  <IdeLayout projects={projects} title={project.id}>
     <CaseStudy project={project as unknown as ProjectEntry}>
       <Content />
     </CaseStudy>
