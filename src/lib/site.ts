@@ -119,6 +119,8 @@ export const routes = {
   now: { href: '/now', label: 'now' },
   about: { href: '/about', label: 'about' },
   thesis: { href: '/thesis', label: 'thesis' },
+  /** Below the projects in the explorer: a page of its own, not a block on /about. */
+  memorial: { href: '/memorial', label: 'memorial' },
   /**
    * The route exists and renders its empty state, so it is linked. The mockup's
    * four articles were never written and are not reproduced — see

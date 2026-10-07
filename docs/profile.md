@@ -118,7 +118,7 @@ Left out on purpose: the cause of death and the exact dates. The photos from the
 
 Art: Javier's GitHub avatar (a bird against a night sky, pixel art) is redrawn on a 46 by 46 grid beside his entry, in the page's colours (`src/lib/memoriam-art.ts`). Luna gets the same treatment once the owner gives a reference; until then she has text only.
 
-Placement: a quiet block at the end of `/about`, no animation.
+Placement: its own page, `/memorial`, listed in the explorer below `projects/`. Quiet, no animation. It is no longer a block on `/about`.
 
 ## Site decisions
 
