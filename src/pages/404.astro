@@ -3,9 +3,10 @@ import Base from '../layouts/Base.astro';
 import Frame from '../components/hud/Frame.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
-import Masthead from '../components/Masthead.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import { routes } from '../lib/site';
+import Workspace from '../components/Workspace.astro';
+import { getNavRoutes } from '../lib/nav';
+
+const pages = await getNavRoutes();
 
 /**
  * Served for any address that does not exist. The shared masthead is the way
@@ -14,7 +15,7 @@ import { routes } from '../lib/site';
 ---
 
 <Base title="Not found — ralvarez.dev" description="There is nothing at this address." mono noindex>
-  <Masthead />
+  <Workspace>
   <main class="nf">
     <Frame class="card">
       <SectionLabel n="404">not found</SectionLabel>
@@ -22,11 +23,11 @@ import { routes } from '../lib/site';
       <h1>No such route.</h1>
       <p class="lead">Nothing is published at this address. These are:</p>
       <nav class="routes" aria-label="Pages">
-        {Object.values(routes).map((r) => <a class="fx-action" href={r.href}>{r.label}</a>)}
+        {pages.map((r) => <a class="fx-action" href={r.href}>{r.label}</a>)}
       </nav>
     </Frame>
   </main>
-  <SiteFooter />
+  </Workspace>
   <StatusBar label="404" />
 </Base>
 

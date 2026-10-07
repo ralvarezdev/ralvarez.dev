@@ -5,9 +5,8 @@
  * The sidebar holds what is specific to the route: the post list on the index,
  * that article's table of contents on an article. The two differ, so it is a
  * slot rather than a prop — a `variant="toc"` boolean would need the layout to
- * know about both. The way around the site (wordmark, pages, palette) is the
- * shared masthead, and who this is and where to reach them is the footer, so
- * neither is repeated in the rail.
+ * know about both. The way around the site is the workspace explorer, and where
+ * to reach the owner is its footer links, so neither is repeated in the rail.
  *
  * The mockup's sidebar also carries an avatar, a search box, a "shipping rsk
  * v1.0" status chip and a uses link. Dropped:
@@ -16,9 +15,8 @@
  *   - `uses` is not a route (see docs/site-architecture.md § Route map)
  */
 
-import Masthead from './Masthead.astro';
+import Workspace from './Workspace.astro';
 import StatusBar from './hud/StatusBar.astro';
-import SiteFooter from './SiteFooter.astro';
 
 interface Props {
   title: string;
@@ -29,7 +27,7 @@ const { title, rail = true } = Astro.props;
 ---
 
 <div class="writing">
-  <Masthead />
+  <Workspace>
   <div class:list={['page', { 'no-rail': !rail }]}>
     {
       rail && (
@@ -49,7 +47,7 @@ const { title, rail = true } = Astro.props;
       <slot />
     </main>
   </div>
-  <SiteFooter />
+  </Workspace>
   <StatusBar />
 </div>
 
