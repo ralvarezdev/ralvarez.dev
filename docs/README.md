@@ -47,16 +47,22 @@ and 3 carry inline notes about what changed.
 Pending work with priorities, owners and dependencies. A tracker, not a source
 of truth: it does not override anything above.
 
+### `claude-design.md`
+The Claude Design canvas as a dossier: the frame, tokens, components, features
+and page directions it specifies, each marked against the build, plus the
+verification commands. A reference and status report, not a source of truth.
+
 ### Mockups (in `../mockups/`)
 All mockups sit outside this folder, under `../mockups/`. See
-`../mockups/README.md`. In short:
+`../mockups/README.md`. The Claude Design canvas is documented in
+`claude-design.md` above. In short:
 
 - `../mockups/ui-proposals/` — the five chosen mockups plus the token and
   switcher references. Open `../mockups/ui-proposals/2026-05-24/index.html` in a
   browser; `../mockups/ui-proposals/README.md` says what each file is.
 - `../mockups/archive/2026-05-24/` — the superseded α/β/γ exploration.
   `../mockups/archive/README.md` maps each file to what replaced it.
-- `../mockups/claude-design/2026-10-07/` — the Design canvas for the workspace redesign.
+- `../mockups/claude-design/2026-10-07/` — the Design canvas for the workspace redesign; see `claude-design.md`.
 
 ## Status
 
