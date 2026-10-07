@@ -1,7 +1,7 @@
 import type { APIRoute } from 'astro';
 import { getPublicProjects, getPublishedPosts } from '../lib/content';
 import { isoDate } from '../lib/projects';
-import { routes } from '../lib/site';
+import { getNavRoutes } from '../lib/nav';
 
 /**
  * /sitemap.xml: the pages worth indexing, built from the same sources as the
@@ -16,7 +16,7 @@ export const GET: APIRoute = async ({ site }) => {
   const posts = await getPublishedPosts();
 
   const entries: { path: string; lastmod?: Date }[] = [
-    ...Object.values(routes).map((r) => ({ path: slashed(r.href) })),
+    ...(await getNavRoutes()).map((r) => ({ path: slashed(r.href) })),
     ...projects.map((p) => ({ path: `/projects/${p.id}/`, lastmod: p.data.updated })),
     ...posts.map((p) => ({ path: `/writing/${p.id}/`, lastmod: p.data.date })),
   ];

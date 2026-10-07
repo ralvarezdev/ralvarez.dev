@@ -8,13 +8,14 @@
  * in over a scrim, opened by the masthead's files button. With scripts off the
  * panel stays closed, and the status bar still links to every page.
  */
-import { getPublicProjects, getPublishedPosts } from '../lib/content';
+import { getPublicProjects } from '../lib/content';
+import { getNavRoutes } from '../lib/nav';
 import { sortProjects } from '../lib/projects';
 import { links, routes } from '../lib/site';
 
 const path = Astro.url.pathname;
 const projects = sortProjects(await getPublicProjects());
-const hasPosts = (await getPublishedPosts()).length > 0;
+const hasPosts = (await getNavRoutes()).includes(routes.writing);
 
 const is = (href: string) => path === href || path === `${href}/`;
 const within = (href: string) => path === href || path.startsWith(`${href}/`);

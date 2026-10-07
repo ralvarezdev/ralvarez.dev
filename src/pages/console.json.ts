@@ -3,7 +3,8 @@ import type { APIRoute } from 'astro';
 import { aboutParagraphs } from '../lib/scenes/tmux/profile';
 import { projectTag } from '../lib/scenes/tmux/commands';
 import { sortProjects } from '../lib/projects';
-import { facts, links, routes, sceneIdentity } from '../lib/site';
+import { getNavRoutes } from '../lib/nav';
+import { facts, links, sceneIdentity } from '../lib/site';
 import { themes } from '../lib/themes';
 
 /**
@@ -22,7 +23,7 @@ export const GET: APIRoute = async () => {
 
   const body = {
     themes: themes.map(({ id, label }) => ({ id, label })),
-    routes: Object.values(routes),
+    routes: await getNavRoutes(),
     projects,
     contact: [
       { label: 'github', href: links.github, text: bare(links.github) },

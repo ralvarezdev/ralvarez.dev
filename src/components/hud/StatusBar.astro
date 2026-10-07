@@ -8,28 +8,29 @@
  * whatever the route's own chrome is. The default slot takes route-specific facts
  * on the left, after the route name.
  *
- * `tone="accent"` fills the bar with the accent colour, for the IDE route whose
- * metaphor has a coloured status bar. `label` names a page that is not one of
- * the routes (the 404) instead of pretending to be the home.
+ * `label` names a page that is not one of the routes (the 404) instead of
+ * pretending to be the home. The palette picker sits in this bar, so every page
+ * has the same one.
  */
 import ConsoleHint from '../ConsoleHint.astro';
 import ThemePicker from '../ThemePicker.astro';
+import { getNavRoutes } from '../../lib/nav';
 import { routes } from '../../lib/site';
 
 interface Props {
-  tone?: 'default' | 'accent';
   label?: string;
 }
-const { tone = 'default', label } = Astro.props as Props;
+const { label } = Astro.props as Props;
 
 const path = Astro.url.pathname;
+const navRoutes = await getNavRoutes();
 const here = label
   ? undefined
   : (Object.values(routes).find((r) => (r.href === '/' ? path === '/' : path === r.href || path.startsWith(`${r.href}/`))) ??
     routes.home);
 ---
 
-<div class:list={['fx-status', tone === 'accent' && 'fx-status--accent']} role="group" aria-label="Site status">
+<div class="fx-status" role="group" aria-label="Site status">
   <span class="st-route"><span aria-hidden="true">~/</span>{label ?? here?.label}</span>
   <slot />
   <span class="st-right">
@@ -37,7 +38,7 @@ const here = label
     <span class="st-item" data-st-motion>motion on</span>
     <span class="st-item st-console">console <ConsoleHint /></span>
     <nav class="st-nav" aria-label="Site">
-      {Object.values(routes).map((r) => (
+      {navRoutes.map((r) => (
         <a href={r.href} aria-current={r === here ? 'page' : undefined}>{r.label}</a>
       ))}
     </nav>
@@ -94,10 +95,6 @@ const here = label
   .st-nav a[aria-current='page'] {
     color: var(--accent);
   }
-  .fx-status--accent .st-nav a[aria-current='page'] {
-    color: inherit;
-    text-decoration: underline;
-  }
   .fx-status :global(a) {
     color: inherit;
   }
@@ -106,25 +103,6 @@ const here = label
     text-decoration: none;
   }
 
-  .fx-status--accent {
-    background: var(--accent);
-    color: var(--bg);
-    border-top-color: transparent;
-  }
-  .fx-status--accent::before {
-    background: var(--bg);
-  }
-  .fx-status--accent .st-route {
-    color: inherit;
-  }
-  .fx-status--accent :global(.fx-key) {
-    color: inherit;
-    border-color: color-mix(in srgb, var(--bg) 50%, transparent);
-  }
-  .fx-status--accent :global(a:hover) {
-    color: inherit;
-    text-decoration: underline;
-  }
 
   /* The console button floats at the bottom right of the screen (Console.astro,
      40px and 14px from the edge); leave it room so it never covers a link. */
