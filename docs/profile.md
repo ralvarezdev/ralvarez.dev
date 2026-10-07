@@ -36,7 +36,7 @@ Source of truth for personal content on ralvarez.dev. Filled in via interview.
 
 - **Universidad Rafael Urdaneta** (Maracaibo) — Ingeniero en Computación
   - 2022 – 2026. Thesis presented; degree title not yet issued. **Cum Laude** is safe to state: the average is already final, so the honour is certain. Say it as "Cum Laude", not as an issued degree.
-  - **Thesis:** Distributed architecture with NATS for industrial telemetry, using hexagonal architecture. Consumes OPC UA, Modbus and MQTT, and exposes data through MCP, REST and gRPC.
+  - **Thesis:** Distributed architecture with NATS for industrial telemetry, using hexagonal architecture. Consumes OPC UA, Modbus and MQTT, and exposes data through MCP, REST and gRPC. Project name: **uns-platform**.
   - The **idea** can be explained publicly (architecture, protocols). The **source code** is not public: no PDF/repo link.
   - **Certifications / courses:** Cevaz Teens Course
 
@@ -75,6 +75,8 @@ Public now:
 - **vTitan** — Team Voltimor's WRO 2026 Future Engineers robot: documentation and autonomous code. Python, Go, ROS2, YOLO object detection, Raspberry Pi, LEGO. https://github.com/teamvoltimor/vtitan
 - **Klevor** — Team Steel Bot's WRO 2025 Future Engineers robot: documentation and autonomous code. Python, YOLOv11, Raspberry Pi 5, Hailo-8 NPU, RPLidar C1, serial communication. https://github.com/teamsteelbot/klevor · https://klevor.ralvarez.dev
 - **rsk** — the CLI of ralvaskills (same project, not a separate entry). Caches, versions and shares skills across machines.
+
+The thesis, **uns-platform**, is also listed as a project, with no repository link: the idea is explained and the source code is not public. It is the one entry that may omit `github`, and only with `source: private` in its frontmatter.
 
 Not public yet: automation and personal apps/tools. Automation Labs work is confidential and stays off the site.
 - **Featured on home:** ralvaskills, vTitan, Klevor

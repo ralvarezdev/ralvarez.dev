@@ -16,7 +16,7 @@ profile.
 - **Confidentiality is load-bearing.** Automation Labs work must not appear
   anywhere in this repo. The thesis idea can be explained; its source code is not public. Some socials are
   deliberately unlinked. Check `docs/profile.md` before adding content.
-- **Never add a non-public project** to `src/content/projects/`.
+- **Never add a non-public project** to `src/content/projects/`. The one exception is `uns-platform`, the thesis: the idea is explained, the source is not public, so it has `source: private`, no `github` and no `demo` (the lint and the tests hold it to that).
 - **No "open to work" language.** The site exists for exposure, not hiring.
 
 ## Development
