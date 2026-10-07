@@ -20,6 +20,7 @@ import '../styles/fx.css';
     <button class="fxc-close" type="button" aria-label="Close console" data-fxc-close>esc</button>
   </div>
   <div class="fxc-log" data-fxc-log role="log" aria-live="polite"></div>
+  <div class="fxc-suggest" data-fxc-suggest hidden></div>
   <form class="fxc-form" data-fxc-form autocomplete="off">
     <label class="fxc-prompt" for="fxc-input">$</label>
     <input
@@ -203,6 +204,33 @@ import '../styles/fx.css';
     .fxc-log .o {
       grid-template-columns: minmax(0, 1fr);
     }
+  }
+
+  .fxc-suggest {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1) var(--s-2);
+    padding: var(--s-2) var(--s-3h) 0;
+  }
+  .fxc-suggest[hidden] {
+    display: none;
+  }
+  .fxc-chip {
+    font: var(--fs-micro, 0.7rem) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    padding: var(--s-1h) var(--s-2);
+    color: var(--fg-muted);
+    background: var(--bg-elev);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition:
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease-scan),
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease-scan);
+  }
+  .fxc-chip:hover,
+  .fxc-chip:focus-visible {
+    color: var(--accent);
+    border-color: var(--accent);
   }
 
   .fxc-form {

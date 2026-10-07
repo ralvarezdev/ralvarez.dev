@@ -6,7 +6,7 @@
  *
  * The commands are plain functions of a context, so they run here with no DOM.
  */
-import { complete, findDestination, runCommand } from '../src/lib/console/commands.ts';
+import { complete, findDestination, runCommand, suggestions } from '../src/lib/console/commands.ts';
 
 let fail = 0;
 const ok = (m) => console.log(`  ok    ${m}`);
@@ -24,6 +24,9 @@ const ctx = {
   contact: [{ label: 'github', href: 'https://github.com/x', text: 'github.com/x' }],
   about: ['one', 'two'],
   facts: [{ key: 'k', value: 'v' }],
+  whoami: { name: 'Ramón', role: 'Backend Engineer', place: 'Maracaibo', langs: 'Go' },
+  neofetch: [{ key: 'os', value: 'Fedora' }],
+  files: { 'about.md': [{ kind: 'para', text: 'hi' }], luna: [{ kind: 'text', text: 'Luna' }] },
 };
 const run = (l) => runCommand(l, ctx);
 const effects = (l) => run(l).effects;
@@ -61,6 +64,13 @@ check(complete('help ', ctx).length === 0, 'no completion for commands without a
 
 check(effects('play wipe')[0]?.name === 'wipe' && effects('play boot')[0]?.name === 'boot', 'play runs a known animation');
 check(effects('play nope').length === 0 && effects('play').length === 0, 'play refuses unknown names and lists when empty');
+check(run('whoami').lines.some((l) => l.kind === 'row' && l.key === 'name'), 'whoami reports the name');
+check(run('neofetch').lines.some((l) => l.kind === 'row' && l.key === 'os'), 'neofetch reports the os');
+check(run('cat about.md').lines.some((l) => l.kind === 'para'), 'cat reads a known file');
+check(run('cat nope').lines.some((l) => l.kind === 'text' && l.tone === 'err'), 'cat refuses an unknown file');
+check(run('cat').lines.some((l) => l.kind === 'text' && l.text === 'about.md'), 'cat lists files when empty');
+check(complete('cat a', ctx).join() === 'about.md', 'completes cat file names');
+check(suggestions(ctx).includes('cat luna'), 'suggestions include a cat starter');
 check(run('play').lines.some((l) => l.kind === 'row' && l.key === 'name'), 'play lists the name animation');
 check(complete('play t', ctx).join() === 'tear,tmux', 'completes animation names');
 

@@ -46,6 +46,12 @@ export interface ConsoleContext {
   contact: readonly { label: string; href: string; text: string }[];
   about: readonly string[];
   facts: readonly { key: string; value: string }[];
+  /** `whoami`: the one-screen identity. */
+  whoami: { name: string; role: string; place: string; langs: string };
+  /** `neofetch`: a system readout, one row per line. */
+  neofetch: readonly { key: string; value: string }[];
+  /** `cat`: file name -> the lines to print. */
+  files: Readonly<Record<string, readonly OutputLine[]>>;
 }
 
 type Handler = (args: string[], ctx: ConsoleContext) => CommandResult;
@@ -74,9 +80,12 @@ const BASE = {
   help: () =>
     ok([
       row('help', 'this list'),
+      row('whoami', 'who I am, in one screen'),
+      row('neofetch', 'the setup, as a system readout'),
       row('about', 'short bio'),
       row('projects', 'the public projects'),
       row('facts', 'a few light-hearted facts'),
+      row('cat <file>', 'read a file; without a name, lists them'),
       row('contact', 'public links'),
       row('goto <page>', 'go to a page or a project (also: cd)'),
       row('ls', 'the pages'),
@@ -165,6 +174,29 @@ const BASE = {
     return ok([text(`playing ${query}`, 'ok')], [{ type: 'play', name: query }]);
   },
 
+  whoami: (_a, ctx) =>
+    ok([
+      row('name', ctx.whoami.name),
+      row('role', ctx.whoami.role),
+      row('place', ctx.whoami.place),
+      row('langs', ctx.whoami.langs),
+    ]),
+
+  neofetch: (_a, ctx) => ok(ctx.neofetch.map((n) => row(n.key, n.value))),
+
+  cat: (args, ctx) => {
+    const name = args[0]?.toLowerCase();
+    if (!name) {
+      return ok([
+        ...Object.keys(ctx.files).map((f): OutputLine => text(f)),
+        text('cat <file> reads one', 'muted'),
+      ]);
+    }
+    const lines = ctx.files[name];
+    if (!lines) return fail(`cat: ${args[0]}: No such file or directory`);
+    return ok([...lines]);
+  },
+
   clear: () => ok([], [{ type: 'clear' }]),
 
   exit: () => ok([], [{ type: 'close' }]),
@@ -189,8 +221,15 @@ export function complete(partial: string, ctx: ConsoleContext): string[] {
     route: ROUTE_EFFECT_NAMES,
     reduce: ['on', 'off'],
     play: PLAYABLE_NAMES,
+    cat: Object.keys(ctx.files),
   };
   return (pool[name.toLowerCase()] ?? []).filter((v) => v.startsWith(arg.toLowerCase()));
+}
+
+/** Starter commands for someone who does not type. Rendered as chips by the host. */
+export function suggestions(ctx: Pick<ConsoleContext, 'projects'>): string[] {
+  const project = ctx.projects[0]?.id;
+  return ['help', 'whoami', 'neofetch', project ? `goto ${project}` : 'goto about', 'cat luna', 'theme dracula'];
 }
 
 /** Runs one command line. The echo of the line is the first output line, except for `clear`. */

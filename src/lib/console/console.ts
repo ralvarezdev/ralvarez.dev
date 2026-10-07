@@ -9,11 +9,14 @@
 
 import { isRouteEffect, motion, setTheme } from '../fx';
 import { isThemeId } from '../themes';
-import { complete, runCommand, type ConsoleContext, type Effect } from './commands';
+import { complete, runCommand, suggestions, type ConsoleContext, type Effect } from './commands';
 import type { OutputLine } from './core';
 import { createTerminal } from './terminal';
 
-type StaticContext = Pick<ConsoleContext, 'themes' | 'routes' | 'projects' | 'contact' | 'about' | 'facts'>;
+type StaticContext = Pick<
+  ConsoleContext,
+  'themes' | 'routes' | 'projects' | 'contact' | 'about' | 'facts' | 'whoami' | 'neofetch' | 'files'
+>;
 
 export interface SiteConsole {
   open(): Promise<void>;
@@ -30,6 +33,7 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
   const log = q<HTMLElement>('[data-fxc-log]');
   const form = q<HTMLFormElement>('[data-fxc-form]');
   const input = q<HTMLInputElement>('[data-fxc-input]');
+  const suggest = q<HTMLElement>('[data-fxc-suggest]');
   const terminal = createTerminal(log, log);
 
   const ac = new AbortController();
@@ -99,6 +103,24 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
 
   function print(lines: OutputLine[]): void {
     terminal.print(lines);
+  }
+
+  /** One-click starters, drawn once from the static context. */
+  function renderSuggestions(base: StaticContext): void {
+    if (suggest.childElementCount) return;
+    for (const s of suggestions(base)) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'fxc-chip';
+      b.textContent = s;
+      b.addEventListener('click', () => {
+        input.value = s;
+        void submit();
+        input.focus();
+      });
+      suggest.append(b);
+    }
+    suggest.hidden = false;
   }
 
   async function submit(): Promise<void> {
@@ -176,7 +198,8 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
       if (greeted) return;
       greeted = true;
       try {
-        await load();
+        const base = await load();
+        renderSuggestions(base);
         print([{ kind: 'text', text: 'type help for commands · Tab completes · Esc closes', tone: 'muted' }]);
       } catch {
         print([{ kind: 'text', text: 'could not load the console data; reload the page and try again', tone: 'err' }]);
