@@ -1,16 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import Workspace from '../components/Workspace.astro';
-import PixelMark from '../components/PixelMark.astro';
-import { javierMark } from '../lib/memoriam-art';
 import StatusBar from '../components/hud/StatusBar.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import TerminalBlock from '../components/hud/TerminalBlock.astro';
 import Prompt from '../components/hud/Prompt.astro';
-import TrafficLights from '../components/hud/TrafficLights.astro';
 import ActivityLog from '../components/hud/ActivityLog.astro';
-import { competitions, facts, identity, links, memoriam, sceneIdentity } from '../lib/site';
+import { competitions, facts, identity, links, sceneIdentity } from '../lib/site';
 
 // Layout: x1 — full terminal session. The window is the page; the shared
 // masthead above it is the way out.
@@ -30,11 +27,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   <Workspace>
   <div class="shell">
     <div class="win fx-frame">
-      <div class="titlebar">
-        <TrafficLights />
-        <span class="win-title">ralvarez.dev — zsh</span>
-      </div>
-
       <div class="session">
         <TerminalBlock cmd="whoami" flush>
           <NameSignal identity={sceneIdentity} compact />
@@ -84,28 +76,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
           </dl>
         </TerminalBlock>
 
-        <!-- in memoriam: quiet, no motion -->
-        <TerminalBlock cmd="cat memoriam.md" divider>
-          <SectionLabel n="05">in memoriam</SectionLabel>
-          {memoriam.map((m) => (
-            <div class="mem">
-              {m.name === 'Javier Pérez' && (
-                <PixelMark rows={javierMark} label="A bird against a night sky, in pixels" size="96px" />
-              )}
-              <span class="cat-line">
-                <span class="hl">{m.name}</span>
-                {'href' in m && (
-                  <>
-                    {' '}
-                    <a class="fx-link" href={m.href} rel="noopener">{m.handle}</a>
-                  </>
-                )}{' '}
-                <span class="cat-dim">{m.years}</span> — {m.note}
-              </span>
-            </div>
-          ))}
-        </TerminalBlock>
-
         <Prompt />
       </div>
     </div>
@@ -115,12 +85,13 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
 </Base>
 
 <style>
+  /* The same column and window as /thesis, so the two terminal files sit alike. */
   .shell {
     position: relative;
     z-index: var(--z-base);
-    max-width: var(--shell-narrow);
+    max-width: calc(var(--shell-narrow) + 2 * var(--gutter));
     margin: 0 auto;
-    padding: var(--s-6) var(--s-5) 80px;
+    padding: var(--s-5) var(--gutter) var(--s-6);
   }
 
   /* terminal window */
@@ -130,24 +101,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
     border-radius: 0;
     overflow: hidden;
     box-shadow: var(--shadow-window);
-  }
-
-  .titlebar {
-    position: relative;
-    background: var(--bg-elev2);
-    border-bottom: 1px solid var(--border);
-    padding: var(--s-2h) var(--s-3h);
-    display: flex;
-    align-items: center;
-    gap: var(--s-2);
-  }
-  .win-title {
-    position: absolute;
-    left: 50%;
-    transform: translateX(-50%);
-    font-size: var(--fs-meta);
-    color: var(--fg-muted);
-    pointer-events: none;
   }
 
   .session {
@@ -188,20 +141,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   .hl { color: var(--accent-3); }
   .cat-dim { color: var(--fg-muted); }
 
-  /* in memoriam */
-  .mem {
-    display: flex;
-    gap: var(--s-4);
-    align-items: flex-start;
-    color: var(--fg-muted);
-  }
-  .mem + .mem {
-    margin-top: var(--s-4);
-  }
-  .mem .cat-line {
-    color: var(--fg);
-  }
-
   /* facts */
   .facts {
     --readout-fs: 1em;
@@ -211,7 +150,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   @media (max-width: 640px) {
     .shell { padding: var(--s-5) var(--s-3h) 56px; }
     .session { padding: 20px var(--s-4) var(--s-5); }
-    .win-title { display: none; }
 
   }
 </style>
