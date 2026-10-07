@@ -6,6 +6,12 @@
 <title>Ramón Álvarez — session ralvarez.dev</title>
 <meta name="description" content="Ramón Álvarez — computer engineer building future solutions. Maracaibo, Venezuela.">
 <link rel="stylesheet" href="../../src/styles/tokens.css">
+<script>if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed')</script>
+<style>
+/* ?embed: inside the workspace frame. The frame owns the status bar, the
+   palette picker, the page list and contact, so none of them repeat here. */
+.embed .chrome .wins,.embed .chrome .loc,.embed .chrome .bar,.embed .p0 > .pf{display:none}
+</style>
 <!--
   ROUND 2 / "Session" — the home page is a tmux session you can drive.
 
@@ -488,7 +494,8 @@ const Intro = (() => {
 
   // The typed block. Each line is segments of text; typing reveals chars in order.
   const S = (text, cls) => ({ text, cls });
-  const LINES = [
+  const EMBED = document.documentElement.classList.contains('embed')
+  const LINES_ALL = [
     { p: true,  segs: [S('whoami')],                                   start: 2.4, cps: 14 },
     { cls: 'tag', segs: [S('Computer engineer building future solutions')], start: 3.1, cps: 34 },
     { p: true,  segs: [S('cat focus')],                                start: 4.7, cps: 14 },
@@ -499,6 +506,8 @@ const Intro = (() => {
     { cls: 'k', segs: [S('# try  :help  ·  :theme nord  ·  j k Enter in the project list')], start: 7.3, cps: 80 },
     { p: true,  segs: [S('')],                                        start: 8.2, cps: 1 },
   ];
+  // In the workspace the home says the role once; base, interests and robotics live on about.md.
+  const LINES = EMBED ? LINES_ALL.filter((l) => !l.cls || l.cls === 'tag' || l.segs[0].text.startsWith('role') || l.cls === 'k') : LINES_ALL
   const box = $('#script');
   const cursor = document.createElement('span'); cursor.className = 'cur';
   for (const L of LINES) {
