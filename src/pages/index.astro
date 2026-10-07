@@ -1,145 +1,35 @@
 ---
 import Base from '../layouts/Base.astro';
-import Masthead from '../components/Masthead.astro';
-import ProjectGrid from '../components/ProjectGrid.astro';
-import { getPublicProjects } from '../lib/content';
-import { identity, sceneIdentity } from '../lib/site';
+import Workspace from '../components/Workspace.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
-import SiteFooter from '../components/SiteFooter.astro';
-import LidarScene from '../components/scenes/LidarScene.astro';
-import Frame from '../components/hud/Frame.astro';
-import Section from '../components/hud/Section.astro';
-import Readout from '../components/hud/Readout.astro';
-import ActivityLog from '../components/hud/ActivityLog.astro';
-import SiteStatus from '../components/home/SiteStatus.astro';
-import { activityRows, sortFeatured, sortProjects, toSceneProject, type ProjectEntry } from '../lib/projects';
+import TmuxSession from '../components/scenes/TmuxSession.astro';
+import { getPublicProjects } from '../lib/content';
+import { loadSceneProjects } from '../lib/scene-projects';
+import { identity, sceneIdentity } from '../lib/site';
+import { summarizeProjects, type ProjectEntry } from '../lib/projects';
 
 /**
- * / — the front page: the lidar scene that carries the name, the site reporting
- * on itself, then the work, what is current and the latest activity.
- *
- * Each block is a component or a shared kit piece (`home/SiteStatus`,
- * `ProjectGrid`, `hud/Section`, `hud/ActivityLog`); this file only decides
- * their order and derives what they show from the collection. There is no
- * "open to work" badge, hiring call to action or count of projects that are not
- * on the site: profile.md says the opposite of all of them.
+ * / — the workspace root: the tmux session fills the page. It says who this is
+ * once, lists the public projects as links to their own pages, and leaves the
+ * rest to the files in the explorer. There is no "open to work" badge, hiring
+ * call to action or count of projects that are not on the site: profile.md says
+ * the opposite of all of them.
  */
 
-const projects = sortProjects(
-  (await getPublicProjects()) as unknown as ProjectEntry[],
-);
-
-const featured = sortFeatured(projects);
-const sceneProjects = featured.map(toSceneProject);
-
-const activity = activityRows(projects.slice(0, 5));
-const nowItems = projects.filter((p) => p.data.focus).slice(0, 3);
-
+const projects = await loadSceneProjects();
+const summary = summarizeProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 ---
 
 <Base
   title="ralvarez.dev — Ramón Álvarez"
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
-  <Masthead />
-
-  <main>
-    <!-- stage: the first screen. The scene carries the name, role and tagline. -->
-    <section class="stage" aria-label="Introduction">
-      <LidarScene identity={sceneIdentity} projects={sceneProjects} cards={false} />
-    </section>
-
-    <section class="hero">
-      <SiteStatus projects={projects} />
-    </section>
-
-    <!-- work
-         Cards in the same frame language as the scene above: corner brackets
-         that converge on hover, mono chips for the stack. -->
-    <Section n="02" label="work" href="/projects" linkLabel="all projects →">
-      <ProjectGrid projects={featured} />
-    </Section>
-
-    {
-      nowItems.length > 0 && (
-        <Section n="03" label="now" href="/now" linkLabel="dashboard →">
-          <Frame class="now" reveal>
-            <Readout
-              items={nowItems.map((p) => ({ key: p.id, value: p.data.focus ?? '', href: `/projects/${p.id}` }))}
-            />
-            <p class="now-tail">Building this site in Astro.</p>
-          </Frame>
-        </Section>
-      )
-    }
-
-    <Section n="04" label="activity">
-      <Frame class="term" reveal>
-        <p class="term-cmd"><span class="prompt">$</span> tail -n {activity.length} ~/activity.log</p>
-        <ActivityLog rows={activity} variant="note" />
-      </Frame>
-    </Section>
-  </main>
-
-  <SiteFooter />
-  <StatusBar />
+  <Workspace>
+    <main>
+      <TmuxSession identity={sceneIdentity} projects={projects} embedded />
+    </main>
+  </Workspace>
+  <StatusBar>
+    <span>{summary}</span>
+  </StatusBar>
 </Base>
-
-<style>
-  main {
-    padding: 0 var(--gutter);
-  }
-  /* One centred column: every section shares the shell's left and right edge. */
-  main > * {
-    margin-inline: auto;
-  }
-
-  /* stage
-     The lidar scene is the first screen. It carries the name, role and tagline;
-     the Work table below already lists the projects, so it renders without its
-     own cards. */
-  .stage {
-    max-width: var(--shell);
-    padding: var(--s-6) 0 var(--s-5);
-  }
-
-  /* hero
-     Now just the readout: the site reporting on itself, in a fixed measure.
-     A monospace column that stretches reads as a table someone forgot to size. */
-  .hero {
-    max-width: var(--shell);
-    padding: 0 0 var(--s-7);
-  }
-  .prompt {
-    color: var(--accent-2);
-  }
-
-  /* now */
-  main :global(.now) {
-    padding: var(--s-4) var(--s-5);
-  }
-  .now-tail {
-    margin-top: var(--s-3);
-    padding-top: var(--s-3);
-    border-top: var(--hairline);
-    font: var(--fs-small) / var(--lh-ui) var(--font-mono);
-    color: var(--fg-muted);
-  }
-
-  /* activity log */
-  main :global(.term) {
-    padding: var(--s-4) var(--s-5);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
-  }
-  .term-cmd {
-    margin-bottom: var(--s-3);
-    color: var(--fg-muted);
-  }
-
-  @media (max-width: 640px) {
-    .hero {
-      padding: 0 0 var(--s-6);
-    }
-  }
-</style>
