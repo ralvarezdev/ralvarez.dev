@@ -118,6 +118,7 @@ export const routes = {
   projects: { href: '/projects', label: 'projects' },
   now: { href: '/now', label: 'now' },
   about: { href: '/about', label: 'about' },
+  thesis: { href: '/thesis', label: 'thesis' },
   /**
    * The route exists and renders its empty state, so it is linked. The mockup's
    * four articles were never written and are not reproduced — see

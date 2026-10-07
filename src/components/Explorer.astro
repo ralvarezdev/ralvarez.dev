@@ -31,6 +31,7 @@ const slug = path.replace(/^\/projects\//, '').replace(/\/$/, '');
     <li><a href={routes.home.href} aria-current={is('/') ? 'page' : undefined}><span class="ic" aria-hidden="true">⌂</span>home</a></li>
     <li><a href={routes.now.href} aria-current={is('/now') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>now</a></li>
     <li><a href={routes.about.href} aria-current={is('/about') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>about</a></li>
+    <li><a href={routes.thesis.href} aria-current={is('/thesis') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>thesis</a></li>
     {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>writing</a></li>}
     <li>
       <a href={routes.projects.href} aria-current={is('/projects') ? 'page' : undefined}><span class="ic" aria-hidden="true">▾</span>projects/</a>

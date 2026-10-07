@@ -1,0 +1,79 @@
+---
+import Base from '../layouts/Base.astro';
+import Workspace from '../components/Workspace.astro';
+import StatusBar from '../components/hud/StatusBar.astro';
+import BusScene from '../components/scenes/BusScene.astro';
+import TerminalBlock from '../components/hud/TerminalBlock.astro';
+import SectionLabel from '../components/hud/SectionLabel.astro';
+import { identity, sceneIdentity, thesis } from '../lib/site';
+
+/**
+ * /thesis — the idea behind the degree project, and an illustration of it. The
+ * idea can be explained; its source code is not public, and nothing here says
+ * anything about work done at the company (docs/profile.md).
+ */
+---
+
+<Base
+  title={`${identity.name} — thesis`}
+  description={`${thesis.summary} ${thesis.style}.`}
+  mono
+>
+  <Workspace>
+    <main class="thesis">
+      <h1 class="sr-only">thesis</h1>
+      <div class="win fx-frame">
+        <TerminalBlock cmd="cat thesis.md" flush>
+          <SectionLabel n="01">thesis</SectionLabel>
+          <span class="line prose spaced">{thesis.summary}</span>
+          <span class="line">{thesis.style}. <span class="hl">{thesis.inputs.join(' · ')}</span> in,</span>
+          <span class="line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
+        </TerminalBlock>
+
+        <TerminalBlock cmd="./diagram --illustrative" figure divider>
+          <BusScene identity={sceneIdentity} projects={[]} about={false} />
+        </TerminalBlock>
+      </div>
+    </main>
+  </Workspace>
+  <StatusBar />
+</Base>
+
+<style>
+  .thesis {
+    padding: var(--s-5) var(--gutter) var(--s-6);
+    max-width: calc(var(--shell-narrow) + 2 * var(--gutter));
+    margin-inline: auto;
+  }
+  .win {
+    padding: var(--s-5) var(--s-5) var(--s-6);
+  }
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .line {
+    display: block;
+  }
+  .line.spaced {
+    margin-bottom: var(--s-2);
+  }
+  .prose {
+    font-family: var(--font-sans);
+  }
+  .hl {
+    color: var(--accent-3);
+  }
+  @media (max-width: 640px) {
+    .thesis {
+      padding-inline: var(--s-3h);
+    }
+    .win {
+      padding: var(--s-4) var(--s-3h) var(--s-5);
+    }
+  }
+</style>
