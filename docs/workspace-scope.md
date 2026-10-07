@@ -1,6 +1,6 @@
 # Workspace scope
 
-Status: **draft for approval**. Nothing here is implemented. This file scopes
+Status: **implemented on `feat/workspace`** (not merged). Deviations from this draft are listed under "As built" at the end. This file scopes
 one change: the four content views (`/projects`, `/now`, `/about`, `/writing`)
 and the home become files in one workspace. It does not override
 `profile.md` (content) or `concept.md` (visual direction); where it extends
@@ -136,3 +136,20 @@ Still open:
    `site-architecture.md`, `ROADMAP.md`.
 
 Phases 1 and 2 are independent of each other; 3 needs 1.
+
+## As built
+
+- Frame, explorer (slide-in below 760px), picker in the status bar and one
+  status bar everywhere: done on the home, `/now`, `/about`, `/thesis`,
+  `/projects`, `/projects/[slug]`, `/writing` and the 404.
+- `/now` is one row per project; `/about` lost the project list and the
+  activity log; the thesis and the diagram moved to `/thesis`.
+- The home is the tmux session filling the page, with project rows that link to
+  their own pages. The session's page list, contact links and palette are not
+  repeated inside it.
+- `/writing` is out of the nav, the explorer, the status bar, the sitemap and the
+  console until a post exists. The footer is gone; contact is in the explorer
+  and on `/about`.
+- Not done: the Signal stays on `/about` (the home already has its own boot);
+  the lidar scene is not on `projects/klevor` (it needs a variant without the
+  name); `lab` is still off the tokens (T-4).

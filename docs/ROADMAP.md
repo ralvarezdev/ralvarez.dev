@@ -92,13 +92,24 @@ se elige al crearlo y no se puede pasar a Git después.
 | 14 | [x] Guardia de confidencialidad en CI | Yo | S | `task confidential:check` |
 | 15 | [x] Comprobar en CI que las hojas de fuentes generadas coinciden con su fuente | Yo | S | `task fonts:check` |
 
+## Espacio de trabajo (`feat/workspace`)
+
+Rama sobre `feat/shared-shell`, sin subir. Marco común (explorador, barra de estado con el selector, panel deslizante en móvil) en la home, `/now`, `/about`, `/thesis`, `/projects`, `/writing` y el 404. Alcance y decisiones en `docs/workspace-scope.md`.
+
+| # | Pendiente | Quién | Esf. | Detalle |
+|---|---|---|---|---|
+| — | [ ] Revisar `feat/workspace` en el navegador y en un móvil real | Tú | M | Explorador deslizante, home a pantalla completa, clic en un proyecto, `/thesis` |
+| — | [ ] Escena de lidar en `projects/klevor` | Yo | M | `LidarScene` lleva el nombre como `h1`; hace falta una variante sin identidad |
+| — | [ ] La Signal sigue en `/about` | Tú | S | En el prototipo era el arranque de la home; en el repo la home ya tiene su arranque propio |
+| — | [ ] Quitar de `docs/` las menciones de `SiteFooter` | Yo | S | El componente se borró; `docs/README.md` y `docs/site-architecture.md` lo citan |
+
 ## P1: diseño y contenido
 
 | # | Pendiente | Quién | Esf. | Detalle |
 |---|---|---|---|---|
-| 10 | [ ] Decidir D-7 a D-12 | Tú | M | D-6 decidido: prosa en sans, etiquetas y claves en mono (aplicado en `/about` y `/now`); D-7 cabecera común y posición del selector; D-8 barra azul solo en `/projects`; D-9 qué hacer con `lab`; D-10 qué copia del rol sobra; D-11 color de lenguajes; D-12 confirmar la home. Bloquea el 11 y el 16 |
-| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Depende de 10. D-6 y la unificación de las lecturas clave/valor (`.fx-readout`: `site.status`, `/now`, `/about`, `lab`) ya están hechos |
-| 12 | [ ] Decidir si `/writing` queda enlazada vacía y qué hacer con «Beyond code» | Tú | S | Si cambia `about`, primero `docs/profile.md` |
+| 10 | [x] Decidir D-7 a D-12 | Tú | M | Decidido: D-7 el selector pasa a la barra de estado; D-8 una sola barra de estado en todas las páginas; D-9 `lab` se queda como página oculta de desarrollo; D-10 el rol se dice una vez en `/about` y una línea en la home; D-11 colores de lenguaje fijos desde tokens; D-12 la home es la raíz del espacio de trabajo. Ver `docs/workspace-scope.md` |
+| 11 | [ ] Implementar lo decidido en el punto 10, más T-4 (migrar `lab` a tokens) | Yo | M | Hecho en `feat/workspace`: D-7, D-8, D-10 y D-12 (marco, explorador, `/now`, `/about`, `/thesis`, home). Falta T-4 y revisar el resultado en un móvil real |
+| 12 | [ ] «Beyond code» en `/about` | Tú | S | `/writing` queda sin enlazar mientras esté vacía (hecho en `feat/workspace`). Si cambia `about`, primero `docs/profile.md` |
 | — | [x] Decidir sobre el cromo duplicado del IDE | Tú | S | Decidido: se quita la barra de título (semáforo y `ralvarez.dev — …`). El masthead hace de barra de título y `/projects` lleva un `h1` oculto. La columna de iconos sigue |
 | — | [x] Decidir sobre el borde izquierdo de `/now` | Tú | S | Decidido: `/now` pasa al escalón `--shell`. Se elimina `--shell-wide`; la escalera queda en dos escalones |
 | — | [ ] Mover dos bloques de texto incrustados a `profile.md` y `site.ts` | Tú, luego yo | S | «Building this site in Astro.» en la home, y el párrafo de robótica en `/about`. Primero el perfil, luego extender la prueba de paridad |
