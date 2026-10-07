@@ -81,6 +81,8 @@ const tags = ['---', ...header, '---'];
         <slot />
       </div>
 
+      <slot name="figure" />
+
       <footer class="links">
         <a class="fx-action" href={d.github} rel="noopener noreferrer" target="_blank">
           ↗ github.com/{repoPath(d.github)}

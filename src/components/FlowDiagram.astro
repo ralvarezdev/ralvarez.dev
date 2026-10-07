@@ -1,0 +1,156 @@
+---
+/**
+ * A diagram as columns of boxes with a moving trail between the columns. It is
+ * plain HTML and CSS, so the labels are real text, it reflows to a single
+ * column on a phone, and it ships no script. The trail stops with reduced
+ * motion. Data comes from lib/diagrams.
+ */
+import type { FlowDiagramData } from '../lib/diagrams';
+
+interface Props extends FlowDiagramData {
+  id: string;
+}
+const { id, caption, stages } = Astro.props;
+---
+
+<figure class="flow" aria-labelledby={`${id}-cap`}>
+  <ol class="stages">
+    {
+      stages.map((s, i) => (
+        <>
+          {i > 0 && <li class="link" aria-hidden="true"><span></span></li>}
+          <li class="stage">
+            <p class="label">{s.label}</p>
+            <ul class="nodes">
+              {
+                s.nodes.map((n) => (
+                  <li class="node">
+                    <span class="title">{n.title}</span>
+                    {n.note && <span class="note">{n.note}</span>}
+                  </li>
+                ))
+              }
+            </ul>
+          </li>
+        </>
+      ))
+    }
+  </ol>
+  <figcaption id={`${id}-cap`}>{caption}</figcaption>
+</figure>
+
+<style>
+  .flow {
+    margin: var(--s-6) 0 var(--s-5);
+    padding: var(--s-4);
+    background: var(--bg-elev);
+    border: var(--hairline);
+    font-family: var(--font-mono);
+  }
+  .stages {
+    list-style: none;
+    display: flex;
+    align-items: stretch;
+    gap: 0;
+  }
+  .stage {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+  .label {
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .nodes {
+    list-style: none;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: var(--s-2);
+  }
+  .node {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-half);
+    padding: var(--s-2h) var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--control-border);
+  }
+  .title {
+    color: var(--accent);
+    font-size: var(--fs-meta);
+    font-weight: var(--fw-semibold);
+    overflow-wrap: anywhere;
+  }
+  .note {
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--fs-small);
+    line-height: var(--lh-ui);
+  }
+
+  /* the trail between two columns: a dashed line that moves toward the next one */
+  .link {
+    flex: none;
+    width: clamp(28px, 6vw, 56px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding-top: var(--s-5);
+  }
+  .link span {
+    display: block;
+    width: 100%;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--accent-3) 0 6px, transparent 6px 12px);
+    background-size: 12px 2px;
+    animation: trail 0.9s linear infinite;
+  }
+  @keyframes trail {
+    to {
+      background-position: 12px 0;
+    }
+  }
+  figcaption {
+    margin-top: var(--s-3);
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
+  }
+
+  @media (max-width: 640px) {
+    .stages {
+      flex-direction: column;
+    }
+    .link {
+      width: auto;
+      height: 36px;
+      padding: 0;
+    }
+    .link span {
+      width: 2px;
+      height: 100%;
+      background: repeating-linear-gradient(180deg, var(--accent-3) 0 6px, transparent 6px 12px);
+      background-size: 2px 12px;
+      animation-name: trail-down;
+    }
+  }
+  @keyframes trail-down {
+    to {
+      background-position: 0 12px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .link span {
+      animation: none;
+    }
+  }
+  :global([data-fx-reduce]) .link span {
+    animation: none;
+  }
+</style>

@@ -4,6 +4,8 @@ import { getPublicProjects } from '../../lib/content';
 import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
+import FlowDiagram from '../../components/FlowDiagram.astro';
+import { diagrams } from '../../lib/diagrams';
 import { sortProjects, type ProjectEntry } from '../../lib/projects';
 
 /**
@@ -25,6 +27,7 @@ const projects = sortProjects(
 );
 
 const { Content } = await render(project);
+const diagram = diagrams[project.id];
 ---
 
 <Base
@@ -34,6 +37,7 @@ const { Content } = await render(project);
   <IdeLayout projects={projects} title={project.id}>
     <CaseStudy project={project as unknown as ProjectEntry}>
       <Content />
+      {diagram && <FlowDiagram slot="figure" id={`flow-${project.id}`} {...diagram} />}
     </CaseStudy>
   </IdeLayout>
 </Base>
