@@ -19,13 +19,15 @@ import Explorer from './Explorer.astro';
 <style is:global>
   :root {
     --explorer-w: 224px;
+    /* The status bar's height on one line, so a page can fill exactly the screen between the masthead and it. */
+    --status-h: 38px;
   }
 </style>
 <style>
   .workspace {
     display: flex;
     align-items: flex-start;
-    min-height: calc(100vh - var(--mast-h));
+    min-height: calc(100dvh - var(--mast-h) - var(--status-h));
   }
   .ws-body {
     flex: 1;
