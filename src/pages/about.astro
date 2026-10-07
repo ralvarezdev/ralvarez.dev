@@ -10,7 +10,7 @@ import TerminalBlock from '../components/hud/TerminalBlock.astro';
 import Prompt from '../components/hud/Prompt.astro';
 import TrafficLights from '../components/hud/TrafficLights.astro';
 import ActivityLog from '../components/hud/ActivityLog.astro';
-import { competitions, education, facts, identity, links, memoriam, sceneIdentity } from '../lib/site';
+import { competitions, facts, identity, links, memoriam, sceneIdentity } from '../lib/site';
 
 // Layout: x1 — full terminal session. The window is the page; the shared
 // masthead above it is the way out.
@@ -41,10 +41,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
           <span class="who-role">
             {identity.role} at {identity.company}<span class="sep"> · </span>{identity.location}
           </span>
-          <span class="who-note prose">
-            {langs}. {education.degree}, {education.school} ({education.years}),{' '}
-            <span class="hl">{education.honours}</span>.
-          </span>
+          <span class="who-note">{langs}</span>
         </TerminalBlock>
 
         <TerminalBlock cmd="cat about.md" divider>
