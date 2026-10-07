@@ -1,8 +1,6 @@
 /**
- * Shared helpers for the /projects IDE layout (x5).
- *
- * Grouping is `status → category`, matching the /now TUI so both routes read
- * the same collection with the same shape. See docs/site-architecture.md.
+ * Shared helpers for the routes that list projects: one order, one summary line,
+ * and the plain object a scene takes. See docs/site-architecture.md.
  */
 
 import { featuredProjects } from './site';
@@ -17,11 +15,6 @@ const STATUS_TONE: Record<string, 'ok' | 'warn' | 'dim'> = { active: 'ok', wip: 
 /** The mark and the colour of a status, defined once for every place that shows one. */
 export const statusGlyph = (status: string): string => STATUS_GLYPH[status] ?? '○';
 export const statusTone = (status: string): 'ok' | 'warn' | 'dim' => STATUS_TONE[status] ?? 'dim';
-
-export const CATEGORY_LABEL: Record<string, string> = {
-  tooling: 'tooling',
-  robotics: 'robotics',
-};
 
 /**
  * Dot color per language, mirroring editor file-icon conventions. Used for the
@@ -59,43 +52,6 @@ export interface ProjectEntry {
     pinned: boolean;
     public: boolean;
   };
-}
-
-export interface StatusGroup {
-  status: Status;
-  count: number;
-  categories: { label: string; projects: ProjectEntry[] }[];
-}
-
-/**
- * Groups by status then category. Empty statuses are dropped entirely —
- * with three active projects there is no wip or archived bucket, and a
- * dangling ` wip ` header reads as a bug.
- */
-export function groupProjects(projects: ProjectEntry[]): StatusGroup[] {
-  const groups: StatusGroup[] = [];
-
-  for (const status of STATUS_ORDER) {
-    const inStatus = projects.filter((p) => p.data.status === status);
-    if (inStatus.length === 0) continue;
-
-    const byCategory = new Map<string, ProjectEntry[]>();
-    for (const p of inStatus) {
-      const key = p.data.category;
-      if (!byCategory.has(key)) byCategory.set(key, []);
-      byCategory.get(key)!.push(p);
-    }
-
-    groups.push({
-      status,
-      count: inStatus.length,
-      categories: [...byCategory.entries()]
-        .map(([label, items]) => ({ label: CATEGORY_LABEL[label] ?? label, projects: items }))
-        .sort((a, b) => a.label.localeCompare(b.label)),
-    });
-  }
-
-  return groups;
 }
 
 /** Position in the profile's featured list; projects outside it rank after it. */
@@ -145,13 +101,6 @@ export function summarizeProjects(projects: readonly { data: { status: string } 
   return [`${projects.length} project${projects.length === 1 ? '' : 's'}`, ...counts].join(' · ');
 }
 
-/** The first sentence of a project's summary, for a one-line row. */
-export const summaryLine = (summary: string): string => `${summary.replace(/\s+/g, ' ').trim().split('.')[0]}.`;
-
-/** The project that ships a command-line tool of its own, if any: what "shipping" points at. */
-export const shippingProject = <T extends { data: { cli?: string } }>(projects: readonly T[]): T | undefined =>
-  projects.find((p) => p.data.cli);
-
 /** One row of a dated list (see hud/ActivityLog). */
 export interface LogRow {
   date: string;
@@ -163,18 +112,3 @@ export interface LogRow {
   kind?: string;
   href?: string;
 }
-
-/** Projects as rows of an activity list: newest as given, a line each, linked to the case study if asked. */
-export function activityRows(projects: readonly ProjectEntry[], opts: { links?: boolean } = {}): LogRow[] {
-  return projects.map((p) => ({
-    date: isoDate(p.data.updated),
-    datetime: isoDate(p.data.updated),
-    name: p.id,
-    note: summaryLine(p.data.summary),
-    status: p.data.status,
-    href: opts.links ? `/projects/${p.id}` : undefined,
-  }));
-}
-
-/** The element id of a project's panel on /now, shared by the panel and the index that links to it. */
-export const nowAnchor = (id: string): string => `now-${id}`;
