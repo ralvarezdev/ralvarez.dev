@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
+import VtitanScene from '../../components/scenes/VtitanScene.astro';
 import { diagrams } from '../../lib/diagrams';
 import { sortProjects, type ProjectEntry } from '../../lib/projects';
 
@@ -37,6 +38,7 @@ const diagram = diagrams[project.id];
   <IdeLayout projects={projects} title={project.id}>
     <CaseStudy project={project as unknown as ProjectEntry}>
       <Content />
+      {project.id === 'vtitan' && <VtitanScene slot="figure" />}
       {diagram && <FlowDiagram slot="figure" id={`flow-${project.id}`} {...diagram} />}
     </CaseStudy>
   </IdeLayout>
