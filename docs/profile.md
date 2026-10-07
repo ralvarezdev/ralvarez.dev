@@ -116,6 +116,8 @@ Adapted from the owner's `memorial.md` in the vtitan repo (Spanish original, sho
 
 Left out on purpose: the cause of death and the exact dates. The photos from the source are not used.
 
+Art: Javier's GitHub avatar (a bird against a night sky, pixel art) is redrawn on a 46 by 46 grid beside his entry, in the page's colours (`src/lib/memoriam-art.ts`). Luna gets the same treatment once the owner gives a reference; until then she has text only.
+
 Placement: a quiet block at the end of `/about`, no animation.
 
 ## Site decisions
