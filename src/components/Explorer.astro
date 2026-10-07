@@ -1,0 +1,215 @@
+---
+/**
+ * The site as a file tree: home, now, about, and projects with one entry each.
+ * It is the way around the workspace pages, so it replaces the masthead's page
+ * links there. /writing is listed only once a post exists.
+ *
+ * On a wide screen it is a sticky column. Below 760px it is a panel that slides
+ * in over a scrim, opened by the masthead's files button. With scripts off the
+ * panel stays closed, and the status bar still links to every page.
+ */
+import { getPublicProjects, getPublishedPosts } from '../lib/content';
+import { sortProjects } from '../lib/projects';
+import { links, routes } from '../lib/site';
+
+const path = Astro.url.pathname;
+const projects = sortProjects(await getPublicProjects());
+const hasPosts = (await getPublishedPosts()).length > 0;
+
+const is = (href: string) => path === href || path === `${href}/`;
+const within = (href: string) => path === href || path.startsWith(`${href}/`);
+const slug = path.replace(/^\/projects\//, '').replace(/\/$/, '');
+---
+
+<div class="scrim" data-explorer-scrim></div>
+<aside class="explorer" id="explorer" data-explorer aria-label="Files" tabindex="-1">
+  <header class="ex-head">
+    <span class="ex-title">explorer</span>
+    <button type="button" class="ex-close" data-explorer-close aria-label="Close files">✕</button>
+  </header>
+  <ul class="tree">
+    <li><a href={routes.home.href} aria-current={is('/') ? 'page' : undefined}><span class="ic" aria-hidden="true">⌂</span>home</a></li>
+    <li><a href={routes.now.href} aria-current={is('/now') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>now</a></li>
+    <li><a href={routes.about.href} aria-current={is('/about') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>about</a></li>
+    {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>writing</a></li>}
+    <li>
+      <a href={routes.projects.href} aria-current={is('/projects') ? 'page' : undefined}><span class="ic" aria-hidden="true">▾</span>projects/</a>
+      <ul class="sub">
+        {projects.map((p) => (
+          <li><a href={`/projects/${p.id}`} aria-current={slug === p.id && within('/projects') ? 'page' : undefined}>{p.id}</a></li>
+        ))}
+      </ul>
+    </li>
+  </ul>
+  <nav class="ex-links" aria-label="Elsewhere">
+    <a href={`mailto:${links.email}`}>{links.email}</a>
+    <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+    <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+  </nav>
+</aside>
+
+<style>
+  .explorer {
+    flex: none;
+    width: var(--explorer-w);
+    position: sticky;
+    top: var(--mast-h);
+    align-self: flex-start;
+    height: calc(100vh - var(--mast-h));
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg-elev);
+    border-right: var(--hairline);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+  }
+  .ex-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--s-3) var(--s-4);
+    color: var(--fg-muted);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+  }
+  .ex-close {
+    display: none;
+    min-width: 44px;
+    min-height: 44px;
+    background: none;
+    border: 0;
+    color: var(--fg-muted);
+    cursor: pointer;
+    font: inherit;
+  }
+  .ex-close:hover {
+    color: var(--fg);
+  }
+  .tree,
+  .sub {
+    list-style: none;
+  }
+  .tree a {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    padding: var(--s-1) var(--s-4);
+    color: var(--fg);
+  }
+  .tree a:hover {
+    background: var(--bg-elev2);
+    text-decoration: none;
+  }
+  .tree a[aria-current='page'] {
+    color: var(--accent);
+    background: var(--bg-elev2);
+  }
+  .ic {
+    width: 1.3em;
+    color: var(--fg-faint);
+  }
+  .sub a {
+    padding-left: calc(var(--s-4) + 1.3em + var(--s-2));
+    color: var(--fg-muted);
+  }
+  .ex-links {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    padding: var(--s-4);
+    border-top: var(--hairline);
+    gap: var(--s-1);
+  }
+  .ex-links a {
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .ex-links a:hover {
+    color: var(--accent);
+  }
+  .scrim {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .explorer {
+      position: fixed;
+      inset: 0 auto 0 0;
+      /* Above the sticky masthead, which would otherwise cover the panel's own header. */
+      z-index: calc(var(--z-sticky) + 2);
+      width: min(78%, 320px);
+      max-height: none;
+      transform: translateX(-100%);
+      visibility: hidden;
+      transition:
+        transform 0.22s ease,
+        visibility 0s linear 0.22s;
+    }
+    .explorer[data-open] {
+      transform: none;
+      visibility: visible;
+      transition-delay: 0s;
+    }
+    .ex-close {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tree a {
+      min-height: 44px;
+    }
+    .scrim {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: calc(var(--z-sticky) + 1);
+      background: color-mix(in srgb, var(--bg) 70%, transparent);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s;
+    }
+    .scrim[data-open] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+    .explorer,
+    .scrim {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  // Delegated on document, one handler for however many toggles a page has.
+  const panel = document.querySelector<HTMLElement>('[data-explorer]');
+  const scrim = document.querySelector<HTMLElement>('[data-explorer-scrim]');
+  let opener: HTMLElement | null = null;
+
+  const setOpen = (open: boolean): void => {
+    if (!panel || !scrim) return;
+    panel.toggleAttribute('data-open', open);
+    scrim.toggleAttribute('data-open', open);
+    document.querySelectorAll('[data-explorer-toggle]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
+    if (open) panel.querySelector<HTMLElement>('a')?.focus();
+    else opener?.focus();
+  };
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as Element;
+    const toggle = t.closest<HTMLElement>('[data-explorer-toggle]');
+    if (toggle) {
+      opener = toggle;
+      setOpen(true);
+    } else if (t.closest('[data-explorer-close]') || t === scrim) {
+      setOpen(false);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && panel?.hasAttribute('data-open')) setOpen(false);
+  });
+</script>

@@ -9,16 +9,30 @@
  */
 import { routes } from '../lib/site';
 
+interface Props {
+  /** On a workspace page the explorer is the way around, so the page links give way to its toggle. */
+  workspace?: boolean;
+}
+const { workspace = false } = Astro.props;
+
 const path = Astro.url.pathname;
 const nav = [routes.projects, routes.now, routes.writing, routes.about];
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="masthead">
+<header class:list={['masthead', workspace && 'is-workspace']}>
   <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>ralvarez<span class="dot">.</span>dev</a>
-  <nav class="mast-nav" aria-label="Site">
-    {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
-  </nav>
+  {
+    workspace ? (
+      <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
+        files
+      </button>
+    ) : (
+      <nav class="mast-nav" aria-label="Site">
+        {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
+      </nav>
+    )
+  }
 </header>
 
 <style>
@@ -71,6 +85,34 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .mast-nav a[aria-current='page'] {
     color: var(--fg);
     text-decoration: none;
+  }
+
+  /* The workspace masthead is the wordmark alone on a wide screen, over the
+     explorer's column, with the files button only where the explorer is a panel. */
+  .masthead.is-workspace {
+    padding-inline: var(--s-4);
+  }
+  .files {
+    display: none;
+    margin-left: auto;
+    min-height: 44px;
+    padding: 0 var(--s-3);
+    background: var(--bg-elev2);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-meta) var(--font-mono);
+    cursor: pointer;
+  }
+  .files:hover,
+  .files[aria-expanded='true'] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  @media (max-width: 760px) {
+    .files {
+      display: inline-flex;
+      align-items: center;
+    }
   }
 
   /* Phone: wordmark and picker on the first row, the pages on a second, and

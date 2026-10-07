@@ -1,0 +1,34 @@
+---
+/**
+ * The frame the content pages share: the masthead, the explorer beside the
+ * page, and the page itself. Each route keeps its own look inside the slot;
+ * the frame does not change between them. Routes add the status bar after it.
+ */
+import Masthead from './Masthead.astro';
+import Explorer from './Explorer.astro';
+---
+
+<Masthead workspace />
+<div class="workspace">
+  <Explorer />
+  <div class="ws-body">
+    <slot />
+  </div>
+</div>
+
+<style is:global>
+  :root {
+    --explorer-w: 224px;
+  }
+</style>
+<style>
+  .workspace {
+    display: flex;
+    align-items: flex-start;
+    min-height: calc(100vh - var(--mast-h));
+  }
+  .ws-body {
+    flex: 1;
+    min-width: 0;
+  }
+</style>
