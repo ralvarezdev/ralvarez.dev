@@ -1,18 +1,14 @@
 ---
-import { getPublicProjects } from '../lib/content';
 import Base from '../layouts/Base.astro';
-import Masthead from '../components/Masthead.astro';
+import Workspace from '../components/Workspace.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
-import SiteFooter from '../components/SiteFooter.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
-import StatusChip from '../components/hud/StatusChip.astro';
 import TerminalBlock from '../components/hud/TerminalBlock.astro';
 import Prompt from '../components/hud/Prompt.astro';
 import TrafficLights from '../components/hud/TrafficLights.astro';
 import ActivityLog from '../components/hud/ActivityLog.astro';
-import { sortProjects } from '../lib/projects';
 import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
 
 // Layout: x1 — full terminal session. The window is the page; the shared
@@ -20,17 +16,8 @@ import { competitions, education, facts, identity, links, memoriam, sceneIdentit
 // Content comes from docs/profile.md. Nothing here may describe Automation
 // Labs work beyond the role title.
 
-const projects = sortProjects(await getPublicProjects());
-
 const langs = identity.coding.join(' · ');
-const iso = (d: Date) => d.toISOString().slice(0, 10);
 
-const activity = projects.slice(0, 5).map((p) => ({
-  date: iso(p.data.updated),
-  datetime: iso(p.data.updated),
-  name: p.data.cli ?? p.data.name,
-  kind: 'commit',
-}));
 const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c.entry }));
 ---
 
@@ -39,7 +26,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Backend systems, distributed architecture, and developer tooling.`}
   mono
 >
-  <Masthead />
+  <Workspace>
   <div class="shell">
     <div class="win fx-frame">
       <div class="titlebar">
@@ -99,21 +86,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
           </dl>
         </TerminalBlock>
 
-        <TerminalBlock cmd="ls -la ~/projects/" divider>
-          <span class="ls-head">total {projects.length}</span>
-          {
-            projects.map((p) => (
-              <a class="ls-row" href={`/projects/${p.id}`}>
-                <span class="ls-p">drwxr-xr-x</span>
-                <span class="ls-n">{p.id}</span>
-                <span class="ls-d">{iso(p.data.updated)}</span>
-                <span class="ls-l">{p.data.lang.toLowerCase()}</span>
-                <span class="ls-s"><StatusChip status={p.data.status} variant="text" /></span>
-              </a>
-            ))
-          }
-        </TerminalBlock>
-
         <TerminalBlock cmd="cat thesis.md" divider>
           <SectionLabel n="04">thesis</SectionLabel>
           <span class="cat-line prose spaced">{thesis.summary}</span>
@@ -123,10 +95,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
 
         <TerminalBlock cmd="./diagram --illustrative" figure>
           <BusScene identity={sceneIdentity} projects={[]} about={false} />
-        </TerminalBlock>
-
-        <TerminalBlock cmd={`tail -n ${activity.length} ~/activity.log`} divider>
-          <ActivityLog rows={activity} variant="kind" />
         </TerminalBlock>
 
         <!-- in memoriam: quiet, no motion -->
@@ -150,7 +118,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
       </div>
     </div>
   </div>
-  <SiteFooter width="var(--shell-narrow)" />
+  </Workspace>
   <StatusBar />
 </Base>
 
@@ -228,58 +196,17 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   .hl { color: var(--accent-3); }
   .cat-dim { color: var(--fg-muted); }
 
-  /* ls output */
-  .ls-head {
-    display: block;
-    color: var(--fg-muted);
-    margin-bottom: var(--s-1h);
-  }
-  .ls-row {
-    display: grid;
-    grid-template-columns: 11ch minmax(0, 1fr) 11ch 11ch 9ch;
-    gap: 0 var(--s-2h);
-    padding: var(--s-half) var(--s-1);
-    border-radius: var(--r-inline);
-    color: inherit;
-    align-items: baseline;
-  }
-  .ls-row:hover {
-    background: var(--bg-elev2);
-    text-decoration: none;
-  }
-  .ls-p { color: var(--fg-faint); }
-  .ls-n {
-    color: var(--accent);
-    font-weight: var(--fw-semibold);
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .ls-d { color: var(--fg-muted); font-size: var(--fs-meta); }
-  .ls-l { color: var(--accent-3); font-size: var(--fs-meta); }
-  .ls-s { font-size: var(--fs-meta); }
-
   /* facts */
   .facts {
     --readout-fs: 1em;
   }
 
-  /* mobile
-     Grid rows collapse to two lines: the mono columns stay readable and the
-     decorative permission string is dropped first. */
+  /* mobile */
   @media (max-width: 640px) {
     .shell { padding: var(--s-5) var(--s-3h) 56px; }
     .session { padding: 20px var(--s-4) var(--s-5); }
     .win-title { display: none; }
 
-    .ls-row {
-      grid-template-columns: minmax(0, 1fr) auto;
-      row-gap: var(--s-half);
-      padding: var(--s-1h) var(--s-1);
-    }
-    .ls-p { display: none; }
-    .ls-d { grid-column: 1; }
-    .ls-l { grid-column: 2; grid-row: 2; text-align: right; }
-    .ls-s { grid-column: 1 / -1; }
   }
 </style>
 
