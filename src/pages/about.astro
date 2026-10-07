@@ -2,14 +2,13 @@
 import Base from '../layouts/Base.astro';
 import Workspace from '../components/Workspace.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
-import BusScene from '../components/scenes/BusScene.astro';
 import NameSignal from '../components/scenes/NameSignal.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
 import TerminalBlock from '../components/hud/TerminalBlock.astro';
 import Prompt from '../components/hud/Prompt.astro';
 import TrafficLights from '../components/hud/TrafficLights.astro';
 import ActivityLog from '../components/hud/ActivityLog.astro';
-import { competitions, education, facts, identity, links, memoriam, sceneIdentity, thesis } from '../lib/site';
+import { competitions, education, facts, identity, links, memoriam, sceneIdentity } from '../lib/site';
 
 // Layout: x1 — full terminal session. The window is the page; the shared
 // masthead above it is the way out.
@@ -84,17 +83,6 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
               ))
             }
           </dl>
-        </TerminalBlock>
-
-        <TerminalBlock cmd="cat thesis.md" divider>
-          <SectionLabel n="04">thesis</SectionLabel>
-          <span class="cat-line prose spaced">{thesis.summary}</span>
-          <span class="cat-line">{thesis.style}. <span class="hl">{thesis.inputs.join(' · ')}</span> in,</span>
-          <span class="cat-line"><span class="hl">{thesis.outputs.join(' · ')}</span> out.</span>
-        </TerminalBlock>
-
-        <TerminalBlock cmd="./diagram --illustrative" figure>
-          <BusScene identity={sceneIdentity} projects={[]} about={false} />
         </TerminalBlock>
 
         <!-- in memoriam: quiet, no motion -->
