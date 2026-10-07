@@ -53,8 +53,18 @@ export function createProjectList(root: HTMLElement): ProjectList {
     if (counter) counter.textContent = `${selected + 1}/${options.length}`;
   }
 
-  const clickHandlers = options.map((_, i) => (): void => {
+  // A row that links to the project's own page follows the link instead of
+  // opening a detail panel. Clicking the anchor itself already navigates.
+  const follow = (i: number): boolean => {
+    const link = options[i]?.querySelector<HTMLAnchorElement>('a[href]');
+    link?.click();
+    return Boolean(link);
+  };
+
+  const clickHandlers = options.map((_, i) => (e: Event): void => {
     selected = i;
+    if ((e.target as Element).closest('a')) return;
+    if (follow(i)) return;
     open = i;
     paint(true);
   });
@@ -73,6 +83,7 @@ export function createProjectList(root: HTMLElement): ProjectList {
       paint(false);
     },
     openSelected(): void {
+      if (follow(selected)) return;
       open = selected;
       paint(true);
     },

@@ -15,6 +15,8 @@ export interface SceneIdentity {
 }
 
 export interface SceneProject {
+  /** The collection id, for scenes that link to the project's own page. */
+  slug?: string;
   name: string;
   summary: string;
   /** Short stack labels, shown as chips. */

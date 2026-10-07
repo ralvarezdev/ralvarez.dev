@@ -19,7 +19,15 @@ import { links, routes } from '../../lib/site';
 import { nameArt } from '../../lib/scenes/tmux/glyphs';
 import { projectTag } from '../../lib/scenes/tmux/commands';
 
-const { identity, projects } = Astro.props as SceneProps;
+interface Props extends SceneProps {
+  /**
+   * In the workspace's home. The frame owns the page list, the contact links and
+   * the palette, so the session leaves them out; a project row is a link to the
+   * project's page instead of a detail panel.
+   */
+  embedded?: boolean;
+}
+const { identity, projects, embedded = false } = Astro.props as Props;
 
 const art = nameArt(identity.name);
 const here = Astro.url.pathname.replace(/\/$/, '') || '/';
@@ -34,7 +42,7 @@ const contact = [
 const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email };
 ---
 
-<div class="tmux" data-fx-scene="tmux" data-tmux-props={props}>
+<div class:list={['tmux', embedded && 'embedded']} data-fx-scene="tmux" data-tmux-props={props} data-tmux-embedded={embedded ? '' : undefined}>
   <h1 class="sr">{identity.name}</h1>
   <p class="sr">
     {identity.title}. {identity.role} in {identity.location}.
@@ -97,16 +105,16 @@ const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email 
           projects.map((p, i) => (
             <li role="option" data-tmux-option aria-selected={i === 0 ? 'true' : 'false'} class:list={[i === 0 && 'open']}>
               <span class="cu" data-tmux-caret aria-hidden="true">{i === 0 ? '▾' : '▸'}</span>
-              <span class="nm">{p.name}</span>
+              {embedded && p.slug ? <a class="nm" href={`/projects/${p.slug}`}>{p.name}</a> : <span class="nm">{p.name}</span>}
               <span class="tg">{projectTag(p)}</span>
               <span class="ky" aria-hidden="true">⏎</span>
             </li>
           ))
         }
       </ul>
-      <div class="details" aria-live="polite">
+      <div class="details" aria-live="polite" hidden={embedded}>
         {
-          projects.map((p, i) => (
+          !embedded && projects.map((p, i) => (
             <article class="detail" data-tmux-panel hidden={i !== 0}>
               <h2>{p.name}</h2>
               <p>{p.summary}</p>
@@ -372,8 +380,19 @@ const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email 
   .msg { color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; font-size: var(--fs-small); }
 
   /* narrow: stack the panes, shrink the figure, keep rows touchable */
+  /* in the workspace: fills the page between the masthead and the status bar,
+     and leaves out what the frame already says */
+  .tmux.embedded { height: max(520px, calc(100dvh - var(--mast-h) - var(--status-h))); border: 0; }
+  .embedded .wins, .embedded .loc, .embedded .p0 > .pf { display: none; }
+  .embedded .details { display: none; }
+  .embedded .p2 { flex: 1; }
+  .embedded .plist { flex: 1; }
+
   @media (max-width: 860px) {
     .tmux { height: auto; }
+    .tmux.embedded { height: auto; }
+    /* the projects are the point of the page; the figure goes last on a phone */
+    .embedded .p1 { order: 3; }
     .session { display: flex; flex-direction: column; container-type: normal; }
     .p1 { height: 320px; flex: none; }
     .p2 { flex: none; }

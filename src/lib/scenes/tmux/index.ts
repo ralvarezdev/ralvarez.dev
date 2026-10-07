@@ -72,7 +72,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
     artEl: q('[data-tmux-art]'),
     sweepEl: q('[data-tmux-sweep]'),
     scriptEl: q('[data-tmux-script]'),
-    script: introScript(identity, projects),
+    script: introScript(identity, projects, root.hasAttribute('data-tmux-embedded')),
     hint: INTRO_HINT,
   });
 

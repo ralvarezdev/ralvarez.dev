@@ -35,7 +35,19 @@ const STACK: ProfileRow[] = [
 ];
 
 /** The typed intro in pane 0, built from the props plus the constants above. */
-export function introScript(identity: SceneIdentity, projects: readonly SceneProject[]): ScriptBlock[] {
+export function introScript(
+  identity: SceneIdentity,
+  projects: readonly SceneProject[],
+  embedded = false,
+): ScriptBlock[] {
+  // Inside the workspace the home says the role once. The rest has its own file
+  // (about), and the projects are the list in pane 2.
+  if (embedded) {
+    return [
+      { command: 'whoami', tagline: identity.title },
+      { command: 'cat focus', rows: [{ key: 'role', value: identity.role }] },
+    ];
+  }
   return [
     { command: 'whoami', tagline: identity.title },
     {
