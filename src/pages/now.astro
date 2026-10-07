@@ -1,151 +1,108 @@
 ---
 import { getPublicProjects } from '../lib/content';
 import Base from '../layouts/Base.astro';
-import Masthead from '../components/Masthead.astro';
+import Workspace from '../components/Workspace.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
-import SiteFooter from '../components/SiteFooter.astro';
 import Panel from '../components/hud/Panel.astro';
-import ActivityLog from '../components/hud/ActivityLog.astro';
-import ProjectIndex from '../components/now/ProjectIndex.astro';
-import ProjectPanel from '../components/now/ProjectPanel.astro';
-import { activityRows, shippingProject, sortProjects, summarizeProjects, type ProjectEntry } from '../lib/projects';
+import StatusChip from '../components/hud/StatusChip.astro';
+import { isoDate, langColor, sortProjects, summarizeProjects, type ProjectEntry } from '../lib/projects';
 
 /**
- * /now — TUI dashboard (x9).
- *
- * Per docs/site-architecture.md § /now: summary bar · project list · focus panel ·
- * activity strip · keybinding bar. The titlebar is the shared masthead.
- *
- * Deviations from x9.html, all recorded in docs/ui-proposals/README.md:
- *   - 26 projects / 4 statuses → the 3 real ones. groupProjects() drops empty
- *     buckets, so no ` wip ` header can render with nothing under it.
- *   - no stars, no version numbers, no fabricated commit messages. The activity
- *     strip is built from the collection's `updated` dates, like /about and /.
- *   - no `[q] quit` / `[/] filter` — there is no process to quit and no list
- *     long enough to filter.
- *   - the left list is an anchor nav, not a selector. x9.html swaps one detail
- *     panel for another; doing that in CSS means `display: none` on the others,
- *     which puts their content — the focus narrative, the entire point of the
- *     page — out of reach for keyboard and screen-reader users. With three
- *     projects every panel is shown instead. See "No hidden content" below.
+ * /now — what is in flight, one row per project: the focus line, when it was
+ * last worth writing about, and the way to the project. The full record
+ * (description, tags, links, case study) lives under /projects and is not
+ * repeated here. The count appears once, in the status bar.
  */
 
 const projects = sortProjects(
   (await getPublicProjects()) as unknown as ProjectEntry[],
 );
-
-const activity = activityRows(projects.slice(0, 5), { links: true });
-
-/** "shipping rsk" in the summary bar. Falls back to the repo name when no project
- *  has a CLI of its own — never a version number, which nothing tracks. */
-const shipping = shippingProject(projects)?.data.cli ?? projects[0]?.id;
-const summary = summarizeProjects(projects);
 ---
 
 <Base
   title="now — ralvarez.dev"
-  description={`What Ramón Álvarez is working on right now: active projects, current focus, and recent activity.`}
+  description={`What Ramón Álvarez is working on right now: active projects and current focus.`}
   mono
 >
-  <Masthead />
-  <div class="tui">
-    <!-- summary bar -->
-    <div class="bar">
-      <span class="item">{summary}</span>
-      <span class="ship">
-        shipping<span class="val">{shipping}</span>
-      </span>
-    </div>
-
-    <div class="grid">
-      <ProjectIndex projects={projects} />
-
-      <!-- focus panels, one per project, all present -->
-      <main class="panels">
-        {projects.map((p) => <ProjectPanel project={p} />)}
-      </main>
-    </div>
-
-    <Panel class="now-act" labelId="act-h" title="Activity">
-      <ActivityLog rows={activity} variant="status" />
-    </Panel>
-
-    <!-- Only real affordances: x9.html's [j] [k] [/] [?] [q] are keys for a
-         process that is not running behind a URL. -->
-  </div>
-  <SiteFooter />
+  <Workspace>
+    <main class="now">
+      <h1 class="sr-only">now</h1>
+      <Panel labelId="now-h" title="In flight">
+        <ul class="rows">
+          {
+            projects.map((p) => (
+              <li class="row">
+                <a class="name" href={`/projects/${p.id}`}>{p.id}</a>
+                <span class="lang" style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</span>
+                <span class="status"><StatusChip status={p.data.status} variant="text" /></span>
+                <span class="focus">{p.data.focus ?? p.data.summary}</span>
+                <time class="when" datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
+              </li>
+            ))
+          }
+        </ul>
+      </Panel>
+    </main>
+  </Workspace>
   <StatusBar>
-    <span>{projects.length} in flight</span>
+    <span>{summarizeProjects(projects)}</span>
   </StatusBar>
 </Base>
 
 <style>
-  .tui {
-    display: flex;
-    flex-direction: column;
-    min-height: calc(100vh - var(--mast-h));
+  .now {
+    padding: var(--s-5) var(--gutter) var(--s-6);
     font-size: var(--fs-meta);
   }
-
-  /* summary bar: full-bleed, its content on the same edges as the grid */
-  .bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-4);
-    padding: var(--s-1h) max(var(--gutter), calc((100% - var(--shell)) / 2));
-    background: var(--bg-elev);
-    border-bottom: 1px solid var(--border);
-    font-size: var(--fs-meta);
-    flex-wrap: wrap;
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
-  .item,
-  .ship {
-    color: var(--fg-muted);
+  .rows {
+    list-style: none;
   }
-  .ship .val {
-    color: var(--success);
-    margin-left: var(--s-1h);
-  }
-
-  /* panels */
-  .grid {
-    flex: 1;
-    /* The masthead's edges, so the left edge never shifts between routes. */
-    width: min(var(--shell), calc(100% - 2 * var(--gutter)));
-    margin-inline: auto;
+  .row {
     display: grid;
-    grid-template-columns: minmax(240px, 300px) 1fr;
-    gap: var(--s-2h);
-    padding: var(--s-4) 0 var(--s-2h);
-    align-items: start;
-    min-height: 0;
+    grid-template-columns: 11ch auto auto 1fr auto;
+    gap: var(--s-1) var(--s-4);
+    align-items: baseline;
+    padding: var(--s-3) 0;
+    border-bottom: var(--hairline);
   }
-  .panels {
-    display: flex;
-    flex-direction: column;
-    gap: var(--s-2h);
-    min-width: 0;
+  .row:last-child {
+    border-bottom: 0;
+  }
+  .name {
+    color: var(--accent);
+    font-weight: var(--fw-semibold);
+  }
+  .focus {
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+    font-size: var(--fs-body);
+  }
+  .when {
+    color: var(--fg-faint);
   }
 
-  /* activity strip */
-  :global(.now-act) {
-    --panel-pad: var(--s-1) 0;
-    flex-shrink: 0;
-    width: min(var(--shell), calc(100% - 2 * var(--gutter)));
-    margin: 0 auto var(--s-2h);
-  }
-
-  @media (max-width: 900px) {
-    .grid {
-      grid-template-columns: 1fr;
-      padding: var(--s-3h) 0 var(--s-2);
+  @media (max-width: 760px) {
+    .now {
+      padding-inline: var(--s-4);
     }
-    :global(.now-act) {
-      margin-bottom: var(--s-2);
+    .row {
+      grid-template-columns: 1fr auto;
     }
-    .ship {
+    .lang,
+    .status {
       display: none;
+    }
+    .focus {
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
   }
 </style>
