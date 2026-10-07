@@ -6,6 +6,8 @@ import IdeLayout from '../../components/IdeLayout.astro';
 import CaseStudy from '../../components/CaseStudy.astro';
 import FlowDiagram from '../../components/FlowDiagram.astro';
 import VtitanScene from '../../components/scenes/VtitanScene.astro';
+import BusScene from '../../components/scenes/BusScene.astro';
+import { sceneIdentity } from '../../lib/site';
 import { diagrams } from '../../lib/diagrams';
 import { sortProjects, type ProjectEntry } from '../../lib/projects';
 
@@ -38,6 +40,7 @@ const diagram = diagrams[project.id];
   <IdeLayout projects={projects} title={project.id}>
     <CaseStudy project={project as unknown as ProjectEntry}>
       <Content />
+      {project.id === 'uns-platform' && <BusScene slot="figure" identity={sceneIdentity} projects={[]} about={false} />}
       {project.id === 'vtitan' && <VtitanScene slot="figure" />}
       {diagram && <FlowDiagram slot="figure" id={`flow-${project.id}`} {...diagram} />}
     </CaseStudy>
