@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>404</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--danger:#f7768e;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.hm{display:inline-block;width:14px;height:12px;margin-right:8px;background:var(--accent);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);vertical-align:-1px}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:16px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:16px}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.brk{--bk:var(--fg-faint);--bs:12px;background-color:var(--bg-elev);border:1px solid var(--border);background-image:linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs);background-repeat:no-repeat}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.pl{display:grid;grid-template-columns:28px 120px 1fr;align-items:center;gap:8px;height:44px;border-top:1px solid var(--border);font-family:var(--mono);font-size:13px;color:var(--accent);transition:background .12s,padding-left .15s}
+.pl:hover{background:var(--bg-elev2);padding-left:8px}
+.pl small{color:var(--accent-2);font-size:11px}
+.pl em{font-style:normal;font-family:var(--sans);font-size:13px;color:var(--fg-muted)}
+.hx{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast"><a class="wm" href="#"><span class="hm" aria-hidden="true"></span>ralvarez<b>.</b>dev</a></header>
+
+<div style="flex:1;display:flex;min-height:0">
+<nav class="exp" aria-label="Files">
+<div>
+<a href="#"><span class="ic"></span>home</a>
+<a href="#"><span class="ic"></span>now</a>
+<a href="#"><span class="ic"></span>about</a>
+<a href="#"><span class="ic"></span>thesis</a>
+<a href="#"><span class="sl">▾</span>projects/</a>
+<a class="sub" href="#">ralvaskills</a>
+<a class="sub" href="#">vtitan</a>
+<a class="sub" href="#">klevor</a>
+<div class="sep"></div>
+<a href="#"><span class="ic"></span>memorial</a>
+</div>
+<div><a href="#">email ↗</a><a href="#">github ↗</a><a href="#">linkedin ↗</a></div>
+</nav>
+
+<main style="flex:1;min-width:0;display:flex;align-items:center;justify-content:center;padding:40px">
+<section class="brk" style="position:relative;width:600px;padding:36px 40px 28px;overflow:hidden">
+
+<div aria-hidden="true" style="position:absolute;right:-70px;top:-40px;width:260px;height:225px;opacity:.7">
+<div class="hx" style="left:0;top:0;width:260px;height:225px;background:var(--fg-faint)"></div>
+<div class="hx" style="left:2px;top:2px;width:256px;height:221px;background:var(--bg-elev)"></div>
+<div class="hx" style="left:96px;top:84px;width:68px;height:59px;background:var(--fg-faint)"></div>
+<div class="hx" style="left:98px;top:86px;width:64px;height:55px;background:var(--bg-elev)"></div>
+</div>
+
+<div class="k" style="color:var(--danger)"><span aria-hidden="true">● </span>Error 404</div>
+<h1 style="margin:14px 0 0;font-size:48px;line-height:1.05;letter-spacing:-.03em;font-weight:600">No such file.</h1>
+<div style="margin-top:18px;font-family:var(--mono);font-size:13px;line-height:1.7"><span style="color:var(--accent-2)">~/ralvarez.dev (main)$</span> cd missing<br><span style="color:var(--fg-muted)">cd: no such file or directory: missing</span></div>
+
+<div style="margin-top:28px"><div class="k" style="margin-bottom:10px">Files that do exist</div>
+<a class="pl" href="#"><small>01</small><span>home</span><em>the index</em></a>
+<a class="pl" href="#"><small>02</small><span>now</span><em>what is in flight</em></a>
+<a class="pl" href="#"><small>03</small><span>about</span><em>bio, robotics, facts</em></a>
+<a class="pl" href="#"><small>04</small><span>thesis</span><em>uns-platform</em></a>
+<a class="pl" href="#"><small>05</small><span>projects/</span><em>ralvaskills, vtitan, klevor</em></a>
+<a class="pl" href="#"><small>06</small><span>memorial</span><em>in memoriam</em></a>
+<div style="border-top:1px solid var(--border)"></div>
+</div>
+</section>
+</main>
+</div>
+
+<footer class="sb"><span class="rt">~/404</span><span>branch feat/workspace</span><span class="gap"></span><span>theme tokyo-night</span><span>motion on</span><span>` console</span><a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a></footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

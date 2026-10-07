@@ -2,8 +2,8 @@
 
 > **Archived. Do not build from this file.** These three directions were
 > explored and not chosen. The shipped decision is the **x-series**, recorded in
-> [`../concept.md`](../concept.md). See
-> [`README.md`](README.md) for what replaced what.
+> [`../../../docs/concept.md`](../../../docs/concept.md). See
+> [`../README.md`](../README.md) for what replaced what.
 >
 > Kept for design history. All copy below predates `profile.md` and is wrong
 > (wrong name spelling, Madrid, 26 projects).
@@ -11,8 +11,8 @@
 
 > **Archived. Do not build from this file.** These three directions were
 > explored and not chosen. The shipped decision is the **x-series**, recorded in
-> [`../concept.md`](../concept.md). See
-> [`README.md`](README.md) for what replaced what.
+> [`../../../docs/concept.md`](../../../docs/concept.md). See
+> [`../README.md`](../README.md) for what replaced what.
 >
 > Kept for design history. All copy below predates `profile.md` and is wrong
 > (wrong name spelling, Madrid, 26 projects).

@@ -14,11 +14,12 @@ at different times. When they conflict, the leftmost file below wins.
 | 2 | `concept.md` | Which visual direction was chosen and why. |
 | 3 | `site-architecture.md` | Routes, layouts, data model, theme system. |
 | 4 | `brief.md` | Design rationale: tone, palette, typography, discipline. Historical in places. |
-| — | `archive/` | Superseded. Reference only. Never build from it. |
+| — | `../mockups/archive/2026-05-24/` | Superseded. Reference only. Never build from it. |
 
-Mockups in `ui-proposals/` are **illustrations of intent, not content**. Their
-copy is invented (26 fake projects, wrong city, "open to work" badge). Copy
-comes from `profile.md`; the layout comes from the mockup.
+Mockups live in `../mockups/`, not in this folder. They are **illustrations of
+intent, not content**: their copy is invented (26 fake projects, wrong city,
+"open to work" badge). Copy comes from `profile.md`; the layout comes from the
+mockup.
 
 ## Files
 
@@ -46,14 +47,16 @@ and 3 carry inline notes about what changed.
 Pending work with priorities, owners and dependencies. A tracker, not a source
 of truth: it does not override anything above.
 
-### `ui-proposals/`
-Five chosen mockups plus the token and switcher references. Open
-`ui-proposals/variants/index.html` in a browser. See
-`ui-proposals/README.md` for what each file is.
+### Mockups (in `../mockups/`)
+All mockups sit outside this folder, under `../mockups/`. See
+`../mockups/README.md`. In short:
 
-### `archive/`
-Superseded α/β/γ exploration — 4 concept docs and 19 refinements. Kept for
-design history. `archive/README.md` maps each file to what replaced it.
+- `../mockups/ui-proposals/` — the five chosen mockups plus the token and
+  switcher references. Open `../mockups/ui-proposals/2026-05-24/index.html` in a
+  browser; `../mockups/ui-proposals/README.md` says what each file is.
+- `../mockups/archive/2026-05-24/` — the superseded α/β/γ exploration.
+  `../mockups/archive/README.md` maps each file to what replaced it.
+- `../mockups/claude-design/2026-10-07/` — the Design canvas for the workspace redesign.
 
 ## Status
 

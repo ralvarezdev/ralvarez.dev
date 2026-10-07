@@ -11,9 +11,9 @@ source-of-truth precedence between the design docs, and they disagree in places.
 | `docs/concept.md` | The chosen visual direction. |
 | `docs/site-architecture.md` | Routes, layouts, data model, theme system. |
 | `docs/brief.md` | Design rationale. Superseded in parts. |
-| `docs/archive/` | Superseded exploration. Do not build from it. |
+| `mockups/archive/` | Superseded exploration. Do not build from it. |
 
-Copy is generated from `docs/profile.md`. The mockups in `docs/ui-proposals/`
+Copy is generated from `docs/profile.md`. The mockups in `mockups/ui-proposals/`
 are layout references only — their copy is invented and contradicts the
 profile.
 

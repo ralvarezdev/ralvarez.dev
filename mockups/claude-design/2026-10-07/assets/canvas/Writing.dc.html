@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Writing empty state</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted)}
+.exp a.cur{background:var(--bg-elev2);color:var(--accent)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:16px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:16px}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.brk{background-color:var(--bg-elev);border:1px solid var(--border);background-image:linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px;background-repeat:no-repeat}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.toc a{display:block;padding:6px 0;font-family:var(--mono);font-size:12px;color:var(--fg-muted)}
+.toc a.on{color:var(--accent)}
+.bar{height:10px;background:var(--bg-elev2)}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast">
+<a class="wm" href="#">ralvarez<b>.</b>dev</a>
+</header>
+
+<div style="flex:1;display:flex;min-height:0">
+
+<nav class="exp" aria-label="Files">
+<div>
+<a href="#"><span class="ic"></span>home</a>
+<a href="#"><span class="ic"></span>now</a>
+<a href="#"><span class="ic"></span>about</a>
+<a href="#"><span class="ic"></span>thesis</a>
+<a class="cur" href="#"><span class="ic"></span>writing</a>
+<a href="#"><span class="sl">▾</span>projects/</a>
+<a class="sub" href="#">ralvaskills</a>
+<a class="sub" href="#">vtitan</a>
+<a class="sub" href="#">klevor</a>
+<div class="sep"></div>
+<a href="#"><span class="ic"></span>memorial</a>
+</div>
+<div>
+<a href="#">email ↗</a>
+<a href="#">github ↗</a>
+<a href="#">linkedin ↗</a>
+</div>
+</nav>
+
+<main style="flex:1;min-width:0;padding:40px 56px 32px;display:flex;justify-content:center">
+<div style="width:100%;max-width:1100px;display:grid;grid-template-columns:260px minmax(0,1fr);gap:48px">
+
+<aside style="display:flex;flex-direction:column;gap:16px">
+<div class="lbl"><i>01</i>Writing</div>
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+<div style="font-family:var(--mono);font-size:12px;color:var(--fg-muted)">0 posts</div>
+<div style="border:1px dashed var(--control-border);padding:16px;font-family:var(--mono);font-size:12px;line-height:1.6;color:var(--fg-muted)">posts/<br>&nbsp;&nbsp;(empty)</div>
+</sc-if>
+<sc-if value="{{isPost}}" hint-placeholder-val="{{ false }}">
+<div class="lbl" style="gap:0"><span>On this page</span></div>
+<div class="toc">
+<a class="on" href="#">[Section one]</a>
+<a href="#">[Section two]</a>
+<a href="#">[Section three]</a>
+</div>
+<div style="font-family:var(--mono);font-size:12px;color:var(--fg-muted);padding-top:8px;border-top:1px solid var(--border)">1 post</div>
+</sc-if>
+</aside>
+
+<sc-if value="{{isEmpty}}" hint-placeholder-val="{{ true }}">
+<section class="brk" style="display:flex;flex-direction:column;justify-content:center;gap:16px;padding:48px;min-height:520px">
+<div style="font-family:var(--mono);font-size:13px;color:var(--accent-2)">~/ralvarez.dev (main)$ <span style="color:var(--fg)">ls writing/</span></div>
+<h1 style="margin:0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Nothing here yet.</h1>
+<p style="margin:0;font-size:16px;line-height:1.6;color:var(--fg-muted);max-width:460px;text-wrap:pretty">The first post will show up in this list, and in the explorer.</p>
+<div style="display:flex;gap:12px;margin-top:8px"><a href="#" style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid var(--control-border);font-family:var(--mono);font-size:13px;color:var(--accent)">projects/ →</a></div>
+</section>
+</sc-if>
+
+<sc-if value="{{isPost}}" hint-placeholder-val="{{ false }}">
+<article style="display:flex;flex-direction:column;gap:20px;max-width:720px">
+<div style="font-family:var(--mono);font-size:12px;color:var(--fg-muted)">writing <span style="color:var(--fg-faint)">›</span> <span style="color:var(--fg)">[post-title].md</span></div>
+<h1 style="margin:0;font-size:44px;line-height:1.08;letter-spacing:-.03em;font-weight:600">[Post title]</h1>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip">[date]</span><span class="chip">[n] min read</span><span class="chip" style="color:var(--accent-3)">[tag]</span></div>
+<p style="margin:8px 0 0;font-size:18px;line-height:1.65;text-wrap:pretty">[Opening paragraph, written by Ramón.]</p>
+<h2 style="margin:12px 0 0;font-size:22px;letter-spacing:-.01em">[Section one]</h2>
+<p style="margin:0;font-size:16px;line-height:1.7;color:var(--fg-muted);text-wrap:pretty">[Body text in sans, 16 px, with a comfortable measure.]</p>
+<div class="brk" style="padding:16px 20px;font-family:var(--mono);font-size:13px;line-height:1.7;color:var(--fg)"><span style="color:var(--fg-muted)">1</span>&nbsp;&nbsp;[code block, mono 13 px]</div>
+</article>
+</sc-if>
+
+</div>
+</main>
+</div>
+
+<footer class="sb">
+<span class="rt">~/writing</span>
+<span>{{count}}</span>
+<span class="gap"></span>
+<span>theme tokyo-night</span>
+<span>motion on</span>
+<span>` console</span>
+<a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"state":{"editor":"enum","default":"empty","options":["empty","post"]},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const s = this.props.state || 'empty';
+return { isEmpty: s === 'empty', isPost: s === 'post', count: s === 'empty' ? '0 posts' : '1 post' };
+}
+}
+</script>
+</body>
+</html>

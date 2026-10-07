@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home desktop</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--danger:#f7768e;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+[data-pal="gruvbox"]{--bg:#1d2021;--bg-elev:#282828;--bg-elev2:#32302f;--border:#3c3836;--control-border:#928374;--fg:#ebdbb2;--fg-muted:#bdae93;--fg-faint:#504945;--accent:#83a598;--accent-2:#d3869b;--accent-3:#8ec07c;--success:#b8bb26;--warn:#fabd2f;--danger:#fb4934}
+[data-pal="cyberpunk"]{--bg:#05070a;--bg-elev:#0b0f16;--bg-elev2:#131a24;--border:#1f2a38;--control-border:#6b7f99;--fg:#e6f0f5;--fg-muted:#9fb2c2;--fg-faint:#2a3646;--accent:#fcee0a;--accent-2:#ff2a6d;--accent-3:#00f0ff;--success:#3dffa0;--warn:#ffb703;--danger:#ff2a6d}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted)}
+.exp a.cur{background:var(--bg-elev2);color:var(--accent)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:16px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:16px}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.brk{background-color:var(--bg-elev);border:1px solid var(--border);background-image:linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px;background-repeat:no-repeat}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.v{font-family:var(--mono);font-size:13px;color:var(--fg);margin-top:5px;line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.hx{position:relative;width:340px;height:300px}
+.hx .h{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.sp{position:absolute;left:170px;top:150px;width:130px;height:1px;background:linear-gradient(90deg,var(--accent-3),var(--accent));transform-origin:0 50%;opacity:.85}
+.sp::after{content:"";position:absolute;left:64%;top:-2px;width:5px;height:5px;background:var(--warn)}
+.pt{position:absolute;width:8px;height:8px;background:var(--accent-2)}
+.lg{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--fg-muted)}
+.lg s{display:block;width:8px;height:8px}
+.pj{border-top:1px solid var(--border);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+</style>
+</helmet>
+<div data-pal="{{pal}}" style="width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast">
+<a class="wm" href="#">ralvarez<b>.</b>dev</a>
+</header>
+
+<div style="flex:1;display:flex;min-height:0">
+
+<nav class="exp" aria-label="Files">
+<div>
+<a class="cur" href="#"><span class="ic"></span>home</a>
+<a href="#"><span class="ic"></span>now</a>
+<a href="#"><span class="ic"></span>about</a>
+<a href="#"><span class="ic"></span>thesis</a>
+<a href="#"><span class="sl">▾</span>projects/</a>
+<a class="sub" href="#">ralvaskills</a>
+<a class="sub" href="#">vtitan</a>
+<a class="sub" href="#">klevor</a>
+<div class="sep"></div>
+<a href="#"><span class="ic"></span>memorial</a>
+</div>
+<div>
+<a href="#">email ↗</a>
+<a href="#">github ↗</a>
+<a href="#">linkedin ↗</a>
+</div>
+</nav>
+
+<main style="flex:1;min-width:0;padding:40px 56px 32px;display:flex;flex-direction:column;gap:36px">
+
+<div style="display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:stretch">
+
+<div style="display:flex;flex-direction:column;gap:0">
+<div class="lbl"><i>00</i>Index</div>
+<h1 style="margin:22px 0 0;font-size:60px;line-height:1.02;letter-spacing:-.03em;font-weight:600;color:var(--fg)">Ramón Álvarez</h1>
+<p style="margin:18px 0 0;font-size:20px;line-height:1.4;color:var(--fg);max-width:520px;text-wrap:pretty">Backend Engineer at Automation Labs, working remotely from Maracaibo, Venezuela.</p>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--fg-muted);max-width:540px;text-wrap:pretty">Computer engineer. I lead robotics teams that have qualified for national competitions, and I build the tools around them: a registry for AI skills, two competition robots, and a hexagonal architecture for industrial telemetry.</p>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 32px;margin-top:28px;max-width:540px">
+<div><div class="k">Role</div><div class="v">Backend Engineer</div></div>
+<div><div class="k">Employer</div><div class="v">Automation Labs · remote</div></div>
+<div><div class="k">Languages</div><div class="v">Go · Python · JavaScript · C++</div></div>
+<div><div class="k">Degree</div><div class="v">Computer Eng., Universidad Rafael Urdaneta · Cum Laude</div></div>
+</div>
+
+<div style="display:flex;align-items:center;gap:24px;margin-top:auto;padding-top:24px;font-family:var(--mono);font-size:13px">
+<a href="#" style="color:var(--accent)">projects/ →</a>
+<a href="#" style="color:var(--accent)">about →</a>
+<span style="color:var(--fg-muted)">press <span class="chip" style="padding:0 6px">`</span> for the console</span>
+</div>
+</div>
+
+<section class="brk" aria-label="hex.core, illustrative" style="display:flex;flex-direction:column;padding:16px 20px 18px">
+<div style="display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px">
+<span style="color:var(--fg)">hex.core</span>
+<span class="chip" style="border-color:var(--fg-faint);color:var(--fg-muted)">illustrative</span>
+</div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(circle,var(--fg-faint) 1px,transparent 1.5px);background-size:24px 24px;margin:12px -20px;">
+<div class="hx" aria-hidden="true">
+<div class="sp" style="transform:rotate(0deg)"></div>
+<div class="sp" style="transform:rotate(60deg)"></div>
+<div class="sp" style="transform:rotate(120deg)"></div>
+<div class="sp" style="transform:rotate(180deg)"></div>
+<div class="sp" style="transform:rotate(240deg)"></div>
+<div class="sp" style="transform:rotate(300deg)"></div>
+<div class="h" style="left:50px;top:46px;width:240px;height:208px;background:var(--accent-2)"></div>
+<div class="h" style="left:52px;top:48px;width:236px;height:204px;background:var(--bg-elev)"></div>
+<div class="h" style="left:95px;top:85px;width:150px;height:130px;background:var(--control-border)"></div>
+<div class="h" style="left:97px;top:87px;width:146px;height:126px;background:var(--bg-elev)"></div>
+<div style="position:absolute;left:0;top:0;width:340px;height:300px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent-3) 55%,transparent))"><div class="h" style="left:142px;top:126px;width:56px;height:48px;background:var(--accent-3)"></div></div>
+<div class="pt" style="left:300px;top:146px"></div>
+<div class="pt" style="left:233px;top:262px"></div>
+<div class="pt" style="left:99px;top:262px"></div>
+<div class="pt" style="left:32px;top:146px"></div>
+<div class="pt" style="left:99px;top:30px"></div>
+<div class="pt" style="left:233px;top:30px"></div>
+</div>
+</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px">
+<span class="lg"><s style="background:var(--accent)"></s>adapters</span>
+<span class="lg"><s style="background:var(--accent-2)"></s>ports</span>
+<span class="lg"><s style="background:var(--accent-3)"></s>core</span>
+<span class="lg"><s style="background:var(--warn)"></s>traffic</span>
+</div>
+</section>
+
+</div>
+
+<section style="display:flex;flex-direction:column;gap:18px">
+<div class="lbl"><i>01</i>Projects</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+
+<a class="pj" href="#">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">01</span>
+<span class="chip"><span style="color:var(--accent-3)">●</span>Go</span>
+</div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:20px;font-weight:600;letter-spacing:-.01em">ralvaskills</span><span style="font-family:var(--mono);font-size:12px;color:var(--fg-muted)">rsk</span></div>
+<p style="margin:0;font-size:14px;line-height:1.55;color:var(--fg-muted);text-wrap:pretty">A registry of AI skills, served to machines by the rsk CLI and over MCP.</p>
+</a>
+
+<a class="pj" href="#">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">02</span>
+<span style="display:flex;gap:6px"><span class="chip"><span style="color:var(--warn)">●</span>Python</span><span class="chip"><span style="color:var(--accent-3)">●</span>Go</span></span>
+</div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:20px;font-weight:600;letter-spacing:-.01em">vtitan</span></div>
+<p style="margin:0;font-size:14px;line-height:1.55;color:var(--fg-muted);text-wrap:pretty">The WRO 2026 robot for team Voltimor. YOLO object detection on a Raspberry Pi.</p>
+</a>
+
+<a class="pj" href="#">
+<div style="display:flex;align-items:center;justify-content:space-between">
+<span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">03</span>
+<span class="chip"><span style="color:var(--warn)">●</span>Python</span>
+</div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:20px;font-weight:600;letter-spacing:-.01em">klevor</span></div>
+<p style="margin:0;font-size:14px;line-height:1.55;color:var(--fg-muted);text-wrap:pretty">The WRO 2025 robot for team Steel Bot. A Hailo-8 NPU and an RPLidar.</p>
+</a>
+
+</div>
+</section>
+
+</main>
+</div>
+
+<footer class="sb">
+<span class="rt">~/</span>
+<span>3 projects</span>
+<span>branch feat/workspace</span>
+<span class="gap"></span>
+<span>{{palLabel}}</span>
+<span>motion on</span>
+<span>` console</span>
+<a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"palette":{"editor":"enum","default":"tokyo","options":["tokyo","gruvbox","cyberpunk"],"section":"Theme"},"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const p = this.props.palette || 'tokyo';
+const labels = { tokyo: 'theme tokyo-night', gruvbox: 'theme gruvbox-dark', cyberpunk: 'theme cyberpunk-2077' };
+return { pal: p, palLabel: labels[p] || labels.tokyo };
+}
+}
+</script>
+</body>
+</html>

@@ -35,5 +35,9 @@ Thumbs.db
 
 # Test / coverage
 coverage/
-*.lcov.confidential-terms
+*.lcov
+.confidential-terms
 sync-report.md
+
+# Generated mockup bundle — the zip in the same folder carries the same boards
+mockups/claude-design/2026-10-07/index.html

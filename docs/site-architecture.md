@@ -371,11 +371,12 @@ so it means something if the list grows.
 | `docs/concept.md` | The chosen direction (x-series) |
 | `docs/profile.md` | Personal content source of truth |
 | `docs/site-architecture.md` | This file |
-| `docs/ui-proposals/variants/x7.html` | `/` — Home mockup |
-| `docs/ui-proposals/variants/x5.html` | `/projects` + `/projects/[slug]` — VS Code mockup |
-| `docs/ui-proposals/variants/x9.html` | `/now` — TUI dashboard mockup |
-| `docs/ui-proposals/variants/x1.html` | `/about` — terminal session mockup |
-| `docs/ui-proposals/variants/x3.html` | `/writing` + `/writing/[slug]` — sidebar mockup |
-| `docs/ui-proposals/variants/design-tokens.html` | All palettes + font pairings |
-| `docs/ui-proposals/variants/theme-switcher-demo.html` | Live theme + font switcher demo |
-| `docs/archive/` | Superseded α/β/γ exploration — reference only, do not build |
+| `mockups/ui-proposals/2026-05-24/x7.html` | `/` — Home mockup |
+| `mockups/ui-proposals/2026-05-24/x5.html` | `/projects` + `/projects/[slug]` — VS Code mockup |
+| `mockups/ui-proposals/2026-05-24/x9.html` | `/now` — TUI dashboard mockup |
+| `mockups/ui-proposals/2026-05-24/x1.html` | `/about` — terminal session mockup |
+| `mockups/ui-proposals/2026-05-24/x3.html` | `/writing` + `/writing/[slug]` — sidebar mockup |
+| `mockups/ui-proposals/2026-05-24/design-tokens.html` | All palettes + font pairings |
+| `mockups/ui-proposals/2026-05-24/theme-switcher-demo.html` | Live theme + font switcher demo |
+| `mockups/archive/2026-05-24/` | Superseded α/β/γ exploration — reference only, do not build |
+| `mockups/claude-design/2026-10-07/handoff.md` | Workspace-redesign design spec |

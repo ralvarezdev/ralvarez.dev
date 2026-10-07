@@ -1,0 +1,567 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Workspace prototype</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--danger:#f7768e;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+[data-pal="catppuccin"]{--bg:#11111b;--bg-elev:#181825;--bg-elev2:#252533;--border:#303140;--control-border:#606476;--fg:#cdd6f4;--fg-muted:#9ca3bc;--fg-faint:#434657;--accent:#89b4fa;--accent-2:#cba6f7;--accent-3:#89dceb}
+[data-pal="nord"]{--bg:#191d24;--bg-elev:#2e3440;--bg-elev2:#2f3541;--border:#474c57;--control-border:#93979d;--fg:#eceff4;--fg-muted:#c6c9cf;--fg-faint:#5c616b;--accent:#81a1c1;--accent-2:#88c0d0;--accent-3:#8fbcbb}
+[data-pal="dracula"]{--bg:#0d0f18;--bg-elev:#21222c;--bg-elev2:#30313a;--border:#3d3e46;--control-border:#707174;--fg:#f8f8f2;--fg-muted:#bbbbb9;--fg-faint:#55555c;--accent:#bd93f9;--accent-2:#ff79c6;--accent-3:#8be9fd}
+[data-pal="gruvbox"]{--bg:#1d2021;--bg-elev:#282828;--bg-elev2:#32302f;--border:#3c3836;--control-border:#928374;--fg:#ebdbb2;--fg-muted:#bdae93;--fg-faint:#504945;--accent:#83a598;--accent-2:#d3869b;--accent-3:#8ec07c;--success:#b8bb26;--warn:#fabd2f;--danger:#fb4934}
+[data-pal="mono"]{--bg:#020204;--bg-elev:#08080e;--bg-elev2:#18181e;--border:#25252b;--control-border:#636367;--fg:#e8e8f0;--fg-muted:#acacb3;--fg-faint:#3e3e44;--accent:#ffffff;--accent-2:#aaaacc;--accent-3:#8888dd}
+[data-pal="everforest"]{--bg:#1b1e1c;--bg-elev:#272e33;--bg-elev2:#33393b;--border:#3d4242;--control-border:#867f6e;--fg:#d3c6aa;--fg-muted:#b2a890;--fg-faint:#505250;--accent:#7fbbb3;--accent-2:#d699b6;--accent-3:#83c092}
+[data-pal="blade"]{--bg:#0a0d16;--bg-elev:#121729;--bg-elev2:#212535;--border:#2e323f;--control-border:#686766;--fg:#e9e3d5;--fg-muted:#afaba3;--fg-faint:#464852;--accent:#ff9b3d;--accent-2:#2ee6c8;--accent-3:#ff5e8a}
+[data-pal="synthwave"]{--bg:#120b26;--bg-elev:#1c1038;--bg-elev2:#2b1f46;--border:#382c52;--control-border:#6f6781;--fg:#f0e6ff;--fg-muted:#b6adc7;--fg-faint:#4f4368;--accent:#ff4d9d;--accent-2:#2ee5ff;--accent-3:#ffe14d}
+[data-pal="cyberpunk"]{--bg:#05070a;--bg-elev:#0b0f16;--bg-elev2:#131a24;--border:#1f2a38;--control-border:#6b7f99;--fg:#e6f0f5;--fg-muted:#9fb2c2;--fg-faint:#2a3646;--accent:#fcee0a;--accent-2:#ff2a6d;--accent-3:#00f0ff;--success:#3dffa0;--warn:#ffb703;--danger:#ff2a6d}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;border-radius:0;cursor:pointer}
+a:focus-visible,button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted);transition:background .12s,color .12s}
+.exp a:hover{background:var(--bg-elev2);color:var(--fg)}
+.exp a.cur{background:var(--bg-elev2);color:var(--accent)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{position:relative;height:28px;flex:none;display:flex;align-items:center;gap:16px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:16px}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.sb button{background:transparent;border:0;padding:0 2px;height:28px;font-family:var(--mono);font-size:11px;color:var(--fg-muted)}
+.sb button:hover,.sb a:hover{color:var(--accent)}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.brk{--bk:var(--fg-faint);--bs:12px;background-color:var(--bg-elev);border:1px solid var(--border);background-image:linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs);background-repeat:no-repeat;transition:background-size .18s ease-out}
+.card:hover,.card:focus-visible{--bk:var(--accent);--bs:26px}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.v{font-family:var(--mono);font-size:13px;color:var(--fg);margin-top:5px;line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.tag{display:inline-flex;font-family:var(--mono);font-size:11px;padding:2px 8px;background:var(--bg-elev2);color:var(--fg-muted)}
+.d-a3{color:var(--accent-3)}.d-w{color:var(--warn)}
+.lnk{display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid var(--control-border);font-family:var(--mono);font-size:13px;color:var(--accent);background:transparent;transition:background .12s}
+.lnk:hover{background:var(--bg-elev2)}
+.hx{position:relative;width:340px;height:300px}
+.hx .h{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.sp{position:absolute;left:170px;top:150px;width:130px;height:1px;background:linear-gradient(90deg,var(--accent-3),var(--accent));transform-origin:0 50%;opacity:.85}
+.sp::after{content:"";position:absolute;left:64%;top:-2px;width:5px;height:5px;background:var(--warn)}
+.pt{position:absolute;width:8px;height:8px;background:var(--accent-2)}
+.lg{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:11px;color:var(--fg-muted)}
+.lg s{display:block;width:8px;height:8px}
+.pj{border-top:1px solid var(--border);padding-top:14px;display:flex;flex-direction:column;gap:8px;transition:border-color .15s}
+.pj:hover{border-top-color:var(--accent)}
+.pj:hover .pn{color:var(--accent)}
+.row{display:grid;grid-template-columns:180px 150px 150px minmax(0,1fr) 90px;gap:16px;align-items:center;min-height:52px;padding:0 20px;border-top:1px solid var(--border);transition:background .12s}
+.row:hover{background:var(--bg-elev2)}
+.ar{position:relative;flex:none;width:56px;height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px);animation:trail .8s linear infinite}
+.ar::after{content:"";position:absolute;right:-2px;top:-4px;border-left:8px solid var(--accent);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.bx{display:flex;align-items:center;justify-content:center;min-width:120px;height:48px;padding:0 16px;border:1px solid var(--control-border);background:var(--bg-elev2);font-family:var(--mono);font-size:13px}
+.ln{display:grid;grid-template-columns:28px 1fr;font-family:var(--mono);font-size:13px;line-height:1.7}
+.ln span:first-child{color:var(--fg-muted);opacity:.7}
+.spr{display:grid;grid-template-columns:repeat(16,8px);grid-auto-rows:8px;width:128px;height:128px;flex:none}
+.spr div{width:8px;height:8px}
+.p-n{background:transparent}.p-f{background:#d8a66b}.p-l{background:#f2dcc0}.p-o{background:#6b4f3a}.p-e{background:#07080f}
+.p-b{background:var(--accent)}.p-w{background:var(--accent-2)}.p-y{background:var(--warn)}.p-k{background:var(--control-border)}.p-s{background:var(--fg)}
+.pg{animation:pgin .24s ease-out both}
+@keyframes pgin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes trail{from{background-position:0 0}to{background-position:12px 0}}
+.nomo .pg,.nomo .ar{animation:none}
+@media (prefers-reduced-motion:reduce){.pg,.ar{animation:none}.brk{transition:none}}
+.hm{display:inline-block;width:14px;height:12px;margin-right:8px;background:var(--accent);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);vertical-align:-1px}
+.tabs{height:36px;flex:none;display:flex;align-items:stretch;background:var(--bg);border-bottom:1px solid var(--border);overflow:hidden}
+.tab{display:flex;align-items:center;height:36px;border-right:1px solid var(--border);border-top:2px solid transparent;font-family:var(--mono);font-size:12px;color:var(--fg-muted);transition:color .12s,background .12s}
+.tab a{display:flex;align-items:center;height:100%;padding:0 14px 0 16px;color:inherit}
+.tab.cur a{padding-right:6px}
+.tab:hover{color:var(--fg)}
+.tab.cur{background:var(--bg-elev);color:var(--fg);border-top-color:var(--accent)}
+.tab .x{width:24px;height:24px;margin-right:6px;display:flex;align-items:center;justify-content:center;background:transparent;border:0;color:var(--fg-muted);font-size:14px;line-height:1}
+.tab .x:hover{background:var(--bg-elev2);color:var(--fg)}
+.top-a3{border-top:2px solid var(--accent-3)}.top-w{border-top:2px solid var(--warn)}
+.cl{font-family:var(--mono);font-size:13px;line-height:1.6}
+.cl .in{color:var(--fg)}.cl .in::before{content:"$ ";color:var(--accent-2)}.cl .out{color:var(--fg-muted);white-space:pre-wrap}.cl .err{color:var(--danger)}
+</style>
+</helmet>
+<div data-pal="{{pal}}" class="{{rootCls}}" style="position:relative;width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast">
+<a class="wm" href="#" onClick="{{goHome}}"><span class="hm" aria-hidden="true"></span>ralvarez<b>.</b>dev</a>
+<span style="font-family:var(--mono);font-size:11px;color:var(--fg-muted)">prototype · click the explorer, the status bar and the console</span>
+</header>
+
+<div style="flex:1;display:flex;min-height:0">
+
+<nav class="exp" aria-label="Files">
+<div>
+<sc-for list="{{navTop}}" as="n" hint-placeholder-count="4">
+<a class="{{n.cls}}" href="#" onClick="{{n.go}}"><span class="ic"></span>{{n.label}}</a>
+</sc-for>
+<a class="{{projRootCls}}" href="#" onClick="{{goProjects}}"><span class="sl">▾</span>projects/</a>
+<sc-for list="{{navProj}}" as="n" hint-placeholder-count="3">
+<a class="sub {{n.cls}}" href="#" onClick="{{n.go}}">{{n.label}}</a>
+</sc-for>
+<div class="sep"></div>
+<a class="{{memCls}}" href="#" onClick="{{goMemorial}}"><span class="ic"></span>memorial</a>
+</div>
+<div>
+<a href="#" onClick="{{noop}}">email ↗</a>
+<a href="#" onClick="{{noop}}">github ↗</a>
+<a href="#" onClick="{{noop}}">linkedin ↗</a>
+</div>
+</nav>
+
+<div style="flex:1;min-width:0;min-height:0;display:flex;flex-direction:column">
+<div class="tabs" role="tablist" aria-label="Open files">
+<sc-for list="{{tabs}}" as="t" hint-placeholder-count="3">
+<div class="tab {{t.cls}}"><a href="#" onClick="{{t.go}}" role="tab">{{t.label}}</a><sc-if value="{{t.closable}}" hint-placeholder-val="{{ false }}"><button type="button" class="x" aria-label="Close tab" onClick="{{t.close}}">×</button></sc-if></div>
+</sc-for>
+</div>
+<main style="flex:1;min-height:0;padding:36px 56px 24px;overflow:hidden">
+<div style="max-width:1100px;margin:0 auto;height:100%">
+
+<sc-if value="{{isHome}}" hint-placeholder-val="{{ true }}">
+<div class="pg" style="display:flex;flex-direction:column;gap:32px">
+<div style="display:grid;grid-template-columns:1.15fr 1fr;gap:48px;align-items:stretch">
+<div style="display:flex;flex-direction:column">
+<div class="lbl"><i>00</i>Index</div>
+<h1 style="margin:22px 0 0;font-size:60px;line-height:1.02;letter-spacing:-.03em;font-weight:600">Ramón Álvarez</h1>
+<p style="margin:18px 0 0;font-size:20px;line-height:1.4;max-width:520px;text-wrap:pretty">Backend Engineer at Automation Labs, working remotely from Maracaibo, Venezuela.</p>
+<p style="margin:14px 0 0;font-size:16px;line-height:1.6;color:var(--fg-muted);max-width:540px;text-wrap:pretty">Computer engineer. I lead robotics teams that have qualified for national competitions, and I build the tools around them.</p>
+<div style="display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:24px">
+<a class="lnk" href="#" onClick="{{goProjects}}">projects/ →</a>
+<a class="lnk" href="#" onClick="{{goAbout}}">about →</a>
+<button type="button" class="lnk" style="color:var(--fg-muted)" onClick="{{openCon}}">open console <span class="chip" style="margin-left:8px;padding:0 6px">`</span></button>
+</div>
+</div>
+<section class="brk" aria-label="hex.core, illustrative" style="display:flex;flex-direction:column;padding:16px 20px 18px">
+<div style="display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px"><span>hex.core</span><span class="chip" style="border-color:var(--fg-faint);color:var(--fg-muted)">illustrative</span></div>
+<div style="flex:1;display:flex;align-items:center;justify-content:center;background-image:radial-gradient(circle,var(--fg-faint) 1px,transparent 1.5px);background-size:24px 24px;margin:12px -20px">
+<div class="hx" aria-hidden="true">
+<div class="sp" style="transform:rotate(0deg)"></div>
+<div class="sp" style="transform:rotate(60deg)"></div>
+<div class="sp" style="transform:rotate(120deg)"></div>
+<div class="sp" style="transform:rotate(180deg)"></div>
+<div class="sp" style="transform:rotate(240deg)"></div>
+<div class="sp" style="transform:rotate(300deg)"></div>
+<div class="h" style="left:50px;top:46px;width:240px;height:208px;background:var(--accent-2)"></div>
+<div class="h" style="left:52px;top:48px;width:236px;height:204px;background:var(--bg-elev)"></div>
+<div class="h" style="left:95px;top:85px;width:150px;height:130px;background:var(--control-border)"></div>
+<div class="h" style="left:97px;top:87px;width:146px;height:126px;background:var(--bg-elev)"></div>
+<div style="position:absolute;left:0;top:0;width:340px;height:300px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent-3) 55%,transparent))"><div class="h" style="left:142px;top:126px;width:56px;height:48px;background:var(--accent-3)"></div></div>
+<div class="pt" style="left:300px;top:146px"></div>
+<div class="pt" style="left:233px;top:262px"></div>
+<div class="pt" style="left:99px;top:262px"></div>
+<div class="pt" style="left:32px;top:146px"></div>
+<div class="pt" style="left:99px;top:30px"></div>
+<div class="pt" style="left:233px;top:30px"></div>
+</div></div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 20px"><span class="lg"><s style="background:var(--accent)"></s>adapters</span><span class="lg"><s style="background:var(--accent-2)"></s>ports</span><span class="lg"><s style="background:var(--accent-3)"></s>core</span><span class="lg"><s style="background:var(--warn)"></s>traffic</span></div>
+</section>
+</div>
+<section style="display:flex;flex-direction:column;gap:16px">
+<div class="lbl"><i>01</i>Projects</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+<sc-for list="{{homeProjects}}" as="p" hint-placeholder-count="3">
+<a class="pj" href="#" onClick="{{p.go}}">
+<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">{{p.idx}}</span><span style="display:flex;gap:6px"><sc-for list="{{p.langs}}" as="l" hint-placeholder-count="1"><span class="chip"><span class="{{l.cls}}">●</span>{{l.name}}</span></sc-for></span></div>
+<span class="pn" style="font-size:20px;font-weight:600;letter-spacing:-.01em;transition:color .15s">{{p.name}}</span>
+<p style="margin:0;font-size:14px;line-height:1.55;color:var(--fg-muted);text-wrap:pretty">{{p.short}}</p>
+</a>
+</sc-for>
+</div>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isNow}}" hint-placeholder-val="{{ false }}">
+<div class="pg" style="display:flex;flex-direction:column;gap:24px">
+<div class="lbl"><i>01</i>Now</div>
+<h1 style="margin:0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:600">In flight</h1>
+<section class="brk" style="padding:8px 0 0">
+<div class="row" style="border-top:0;min-height:40px"><span class="k">Project</span><span class="k">Language</span><span class="k">Status</span><span class="k">Focus</span><span class="k" style="text-align:right">Updated</span></div>
+<sc-for list="{{nowRows}}" as="r" hint-placeholder-count="3">
+<div class="row">
+<a href="#" onClick="{{r.go}}" style="font-family:var(--mono);font-size:14px;color:var(--accent)">{{r.name}}</a>
+<span style="display:flex;gap:6px"><sc-for list="{{r.langs}}" as="l" hint-placeholder-count="1"><span class="chip"><span class="{{l.cls}}">●</span>{{l.name}}</span></sc-for></span>
+<span class="chip" style="width:max-content"><span style="color:var(--success)">●</span>[status]</span>
+<span style="font-size:14px;color:var(--fg-muted)">{{r.focus}}</span>
+<span style="font-family:var(--mono);font-size:12px;color:var(--fg-muted);text-align:right">[date]</span>
+</div>
+</sc-for>
+</section>
+</div>
+</sc-if>
+
+<sc-if value="{{isAbout}}" hint-placeholder-val="{{ false }}">
+<div class="pg" style="display:flex;flex-direction:column;gap:28px">
+<div style="display:flex;flex-direction:column">
+<div class="lbl"><i>01</i>About</div>
+<div style="font-family:var(--mono);font-size:13px;margin-top:20px"><span style="color:var(--accent-2)">~/ralvarez.dev (main)$</span> whoami</div>
+<h1 style="margin:10px 0 0;font-size:60px;line-height:1.02;letter-spacing:-.03em;font-weight:600">Ramón Álvarez</h1>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:14px;font-family:var(--mono);font-size:13px;color:var(--fg-muted)"><span>Backend Engineer · Automation Labs · remote</span><span>Maracaibo, Venezuela</span><span>Go · Python · JavaScript · C++</span></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<article class="brk" style="padding:24px;display:flex;flex-direction:column;gap:14px;min-height:340px">
+<div class="lbl"><i>02</i>Bio</div>
+<p style="margin:0;font-size:16px;line-height:1.65;text-wrap:pretty">Backend Engineer at Automation Labs, working remotely. I studied computer engineering at Universidad Rafael Urdaneta and graduated Cum Laude.</p>
+<p style="margin:0;font-size:16px;line-height:1.65;color:var(--fg-muted);text-wrap:pretty">Outside work I lead robotics teams and write the code that drives their robots.</p>
+</article>
+<article class="brk" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+<div class="lbl"><i>03</i>Robotics</div>
+<div style="display:flex;flex-direction:column;gap:14px">
+<div><div class="k">ORC 2025</div><div style="font-size:16px;font-weight:600;margin-top:4px">Lightning Bolt</div><div class="v" style="color:var(--fg-muted);margin-top:2px">line followers</div></div>
+<div><div class="k">WRO 2025</div><div style="font-size:16px;font-weight:600;margin-top:4px">Steel Bot</div><div class="v" style="color:var(--fg-muted);margin-top:2px">Klevor</div></div>
+<div><div class="k">WRO 2026</div><div style="font-size:16px;font-weight:600;margin-top:4px">Voltimor</div><div class="v" style="color:var(--fg-muted);margin-top:2px">vTitan</div></div>
+</div>
+</article>
+<article class="brk" style="padding:24px;display:flex;flex-direction:column;gap:14px">
+<div class="lbl"><i>04</i>Facts</div>
+<div style="display:flex;flex-direction:column;gap:16px">
+<div><div class="k">Hosts</div><div class="v">Minecraft servers for friends, in Docker</div></div>
+<div><div class="k">Plays on</div><div class="v">Linux, through Heroic</div></div>
+<div><div class="k">Setup</div><div class="v">Fedora · GNOME · Zed · zsh</div></div>
+</div>
+</article>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isThesis}}" hint-placeholder-val="{{ false }}">
+<div class="pg" style="display:flex;flex-direction:column;gap:16px;max-width:720px">
+<div class="lbl"><i>01</i>Thesis</div>
+<h1 style="margin:0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:600">uns-platform</h1>
+<p style="margin:0;font-size:16px;line-height:1.6;color:var(--fg-muted);text-wrap:pretty">A hexagonal architecture over NATS for industrial telemetry. OPC UA, Modbus and MQTT in; MCP, REST and gRPC out.</p>
+<div class="brk" style="padding:24px;font-family:var(--mono);font-size:13px;color:var(--fg-muted)">The 3D bus diagram is not drawn in this prototype.</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isProjects}}" hint-placeholder-val="{{ false }}">
+<div class="pg" style="display:flex;flex-direction:column;gap:24px">
+<div class="lbl"><i>01</i>Projects</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px">
+<sc-for list="{{cards}}" as="c" hint-placeholder-count="3">
+<a class="brk card" href="#" onClick="{{c.go}}" style="display:flex;flex-direction:column;gap:12px;padding:24px;min-height:430px">
+<span style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;color:var(--accent-2)">{{c.idx}}</span>
+<span style="font-size:30px;line-height:1.1;font-weight:600;letter-spacing:-.02em">{{c.name}}</span>
+<sc-if value="{{c.hasCli}}" hint-placeholder-val="{{ false }}"><span style="font-family:var(--mono);font-size:13px;color:var(--accent)">$ {{c.cli}}</span></sc-if>
+<p style="margin:4px 0 0;font-size:15px;line-height:1.6;color:var(--fg-muted);text-wrap:pretty">{{c.desc}}</p>
+<span style="display:flex;flex-wrap:wrap;gap:6px;margin-top:4px"><sc-for list="{{c.tags}}" as="t" hint-placeholder-count="3"><span class="tag">{{t}}</span></sc-for></span>
+<span style="margin-top:auto;display:flex;align-items:center;justify-content:space-between;gap:8px;padding-top:16px;border-top:1px solid var(--border)">
+<span style="display:flex;gap:6px"><sc-for list="{{c.langs}}" as="l" hint-placeholder-count="1"><span class="chip"><span class="{{l.cls}}">●</span>{{l.name}}</span></sc-for></span>
+<span class="chip" style="border-color:var(--fg-faint)"><span style="color:var(--success)">●</span>[status]</span>
+<span style="font-family:var(--mono);font-size:12px;color:var(--fg-muted)">[date]</span>
+</span>
+</a>
+</sc-for>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isCase}}" hint-placeholder-val="{{ false }}">
+<div class="pg" style="display:flex;flex-direction:column;gap:24px">
+<div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:var(--fg-muted)"><a href="#" onClick="{{goProjects}}" style="color:var(--accent)">projects</a><span>›</span><span style="color:var(--fg)">{{cs.name}}.md</span></div>
+<div class="brk {{cs.topCls}}" style="padding:18px 22px">
+<sc-for list="{{cs.meta}}" as="m" hint-placeholder-count="5"><div class="ln"><span>{{m.n}}</span><span style="color:{{m.color}}">{{m.t}}</span></div></sc-for>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><sc-for list="{{cs.langs}}" as="l" hint-placeholder-count="1"><span class="chip"><span class="{{l.cls}}">●</span>{{l.name}}</span></sc-for><span class="chip"><span style="color:var(--success)">●</span>[status]</span><span class="chip">updated [date]</span></div>
+<div style="display:grid;grid-template-columns:minmax(0,1fr) 540px;gap:48px;align-items:start">
+<div style="display:flex;flex-direction:column;gap:20px">
+<div><h2 style="margin:0 0 6px;font-size:20px;letter-spacing:-.01em">The problem</h2><p style="margin:0;font-size:16px;line-height:1.65;color:var(--fg-muted)">[Written by Ramón.]</p></div>
+<div><h2 style="margin:0 0 6px;font-size:20px;letter-spacing:-.01em">Approach</h2><p style="margin:0;font-size:16px;line-height:1.65;color:var(--fg-muted)">[Written by Ramón.]</p></div>
+<div><h2 style="margin:0 0 6px;font-size:20px;letter-spacing:-.01em">What I wanted to learn</h2><p style="margin:0;font-size:16px;line-height:1.65;color:var(--fg-muted)">[Written by Ramón.]</p></div>
+<div style="display:flex;gap:12px;margin-top:4px"><a class="lnk" href="#" onClick="{{noop}}">GitHub ↗</a><a class="lnk" href="#" onClick="{{goProjects}}" style="color:var(--fg-muted)">← all projects</a></div>
+</div>
+<figure class="brk {{cs.topCls}}" style="margin:0;padding:16px;display:flex;flex-direction:column;gap:12px">
+<figcaption style="display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px"><span>{{cs.figName}}</span><span class="chip" style="border-color:var(--fg-faint);color:var(--fg-muted)">illustrative</span></figcaption>
+
+<sc-if value="{{isKl}}" hint-placeholder-val="{{ true }}">
+<div style="position:relative;height:320px;background:var(--bg);border:1px solid var(--border);overflow:hidden" role="img" aria-label="Illustrative lidar sweep of an arena">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:conic-gradient(from -26deg at 50% 92%,color-mix(in srgb,var(--accent) 38%,transparent) 0deg,transparent 52deg)"></div>
+<div style="position:absolute;left:20px;top:20px;right:20px;bottom:20px;border:2px solid var(--accent-3);opacity:.8"></div>
+<div style="position:absolute;left:150px;top:110px;width:46px;height:46px;background:var(--bg-elev2);border:1px solid var(--control-border)"></div>
+<div style="position:absolute;left:330px;top:150px;width:46px;height:46px;background:var(--bg-elev2);border:1px solid var(--control-border)"></div>
+<div style="position:absolute;left:144px;top:104px;width:58px;height:58px;border:1px solid var(--warn)"></div>
+<div style="position:absolute;left:324px;top:144px;width:58px;height:58px;border:1px solid var(--warn)"></div>
+<sc-for list="{{lidarPts}}" as="p" hint-placeholder-count="10"><div style="position:absolute;left:{{p.x}}px;top:{{p.y}}px;width:4px;height:4px;background:var(--accent-3);opacity:{{p.o}}"></div></sc-for>
+<div style="position:absolute;left:255px;top:288px;width:10px;height:10px;background:var(--accent)"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isVt}}" hint-placeholder-val="{{ false }}">
+<div style="position:relative;height:320px;background:var(--bg);border:1px solid var(--border);overflow:hidden" role="img" aria-label="Illustrative camera view of red and green pillars with detector boxes">
+<div style="position:absolute;left:0;right:0;bottom:0;height:120px;background:var(--bg-elev2)"></div>
+<div style="position:absolute;left:70px;top:130px;width:34px;height:146px;background:color-mix(in srgb,var(--danger) 70%,var(--fg))"></div>
+<div style="position:absolute;left:62px;top:122px;width:50px;height:162px;border:1px solid var(--accent)"></div>
+<div style="position:absolute;left:62px;top:104px;padding:1px 6px;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:10px">red</div>
+<div style="position:absolute;left:190px;top:170px;width:30px;height:106px;background:color-mix(in srgb,var(--success) 70%,var(--fg))"></div>
+<div style="position:absolute;left:182px;top:162px;width:46px;height:122px;border:1px solid var(--accent)"></div>
+<div style="position:absolute;left:182px;top:144px;padding:1px 6px;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:10px">green</div>
+<div style="position:absolute;left:310px;top:200px;width:24px;height:76px;background:color-mix(in srgb,var(--danger) 70%,var(--fg))"></div>
+<div style="position:absolute;left:304px;top:194px;width:36px;height:90px;border:1px solid var(--accent)"></div>
+<div style="position:absolute;left:304px;top:176px;padding:1px 6px;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:10px">red</div>
+<div style="position:absolute;left:410px;top:222px;width:20px;height:54px;background:color-mix(in srgb,var(--success) 70%,var(--fg))"></div>
+<div style="position:absolute;left:405px;top:217px;width:30px;height:64px;border:1px solid var(--accent)"></div>
+</div>
+</sc-if>
+
+<sc-if value="{{isRal}}" hint-placeholder-val="{{ false }}">
+<div style="display:flex;align-items:center;justify-content:center;gap:16px;height:320px;background:var(--bg);border:1px solid var(--border)" role="img" aria-label="Illustrative flow from registry to machines">
+<div class="bx">registry</div>
+<div class="ar"></div>
+<div style="display:flex;flex-direction:column;gap:16px"><div class="bx" style="min-width:100px">rsk CLI</div><div class="bx" style="min-width:100px">MCP</div></div>
+<div class="ar"></div>
+<div class="bx">machines</div>
+</div>
+</sc-if>
+
+</figure>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{isMemorial}}" hint-placeholder-val="{{ false }}">
+<div class="pg" style="display:flex;justify-content:center;padding-top:40px">
+<div style="width:560px;display:flex;flex-direction:column;gap:36px">
+<h1 style="margin:0;font-family:var(--mono);font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)">In memoriam</h1>
+<article style="display:flex;align-items:center;gap:28px">
+<div role="img" aria-label="Pixel mark: a bird against a night sky" style="border:1px solid var(--border);background:var(--bg-elev);width:130px;height:130px;flex:none"><div class="spr" style="margin:1px"><sc-for list="{{bird}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:22px;font-weight:600">Javier Pérez</span><span style="font-family:var(--mono);font-size:12px;color:var(--fg-muted)">@kaucrow · 2005 – 2026</span><p style="margin:6px 0 0;font-size:16px;line-height:1.6;color:var(--fg-muted)">Friend and classmate. [A short note, written by Ramón.]</p></div>
+</article>
+<div style="height:1px;background:var(--border)"></div>
+<article style="display:flex;align-items:center;gap:28px">
+<div role="img" aria-label="Pixel mark: a sitting dog" style="border:1px solid var(--border);background:var(--bg-elev);width:130px;height:130px;flex:none"><div class="spr" style="margin:1px"><sc-for list="{{luna}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div></div>
+<div style="display:flex;flex-direction:column;gap:6px"><span style="font-size:22px;font-weight:600">Luna Margarita</span><span style="font-family:var(--mono);font-size:12px;color:var(--fg-muted)">2014 – 2026</span><p style="margin:6px 0 0;font-size:16px;line-height:1.6;color:var(--fg-muted)">The family's dog. [A short note, written by Ramón.]</p></div>
+</article>
+</div>
+</div>
+</sc-if>
+
+</div>
+</main>
+</div>
+</div>
+
+<footer class="sb">
+<span class="rt">{{routeLabel}}</span>
+<span>{{facts}}</span>
+<span class="gap"></span>
+<button type="button" onClick="{{togglePal}}" aria-haspopup="true">theme {{palName}} ▴</button>
+<button type="button" onClick="{{toggleMotion}}">motion {{motionLabel}}</button>
+<button type="button" onClick="{{openCon}}">` console</button>
+<button type="button" onClick="{{openBoot}}">boot</button>
+<a href="#" onClick="{{goNow}}">now</a><a href="#" onClick="{{goAbout}}">about</a><a href="#" onClick="{{goThesis}}">thesis</a><a href="#" onClick="{{goProjects}}">projects</a>
+</footer>
+
+<sc-if value="{{palOpen}}" hint-placeholder-val="{{ false }}">
+<div role="menu" aria-label="Palettes" style="position:absolute;right:290px;bottom:28px;width:260px;background:var(--bg-elev);border:1px solid var(--control-border);padding:6px 0;z-index:5">
+<sc-for list="{{palettes}}" as="p" hint-placeholder-count="10">
+<button type="button" role="menuitem" onClick="{{p.pick}}" style="display:flex;align-items:center;gap:10px;width:100%;height:32px;padding:0 14px;background:{{p.rowBg}};border:0;text-align:left;font-family:var(--mono);font-size:12px;color:var(--fg)">
+<span style="display:flex;gap:2px"><span style="width:12px;height:12px;background:{{p.bg}};border:1px solid var(--fg-faint)"></span><span style="width:12px;height:12px;background:{{p.a}}"></span><span style="width:12px;height:12px;background:{{p.b}}"></span><span style="width:12px;height:12px;background:{{p.c}}"></span></span>
+<span style="flex:1">{{p.name}}</span><span style="color:var(--accent)">{{p.mark}}</span>
+</button>
+</sc-for>
+</div>
+</sc-if>
+
+<sc-if value="{{con}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:flex-start;justify-content:center;padding-top:110px;background:color-mix(in srgb,var(--bg) 78%,transparent);z-index:10">
+<div role="dialog" aria-label="Console" class="brk" style="width:720px;background-color:var(--bg-elev);border-color:var(--control-border);display:flex;flex-direction:column">
+<div style="display:flex;align-items:center;justify-content:space-between;height:44px;padding:0 8px 0 18px;border-bottom:1px solid var(--border)"><span class="k">Console</span><button type="button" aria-label="Close console" onClick="{{closeCon}}" style="width:44px;height:44px;background:transparent;border:0;font-family:var(--mono);font-size:16px;color:var(--fg-muted)">×</button></div>
+<div class="cl" style="height:300px;overflow:hidden;padding:16px 18px;display:flex;flex-direction:column;justify-content:flex-end">
+<sc-for list="{{log}}" as="l" hint-placeholder-count="3"><div class="{{l.k}}">{{l.t}}</div></sc-for>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px"><sc-for list="{{sugs}}" as="s" hint-placeholder-count="5"><button type="button" onClick="{{s.run}}" class="tag" style="border:0;height:28px;cursor:pointer">{{s.t}}</button></sc-for></div>
+<form onSubmit="{{submit}}" style="display:flex;align-items:center;gap:10px;height:52px;padding:0 18px;border-top:1px solid var(--border)">
+<label for="cmd" style="font-family:var(--mono);font-size:13px;color:var(--accent-2)">$</label>
+<input id="cmd" name="cmd" type="text" autocomplete="off" placeholder="goto about, theme dracula, help" style="flex:1;height:36px;background:transparent;border:0;color:var(--fg);font-family:var(--mono);font-size:13px">
+</form>
+</div>
+</div>
+</sc-if>
+
+<sc-if value="{{boot}}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;left:0;top:0;right:0;bottom:0;background:var(--bg);z-index:20;display:flex;align-items:center;justify-content:center">
+<div style="width:560px;display:flex;flex-direction:column;gap:18px">
+<div class="cl" style="color:var(--fg)"><div style="color:var(--accent);font-weight:600">ralvarez.dev · workspace</div>
+<div class="out">mount  /            home        ok</div>
+<div class="out">mount  /now         now         ok</div>
+<div class="out">mount  /about       about       ok</div>
+<div class="out">mount  /thesis      thesis      ok</div>
+<div class="out">mount  /projects    projects    ok</div>
+<div class="out">mount  /memorial    memorial    ok</div></div>
+<div style="display:flex;gap:12px;align-items:center"><button type="button" class="lnk" onClick="{{closeBoot}}">enter workspace →</button><span style="font-family:var(--mono);font-size:11px;color:var(--fg-muted)">shown once per visitor</span></div>
+</div>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const D = { route: 'home', proj: 'klevor', pal: 'tokyo', palOpen: false, con: false, boot: false, motion: true, tabs: [{ id: 'home', label: 'home', route: 'home', proj: null }], log: [{ k: 'out', t: 'Type help for commands.' }] };
+const s = Object.assign({}, D, this.state);
+const pe = (e) => { if (e && e.preventDefault) e.preventDefault(); };
+const set = (patch) => this.setState(patch);
+const tabFor = (route, proj) => (route === 'case' ? { id: 'case:' + proj, label: proj + '.md', route: 'case', proj: proj } : { id: route, label: route, route: route, proj: null });
+const withTab = (route, proj) => { const t = tabFor(route, proj); return s.tabs.some((x) => x.id === t.id) ? s.tabs : s.tabs.concat([t]); };
+const go = (route, proj) => (e) => { pe(e); set({ route: route, proj: proj || s.proj, tabs: withTab(route, proj || s.proj), palOpen: false, con: false }); };
+
+const PALS = [
+['tokyo', 'Tokyo Night', '#07080f', '#7aa2f7', '#bb9af7', '#7dcfff'],
+['catppuccin', 'Catppuccin Mocha', '#11111b', '#89b4fa', '#cba6f7', '#89dceb'],
+['nord', 'Nord', '#191d24', '#81a1c1', '#88c0d0', '#8fbcbb'],
+['dracula', 'Dracula', '#0d0f18', '#bd93f9', '#ff79c6', '#8be9fd'],
+['gruvbox', 'Gruvbox Dark', '#1d2021', '#83a598', '#d3869b', '#8ec07c'],
+['mono', 'Monochrome', '#020204', '#ffffff', '#aaaacc', '#8888dd'],
+['everforest', 'Everforest Dark', '#1b1e1c', '#7fbbb3', '#d699b6', '#83c092'],
+['blade', 'Blade Runner 2049', '#0a0d16', '#ff9b3d', '#2ee6c8', '#ff5e8a'],
+['synthwave', 'Synthwave', '#120b26', '#ff4d9d', '#2ee5ff', '#ffe14d'],
+['cyberpunk', 'Cyberpunk 2077', '#05070a', '#fcee0a', '#ff2a6d', '#00f0ff']
+];
+const palObj = PALS.find((p) => p[0] === s.pal) || PALS[0];
+
+const LANG = { Go: 'd-a3', Python: 'd-w' };
+const P = {
+ralvaskills: { name: 'ralvaskills', idx: '01', cli: 'rsk', langs: ['Go'], short: 'A registry of AI skills, served to machines by the rsk CLI and over MCP.', desc: 'A registry of AI skills, served to machines by the rsk CLI and over MCP.', tags: ['AI skills', 'CLI', 'MCP'], focus: 'AI skills registry and the rsk CLI', fig: 'registry → machines', meta: ['/*', ' * ralvaskills', ' * lang: go · cli: rsk', ' * serves: rsk CLI and MCP', ' */'] },
+vtitan: { name: 'vtitan', idx: '02', cli: '', langs: ['Python', 'Go'], short: 'The WRO 2026 robot for team Voltimor. YOLO object detection on a Raspberry Pi.', desc: 'The WRO 2026 robot for team Voltimor. YOLO object detection on a Raspberry Pi.', tags: ['WRO 2026', 'YOLO', 'Raspberry Pi'], focus: 'WRO 2026 robot, YOLO on a Raspberry Pi', fig: 'camera view', meta: ['/*', ' * vtitan', ' * lang: python, go · WRO 2026 · team: Voltimor', ' * vision: YOLO on a Raspberry Pi', ' */'] },
+klevor: { name: 'klevor', idx: '03', cli: '', langs: ['Python'], short: 'The WRO 2025 robot for team Steel Bot. A Hailo-8 NPU and an RPLidar.', desc: 'The WRO 2025 robot for team Steel Bot. A Hailo-8 NPU and an RPLidar.', tags: ['WRO 2025', 'Hailo-8', 'RPLidar'], focus: 'WRO 2025 robot, Hailo-8 NPU and RPLidar', fig: 'lidar arena', meta: ['/*', ' * klevor', ' * lang: python · WRO 2025 · team: Steel Bot', ' * hardware: Hailo-8 NPU, RPLidar', ' */'] }
+};
+const order = ['ralvaskills', 'vtitan', 'klevor'];
+const langs = (p) => P[p].langs.map((n) => ({ name: n, cls: LANG[n] }));
+
+const ROUTES = { home: 'home', now: 'now', about: 'about', thesis: 'thesis', projects: 'projects', memorial: 'memorial' };
+const run = (raw) => {
+const line = (raw || '').trim();
+if (!line) return;
+const parts = line.split(/\s+/);
+const cmd = parts[0].toLowerCase();
+const arg = (parts[1] || '').toLowerCase().replace(/\/$/, '');
+const out = [{ k: 'in', t: line }];
+const patch = {};
+if (cmd === 'help') {
+out.push({ k: 'out', t: 'help  ls  whoami  neofetch  about  projects  facts  contact\ngoto <page>  cd <page>  play <project>  cat luna  theme [name]  clear  exit' });
+} else if (cmd === 'whoami') {
+out.push({ k: 'out', t: 'Ramón Álvarez · Backend Engineer, Automation Labs (remote) · Maracaibo, Venezuela' });
+} else if (cmd === 'neofetch') {
+out.push({ k: 'out', t: 'ramon@ralvarez.dev\nos      Fedora\nde      GNOME\neditor  Zed\nshell   zsh\nlangs   Go · Python · JavaScript · C++' });
+} else if (cmd === 'cat') {
+if (arg === 'luna') { patch.route = 'memorial'; out.push({ k: 'out', t: 'Luna Margarita · 2014 – 2026 · the family\'s dog' }); }
+else out.push({ k: 'err', t: 'No file called "' + (parts[1] || '') + '". Try ls.' });
+} else if (cmd === 'play') {
+if (P[arg]) { patch.route = 'case'; patch.proj = arg; out.push({ k: 'out', t: 'running the ' + arg + ' scene' }); }
+else out.push({ k: 'err', t: 'No scene called "' + (parts[1] || '') + '". Try play klevor.' });
+} else if (cmd === 'ls') {
+out.push({ k: 'out', t: 'home  now  about  thesis  projects/  memorial' });
+} else if (cmd === 'goto' || cmd === 'cd') {
+if (ROUTES[arg]) { patch.route = ROUTES[arg]; out.push({ k: 'out', t: '~/' + (arg === 'home' ? '' : arg) }); }
+else if (P[arg]) { patch.route = 'case'; patch.proj = arg; out.push({ k: 'out', t: '~/projects/' + arg }); }
+else out.push({ k: 'err', t: 'No page called "' + (parts[1] || '') + '". Try ls.' });
+} else if (cmd === 'about') { patch.route = 'about'; out.push({ k: 'out', t: '~/about' }); }
+else if (cmd === 'projects') { patch.route = 'projects'; out.push({ k: 'out', t: '~/projects' }); }
+else if (cmd === 'facts') { out.push({ k: 'out', t: 'hosts   Minecraft servers for friends, in Docker\nplays on Linux, through Heroic\nsetup   Fedora · GNOME · Zed · zsh' }); }
+else if (cmd === 'contact') { out.push({ k: 'out', t: 'email · github · linkedin' }); }
+else if (cmd === 'theme') {
+const hit = PALS.find((p) => p[0] === arg || p[1].toLowerCase().replace(/\s+/g, '-') === arg);
+if (!arg) out.push({ k: 'out', t: PALS.map((p) => p[0]).join('  ') });
+else if (hit) { patch.pal = hit[0]; out.push({ k: 'out', t: 'theme: ' + hit[1] }); }
+else out.push({ k: 'err', t: 'No theme called "' + parts[1] + '". Try theme.' });
+} else if (cmd === 'clear') { patch.log = []; }
+else if (cmd === 'exit') { patch.con = false; }
+else out.push({ k: 'err', t: 'Unknown command "' + cmd + '". Try help.' });
+if (patch.log === undefined) patch.log = s.log.concat(out).slice(-9);
+if (patch.route) patch.tabs = withTab(patch.route, patch.proj || s.proj);
+if (patch.route && patch.route !== s.route) patch.con = false;
+set(patch);
+};
+
+const navTop = ['home', 'now', 'about', 'thesis'].map((r) => ({ label: r, cls: s.route === r ? 'cur' : '', go: go(r) }));
+const navProj = order.map((n) => ({ label: n, cls: s.route === 'case' && s.proj === n ? 'cur' : '', go: go('case', n) }));
+
+const cp = P[s.proj];
+const curTab = tabFor(s.route, s.proj).id;
+const tabs = s.tabs.map((t) => ({
+label: t.label,
+cls: t.id === curTab ? 'cur' : '',
+closable: t.id !== 'home',
+go: go(t.route, t.proj),
+close: (e) => {
+pe(e);
+const rest = s.tabs.filter((x) => x.id !== t.id);
+const patch = { tabs: rest };
+if (t.id === curTab) { const prev = rest[rest.length - 1]; patch.route = prev.route; if (prev.proj) patch.proj = prev.proj; }
+set(patch);
+}
+}));
+const cs = { topCls: cp.langs[0] === 'Go' ? 'top-a3' : 'top-w', name: cp.name, langs: langs(s.proj), meta: cp.meta.map((t, i) => ({ n: i + 1, t: t, color: i === 0 || i === cp.meta.length - 1 ? 'var(--fg-muted)' : 'var(--fg)' })), figName: cp.fig };
+
+const lidarPts = [];
+for (let i = 0; i < 10; i++) { lidarPts.push({ x: 148 + i * 24 + (i % 2) * 2, y: 18 + (i % 3), o: (0.35 + (i % 5) * 0.14).toFixed(2) }); }
+lidarPts.push({ x: 150, y: 108, o: '0.9' }, { x: 160, y: 108, o: '0.8' }, { x: 170, y: 108, o: '0.7' }, { x: 330, y: 148, o: '0.9' }, { x: 340, y: 148, o: '0.8' });
+
+const px = (rows, fix) => {
+const g = rows.map((r) => r.padEnd(16, '.').slice(0, 16).split(''));
+(fix || []).forEach((f) => { g[f[0]][f[1]] = f[2]; });
+return g.flat().map((ch) => ({ cls: 'p-' + (ch === '.' ? 'n' : ch) }));
+};
+const dog = ['................','................','..........oo....','.........offo...','.........ffffo..','.........ffeff..','.........fffffle','.........ffffff.','........fffff...','.......fffllf...','......fffffllf..','....ffffffffllf.','....fffffffffff.','....fffffffffff.','....fffffffllff.','....oooooooooo..'];
+const bird = ['................','..s...........s.','................','......bbbb......','.....bbbbbb.....','...ybbebbbb....s','.....bbbbbbww...','......bbbwwwww..','.......bbwwwwww.','........bwwwwww.','.........bwwww..','..........bb....','.........y.y....','kkkkkkkkkkkkkkkk','................','................'];
+
+const routeLabel = s.route === 'home' ? '~/' : s.route === 'case' ? '~/projects/' + s.proj : '~/' + s.route;
+const facts = s.route === 'home' ? '3 projects · branch feat/workspace' : s.route === 'projects' ? '3 projects' : s.route === 'case' ? 'case study' : s.route;
+
+return {
+pal: s.pal,
+rootCls: s.motion ? '' : 'nomo',
+palName: palObj[1].toLowerCase().replace(/\s+/g, '-'),
+motionLabel: s.motion ? 'on' : 'off',
+routeLabel: routeLabel,
+facts: facts,
+isHome: s.route === 'home', isNow: s.route === 'now', isAbout: s.route === 'about', isThesis: s.route === 'thesis',
+isProjects: s.route === 'projects', isCase: s.route === 'case', isMemorial: s.route === 'memorial',
+isKl: s.proj === 'klevor', isVt: s.proj === 'vtitan', isRal: s.proj === 'ralvaskills',
+navTop: navTop, navProj: navProj, tabs: tabs,
+projRootCls: s.route === 'projects' ? 'cur' : '',
+memCls: s.route === 'memorial' ? 'cur' : '',
+goHome: go('home'), goNow: go('now'), goAbout: go('about'), goThesis: go('thesis'), goProjects: go('projects'), goMemorial: go('memorial'),
+noop: (e) => pe(e),
+homeProjects: order.map((n) => ({ idx: P[n].idx, name: P[n].name, short: P[n].short, langs: langs(n), go: go('case', n) })),
+nowRows: order.map((n) => ({ name: P[n].name, focus: P[n].focus, langs: langs(n), go: go('case', n) })),
+cards: order.map((n) => ({ idx: P[n].idx, name: P[n].name, cli: P[n].cli, hasCli: !!P[n].cli, desc: P[n].desc, tags: P[n].tags, langs: langs(n), go: go('case', n) })),
+cs: cs,
+lidarPts: lidarPts,
+luna: px(dog, [[13, 3, 'f'], [14, 2, 'f'], [14, 3, 'f'], [15, 1, 'o']]),
+bird: px(bird),
+palOpen: s.palOpen,
+palettes: PALS.map((p) => ({ name: p[1], bg: p[2], a: p[3], b: p[4], c: p[5], mark: p[0] === s.pal ? '●' : '', rowBg: p[0] === s.pal ? 'var(--bg-elev2)' : 'transparent', pick: (e) => { pe(e); set({ pal: p[0], palOpen: false }); } })),
+togglePal: (e) => { pe(e); set({ palOpen: !s.palOpen }); },
+toggleMotion: (e) => { pe(e); set({ motion: !s.motion }); },
+con: s.con,
+openCon: (e) => { pe(e); set({ con: true, palOpen: false }); },
+closeCon: (e) => { pe(e); set({ con: false }); },
+log: s.log,
+sugs: ['help', 'neofetch', 'goto about', 'play klevor', 'cat luna', 'theme dracula', 'clear'].map((t) => ({ t: t, run: (e) => { pe(e); run(t); } })),
+submit: (e) => { pe(e); const f = e && e.target; const v = f && f.elements && f.elements.cmd ? f.elements.cmd.value : ''; run(v); if (f && f.reset) f.reset(); },
+boot: s.boot,
+openBoot: (e) => { pe(e); set({ boot: true, palOpen: false }); },
+closeBoot: (e) => { pe(e); set({ boot: false }); }
+};
+}
+}
+</script>
+</body>
+</html>

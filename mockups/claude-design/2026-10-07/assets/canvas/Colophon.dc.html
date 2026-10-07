@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Colophon contrast</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted)}
+.exp a.cur{background:var(--bg-elev2);color:var(--accent)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:16px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:16px}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.tr{display:grid;grid-template-columns:170px 84px repeat(6,minmax(0,1fr));gap:0 12px;align-items:center;padding:0 12px;min-height:38px;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px}
+.th{font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--fg-muted);min-height:44px;border-top:0;align-items:end;padding-bottom:8px}
+.cell{display:flex;align-items:center;gap:8px;color:var(--fg)}
+.cell s{display:block;height:4px;background:var(--accent);flex:none}
+.sw{display:flex;gap:2px}
+.sw span{display:block;width:12px;height:12px;border:1px solid var(--fg-faint)}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast">
+<a class="wm" href="#">ralvarez<b>.</b>dev</a>
+</header>
+
+<div style="flex:1;display:flex;min-height:0">
+
+<nav class="exp" aria-label="Files">
+<div>
+<a href="#"><span class="ic"></span>home</a>
+<a href="#"><span class="ic"></span>now</a>
+<a href="#"><span class="ic"></span>about</a>
+<a href="#"><span class="ic"></span>thesis</a>
+<a href="#"><span class="sl">▾</span>projects/</a>
+<a class="sub" href="#">ralvaskills</a>
+<a class="sub" href="#">vtitan</a>
+<a class="sub" href="#">klevor</a>
+<div class="sep"></div>
+<a href="#"><span class="ic"></span>memorial</a>
+<a class="cur" href="#"><span class="ic"></span>colophon</a>
+</div>
+<div>
+<a href="#">email ↗</a>
+<a href="#">github ↗</a>
+<a href="#">linkedin ↗</a>
+</div>
+</nav>
+
+<main style="flex:1;min-width:0;padding:40px 56px 28px;display:flex;flex-direction:column;gap:20px">
+
+<div style="display:flex;flex-direction:column;gap:14px">
+<div class="lbl"><i>01</i>Colophon</div>
+<h1 style="margin:0;font-size:36px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Contrast, across the ten palettes</h1>
+<p style="margin:0;font-size:15px;line-height:1.6;color:var(--fg-muted);max-width:720px;text-wrap:pretty">WCAG ratios computed from each palette's hex values. Text needs 4.5:1. The lowest in the table is accent on raised surface in Nord, at 4.6.</p>
+</div>
+
+<div style="border:1px solid var(--border);background:var(--bg-elev)">
+<div class="tr th"><span>Palette</span><span>bg · elev · accent</span><span>fg on bg</span><span>fg on elev</span><span>accent on bg</span><span>accent on elev</span><span>bg on accent</span><span>accent-2 on bg</span></div>
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="10">
+<div class="tr">
+<span style="color:var(--fg)">{{r.name}}</span>
+<span class="sw"><span style="background:{{r.bg}}"></span><span style="background:{{r.el}}"></span><span style="background:{{r.ac}}"></span></span>
+<sc-for list="{{r.cells}}" as="c" hint-placeholder-count="6">
+<span class="cell">{{c.v}}<s style="width:{{c.w}}px"></s></span>
+</sc-for>
+</div>
+</sc-for>
+</div>
+
+<div style="display:flex;flex-direction:column;gap:12px">
+<div class="lbl"><i>02</i>Routes</div>
+<div style="display:flex;flex-wrap:wrap;gap:8px 24px;font-family:var(--mono);font-size:12px;color:var(--fg-muted)">
+<span>/</span><span>/now</span><span>/about</span><span>/thesis</span><span>/projects</span><span>/projects/&lt;x&gt;</span><span>/memorial</span><span>/writing <span style="color:var(--fg-faint)">· hidden until a post</span></span><span>/404</span>
+</div>
+</div>
+
+</main>
+</div>
+
+<footer class="sb">
+<span class="rt">~/colophon</span>
+<span>10 palettes</span>
+<span>branch feat/workspace</span>
+<span class="gap"></span>
+<span>theme tokyo-night</span>
+<span>motion on</span>
+<span>` console</span>
+<a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+const d = [
+['Tokyo Night','#07080f','#0c0e1a','#7aa2f7',[12.4,11.9,7.9,7.6,7.9,8.6]],
+['Catppuccin Mocha','#11111b','#181825','#89b4fa',[13.0,12.1,8.9,8.3,8.9,9.2]],
+['Nord','#191d24','#2e3440','#81a1c1',[14.7,10.8,6.3,4.6,6.3,8.4]],
+['Dracula','#0d0f18','#21222c','#bd93f9',[17.9,14.8,7.9,6.5,7.9,8.0]],
+['Gruvbox Dark','#1d2021','#282828','#83a598',[12.0,10.7,6.1,5.5,6.1,6.0]],
+['Monochrome','#020204','#08080e','#ffffff',[17.0,16.4,20.7,20.0,20.7,9.2]],
+['Everforest Dark','#1b1e1c','#272e33','#7fbbb3',[9.9,8.2,7.7,6.3,7.7,7.3]],
+['Blade Runner 2049','#0a0d16','#121729','#ff9b3d',[15.2,13.9,9.2,8.5,9.2,12.3]],
+['Synthwave','#120b26','#1c1038','#ff4d9d',[15.9,14.8,6.2,5.8,6.2,12.5]],
+['Cyberpunk 2077','#05070a','#0b0f16','#fcee0a',[17.4,16.6,16.7,15.9,16.7,5.6]]
+];
+return { rows: d.map((r) => ({ name: r[0], bg: r[1], el: r[2], ac: r[3], cells: r[4].map((v) => ({ v: v.toFixed(1) + ':1', w: Math.round(v * 3) })) })) };
+}
+}
+</script>
+</body>
+</html>

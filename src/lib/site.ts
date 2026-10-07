@@ -124,7 +124,7 @@ export const routes = {
   /**
    * The route exists and renders its empty state, so it is linked. The mockup's
    * four articles were never written and are not reproduced — see
-   * docs/ui-proposals/README.md. Remove this entry to unlist the section.
+   * mockups/ui-proposals/README.md. Remove this entry to unlist the section.
    */
   writing: { href: '/writing', label: 'writing' },
 } as const;

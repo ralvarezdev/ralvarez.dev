@@ -5,7 +5,7 @@ Personal site and portfolio. Astro, static output, zero JS by default.
 **Read `docs/README.md` first.** It defines the source-of-truth precedence
 between the design docs, and they disagree in places.
 
-Copy is generated from `docs/profile.md`. The mockups in `docs/ui-proposals/`
+Copy is generated from `docs/profile.md`. The mockups in `mockups/ui-proposals/`
 are layout references only — their copy is invented and contradicts the
 profile.
 

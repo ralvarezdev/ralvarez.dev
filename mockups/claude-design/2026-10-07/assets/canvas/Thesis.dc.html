@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Thesis</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.hm{display:inline-block;width:14px;height:12px;margin-right:8px;background:var(--accent);clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%);vertical-align:-1px}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted)}
+.exp a.cur{background:var(--bg-elev2);color:var(--accent)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:16px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:16px}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.bk{position:absolute;width:140px;height:44px;display:flex;align-items:center;justify-content:center;border:1px solid var(--control-border);background:var(--bg-elev2);font-family:var(--mono);font-size:13px}
+.lh{position:absolute;height:2px;background:var(--accent)}
+.lv{position:absolute;width:2px;background:var(--accent)}
+.hd{position:absolute;width:0;height:0;border-left:8px solid var(--accent);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.hxp{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.pk{position:absolute;top:284px;width:10px;height:16px;background:var(--accent)}
+.seg{display:inline-flex;align-items:center;height:32px;padding:0 14px;border:1px solid var(--control-border);font-family:var(--mono);font-size:12px;color:var(--fg-muted);background:transparent}
+.seg.on{background:var(--accent);border-color:var(--accent);color:var(--bg);font-weight:600}
+.rg{display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:var(--fg-muted)}
+.rg input{width:96px;accent-color:var(--accent)}
+</style>
+</helmet>
+<div style="width:1440px;height:900px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast"><a class="wm" href="#"><span class="hm" aria-hidden="true"></span>ralvarez<b>.</b>dev</a></header>
+
+<div style="flex:1;display:flex;min-height:0">
+<nav class="exp" aria-label="Files">
+<div>
+<a href="#"><span class="ic"></span>home</a>
+<a href="#"><span class="ic"></span>now</a>
+<a href="#"><span class="ic"></span>about</a>
+<a class="cur" href="#"><span class="ic"></span>thesis</a>
+<a href="#"><span class="sl">▾</span>projects/</a>
+<a class="sub" href="#">ralvaskills</a>
+<a class="sub" href="#">vtitan</a>
+<a class="sub" href="#">klevor</a>
+<div class="sep"></div>
+<a href="#"><span class="ic"></span>memorial</a>
+</div>
+<div><a href="#">email ↗</a><a href="#">github ↗</a><a href="#">linkedin ↗</a></div>
+</nav>
+
+<main style="flex:1;min-width:0;padding:28px 40px;display:flex;justify-content:center;align-items:flex-start">
+<section style="width:820px;border:1px solid var(--control-border);border-radius:10px;background:var(--bg-elev);overflow:hidden">
+<div style="display:flex;align-items:center;gap:8px;height:40px;padding:0 16px;border-bottom:1px solid var(--border);background:var(--bg-elev2)">
+<span style="width:10px;height:10px;border:1px solid var(--control-border);border-radius:50%"></span><span style="width:10px;height:10px;border:1px solid var(--control-border);border-radius:50%"></span><span style="width:10px;height:10px;border:1px solid var(--control-border);border-radius:50%"></span>
+<span style="margin-left:12px;font-family:var(--mono);font-size:12px;color:var(--fg-muted)">thesis</span>
+<span style="margin-left:auto;display:flex;gap:6px"><span class="chip" style="border-color:var(--fg-faint);color:var(--fg-muted)">draft</span><span class="chip" style="border-color:var(--fg-faint);color:var(--fg-muted)">illustrative</span></span>
+</div>
+
+<div style="padding:22px 24px 0">
+<div style="font-family:var(--mono);font-size:13px"><span style="color:var(--accent-2)">~/ralvarez.dev (main)$</span> cat thesis.md</div>
+<h1 style="margin:14px 0 0;font-size:30px;line-height:1.15;letter-spacing:-.02em;font-weight:600">uns-platform</h1>
+<div style="margin-top:10px;display:flex;flex-direction:column;gap:6px;font-size:15px;line-height:1.5;color:var(--fg-muted)">
+<span>A hexagonal architecture over NATS for industrial telemetry.</span>
+<span>Protocols come in through adapters: OPC UA, Modbus, MQTT.</span>
+<span>Consumers read through ports: MCP, REST, gRPC.</span>
+</div>
+</div>
+
+<div style="position:relative;width:770px;height:330px;margin:18px 24px 0;background-image:radial-gradient(circle,var(--fg-faint) 1px,transparent 1.5px);background-size:22px 22px;border:1px solid var(--border)" aria-label="Illustrative hexagonal message bus" role="img">
+
+<div class="k" style="position:absolute;left:16px;top:10px">adapters in</div>
+<div class="k" style="position:absolute;right:16px;top:10px">ports out</div>
+
+<div class="bk" style="left:16px;top:44px">OPC UA</div>
+<div class="bk" style="left:16px;top:114px">Modbus</div>
+<div class="bk" style="left:16px;top:184px">MQTT</div>
+
+<div class="lh" style="left:156px;top:65px;width:60px"></div>
+<div class="lh" style="left:156px;top:135px;width:60px"></div>
+<div class="lh" style="left:156px;top:205px;width:60px"></div>
+<div class="lv" style="left:215px;top:65px;height:142px"></div>
+<div class="lh" style="left:216px;top:135px;width:99px"></div>
+<div class="hd" style="left:316px;top:131px"></div>
+
+<div class="hxp" style="left:326px;top:72px;width:118px;height:102px;background:var(--accent-2)"></div>
+<div class="hxp" style="left:328px;top:74px;width:114px;height:98px;background:var(--bg-elev)"></div>
+<div class="hxp" style="left:354px;top:96px;width:62px;height:54px;background:var(--accent-3)"></div>
+<div style="position:absolute;left:326px;top:178px;width:118px;text-align:center;font-family:var(--mono);font-size:11px;color:var(--fg-muted)">hexagonal core</div>
+
+<div class="lh" style="left:444px;top:122px;width:68px"></div>
+<div class="lv" style="left:511px;top:65px;height:142px"></div>
+<div class="lh" style="left:512px;top:65px;width:50px"></div>
+<div class="lh" style="left:512px;top:135px;width:50px"></div>
+<div class="lh" style="left:512px;top:205px;width:50px"></div>
+<div class="hd" style="left:562px;top:61px"></div>
+<div class="hd" style="left:562px;top:131px"></div>
+<div class="hd" style="left:562px;top:201px"></div>
+
+<div class="bk" style="left:572px;top:44px;width:166px">MCP</div>
+<div class="bk" style="left:572px;top:114px;width:166px">REST</div>
+<div class="bk" style="left:572px;top:184px;width:166px">gRPC</div>
+
+<div style="position:absolute;left:384px;top:204px;height:68px;border-left:2px dashed var(--accent-2)"></div>
+<div style="position:absolute;left:16px;top:272px;width:738px;height:44px;display:flex;align-items:center;justify-content:center;border:1px dashed var(--accent-2);background:var(--bg-elev);font-family:var(--mono);font-size:13px;color:var(--accent-2);letter-spacing:.2em">NATS</div>
+<div class="pk" style="left:70px;top:286px"></div>
+<div class="pk" style="left:150px;top:286px;background:var(--warn)"></div>
+<div class="pk" style="left:260px;top:286px"></div>
+<div class="pk" style="left:500px;top:286px;background:var(--warn)"></div>
+<div class="pk" style="left:610px;top:286px"></div>
+<div class="pk" style="left:690px;top:286px;background:var(--warn)"></div>
+</div>
+
+<div style="display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:14px 24px 18px">
+<span style="display:flex;gap:0"><span class="seg on">3D</span><span class="seg" style="border-left:0">ASCII</span></span>
+<label class="rg" for="yaw">yaw<input id="yaw" type="range" min="0" max="360" value="30"></label>
+<label class="rg" for="pitch">pitch<input id="pitch" type="range" min="0" max="90" value="20"></label>
+<label class="rg" for="zoom">zoom<input id="zoom" type="range" min="50" max="200" value="100"></label>
+</div>
+</section>
+</main>
+</div>
+
+<footer class="sb"><span class="rt">~/thesis</span><span>uns-platform · draft</span><span class="gap"></span><span>theme tokyo-night</span><span>motion on</span><span>` console</span><a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a></footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,15 +1,17 @@
 # ui-proposals
 
-High-fidelity HTML mockups. Open `variants/index.html` in a browser.
+High-fidelity HTML mockups. Open `2026-05-24/index.html` in a browser.
 
 **These are illustrations of intent, not content.** Every mockup's copy is
 invented — 26 fake projects, the wrong city, an "open to work" badge that
-contradicts `../profile.md`. Layout comes from these files; all copy comes from
+contradicts `../../docs/profile.md`. Layout comes from these files; all copy comes from
 `profile.md`.
 
-## `variants/` — the chosen set
+## `2026-05-24/` — the chosen set
 
-Mapped to routes in `../site-architecture.md`.
+All files are under `2026-05-24/`.
+
+Mapped to routes in `../../docs/site-architecture.md`.
 
 | File | Route | Archetype |
 |------|-------|-----------|
@@ -85,5 +87,5 @@ Do not carry these into production:
 
 ## Archived
 
-The α/β/γ concepts and their 19 refinements are in `../archive/`. Reference
+The α/β/γ concepts and their 19 refinements are in `../archive/2026-05-24/`. Reference
 only.

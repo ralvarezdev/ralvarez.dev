@@ -1,18 +1,18 @@
 # ralvarez.dev — Concept (chosen)
 
-> Source of truth for the visual direction. Supersedes `archive/concepts.md`.
+> Source of truth for the visual direction. Supersedes `../mockups/archive/2026-05-24/concepts.md`.
 > Content lives in `profile.md`. Routes and data model live in
 > `site-architecture.md`.
 
 ## The decision
 
-The three proposals in `archive/concepts.md` (α / β / γ) varied on **how much
+The three proposals in `../mockups/archive/2026-05-24/concepts.md` (α / β / γ) varied on **how much
 terminal motif** to use and **where** it lands, all inside one shared
 editorial skeleton. They were useful for settling tone and palette, but all
 three proposed the *same page architecture*: one editorial homepage with
 terminal accents.
 
-A fourth pass — the **x-series** in `ui-proposals/variants/` — explored
+A fourth pass — the **x-series** in `../mockups/ui-proposals/2026-05-24/` — explored
 radically different archetypes instead: the page layout itself changes per
 route. `/` is a startup landing page, `/projects` is a VS Code window, `/now`
 is a lazygit-style TUI, `/about` is a full terminal session, `/writing` is a
@@ -28,15 +28,15 @@ don't read about the terminal aesthetic, you browse the portfolio *in* it.
 
 | Route | Variant | Archetype |
 |-------|---------|-----------|
-| `/` | `ui-proposals/variants/x7.html` | Startup landing — mesh gradient, perspective grid, giant display name |
-| `/projects`, `/projects/[slug]` | `ui-proposals/variants/x5.html` | VS Code — titlebar, tab strip, file tree, editor pane, statusbar |
-| `/now` | `ui-proposals/variants/x9.html` | TUI dashboard — lazygit/k9s, project list + detail pane + activity strip |
-| `/about` | `ui-proposals/variants/x1.html` | Full terminal session — scanlines, pure mono, no nav chrome |
-| `/writing`, `/writing/[slug]` | `ui-proposals/variants/x3.html` | Sticky sidebar docs layout |
-| *(tokens)* | `ui-proposals/variants/design-tokens.html` | All 7 palettes, all 6 font pairings |
-| *(switcher)* | `ui-proposals/variants/theme-switcher-demo.html` | Live theme + font switching reference |
+| `/` | `../mockups/ui-proposals/2026-05-24/x7.html` | Startup landing — mesh gradient, perspective grid, giant display name |
+| `/projects`, `/projects/[slug]` | `../mockups/ui-proposals/2026-05-24/x5.html` | VS Code — titlebar, tab strip, file tree, editor pane, statusbar |
+| `/now` | `../mockups/ui-proposals/2026-05-24/x9.html` | TUI dashboard — lazygit/k9s, project list + detail pane + activity strip |
+| `/about` | `../mockups/ui-proposals/2026-05-24/x1.html` | Full terminal session — scanlines, pure mono, no nav chrome |
+| `/writing`, `/writing/[slug]` | `../mockups/ui-proposals/2026-05-24/x3.html` | Sticky sidebar docs layout |
+| *(tokens)* | `../mockups/ui-proposals/2026-05-24/design-tokens.html` | All 7 palettes, all 6 font pairings |
+| *(switcher)* | `../mockups/ui-proposals/2026-05-24/theme-switcher-demo.html` | Live theme + font switching reference |
 
-Everything else is in `archive/`. Do not build from it.
+Everything else is in `../mockups/archive/2026-05-24/`. Do not build from it.
 
 ## What carried over from α / β / γ
 

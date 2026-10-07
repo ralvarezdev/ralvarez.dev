@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Home phone</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--danger:#f7768e;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.files{height:44px;min-width:64px;padding:0 14px;display:inline-flex;align-items:center;gap:8px;background:transparent;border:1px solid var(--control-border);color:var(--fg);font-family:var(--mono);font-size:12px;border-radius:0}
+.sb{flex:none;display:flex;flex-wrap:wrap;align-items:center;gap:4px 14px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding:0 16px 8px 0;padding-top:0}
+.sb .rt{background:var(--accent);color:var(--bg);display:flex;align-items:center;height:28px;padding:0 14px;font-weight:600}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.v{font-family:var(--mono);font-size:13px;color:var(--fg);margin-top:5px;line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.hxw{position:relative;width:272px;height:240px}
+.hx{position:absolute;left:0;top:0;width:340px;height:300px;transform:scale(.8);transform-origin:0 0}
+.hx .h{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.sp{position:absolute;left:170px;top:150px;width:130px;height:1px;background:linear-gradient(90deg,var(--accent-3),var(--accent));transform-origin:0 50%;opacity:.85}
+.sp::after{content:"";position:absolute;left:64%;top:-2px;width:5px;height:5px;background:var(--warn)}
+.pt{position:absolute;width:8px;height:8px;background:var(--accent-2)}
+.pj{border-top:1px solid var(--border);padding:16px 0 4px;display:flex;flex-direction:column;gap:8px}
+.con{position:absolute;right:12px;bottom:12px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bg-elev2);border:1px solid var(--control-border);color:var(--accent);font-family:var(--mono);font-size:14px;font-weight:600;border-radius:0}
+</style>
+</helmet>
+<div style="position:relative;width:390px;height:844px;display:flex;flex-direction:column;background:#07080f;color:#c0caf5;font-family:var(--sans);overflow:hidden">
+
+<header class="mast">
+<a class="wm" href="#">ralvarez<b>.</b>dev</a>
+<button class="files" type="button" aria-label="Open files"><span style="color:#7aa2f7">▸</span>files</button>
+</header>
+
+<main style="flex:1;min-height:0;overflow:hidden;padding:28px 20px 0;display:flex;flex-direction:column;gap:0">
+<div class="lbl"><i>00</i>Index</div>
+<h1 style="margin:20px 0 0;font-size:40px;line-height:1.04;letter-spacing:-.03em;font-weight:600">Ramón Álvarez</h1>
+<p style="margin:14px 0 0;font-size:17px;line-height:1.45;text-wrap:pretty">Backend Engineer at Automation Labs, working remotely from Maracaibo, Venezuela.</p>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:#9aa5ce;text-wrap:pretty">Computer engineer. I lead robotics teams that have qualified for national competitions, and I build the tools around them.</p>
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 20px;margin-top:24px">
+<div><div class="k">Role</div><div class="v">Backend Engineer</div></div>
+<div><div class="k">Employer</div><div class="v">Automation Labs · remote</div></div>
+<div style="grid-column:1 / -1"><div class="k">Languages</div><div class="v">Go · Python · JavaScript · C++</div></div>
+</div>
+
+<div style="display:flex;gap:12px;margin-top:24px">
+<a href="#" style="display:flex;align-items:center;justify-content:center;flex:1;height:44px;border:1px solid #5f6a96;font-family:var(--mono);font-size:13px;color:#7aa2f7">projects/ →</a>
+<a href="#" style="display:flex;align-items:center;justify-content:center;flex:1;height:44px;border:1px solid #5f6a96;font-family:var(--mono);font-size:13px;color:#7aa2f7">about →</a>
+</div>
+
+<div class="lbl" style="margin-top:36px"><i>01</i>Projects</div>
+<div style="display:flex;flex-direction:column;gap:16px;margin-top:16px">
+<a class="pj" href="#">
+<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:var(--mono);font-size:11px;color:#bb9af7">01</span><span class="chip"><span style="color:#7dcfff">●</span>Go</span></div>
+<div style="display:flex;align-items:baseline;gap:10px"><span style="font-size:20px;font-weight:600">ralvaskills</span><span style="font-family:var(--mono);font-size:12px;color:#9aa5ce">rsk</span></div>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#9aa5ce">A registry of AI skills, served by the rsk CLI and over MCP.</p>
+</a>
+<a class="pj" href="#">
+<div style="display:flex;align-items:center;justify-content:space-between"><span style="font-family:var(--mono);font-size:11px;color:#bb9af7">02</span><span style="display:flex;gap:6px"><span class="chip"><span style="color:#e0af68">●</span>Python</span><span class="chip"><span style="color:#7dcfff">●</span>Go</span></span></div>
+<span style="font-size:20px;font-weight:600">vtitan</span>
+<p style="margin:0;font-size:14px;line-height:1.55;color:#9aa5ce">The WRO 2026 robot. YOLO object detection on a Raspberry Pi.</p>
+</a>
+</div>
+
+<div class="lbl" style="margin-top:28px"><i>02</i>hex.core · illustrative</div>
+<div style="display:flex;justify-content:center;margin-top:12px">
+<div class="hxw" aria-hidden="true"><div class="hx">
+<div class="sp" style="transform:rotate(0deg)"></div>
+<div class="sp" style="transform:rotate(60deg)"></div>
+<div class="sp" style="transform:rotate(120deg)"></div>
+<div class="sp" style="transform:rotate(180deg)"></div>
+<div class="sp" style="transform:rotate(240deg)"></div>
+<div class="sp" style="transform:rotate(300deg)"></div>
+<div class="h" style="left:50px;top:46px;width:240px;height:208px;background:#bb9af7"></div>
+<div class="h" style="left:52px;top:48px;width:236px;height:204px;background:#07080f"></div>
+<div class="h" style="left:95px;top:85px;width:150px;height:130px;background:#565f89"></div>
+<div class="h" style="left:97px;top:87px;width:146px;height:126px;background:#07080f"></div>
+<div style="position:absolute;left:0;top:0;width:340px;height:300px;filter:drop-shadow(0 0 10px rgba(125,207,255,.55))"><div class="h" style="left:142px;top:126px;width:56px;height:48px;background:#7dcfff"></div></div>
+<div class="pt" style="left:300px;top:146px"></div>
+<div class="pt" style="left:233px;top:262px"></div>
+<div class="pt" style="left:99px;top:262px"></div>
+<div class="pt" style="left:32px;top:146px"></div>
+<div class="pt" style="left:99px;top:30px"></div>
+<div class="pt" style="left:233px;top:30px"></div>
+</div></div>
+</div>
+</main>
+
+<button class="con" type="button" aria-label="Open console">&gt;_</button>
+
+<footer class="sb">
+<span class="rt">~/</span>
+<span>3 projects</span>
+<span>feat/workspace</span>
+<span style="flex-basis:100%;height:0"></span>
+<span style="padding-left:16px">theme tokyo-night</span>
+<span>motion on</span>
+<span style="flex-basis:100%;height:0"></span>
+<span style="padding-left:16px;display:flex;gap:14px"><a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a></span>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

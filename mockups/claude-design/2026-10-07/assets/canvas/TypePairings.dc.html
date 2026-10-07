@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Type pairings</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&family=JetBrains+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@400;600&family=Space+Grotesk:wght@400;600&family=Space+Mono:wght@400;700&family=DM+Sans:wght@400;600&family=Fira+Code:wght@400;600&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.sp{border:1px solid var(--border);background:var(--bg-elev);padding:22px 24px;display:flex;flex-direction:column;gap:12px}
+.chip{display:inline-flex;font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg)}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#07080f;color:#c0caf5;overflow:hidden">
+
+<div style="position:absolute;left:64px;top:48px">
+<div style="font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#bb9af7">Study · type</div>
+<h1 style="margin:8px 0 0;font-family:'Inter',sans-serif;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Six pairings, side by side</h1>
+<p style="margin:10px 0 0;max-width:700px;font-family:'Inter',sans-serif;font-size:15px;line-height:1.6;color:#9aa5ce">Same copy, same sizes. Sans carries sentences; mono carries labels, commands and status. The site loads only the active pair.</p>
+</div>
+
+<div style="position:absolute;left:64px;top:196px;width:1312px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px">
+<sc-for list="{{pairs}}" as="p" hint-placeholder-count="6">
+<article class="sp">
+<div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-family:{{p.mono}};font-size:12px;color:#c0caf5">{{p.name}}</span><span style="font-family:{{p.mono}};font-size:11px;color:#9aa5ce">{{p.tag}}</span></div>
+<div style="font-family:{{p.sans}};font-size:36px;line-height:1.05;letter-spacing:-.03em;font-weight:600">Ramón Álvarez</div>
+<div style="font-family:{{p.sans}};font-size:16px;line-height:1.55;color:#9aa5ce;text-wrap:pretty">Backend Engineer at Automation Labs. I lead robotics teams and build the tools around them.</div>
+<div class="k" style="font-family:{{p.mono}}"><span style="color:#bb9af7">01</span>&nbsp;&nbsp;Robotics</div>
+<div style="font-family:{{p.mono}};font-size:13px;line-height:1.7"><span style="color:#bb9af7">~/ralvarez.dev (main)$</span> goto klevor<br><span style="color:#9aa5ce">WRO 2025 · Steel Bot · 0123456789</span><br><span style="color:#7dcfff">=&gt; -&gt; != === { } [ ]</span></div>
+<div style="display:flex;gap:8px"><span class="chip" style="font-family:{{p.mono}}"><span style="color:#9ece6a">●</span>&nbsp;[status]</span><span class="chip" style="font-family:{{p.mono}}">Go</span></div>
+</article>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {
+pairs: [
+{ name: 'Inter + JetBrains Mono', tag: 'default', sans: "'Inter',sans-serif", mono: "'JetBrains Mono',monospace" },
+{ name: 'IBM Plex', tag: 'Plex Sans + Plex Mono', sans: "'IBM Plex Sans',sans-serif", mono: "'IBM Plex Mono',monospace" },
+{ name: 'Space', tag: 'Grotesk + Mono', sans: "'Space Grotesk',sans-serif", mono: "'Space Mono',monospace" },
+{ name: 'DM + Fira', tag: 'DM Sans + Fira Code', sans: "'DM Sans',sans-serif", mono: "'Fira Code',monospace" },
+{ name: 'Outfit + JetBrains', tag: 'geometric sans', sans: "'Outfit',sans-serif", mono: "'JetBrains Mono',monospace" },
+{ name: 'Mono only', tag: 'JetBrains Mono', sans: "'JetBrains Mono',monospace", mono: "'JetBrains Mono',monospace" }
+]
+};
+}
+}
+</script>
+</body>
+</html>

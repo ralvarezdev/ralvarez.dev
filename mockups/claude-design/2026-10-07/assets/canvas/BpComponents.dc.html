@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blueprint components</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.cell{border:1px solid var(--border);background:var(--bg-elev);padding:18px 20px;display:flex;flex-direction:column;gap:14px;min-height:150px}
+.cell .nm{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--mono);font-size:11px;color:var(--fg-muted)}
+.cell .nm b{font-weight:500;color:var(--fg);font-size:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.tag{display:inline-flex;font-family:var(--mono);font-size:11px;padding:2px 8px;background:var(--bg-elev2);color:var(--fg-muted)}
+.brk{--bk:var(--fg-faint);--bs:12px;background-color:var(--bg);border:1px solid var(--border);background-image:linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk)),linear-gradient(var(--bk),var(--bk));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs),var(--bs) 1px,1px var(--bs);background-repeat:no-repeat}
+.ar{position:relative;flex:none;width:44px;height:2px;background:repeating-linear-gradient(90deg,var(--accent) 0 6px,transparent 6px 12px)}
+.ar::after{content:"";position:absolute;right:-2px;top:-4px;border-left:8px solid var(--accent);border-top:5px solid transparent;border-bottom:5px solid transparent}
+.bx{display:flex;align-items:center;justify-content:center;height:34px;padding:0 12px;border:1px solid var(--control-border);background:var(--bg-elev2);font-family:var(--mono);font-size:12px}
+.ln{display:grid;grid-template-columns:26px 1fr;font-family:var(--mono);font-size:12px;line-height:1.7}
+.ln span:first-child{color:var(--fg-muted);opacity:.7}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#07080f;color:#c0caf5;font-family:var(--sans);overflow:hidden">
+
+<div style="position:absolute;left:64px;top:48px">
+<div class="k" style="color:#bb9af7">Blueprint 03</div>
+<h1 style="margin:8px 0 0;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Components</h1>
+<p style="margin:10px 0 0;max-width:640px;font-size:15px;line-height:1.6;color:#9aa5ce">The small parts every page is built from. If a new page needs something else, it is probably one of these.</p>
+</div>
+
+<div style="position:absolute;left:64px;top:188px;width:1312px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+
+<div class="cell"><div class="nm"><b>Section label</b><span>mono 11</span></div><div class="lbl"><i>01</i>About</div></div>
+
+<div class="cell"><div class="nm"><b>Panel</b><span>brackets</span></div><div class="brk" style="padding:16px;font-size:14px;color:#9aa5ce;line-height:1.5">Hairline border, eight faint corner strips. The active one goes accent.</div></div>
+
+<div class="cell"><div class="nm"><b>Readout</b><span>key over value</span></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><div><div class="k">Role</div><div style="font-family:var(--mono);font-size:13px;margin-top:5px">Backend Engineer</div></div><div><div class="k">Place</div><div style="font-family:var(--mono);font-size:13px;margin-top:5px">Maracaibo</div></div></div></div>
+
+<div class="cell"><div class="nm"><b>Chips</b><span>status · language · tag</span></div><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="chip"><span style="color:#9ece6a">●</span>[status]</span><span class="chip"><span style="color:#7dcfff">●</span>Go</span><span class="chip"><span style="color:#e0af68">●</span>Python</span><span class="tag">Hailo-8</span><span class="tag">RPLidar</span></div><div style="font-size:12px;color:#9aa5ce;line-height:1.4">Status always carries a glyph and a word, never colour alone.</div></div>
+
+<div class="cell"><div class="nm"><b>Prompt line</b><span>terminal</span></div><div style="font-family:var(--mono);font-size:13px"><span style="color:#bb9af7">~/ralvarez.dev (main)$</span> whoami</div></div>
+
+<div class="cell"><div class="nm"><b>Breadcrumb</b><span>case study</span></div><div style="display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:12px;color:#9aa5ce"><span style="color:#7aa2f7">projects</span><span>›</span><span style="color:#c0caf5">klevor.md</span></div></div>
+
+<div class="cell"><div class="nm"><b>Comment block</b><span>metadata header</span></div><div><div class="ln"><span>1</span><span style="color:#9aa5ce">/*</span></div><div class="ln"><span>2</span><span> * klevor</span></div><div class="ln"><span>3</span><span> * lang: python · WRO 2025</span></div><div class="ln"><span>4</span><span style="color:#9aa5ce"> */</span></div></div></div>
+
+<div class="cell"><div class="nm"><b>Link button</b><span>44 px target</span></div><div style="display:flex;gap:10px"><span style="display:inline-flex;align-items:center;height:44px;padding:0 18px;border:1px solid #5f6a96;font-family:var(--mono);font-size:13px;color:#7aa2f7">projects/ →</span><span style="display:inline-flex;align-items:center;height:44px;padding:0 18px;background:#7aa2f7;color:#07080f;font-family:var(--mono);font-size:13px;font-weight:600">filled</span></div></div>
+
+<div class="cell"><div class="nm"><b>Row</b><span>list of things</span></div><div style="display:grid;grid-template-columns:90px 70px 1fr 40px;gap:10px;align-items:center;min-height:40px;border-top:1px solid #1c2036;font-size:12px"><span style="font-family:var(--mono);color:#7aa2f7">klevor</span><span class="chip"><span style="color:#e0af68">●</span>Py</span><span style="color:#9aa5ce">focus line in sans</span><span style="font-family:var(--mono);font-size:11px;color:#9aa5ce;text-align:right">[date]</span></div></div>
+
+<div class="cell"><div class="nm"><b>Project card</b><span>hover converges brackets</span></div><div class="brk" style="--bk:#7aa2f7;--bs:22px;padding:14px"><div style="font-family:var(--mono);font-size:10px;color:#bb9af7;letter-spacing:.16em">01</div><div style="font-size:20px;font-weight:600;margin:4px 0">name</div><div style="display:flex;gap:6px"><span class="chip"><span style="color:#7dcfff">●</span>Go</span><span class="tag">tag</span></div></div></div>
+
+<div class="cell"><div class="nm"><b>Flow diagram</b><span>moving dashed trail</span></div><div style="display:flex;align-items:center;gap:10px"><div class="bx">source</div><div class="ar"></div><div class="bx">tool</div><div class="ar"></div><div class="bx">target</div></div></div>
+
+<div class="cell"><div class="nm"><b>Pixel mark</b><span>16 × 16, 8 px cells</span></div><div style="display:flex;gap:10px;align-items:flex-end"><div style="width:48px;height:48px;border:1px solid #1c2036;background:#0c0e1a;display:grid;grid-template-columns:repeat(6,1fr);grid-template-rows:repeat(6,1fr)"><div style="grid-column:3 / 5;grid-row:2;background:#7aa2f7"></div><div style="grid-column:2 / 6;grid-row:3;background:#7aa2f7"></div><div style="grid-column:3 / 6;grid-row:4;background:#bb9af7"></div><div style="grid-column:1 / 7;grid-row:6;background:#565f89"></div></div><span style="font-size:12px;color:#9aa5ce;line-height:1.4">Drawn from a grid. Still, or two frames.</span></div></div>
+
+<div class="cell"><div class="nm"><b>Console</b><span>modal command line</span></div><div style="font-family:var(--mono);font-size:12px;line-height:1.6"><div style="color:#9aa5ce">Type help for commands.</div><div><span style="color:#bb9af7">$</span> goto about</div><div style="color:#9aa5ce">~/about</div></div></div>
+
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

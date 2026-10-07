@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Blueprint frame</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.n{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;flex:none;background:var(--accent-2);color:var(--bg);font-family:var(--mono);font-size:11px;font-weight:600}
+.li{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-top:1px solid var(--border)}
+.li b{display:block;font-size:15px;font-weight:600;margin-bottom:3px}
+.li span.t{font-size:14px;line-height:1.55;color:var(--fg-muted)}
+.bar{height:5px;background:var(--fg-faint)}
+.chip{display:inline-flex;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg)}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#07080f;color:#c0caf5;font-family:var(--sans);overflow:hidden">
+
+<div style="position:absolute;left:64px;top:48px">
+<div class="k" style="color:#bb9af7">Blueprint 01</div>
+<h1 style="margin:8px 0 0;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600">The frame</h1>
+<p style="margin:10px 0 0;max-width:560px;font-size:15px;line-height:1.6;color:#9aa5ce">Identical on every page. Everything inside the page area is free; everything around it is fixed.</p>
+</div>
+
+<div style="position:absolute;left:64px;top:196px;width:864px;display:flex;align-items:center;gap:10px;font-family:var(--mono);font-size:11px;color:#9aa5ce"><span style="flex:1;height:1px;background:#3b4261"></span>1440 px · desktop reference<span style="flex:1;height:1px;background:#3b4261"></span></div>
+
+<div style="position:absolute;left:64px;top:224px;width:864px;height:540px;background:#07080f;border:1px solid #5f6a96">
+<div style="position:absolute;left:0;top:0;right:0;height:30px;background:#0c0e1a;border-bottom:1px solid #1c2036"><div style="position:absolute;left:0;top:0;right:0;height:2px;background:linear-gradient(90deg,#7aa2f7,#bb9af7,transparent)"></div><span style="position:absolute;left:12px;top:9px;font-family:var(--mono);font-size:10px">ralvarez<b style="color:#7aa2f7">.</b>dev</span></div>
+<div style="position:absolute;left:0;top:30px;bottom:17px;width:134px;background:#0c0e1a;border-right:1px solid #1c2036;padding:12px 10px;display:flex;flex-direction:column;gap:9px">
+<div style="height:12px;background:#131627;display:flex;align-items:center;padding:0 6px"><div class="bar" style="width:26px;background:#7aa2f7"></div></div>
+<div class="bar" style="width:22px;margin-left:6px"></div><div class="bar" style="width:30px;margin-left:6px"></div><div class="bar" style="width:34px;margin-left:6px"></div><div class="bar" style="width:46px;margin-left:6px"></div>
+<div class="bar" style="width:50px;margin-left:20px"></div><div class="bar" style="width:34px;margin-left:20px"></div><div class="bar" style="width:38px;margin-left:20px"></div>
+<div style="height:1px;background:#1c2036"></div><div class="bar" style="width:40px;margin-left:6px"></div>
+<div style="margin-top:auto;display:flex;flex-direction:column;gap:7px"><div class="bar" style="width:30px;margin-left:6px"></div><div class="bar" style="width:36px;margin-left:6px"></div><div class="bar" style="width:34px;margin-left:6px"></div></div>
+</div>
+<div style="position:absolute;left:134px;top:30px;right:0;bottom:17px;background-image:radial-gradient(circle,#3b4261 1px,transparent 1.5px);background-size:14px 14px;opacity:.9"></div>
+<div style="position:absolute;left:169px;top:50px;width:660px;bottom:37px;border:1px dashed #7dcfff"></div>
+<div style="position:absolute;left:253px;top:90px;width:492px;bottom:77px;border:1px dashed #bb9af7;background:rgba(7,8,15,.6)"></div>
+<div style="position:absolute;left:290px;top:112px;width:200px;display:flex;flex-direction:column;gap:10px"><div class="bar" style="width:140px;height:9px;background:#9aa5ce"></div><div class="bar" style="width:200px"></div><div class="bar" style="width:170px"></div><div class="bar" style="width:190px"></div></div>
+<div style="position:absolute;left:770px;bottom:36px;width:34px;height:34px;border:1px dashed #5f6a96"></div>
+<div style="position:absolute;left:0;right:0;bottom:0;height:17px;background:#0c0e1a;border-top:1px solid #1c2036"><div style="position:absolute;left:0;top:0;bottom:0;width:48px;background:#7aa2f7"></div></div>
+
+<span class="n" style="position:absolute;left:150px;top:4px">1</span>
+<span class="n" style="position:absolute;left:100px;top:260px">2</span>
+<span class="n" style="position:absolute;left:150px;top:180px;background:#7dcfff">3</span>
+<span class="n" style="position:absolute;left:500px;top:511px">4</span>
+<span class="n" style="position:absolute;left:230px;top:70px;background:#7dcfff">5</span>
+<span class="n" style="position:absolute;left:742px;top:430px">6</span>
+</div>
+
+<div style="position:absolute;left:64px;top:780px;width:864px;display:flex;gap:10px;flex-wrap:wrap;align-items:center"><span class="k" style="margin-right:6px">Sizes to design</span><span class="chip">1440 × 900</span><span class="chip">768 × 1024</span><span class="chip">390 × 844</span><span class="chip">320 × 640</span><span style="font-family:var(--mono);font-size:11px;color:#9aa5ce;margin-left:8px">explorer open and closed at the two smaller sizes</span></div>
+
+<div style="position:absolute;left:1000px;top:60px;width:376px">
+<div class="li" style="border-top:0"><span class="n">1</span><div><b>Masthead</b><span class="t">50 px, sticky. Wordmark, and a "files" button on phones. A 2 px accent gradient runs across the very top, the only gradient on the site.</span></div></div>
+<div class="li"><span class="n">2</span><div><b>Explorer</b><span class="t">224 px, sticky. The current file is accent on a raised row. Under 760 px it becomes a slide-in panel over a scrim.</span></div></div>
+<div class="li"><span class="n" style="background:#7dcfff">3</span><div><b>Page</b><span class="t">Takes the remaining area and owns its width and look.</span></div></div>
+<div class="li"><span class="n">4</span><div><b>Status bar</b><span class="t">28 px, one line: route, page facts, picker, motion, console hint, page links. Wraps on phones.</span></div></div>
+<div class="li"><span class="n" style="background:#7dcfff">5</span><div><b>Columns</b><span class="t">820 px for terminals, 1100 px for everything else.</span></div></div>
+<div class="li"><span class="n">6</span><div><b>Console button</b><span class="t">Touch only, bottom right. Hides while scrolling down, returns on scroll up.</span></div></div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;padding-top:14px;border-top:1px solid #1c2036"><span class="k" style="width:100%">Breakpoints</span><span class="chip">860 session stacks</span><span class="chip">760 explorer to panel</span><span class="chip">640 masthead reflows</span></div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

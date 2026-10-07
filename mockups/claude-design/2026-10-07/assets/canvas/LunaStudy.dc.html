@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Luna sprite study</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--warn:#e0af68;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.brk{background-color:var(--bg-elev);border:1px solid var(--border);background-image:linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px;background-repeat:no-repeat}
+.spr{display:grid;grid-template-columns:repeat(16,8px);grid-auto-rows:8px;width:128px;height:128px;flex:none}
+.spr div{width:8px;height:8px}
+.spr.sm{grid-template-columns:repeat(16,4px);grid-auto-rows:4px;width:64px;height:64px}
+.spr.sm div{width:4px;height:4px}
+.p-n{background:transparent}
+.p-f{background:#d8a66b}.p-l{background:#f2dcc0}.p-o{background:#6b4f3a}.p-e{background:#07080f}
+.p-b{background:var(--accent)}.p-w{background:var(--accent-2)}.p-y{background:var(--warn)}.p-k{background:#565f89}.p-s{background:var(--fg)}
+.cap{font-family:var(--mono);font-size:12px;color:var(--fg-muted)}
+.cap b{color:var(--fg);font-weight:500}
+</style>
+</helmet>
+<div style="width:1200px;height:640px;padding:40px;display:flex;flex-direction:column;gap:24px;background:#07080f;color:#c0caf5;font-family:var(--sans)">
+
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px">
+
+<section class="brk" style="padding:20px 24px;display:flex;flex-direction:column;gap:16px">
+<div class="lbl"><i>A</i>Still</div>
+<div style="display:flex;align-items:flex-end;gap:32px;min-height:136px">
+<div class="spr" role="img" aria-label="Luna, sitting, still"><sc-for list="{{frameA}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div>
+<div class="spr sm" role="img" aria-label="Luna at one quarter size"><sc-for list="{{frameA}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div>
+<span class="cap">8 px and 4 px cells, 16 × 16</span>
+</div>
+</section>
+
+<section class="brk" style="padding:20px 24px;display:flex;flex-direction:column;gap:16px">
+<div class="lbl"><i>B</i>Idle, two frames</div>
+<div style="display:flex;align-items:flex-end;gap:32px;min-height:136px">
+<div style="display:flex;flex-direction:column;gap:8px"><div class="spr" role="img" aria-label="Luna, tail down"><sc-for list="{{frameA}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div><span class="cap"><b>frame 1</b> · tail down</span></div>
+<div style="display:flex;flex-direction:column;gap:8px"><div class="spr" role="img" aria-label="Luna, tail up"><sc-for list="{{frameB}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div><span class="cap"><b>frame 2</b> · tail up</span></div>
+</div>
+</section>
+
+</div>
+
+<section class="brk" style="padding:20px 24px;display:flex;flex-direction:column;gap:16px;flex:1">
+<div class="lbl"><i>C</i>Shared scene</div>
+<div style="position:relative;height:200px;background:#0c0e1a;border:1px solid #1c2036;overflow:hidden" role="img" aria-label="Luna sitting on the ground, a bird on a fence post at night">
+<div style="position:absolute;left:0;right:0;bottom:0;height:24px;background:#131627;border-top:1px solid #3b4261"></div>
+<div style="position:absolute;left:120px;top:30px;width:4px;height:4px;background:#c0caf5"></div>
+<div style="position:absolute;left:300px;top:70px;width:4px;height:4px;background:#c0caf5"></div>
+<div style="position:absolute;left:560px;top:22px;width:4px;height:4px;background:#c0caf5"></div>
+<div style="position:absolute;left:940px;top:50px;width:4px;height:4px;background:#c0caf5"></div>
+<div style="position:absolute;left:1040px;top:20px;width:4px;height:4px;background:#c0caf5"></div>
+<div style="position:absolute;left:800px;top:120px;width:12px;height:56px;background:#3b4261"></div>
+<div class="spr" style="position:absolute;left:360px;top:48px"><sc-for list="{{frameA}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div>
+<div class="spr" style="position:absolute;left:744px;top:16px"><sc-for list="{{birdScene}}" as="p" hint-placeholder-count="256"><div class="{{p.cls}}"></div></sc-for></div>
+</div>
+</section>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1200,"height":640}}'>
+class Component extends DCLogic {
+renderVals() {
+const px = (rows, fix) => {
+const g = rows.map((r) => r.padEnd(16, '.').slice(0, 16).split(''));
+(fix || []).forEach((f) => { g[f[0]][f[1]] = f[2]; });
+return g.flat().map((ch) => ({ cls: 'p-' + (ch === '.' ? 'n' : ch) }));
+};
+const dog = [
+'................',
+'................',
+'..........oo....',
+'.........offo...',
+'.........ffffo..',
+'.........ffeff..',
+'.........fffffle',
+'.........ffffff.',
+'........fffff...',
+'.......fffllf...',
+'......fffffllf..',
+'....ffffffffllf.',
+'....fffffffffff.',
+'....fffffffffff.',
+'....fffffffllff.',
+'....oooooooooo..'
+];
+const bird = [
+'................',
+'..s...........s.',
+'................',
+'......bbbb......',
+'.....bbbbbb.....',
+'...ybbebbbb....s',
+'.....bbbbbbww...',
+'......bbbwwwww..',
+'.......bbwwwwww.',
+'........bwwwwww.',
+'.........bwwww..',
+'..........bb....',
+'.........y.y....',
+'kkkkkkkkkkkkkkkk',
+'................',
+'................'
+];
+return {
+frameA: px(dog, [[13,3,'f'],[14,2,'f'],[14,3,'f'],[15,1,'o']]),
+frameB: px(dog, [[12,3,'f'],[11,2,'f'],[10,2,'f'],[9,3,'o']]),
+birdScene: px(bird, [[1,2,'.'],[1,14,'.'],[5,15,'.']])
+};
+}
+}
+</script>
+</body>
+</html>
