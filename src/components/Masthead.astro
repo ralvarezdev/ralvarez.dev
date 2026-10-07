@@ -1,13 +1,12 @@
 ---
 /**
- * The header every route shares: wordmark, the four pages, the palette picker.
+ * The header every route shares: wordmark and the pages. The palette picker lives in the status bar.
  *
  * It is always on --shell, so on a wide screen the three never move between
  * routes. What changes from route to route is what sits below it: a hero, a
  * terminal window, a TUI, an editor, a sidebar. The metaphors stay; the way
  * around the site does not.
  */
-import ThemePicker from './ThemePicker.astro';
 import { routes } from '../lib/site';
 
 const path = Astro.url.pathname;
@@ -20,7 +19,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   <nav class="mast-nav" aria-label="Site">
     {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
   </nav>
-  <ThemePicker compact />
 </header>
 
 <style>
@@ -90,9 +88,6 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       flex-wrap: wrap;
       gap: var(--s-2) var(--s-4);
       padding-block: var(--s-3);
-    }
-    .masthead :global(.picker) {
-      margin-left: auto;
     }
     .mast-nav {
       order: 3;

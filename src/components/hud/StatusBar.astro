@@ -13,7 +13,7 @@
  * the routes (the 404) instead of pretending to be the home.
  */
 import ConsoleHint from '../ConsoleHint.astro';
-import { DEFAULT_THEME, themes } from '../../lib/themes';
+import ThemePicker from '../ThemePicker.astro';
 import { routes } from '../../lib/site';
 
 interface Props {
@@ -27,14 +27,13 @@ const here = label
   ? undefined
   : (Object.values(routes).find((r) => (r.href === '/' ? path === '/' : path === r.href || path.startsWith(`${r.href}/`))) ??
     routes.home);
-const themeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? DEFAULT_THEME;
 ---
 
 <div class:list={['fx-status', tone === 'accent' && 'fx-status--accent']} role="group" aria-label="Site status">
   <span class="st-route"><span aria-hidden="true">~/</span>{label ?? here?.label}</span>
   <slot />
   <span class="st-right">
-    <span class="st-item" data-st-palette>{themeLabel}</span>
+    <ThemePicker compact up />
     <span class="st-item" data-st-motion>motion on</span>
     <span class="st-item st-console">console <ConsoleHint /></span>
     <nav class="st-nav" aria-label="Site">
