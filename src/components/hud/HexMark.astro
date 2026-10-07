@@ -1,0 +1,43 @@
+---
+/**
+ * The site mark: a flat-top hexagon, the shape of the thesis architecture.
+ *
+ * Used beside the wordmark today; the same component can carry the 404 outline
+ * and any hex figure later. The outline lives in `--hex-clip` so the geometry
+ * cannot drift between uses, and the size is a single custom property so a
+ * caller scales it without new classes.
+ */
+interface Props {
+  /** Width in px. The height follows the hexagon's 7:6 ratio. */
+  size?: number;
+  /** Which role fills the shape. */
+  tone?: "accent" | "fg" | "muted";
+  class?: string;
+}
+const { size = 14, tone = "accent", class: cls } = Astro.props;
+---
+
+<span
+  class:list={["hex", `hex--${tone}`, cls]}
+  style={`--hex-w:${size}px`}
+  aria-hidden="true"
+></span>
+
+<style>
+  .hex {
+    display: inline-block;
+    flex-shrink: 0;
+    width: var(--hex-w, 14px);
+    height: calc(var(--hex-w, 14px) * 6 / 7);
+    clip-path: var(--hex-clip);
+  }
+  .hex--accent {
+    background: var(--accent);
+  }
+  .hex--fg {
+    background: var(--fg);
+  }
+  .hex--muted {
+    background: var(--fg-muted);
+  }
+</style>

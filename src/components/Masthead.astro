@@ -8,6 +8,7 @@
  * around the site does not.
  */
 import { getNavRoutes } from '../lib/nav';
+import HexMark from './hud/HexMark.astro';
 
 interface Props {
   /** On a workspace page the explorer is the way around, so the page links give way to its toggle. */
@@ -21,7 +22,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 ---
 
 <header class:list={['masthead', workspace && 'is-workspace']}>
-  <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>ralvarez<span class="dot">.</span>dev</a>
+  <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
+    <HexMark />ralvarez<span class="dot">.</span>dev
+  </a>
   {
     workspace ? (
       <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
@@ -59,6 +62,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 34%, transparent 72%);
   }
   .wordmark {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
     font-weight: var(--fw-semibold);

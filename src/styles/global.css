@@ -23,6 +23,9 @@
   --r-control: 0; /* buttons, picker, small interactive: square, like the kit chips and frames */
   --r-window: 10px; /* terminal, IDE chrome, TUI panels */
 
+  /* The site mark: a flat-top hexagon, reused by the wordmark, 404 and figures. */
+  --hex-clip: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+
   /* Space. A 4px base; the named steps are the ones actually used. */
   --s-1: 4px;
   --s-2: 8px;
