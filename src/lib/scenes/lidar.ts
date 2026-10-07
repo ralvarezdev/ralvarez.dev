@@ -39,6 +39,7 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
   const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-lidar-canvas]');
   if (!canvas) throw new Error('lidar: root has no canvas[data-lidar-canvas]');
 
+  const embedded = root.hasAttribute('data-lidar-embedded');
   const arena = buildArena();
   const sim = createLidarSim(arena);
   const lc = createLidarCamera();
@@ -56,7 +57,7 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
     build(sc) {
       renderer.setPalette(readPalette());
       renderer.resize(sc.canvas);
-      lc.layout(sc.width, Math.min(sc.height, window.innerHeight - CHROME_ALLOWANCE), window.innerHeight);
+      lc.layout(sc.width, embedded ? sc.height : Math.min(sc.height, window.innerHeight - CHROME_ALLOWANCE), window.innerHeight, embedded);
       // A resize in live mode keeps the sim running; a still frame always replays from the start.
       if (sc.still || sim.t < WARM) sim.reset();
     },

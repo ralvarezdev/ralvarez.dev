@@ -22,9 +22,10 @@ export interface LidarCamera {
   readonly compact: boolean;
   /**
    * Fit the camera to a stage of this size (CSS px). `viewHeight` is the part of
-   * it that is on screen at load; `viewport` is the window height.
+   * it that is on screen at load; `viewport` is the window height. `centered`
+   * is for a scene with no text beside it: the arena sits in the middle.
    */
-  layout(width: number, viewHeight: number, viewport: number): void;
+  layout(width: number, viewHeight: number, viewport: number, centered?: boolean): void;
   /** Ease the pointer offset (-1..1 on each axis) toward its target. */
   followPointer(tx: number, ty: number, dt: number): void;
   /** Sway the orbit for sim time `t`, plus the pointer parallax. */
@@ -48,9 +49,13 @@ export function createLidarCamera(): LidarCamera {
     cam,
     get compact() { return compact; },
 
-    layout(width, viewHeight, viewport) {
-      compact = width < COMPACT_WIDTH;
-      if (compact) {
+    layout(width, viewHeight, viewport, centered = false) {
+      compact = !centered && width < COMPACT_WIDTH;
+      if (centered) {
+        cam.cx = width * 0.5;
+        cam.cy = viewHeight * 0.4;
+        cam.focal = Math.min(viewHeight * 1.5, width * 1.0);
+      } else if (compact) {
         cam.cx = width * 0.5;
         // The copy starts min(46svh, 380px) down (see LidarScene.astro); the arena fills the space above it.
         cam.cy = Math.min(viewport * 0.46, 380) * 0.46;

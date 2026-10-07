@@ -13,14 +13,25 @@ import SectionLabel from '../hud/SectionLabel.astro';
 import type { SceneProps } from '../../lib/scenes/types';
 
 /** `cards: false` for a page that already lists the work (the home). */
-const { identity, projects, cards = true } = Astro.props as SceneProps & { cards?: boolean };
+const { identity, projects, cards = true, embedded = false } = Astro.props as SceneProps & {
+  cards?: boolean;
+  /** On a case study: no name, no scrim, the arena centred and the key along the bottom. */
+  embedded?: boolean;
+};
 ---
 
-<section class:list={['lidar', !cards && 'lidar--bare']} data-fx-scene="lidar" aria-labelledby="lidar-name">
+<section
+  class:list={['lidar', !cards && 'lidar--bare', embedded && 'lidar--embedded']}
+  data-fx-scene="lidar"
+  data-lidar-embedded={embedded ? '' : undefined}
+  aria-labelledby={embedded ? undefined : 'lidar-name'}
+  aria-label={embedded ? 'A schematic arena swept by a rotating lidar' : undefined}
+>
   <canvas data-lidar-canvas aria-hidden="true"></canvas>
-  <div class="scrim" aria-hidden="true"></div>
+  {!embedded && <div class="scrim" aria-hidden="true"></div>}
   <div class="corners" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
 
+  {!embedded && (
   <div class="hero">
     <p class="tag t-label"><b>01</b>perception</p>
     <h1 id="lidar-name" class="fx-caret" data-fx-decode>{identity.name}</h1>
@@ -46,6 +57,7 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
     </section>
     )}
   </div>
+  )}
 
   <div class="rail">
     <aside class="side" aria-label="Figure key and scene controls">
@@ -94,6 +106,18 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
   /* Without the project cards the copy is short; give the canvas room so the
      key and controls rail does not sit on top of the figure. */
   .lidar--bare { min-height: clamp(460px, 64svh, 620px); }
+  /* On a case study the scene is the content: a fixed ratio, the key along the bottom. */
+  .lidar--embedded { min-height: 0; aspect-ratio: 16 / 8; margin: var(--s-6) 0 var(--s-5); }
+  .lidar--embedded .rail { top: auto; bottom: 0; left: 0; right: 0; height: auto; width: auto; padding: 0 var(--s-3) var(--s-2); }
+  .lidar--embedded .side { grid-template-columns: 1fr auto; justify-items: stretch; align-items: end; text-align: left; padding-bottom: 0; gap: var(--s-2); }
+  .lidar--embedded .caption { border-right: 0; border-left: 2px solid var(--accent); }
+  .lidar--embedded .legend, .lidar--embedded .controls { justify-content: flex-start; }
+  @container (max-width: 759px) {
+    .lidar--embedded { aspect-ratio: 4 / 3; }
+    .lidar--embedded .rail { position: absolute; top: auto; bottom: 0; left: 0; right: 0; width: auto; height: auto; padding: 0 var(--s-3) var(--s-2); }
+    .lidar--embedded .side { grid-template-columns: 1fr; }
+    .lidar--embedded .controls, .lidar--embedded .caption { display: none; }
+  }
   canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; z-index: var(--z-below); }
 
   /* Keeps the type on a near-solid ground and lets the scene take over on the right. */
