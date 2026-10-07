@@ -46,7 +46,7 @@ const header = [
   `// ${d.name}${d.cli ? ` — CLI: ${d.cli}` : ''}`,
   ...summaryLines,
   `// status: ${d.status}  ·  lang: ${d.lang}  ·  updated: ${isoDate(d.updated)}`,
-  `// github.com/${repoPath(d.github)}`,
+  ...(d.github ? [`// github.com/${repoPath(d.github)}`] : ['// source: not public']),
 ];
 const tags = ['---', ...header, '---'];
 ---
@@ -84,9 +84,13 @@ const tags = ['---', ...header, '---'];
       <slot name="figure" />
 
       <footer class="links">
-        <a class="fx-action" href={d.github} rel="noopener noreferrer" target="_blank">
-          ↗ github.com/{repoPath(d.github)}
-        </a>
+        {
+          d.github && (
+            <a class="fx-action" href={d.github} rel="noopener noreferrer" target="_blank">
+              ↗ github.com/{repoPath(d.github)}
+            </a>
+          )
+        }
         {
           d.demo && (
             <a class="fx-action" href={d.demo} rel="noopener noreferrer" target="_blank">

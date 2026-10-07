@@ -35,7 +35,7 @@ const { identity, projects, cards = true } = Astro.props as SceneProps & { cards
           <Frame as="article" live class="card">
             <div class="row">
               <span class="idx">{String(i + 1).padStart(2, '0')}</span>
-              <h2><a href={p.github}>{p.name}</a></h2>
+              <h2><a href={p.github ?? `/projects/${p.slug}`}>{p.name}</a></h2>
               <span class="go" aria-hidden="true">GitHub ↗</span>
             </div>
             <p>{p.summary}</p>

@@ -22,14 +22,21 @@ const projects = defineCollection({
     summary: z.string(),
     /** Never "open to work" — profile.md says the opposite. */
     status: z.enum(['active', 'wip', 'archived']),
-    category: z.enum(['tooling', 'robotics']),
+    category: z.enum(['tooling', 'robotics', 'platform']),
     tags: z.array(z.string()).default([]),
     /**
      * Hand-maintained. Means "last time this was worth writing about", NOT a
      * commit timestamp — nothing fetches it.
      */
     updated: z.coerce.date(),
-    github: z.url(),
+    /** Absent only for `source: private`. */
+    github: z.url().optional(),
+    /**
+     * `private`: the idea is explained and the source is not public, so there is
+     * no repository to link (the thesis). Everything else is `public` and must
+     * link its allowed repository. The content lint holds both to that.
+     */
+    source: z.enum(['public', 'private']).default('public'),
     demo: z.url().optional(),
     /** One line for the /now focus panel. */
     focus: z.string().optional(),
@@ -39,6 +46,9 @@ const projects = defineCollection({
     public: z.boolean().default(true),
     /** A work in progress: kept out of every page, the sitemap, the console and the scenes until it is false. */
     draft: z.boolean().default(false),
+  }).refine((d) => (d.source === 'private' ? !d.github && !d.demo : Boolean(d.github)), {
+    message: 'a public project links its github; a private-source project links nothing',
+    path: ['github'],
   }),
 });
 

@@ -21,7 +21,7 @@ export interface SceneProject {
   summary: string;
   /** Short stack labels, shown as chips. */
   stack: string[];
-  github: string;
+  github?: string;
   demo?: string;
   cli?: string;
 }

@@ -16,6 +16,7 @@ interface Project {
   id: string;
   github?: string;
   public?: string;
+  source?: string;
 }
 
 const projects: Project[] = readdirSync(new URL('src/content/projects/', ROOT))
@@ -31,7 +32,7 @@ describe('data/repos.json', () => {
     for (const r of repos) expect(r.repo, r.id).toMatch(/^[\w.-]+\/[\w.-]+$/);
   });
   it('is the allowlist of the projects: every project in the content is on it, at its own repository', () => {
-    for (const p of projects) {
+    for (const p of projects.filter((p) => p.source !== 'private')) {
       const entry = repos.find((r) => r.id === p.id);
       expect(entry, `${p.id} is not in data/repos.json`).toBeDefined();
       expect(p.github, p.id).toBe(`https://github.com/${entry!.repo}`);
@@ -40,9 +41,17 @@ describe('data/repos.json', () => {
   it('lists no repository without a case study, so nothing is allowed that is not on the site', () => {
     for (const r of repos) expect(projects.some((p) => p.id === r.id), `${r.id} has no src/content/projects/${r.id}.md`).toBe(true);
   });
+  it('lets a project omit its repository only with source: private, and then links nothing', () => {
+    for (const p of projects.filter((p) => !p.github)) {
+      expect(p.source, `${p.id} has no github and is not source: private`).toBe('private');
+    }
+    for (const p of projects.filter((p) => p.source === 'private')) {
+      expect(p.github, `${p.id} is source: private but links a repository`).toBeUndefined();
+    }
+  });
   it('only lets a public project link its repository once profile.md lists it', () => {
     const profile = read('docs/profile.md');
-    for (const p of projects.filter((p) => p.public !== 'false')) {
+    for (const p of projects.filter((p) => p.public !== 'false' && p.source !== 'private')) {
       expect(profile, `${p.id}: ${p.github} is not in docs/profile.md`).toContain(p.github!);
     }
   });

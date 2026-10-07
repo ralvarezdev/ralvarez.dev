@@ -46,7 +46,8 @@ export interface ProjectEntry {
     category: string;
     tags: string[];
     updated: Date;
-    github: string;
+    github?: string;
+    source: 'public' | 'private';
     demo?: string;
     focus?: string;
     pinned: boolean;

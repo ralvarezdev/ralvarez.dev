@@ -56,6 +56,20 @@ describe('splitSource', () => {
   });
 });
 
+describe('lintProject: a project whose source is not public', () => {
+  const noRepo = (front: Record<string, string> = {}) => {
+    const p = project({ source: 'private', ...front }, body, 'uns-platform');
+    return { ...p, source: p.source.replace(/^github:.*\n/m, '') };
+  };
+  it('needs no allowed repository', () => {
+    expect(errors(lintProject(noRepo({ draft: 'true' }), ctx))).toEqual([]);
+  });
+  it('may not link a repository', () => {
+    const f = lintProject(project({ source: 'private', draft: 'true' }, body, 'uns-platform'), ctx);
+    expect(errors(f).join()).toMatch(/links nothing/);
+  });
+});
+
 describe('lintProject: a good project', () => {
   it('has no findings', () => {
     expect(lintProject(project(), ctx)).toEqual([]);

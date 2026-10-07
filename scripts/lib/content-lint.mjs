@@ -64,10 +64,15 @@ export function lintProject(file, ctx) {
   const warn = (message) => findings.push({ level: 'warn', message });
   if (!data.name && !Object.keys(data).length) return findings;
 
-  const entry = ctx.repos.find((r) => r.id === file.id);
-  if (!entry) error(`"${file.id}" is not in data/repos.json: a project's repository must be allowed first`);
-  else if (data.github !== `https://github.com/${entry.repo}`) {
-    error(`github is ${data.github}, but data/repos.json allows https://github.com/${entry.repo}`);
+  if (data.source === 'private') {
+    // The one way to list a project with no repository: the idea is explained and the source is not public.
+    if (data.github || data.demo) error('a project with source: private links nothing: remove github and demo');
+  } else {
+    const entry = ctx.repos.find((r) => r.id === file.id);
+    if (!entry) error(`"${file.id}" is not in data/repos.json: a project's repository must be allowed first`);
+    else if (data.github !== `https://github.com/${entry.repo}`) {
+      error(`github is ${data.github}, but data/repos.json allows https://github.com/${entry.repo}`);
+    }
   }
   if (data.name !== file.id) error(`name is "${data.name}" but the file is ${file.id}.md (the name is the slug)`);
 
