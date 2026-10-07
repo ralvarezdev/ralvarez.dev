@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>home — workspace prototype</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css"><link rel="stylesheet" href="ws.css"></head><body class="bleed">
+<header class="mast"><a class="wm" href="home.html">ralvarez<i>.</i>dev</a><span class="sp"></span><a href="index.html" class="muted">prototype index</a></header>
+<div class="crumb"><button class="btn" data-explorer aria-expanded="false" aria-controls="explorer">☰ files</button>~/ <b>home</b></div>
+<div class="body"><nav class="explorer" id="explorer" aria-label="Files"><header>EXPLORER <button class="btn" data-close>✕</button></header><ul class="tree"><li><a href="home.html" aria-current=page><span class="ic">⌂</span>home</a></li><li><a href="now.html"><span class="ic">¶</span>now.md</a></li><li><a href="about.html"><span class="ic">¶</span>about.md</a></li><li><a href="thesis.html"><span class="ic">¶</span>thesis.md</a></li><li><a href="projects.html"><span class="ic">▾</span>projects/</a></li><li class=sub><a href="vtitan.html"><span class="ic"></span>vtitan</a></li><li class=sub><a href="klevor.html"><span class="ic"></span>klevor</a></li><li class=sub><a href="ralvaskills.html"><span class="ic"></span>ralvaskills</a></li></ul></nav><div class="scrim" data-close></div>
+<main><div class="page"><h1 class="sr">Ramón Álvarez</h1>
+<iframe class="frame no-phone" src="../round2/tmux.html?embed" title="tmux session prototype"></iframe>
+<div class="only-phone"><h2>FEATURED</h2><div class="cards">
+<a class="card" href="ralvaskills.html"><span class="n">ralvaskills</span><br><span class="muted">Registry caching and version pinning across machines.</span></a>
+<a class="card" href="vtitan.html"><span class="n">vtitan</span><br><span class="muted">Perception and autonomous task reliability for WRO 2026.</span></a>
+<a class="card" href="klevor.html"><span class="n">klevor</span><br><span class="muted">NPU inference pipeline and lidar-based navigation.</span></a></div></div>
+</div></main>
+<div class="boot" id="boot" hidden><iframe src="../round2/name.html" title="Signal"></iframe><button class="btn skip" id="skip">skip ⏎</button></div></div>
+<footer class="status"><span>welcome · workspace root</span><span class="sp"></span><label>theme <select id="theme" aria-label="Theme"><option value="tokyo-night">Tokyo Night</option><option value="catppuccin-mocha">Catppuccin Mocha</option><option value="nord">Nord</option><option value="dracula">Dracula</option><option value="gruvbox-dark">Gruvbox Dark</option><option value="monochrome">Monochrome</option><option value="everforest-dark">Everforest Dark</option><option value="blade-runner">Blade Runner 2049</option><option value="synthwave">Synthwave</option><option value="cyberpunk-2077">Cyberpunk 2077</option></select></label></footer>
+<script src="ws.js"></script>
+<script>
+// first visit only: Signal plays as the boot, then the session
+const boot = document.getElementById('boot')
+const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
+if (!sessionStorage.getItem('ws-booted') && !reduced && !location.search.includes('noboot')) {
+  boot.hidden = false
+  const done = () => { boot.classList.add('gone'); sessionStorage.setItem('ws-booted', '1'); setTimeout(() => boot.remove(), 600) }
+  document.getElementById('skip').addEventListener('click', done)
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' || e.key === 'Enter') done() })
+  setTimeout(done, 7000)
+}
+</script></body></html>

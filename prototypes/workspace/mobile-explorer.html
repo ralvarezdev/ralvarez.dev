@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>workspace — explorer on a phone, two options</title>
+<link rel="stylesheet" href="../../src/styles/tokens.css">
+<!--
+  Layout proof only, not site copy. Two ways to carry the explorer on a phone:
+    A  the tree collapses into the masthead nav (plain links, no script)
+    B  a slide-in explorer panel (one small script, or :target as the fallback)
+  Both frames are 390 px wide. Tap the controls inside each frame.
+  Colours come from tokens.css only.
+-->
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-sans);line-height:1.5;padding:32px 16px 64px}
+h1{font-size:20px;font-weight:600;margin-bottom:6px}
+.lede{color:var(--fg-muted);max-width:60ch;margin-bottom:28px}
+.row{display:flex;flex-wrap:wrap;gap:32px;align-items:flex-start}
+.opt{width:390px}
+.opt h2{font:600 13px var(--font-mono);color:var(--accent);margin-bottom:4px}
+.opt p{font-size:13px;color:var(--fg-muted);margin-bottom:12px;min-height:5.5em}
+.opt ul.cost{font:12px var(--font-mono);color:var(--fg-faint);list-style:none;margin-top:10px}
+.opt ul.cost li::before{content:"· "}
+
+.phone{position:relative;width:390px;height:720px;border:1px solid var(--border);border-radius:14px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.mast{display:flex;align-items:center;gap:8px;padding:10px 14px;border-bottom:1px solid var(--border);background:var(--bg-elev);font-family:var(--font-mono);font-size:13px}
+.mast .wm{font-weight:600;color:var(--fg)}
+.mast .wm i{color:var(--accent);font-style:normal}
+.mast .sp{flex:1}
+.btn{font:12px var(--font-mono);color:var(--fg);background:var(--bg-elev2);border:1px solid var(--control-border);border-radius:6px;padding:6px 10px;cursor:pointer;text-decoration:none}
+.btn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
+.crumb{padding:6px 14px;border-bottom:1px solid var(--border);font:12px var(--font-mono);color:var(--fg-muted)}
+.crumb b{color:var(--fg);font-weight:500}
+main{flex:1;padding:16px 14px;overflow:auto}
+main h3{font:600 15px var(--font-mono);margin-bottom:10px}
+main .l{height:9px;border-radius:3px;background:var(--bg-elev2);margin-bottom:9px}
+main .l.s{width:70%}
+.status{display:flex;gap:12px;padding:7px 14px;background:var(--accent);color:var(--bg);font:12px var(--font-mono)}
+.status .sp{flex:1}
+
+.tree{list-style:none;font-family:var(--font-mono);font-size:13px}
+.tree a{display:flex;align-items:center;gap:8px;padding:11px 14px;color:var(--fg);text-decoration:none;min-height:44px;border-bottom:1px solid var(--border)}
+.tree a[aria-current="page"]{color:var(--accent);background:var(--bg-elev2)}
+.tree .sub a{padding-left:34px;color:var(--fg-muted)}
+.tree .ic{color:var(--fg-faint);width:1.4em}
+
+/* option A: the tree drops down under the masthead, pushing content */
+.a-tree{display:none;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.a-tree.open{display:block}
+
+/* option B: a panel slides in from the left over a scrim */
+.b-scrim{position:absolute;inset:0;background:color-mix(in srgb,var(--bg) 70%,transparent);opacity:0;pointer-events:none;transition:opacity .2s}
+.b-panel{position:absolute;top:0;bottom:0;left:0;width:78%;background:var(--bg-elev);border-right:1px solid var(--border);transform:translateX(-100%);transition:transform .22s ease;display:flex;flex-direction:column}
+.b-panel header{padding:12px 14px;border-bottom:1px solid var(--border);font:600 12px var(--font-mono);color:var(--fg-muted);display:flex;justify-content:space-between;align-items:center}
+.phone.b-open .b-scrim{opacity:1;pointer-events:auto}
+.phone.b-open .b-panel{transform:none}
+@media (prefers-reduced-motion:reduce){.b-scrim,.b-panel{transition:none}}
+</style>
+</head>
+<body>
+<h1>Explorer on a phone</h1>
+<p class="lede">Same page, same frame (masthead, breadcrumb, status bar). Only the way to reach the other files differs. Both are real controls: tap them.</p>
+
+<div class="row">
+  <section class="opt">
+    <h2>A · collapses into the masthead</h2>
+    <p>One button opens the tree under the masthead and pushes the page down. Plain links, so it also works with scripts off if it is built as a native &lt;details&gt;.</p>
+    <div class="phone" id="a">
+      <div class="mast">
+        <span class="wm">ralvarez<i>.</i>dev</span><span class="sp"></span>
+        <button class="btn" id="a-btn" aria-expanded="false" aria-controls="a-tree">files ▾</button>
+      </div>
+      <nav class="a-tree" id="a-tree" aria-label="Files">
+        <ul class="tree">
+          <li><a href="#"><span class="ic">⌂</span>home</a></li>
+          <li><a href="#" aria-current="page"><span class="ic">¶</span>now.md</a></li>
+          <li><a href="#"><span class="ic">¶</span>about.md</a></li>
+          <li><a href="#"><span class="ic">▸</span>projects/</a></li>
+          <li class="sub"><a href="#">vtitan</a></li>
+          <li class="sub"><a href="#">klevor</a></li>
+          <li class="sub"><a href="#">ralvaskills</a></li>
+        </ul>
+      </nav>
+      <div class="crumb">~/ <b>now.md</b></div>
+      <main><h3>now</h3><div class="l"></div><div class="l s"></div><div class="l"></div><div class="l s"></div></main>
+      <div class="status"><span>3 in flight</span><span class="sp"></span><span>Tokyo Night</span></div>
+    </div>
+    <ul class="cost"><li>no script needed (details/summary)</li><li>content jumps down when opened</li><li>no room for a persistent tree</li></ul>
+  </section>
+
+  <section class="opt">
+    <h2>B · slide-in explorer</h2>
+    <p>A button in the breadcrumb row opens a left panel over a scrim, like an editor sidebar. Feels most like the workspace. Needs a few lines of script, with :target links as the no-JS fallback.</p>
+    <div class="phone" id="b">
+      <div class="mast">
+        <span class="wm">ralvarez<i>.</i>dev</span><span class="sp"></span>
+        <a class="btn" href="#">aA</a>
+      </div>
+      <div class="crumb"><button class="btn" id="b-btn" aria-expanded="false" aria-controls="b-panel">☰ files</button> &nbsp;~/ <b>now.md</b></div>
+      <main><h3>now</h3><div class="l"></div><div class="l s"></div><div class="l"></div><div class="l s"></div></main>
+      <div class="status"><span>3 in flight</span><span class="sp"></span><span>Tokyo Night</span></div>
+      <div class="b-scrim" id="b-scrim"></div>
+      <nav class="b-panel" id="b-panel" aria-label="Files">
+        <header>EXPLORER <button class="btn" id="b-close">✕</button></header>
+        <ul class="tree">
+          <li><a href="#"><span class="ic">⌂</span>home</a></li>
+          <li><a href="#" aria-current="page"><span class="ic">¶</span>now.md</a></li>
+          <li><a href="#"><span class="ic">¶</span>about.md</a></li>
+          <li><a href="#"><span class="ic">▾</span>projects/</a></li>
+          <li class="sub"><a href="#">vtitan</a></li>
+          <li class="sub"><a href="#">klevor</a></li>
+          <li class="sub"><a href="#">ralvaskills</a></li>
+        </ul>
+      </nav>
+    </div>
+    <ul class="cost"><li>about 15 lines of script (focus trap, Esc)</li><li>content never moves</li><li>room for the tree and the picker inside the panel</li></ul>
+  </section>
+</div>
+
+<script>
+const q = (id) => document.getElementById(id)
+const aBtn = q('a-btn'), aTree = q('a-tree')
+aBtn.addEventListener('click', () => {
+  const open = aTree.classList.toggle('open')
+  aBtn.setAttribute('aria-expanded', String(open))
+  aBtn.textContent = open ? 'files ▴' : 'files ▾'
+})
+const b = q('b'), bBtn = q('b-btn')
+const setB = (open) => {
+  b.classList.toggle('b-open', open)
+  bBtn.setAttribute('aria-expanded', String(open))
+  if (open) q('b-close').focus(); else bBtn.focus()
+}
+bBtn.addEventListener('click', () => setB(true))
+q('b-close').addEventListener('click', () => setB(false))
+q('b-scrim').addEventListener('click', () => setB(false))
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setB(false) })
+</script>
+</body>
+</html>
