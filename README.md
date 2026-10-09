@@ -1,21 +1,22 @@
 # ralvarez.dev
 
-Personal site and portfolio. Astro, static output, zero JS by default.
+Personal site and portfolio, built with Astro. Static output, zero JS by default.
 
-**Read [`docs/README.md`](docs/README.md) first.** It defines the
-source-of-truth precedence between the design docs, and they disagree in places.
+**Note:** Read [`docs/README.md`](docs/README.md) first. It defines the source-of-truth precedence between the design docs, which disagree in places.
 
-| Doc | Owns |
-|-----|------|
-| `docs/profile.md` | All personal content. Highest precedence. |
-| `docs/concept.md` | The chosen visual direction. |
-| `docs/site-architecture.md` | Routes, layouts, data model, theme system. |
-| `docs/brief.md` | Design rationale. Superseded in parts. |
-| `mockups/archive/` | Superseded exploration. Do not build from it. |
+---
 
-Copy is generated from `docs/profile.md`. The mockups in `mockups/ui-proposals/`
-are layout references only — their copy is invented and contradicts the
-profile.
+## Documentation
+
+- **`docs/profile.md`** — All personal content. Highest precedence.
+- **`docs/concept.md`** — The chosen visual direction.
+- **`docs/site-architecture.md`** — Routes, layouts, data model, theme system.
+- **`docs/brief.md`** — Design rationale. Superseded in parts.
+- **`mockups/archive/`** — Superseded exploration. Do not build from it.
+
+Copy is generated from `docs/profile.md`. The mockups in `mockups/ui-proposals/` are layout references only; their copy is invented and contradicts the profile.
+
+---
 
 ## Commands
 
@@ -25,14 +26,18 @@ pnpm dev       # dev server at localhost:4321
 pnpm check     # astro check — run before every commit
 pnpm build     # static output to dist/
 pnpm preview   # serve dist/ locally
+pnpm test      # vitest run
 ```
 
 Or through the task runner, which is the discoverable entry point:
 
 ```sh
 task            # list all tasks
-task verify     # check + build + tokens:audit — the pre-commit gate
+task verify     # check, tests, build, links, confidentiality and token audit — the pre-commit gate
+task deploy     # verify, then upload dist/ to Cloudflare Pages
 ```
+
+`task deploy` needs `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PAGES_PROJECT` in `.env` (see `.env.example`).
 
 The dev server runs in background mode per `CLAUDE.md`:
 
@@ -42,6 +47,8 @@ pnpm astro dev status
 pnpm astro dev logs
 pnpm astro dev stop
 ```
+
+---
 
 ## Routes
 
@@ -55,49 +62,26 @@ pnpm astro dev stop
 | `/writing` | Sticky sidebar | x3 | built, empty state |
 | `/writing/[slug]` | Sticky sidebar | x3 | built, no posts yet |
 
+The repository also has `/thesis`, `/memorial`, `/play/*` (`bus`, `lidar`, `name`, `tmux`), `/console.json`, `/sitemap.xml` and a 404 page, which are not in the table above.
+
+---
+
 ## Architecture notes
 
-- **Zero JS by default.** The theme switcher is a processed script with event
-  delegation, not an island. Nothing ships a framework runtime.
-- **Themes are CSS custom properties** swapped by a `data-theme` attribute on
-  `<html>`, with a pre-paint guard that reads `localStorage` before the font
-  stylesheet loads.
-- **All 10 palettes pass WCAG AA** for text on both `--bg` and `--bg-elev`,
-  plus the inverted pairs where an accent surface carries `--bg` text (the
-  primary CTA and the status bar), the state colours (`--success`, `--warn`,
-  `--danger`) as text and as 8% chip tints, plus a non-text check at 3:1 for
-  control boundaries. Five tokens were substituted from the mockup values to
-  get there (two `--accent-3`, three `--danger`), and two 12-digit hex values were invalid CSS that the browser was
-  silently discarding. Re-run `task tokens:audit` if you change a palette — the
-  script is the only thing keeping that claim honest.
-- **Palettes are grouped.** Seven real editor themes under "Editor", three
-  cinematic ones (Blade Runner 2049, Synthwave, Cyberpunk 2077) under
-  "Cinematic". Grouping them keeps the original proposition intact — put this
-  site in the theme you work in — instead of diluting it into a generic
-  neon list.
-- **Projects come from a content collection**, not the GitHub API. Three public
-  projects, hand-curated, with a Zod schema that fails the build on a bad
-  entry. Never add anything that is not public.
-- **`/writing` ships an empty state on purpose.** The mockup's four articles
-  were invented and were not reproduced. Add `src/content/writing/<slug>.md` to
-  publish; the index, sidebar and table of contents all read from the
-  collection.
-- **Conflicting content rules:** Automation Labs work is confidential and must
-  not appear anywhere in this repo. The thesis is not public. Some socials are
-  deliberately unlinked. See `docs/profile.md`.
+- **Zero JS by default** — The theme switcher is a processed script with event delegation, not an island. Nothing ships a framework runtime.
+- **Themes are CSS custom properties** — Swapped by a `data-theme` attribute on `<html>`, with a pre-paint guard that reads `localStorage` before the font stylesheet loads.
+- **All 10 palettes pass WCAG AA** — For text on both `--bg` and `--bg-elev`, plus the inverted pairs where an accent surface carries `--bg` text (the primary CTA and the status bar), the state colours (`--success`, `--warn`, `--danger`) as text and as 8% chip tints, plus a non-text check at 3:1 for control boundaries. Five tokens were substituted from the mockup values to get there (two `--accent-3`, three `--danger`), and two 12-digit hex values were invalid CSS that the browser was silently discarding. Re-run `task tokens:audit` if you change a palette; the script is the only thing keeping that claim honest.
+- **Palettes are grouped** — Seven real editor themes under "Editor", three cinematic ones (Blade Runner 2049, Synthwave, Cyberpunk 2077) under "Cinematic". Grouping keeps the original proposition intact: put this site in the theme you work in.
+- **Projects come from a content collection** — Not the GitHub API. Hand-curated, with a Zod schema that fails the build on a bad entry. Never add anything that is not public.
+- **`/writing` ships an empty state on purpose** — The mockup's four articles were invented and were not reproduced. Add `src/content/writing/<slug>.md` to publish; the index, sidebar and table of contents all read from the collection.
+- **Confidentiality rules** — Automation Labs work is confidential and must not appear anywhere in this repo. The thesis is not public. Some socials are deliberately unlinked. See `docs/profile.md`.
 
-## Not done
-
-Deployment target is unchosen and there is no CI. No post has been written for
-`/writing`, and the three case studies are structurally sound but generic.
+---
 
 ## Skills
 
-The project pins skills via rsk — see `.rsk/rsk.mod`. Skill content is vendored
-as real files rather than symlinked into the rsk cache, because `rsk install`
-writes absolute local paths and a clone would otherwise carry dangling links.
-The cost: skill updates do not flow in automatically.
+The project pins skills via rsk — see `.rsk/rsk.mod`. Skill content is vendored as real files rather than symlinked into the rsk cache, because `rsk install` writes absolute local paths and a clone would otherwise carry dangling links. The cost: skill updates do not flow in automatically.
 
-- `ui-ux-architect` — tokens, component states, WCAG
-- `website-concept-architect` — design walkthrough
-- `astro-architect` — rendering model, content collections, deployment
+- **`ui-ux-architect`** — Tokens, component states, WCAG.
+- **`website-concept-architect`** — Design walkthrough.
+- **`astro-architect`** — Rendering model, content collections, deployment.
