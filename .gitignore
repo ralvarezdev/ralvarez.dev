@@ -33,6 +33,16 @@ Thumbs.db
 .claude/settings.local.json
 .rsk/rsk.lock
 
+# Track only the repo-local site-* skills. The registry skills are declared
+# in .rsk/rsk.mod and reinstalled with `rsk install`, so their files under
+# .claude/skills/ are machine-local and never committed.
+.claude/skills/*
+!.claude/skills/site-add-project/
+!.claude/skills/site-authoring/
+!.claude/skills/site-profile-edit/
+!.claude/skills/site-update-now/
+!.claude/skills/site-write-post/
+
 # Test / coverage
 coverage/
 *.lcov
