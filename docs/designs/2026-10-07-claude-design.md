@@ -1,3 +1,10 @@
+---
+status: active
+project: ralvarez.dev
+date: 2026-10-07
+related: []
+---
+
 # Claude Design canvas — spec, adoption and verification
 
 The full record of the Claude Design mockups for the workspace redesign: what
@@ -216,19 +223,91 @@ Not gaps — options the canvas leaves open:
 
 ---
 
-## 9. Open questions (handoff §12) and current answer
+## 9. Decisions and open questions
 
-1. **Home calm index vs tmux** — build keeps tmux. Open as a direction call.
-2. **Does About feel like one site** — build uses the terminal session. Open.
-3. **Luna sprite A/B/C + colours** — open; needs the owner.
-4. **vtitan camera vs arena+cone** — camera scene built.
-5. **Colophon page** — not built; candidate.
-6. **Phone explorer contents** — files present; picker is in the status bar.
-7. **Light palette** — not adopted.
-8. **Compact density** — not adopted.
-9. **Writing empty-state wording** — built.
+### Owner decisions (2026-10-07)
 
----
+1. **Home** — keep the tmux session; adopt selected ideas from the canvas home.
+2. **About** — keep the terminal; adopt selected decisions from the canvas about.
+3. **Status bar** — adopt the canvas height (28px). The build's bar is ~38px
+   because its palette picker is a bordered control; reaching 28px needs the
+   picker restyled as a text control. Open.
+4. **Colophon** — build it; every value through a CSS variable.
+5. **Robotics** — build the page.
+6. **uns-platform** — move the thesis inside projects as a case study.
+7. **Luna sprite** — a white dog. A first sketch is `lunaMark` in
+   `src/lib/memoriam-art.ts`, awaiting the owner's review.
+8. **Javier's bird** — no change; the art already uses his real avatar.
+9. **Case-study prose** — write the real text (owner input, `site-authoring`).
+10. **Memorial notes** — confirmed final.
+11. **Robotics copy** — all three qualified for nationals. Applied.
+12. **Illustrative figures** — keep labelled for now.
+
+### Open questions
+
+Grouped by the phase they gate. Canvas references are handoff sections unless a
+board is named.
+
+**Blocking (Phase 1-4 and security)**
+
+- **Q1 · Thesis move (a or b)** — canvas §10.7 draws `/thesis`; §15 never drew the
+  case study. The build has `/thesis` and a draft `uns-platform` entry. (a) move
+  it into `/projects/uns-platform` and drop `/thesis` with a redirect; (b) keep
+  both. Recommend (a).
+- **Q2 · Status bar to 28px** — canvas §5. The build's bar is ~38px because its
+  palette picker is a bordered button; reaching 28 needs the compact picker
+  restyled as a text control (keeping a perceivable affordance and focus ring),
+  then `--status-h: 28px`. Confirm the restyle.
+- **Q3 · Home ideas to adopt** — canvas `Main` plus the project row (§8). The
+  tmux session stays. Pick any of: the hex figure as a hero glyph · the
+  project-row hover nudge · the 2x2 readouts row. Recommend nudge + hex.
+- **Q4 · About decisions to adopt** — canvas `About`. The terminal stays. Pick
+  any of: the three bracketed cards (Bio / Robotics / Facts) · the `.kv` contact
+  list. Recommend the `.kv` list only.
+- **Q5 · Luna art** — `lunaMark` in `src/lib/memoriam-art.ts` is a first sketch
+  (44x28, side profile, not wired in). Approve the shape and frame size before it
+  goes on `/memorial`.
+- **Q6 · Case-study prose** — the real text for the three sections (The problem /
+  Approach / What I wanted to learn), owner input, via `site-authoring`.
+- **Q17 · Dependabot high vulnerability** — one high on the default branch;
+  investigate and fix.
+
+**Optional polish (adopt or leave)**
+
+- **Q7 · Editor tab strip** — canvas §5/§8 ("prototype only"); build has IDE tabs
+  only inside `/projects`. Needs JS.
+- **Q8 · Camera sliders on `/thesis`** — canvas §10.7. The build already has the
+  3d|ascii control, drag + keys, zoom keys, reset and readouts; only the
+  yaw/pitch/zoom sliders are missing. Recommend leave.
+- **Q9 · Phone explorer picker** — canvas §5/§12 Q6 puts the swatches and type
+  select inside the slide-in panel; the build keeps them in the status bar.
+- **Q10 · Large hex figure / 404 outline hex** — canvas `Main` and `NotFound`;
+  `hud/HexMark.astro` gives the small mark only.
+- **Q11 · Case-study language top rule** — canvas §10.4 (Go = accent-3, Python =
+  warn); the build shows a language dot only.
+- **Q12 · Breakpoint** — canvas §5 uses 860; the build uses 900 (plus 760/640).
+- **Q13 · Console `play <project>`** — canvas `Workspace` runs a project's scene;
+  the build's `play` runs transitions and scenes.
+
+**New decisions the canvas left blank**
+
+- **Q14 · Light palette** — handoff §12 Q7; explicitly not drawn.
+- **Q15 · Compact density mode** — handoff §12 Q8; not drawn.
+
+**Brand**
+
+- **Q16 · Favicon** — the wordmark is a hexagon now; `public/favicon.svg` is
+  still the bracket/block mark. Switch it and regenerate `favicon.ico`,
+  `apple-touch-icon.png`, `og.png` (`task assets:build`)?
+
+**Repo hygiene**
+
+- **Q18 · Dependabot branches** — four open; merge or close.
+- **Q19 · Stale local branches** — `backup/pre-trailer-removal`,
+  `feat/shared-shell`; keep or delete.
+
+The blockers for Phases 1-4 are **Q1-Q4** (and **Q6** when the notes exist);
+**Q5** gates Phase 7 and **Q17** is security.
 
 ## 10. Adopted in the workspace-redesign follow-up
 

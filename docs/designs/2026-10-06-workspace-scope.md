@@ -1,3 +1,10 @@
+---
+status: draft
+project: ralvarez.dev
+date: 2026-10-06
+related: []
+---
+
 # Workspace scope
 
 Status: **implemented on `feat/workspace`** (not merged). Deviations from this draft are listed under "As built" at the end. This file scopes

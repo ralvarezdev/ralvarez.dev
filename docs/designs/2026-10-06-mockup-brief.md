@@ -1,3 +1,10 @@
+---
+status: active
+project: ralvarez.dev
+date: 2026-10-06
+related: []
+---
+
 # Mockup brief
 
 A description of ralvarez.dev as it is on `feat/workspace`, written so it can be
