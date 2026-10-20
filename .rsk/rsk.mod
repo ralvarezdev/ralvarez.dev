@@ -1,9 +1,10 @@
 version = 1
 tools = ["claude-code"]
-pinned = []
+pinned = ["docs-architect"]
 
 [skills]
   astro-architect = "*"
+  docs-architect = "*"
   repo-tooling-architect = "*"
   secrets-architect = "*"
   ui-ux-architect = "*"

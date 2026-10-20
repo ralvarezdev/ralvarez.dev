@@ -2,19 +2,19 @@
 
 Personal site and portfolio, built with Astro. Static output, zero JS by default.
 
-**Note:** Read [`docs/README.md`](docs/README.md) first. It defines the source-of-truth precedence between the design docs, which disagree in places.
+**Note:** Read [`docs/methodology/source-of-truth.md`](docs/methodology/source-of-truth.md) first. It defines the source-of-truth precedence between the design docs, which disagree in places.
 
 ---
 
 ## Documentation
 
-- **`docs/profile.md`** — All personal content. Highest precedence.
-- **`docs/concept.md`** — The chosen visual direction.
-- **`docs/site-architecture.md`** — Routes, layouts, data model, theme system.
-- **`docs/brief.md`** — Design rationale. Superseded in parts.
+- **`docs/designs/2026-09-30-profile.md`** — All personal content. Highest precedence.
+- **`docs/designs/2026-09-30-concept.md`** — The chosen visual direction.
+- **`docs/designs/2026-05-24-site-architecture.md`** — Routes, layouts, data model, theme system.
+- **`docs/designs/2026-05-24-design-brief.md`** — Design rationale. Superseded in parts.
 - **`mockups/archive/`** — Superseded exploration. Do not build from it.
 
-Copy is generated from `docs/profile.md`. The mockups in `mockups/ui-proposals/` are layout references only; their copy is invented and contradicts the profile.
+Copy is generated from `docs/designs/2026-09-30-profile.md`. The mockups in `mockups/ui-proposals/` are layout references only; their copy is invented and contradicts the profile.
 
 ---
 
@@ -74,4 +74,4 @@ The repository also has `/thesis`, `/memorial`, `/play/*` (`bus`, `lidar`, `name
 - **Palettes are grouped** — Seven real editor themes under "Editor", three cinematic ones (Blade Runner 2049, Synthwave, Cyberpunk 2077) under "Cinematic". Grouping keeps the original proposition intact: put this site in the theme you work in.
 - **Projects come from a content collection** — Not the GitHub API. Hand-curated, with a Zod schema that fails the build on a bad entry. Never add anything that is not public.
 - **`/writing` ships an empty state on purpose** — The mockup's four articles were invented and were not reproduced. Add `src/content/writing/<slug>.md` to publish; the index, sidebar and table of contents all read from the collection.
-- **Confidentiality rules** — Automation Labs work is confidential and must not appear anywhere in this repo. The thesis is not public. Some socials are deliberately unlinked. See `docs/profile.md`.
+- **Confidentiality rules** — Automation Labs work is confidential and must not appear anywhere in this repo. The thesis is not public. Some socials are deliberately unlinked. See `docs/designs/2026-09-30-profile.md`.

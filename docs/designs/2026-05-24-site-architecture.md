@@ -1,3 +1,10 @@
+---
+status: active
+project: ralvarez.dev
+date: 2026-05-24
+related: []
+---
+
 # ralvarez.dev — Site Architecture
 
 > **Scope.** Source of truth for routes, layouts, the data model, and the

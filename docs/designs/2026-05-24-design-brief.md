@@ -1,3 +1,10 @@
+---
+status: active
+project: ralvarez.dev
+date: 2026-05-24
+related: []
+---
+
 # ralvarez.dev — design brief
 
 > **Scope.** Durable design *rationale*: purpose, tone, palette, typography,
