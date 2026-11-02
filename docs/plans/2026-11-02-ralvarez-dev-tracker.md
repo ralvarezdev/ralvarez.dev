@@ -1,3 +1,10 @@
+---
+status: active
+project: ralvarez-dev
+date: 2026-11-02
+related: []
+---
+
 # Pending items
 
 Single list, merged from the shared-shell, workspace and Claude Design

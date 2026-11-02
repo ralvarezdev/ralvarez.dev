@@ -1,3 +1,10 @@
+---
+status: active
+project: ralvarez-dev
+date: 2026-11-02
+related: []
+---
+
 # Roadmap
 
 Lista de pendientes con prioridades. No es fuente de verdad del diseño ni del
