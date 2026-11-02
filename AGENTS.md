@@ -78,19 +78,19 @@ Run `task verify` before declaring work done.
 - **Ask first:** adding or changing a project, a palette, or any personal content; making the
   repo public; touching `mockups/`.
 - **Never:** commit or push unless asked; add Automation Labs work; invent copy; put secrets in
-  docs; modify `docs/backlog/ralvarez-dev.md`, which the owner tracks by hand.
+  docs; modify `docs/backlog/project.md`, which the owner tracks by hand.
 
 ## Reference
 
 - `docs/methodology/source-of-truth.md` — doc precedence (read first)
 - `docs/designs/2026-09-30-profile.md` — personal source of truth
 - `docs/designs/2026-05-24-site-architecture.md`, `docs/designs/2026-09-30-concept.md`, `docs/designs/2026-05-24-design-brief.md` — design specs
-- `docs/backlog/ralvarez-dev.md`, `docs/backlog/ralvarez-dev-roadmap.md` — live backlog and roadmap
+- `docs/backlog/project.md`, `docs/plans/2026-11-02-ralvarez-dev-roadmap-tracker.md` — live backlog and roadmap
 - `README.md` — architecture notes and the console
 
 ## Documentación
 - Structure and conventions: `docs/README.md`
 - Architecture decisions: `docs/adr/` — read before structural changes; never edit the body of an accepted ADR
-- Pending work: `docs/backlog/<project>.md`; loose ideas go to `docs/backlog/inbox.md`
+- Pending work: `docs/backlog/pending/` (one file per item); loose ideas go to `docs/ideas/`
 - New docs start from `docs/templates/` and carry frontmatter
 - On a relevant change: update `CHANGELOG.md` and, if warranted, add `docs/changes/`
