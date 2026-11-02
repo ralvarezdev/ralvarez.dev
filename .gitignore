@@ -31,7 +31,6 @@ Thumbs.db
 
 # Local agent / tool settings — machine-specific, never committed
 .claude/settings.local.json
-.rsk/rsk.lock
 
 # Track only the repo-local site-* skills. The registry skills are declared
 # in .rsk/rsk.mod and reinstalled with `rsk install`, so their files under
