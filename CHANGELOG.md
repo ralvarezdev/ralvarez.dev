@@ -5,6 +5,10 @@ All notable changes to ralvarez.dev. Generated from the commit history
 
 ## Unreleased
 
+### Changed
+
+- The backlog is one file per item now: `docs/backlog/project.md` plus one file per item under `pending/`, `active/`, `done/` and `archive/`, with the item id in the filename. `docs-architect` 1.1.0 documents both layouts (this one and the list). Documentation only: no runtime change.
+
 ### Features
 
 - **skills:** Guide the writing of the site's text without inventing it (6552686)
