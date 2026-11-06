@@ -200,3 +200,10 @@ tasks:
     desc: Serve prototypes/ over http (the pages also work from file://)
     cmds:
       - python3 -m http.server 8199 --bind 127.0.0.1
+
+  # ci.yml is workflow_dispatch only, so nothing runs on a billed GitHub-hosted
+  # runner. `act` runs that same file locally.
+  ci:local:
+    desc: Run ci.yml locally with act (the workflow is workflow_dispatch only)
+    cmds:
+      - act workflow_dispatch -W .github/workflows/ci.yml --action-offline-mode --pull=false --env-file /dev/null

@@ -1,3 +1,8 @@
+# OBSOLETE as of 2026-11-06: the site's sync-projects workflow is
+# `workflow_dispatch` only now — it no longer listens for `repository_dispatch`
+# and no longer runs on a daily schedule — so nothing here would trigger it.
+# Kept for the day the sync goes back to automatic.
+#
 # Copy this file to .github/workflows/notify-site.yml in a project repository
 # (one of the repositories in data/repos.json) to refresh the site as soon as a
 # release is published, instead of waiting for the daily sync.
