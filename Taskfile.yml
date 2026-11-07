@@ -142,10 +142,9 @@ tasks:
 
   deploy:
     desc: Verify, then deploy dist/ as the Cloudflare Worker `ralvarezdev` on $SITE_HOST, or workers.dev when unset (static assets; needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
-    preconditions:
-      - sh: test -n "$CLOUDFLARE_API_TOKEN" -a -n "$CLOUDFLARE_ACCOUNT_ID"
-        msg: Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in .env (see .env.example)
     cmds:
+      # Not a `preconditions:` entry: Task evaluates those before it loads the task's dotenv file.
+      - 'test -n "$CLOUDFLARE_API_TOKEN$CLOUDFLARE_API_TOKEN_FILE" -a -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "Set CLOUDFLARE_API_TOKEN_FILE (or CLOUDFLARE_API_TOKEN) and CLOUDFLARE_ACCOUNT_ID in .env (see .env.example)"; exit 1; }'
       - SITE_URL="${SITE_HOST:+https://$SITE_HOST}" task verify
       - node scripts/deploy.mjs
 
