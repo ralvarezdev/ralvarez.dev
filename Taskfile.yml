@@ -141,7 +141,7 @@ tasks:
       - node scripts/smoke.mjs {{.CLI_ARGS}}
 
   deploy:
-    desc: Verify, then deploy dist/ as the Cloudflare Worker `ralvarez-dev` (static assets; needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
+    desc: Verify, then deploy dist/ as the Cloudflare Worker `ralvarezdev` (static assets; needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID)
     preconditions:
       - sh: test -n "$CLOUDFLARE_API_TOKEN" -a -n "$CLOUDFLARE_ACCOUNT_ID"
         msg: Set CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID in .env (see .env.example)

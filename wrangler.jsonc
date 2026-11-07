@@ -4,7 +4,7 @@
 // 2. remove the custom domain from the Pages project (Cloudflare dashboard);
 // 3. uncomment `routes` and deploy again.
 {
-  "name": "ralvarez-dev",
+  "name": "ralvarezdev",
   "compatibility_date": "2026-11-06",
   "assets": { "directory": "./dist" },
   // "routes": [{ "pattern": "ralvarez.dev", "custom_domain": true }],
