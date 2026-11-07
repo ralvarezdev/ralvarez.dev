@@ -37,11 +37,15 @@ task verify     # check, tests, build, links, confidentiality and token audit â€
 task deploy     # verify, then deploy dist/ as a Cloudflare Worker (static assets)
 ```
 
-`task deploy` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `.env` (see `.env.example`).
+`task deploy` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `.env` (see `.env.example`),
+plus `SITE_HOST` (a bare hostname such as `ralvarez.dev`) for a custom domain; unset deploys on `workers.dev` only.
+The hostname is configuration, not code: `scripts/deploy.mjs` writes a git-ignored `wrangler.deploy.jsonc`
+with the custom-domain route and runs wrangler against it (`node scripts/deploy.mjs --dry-run` to inspect);
+`task deploy` also passes `https://$SITE_HOST` to the build as `SITE_URL` (Astro `site`).
 
-Migrating from the Pages project (`wrangler.jsonc` has `routes` commented out on purpose): deploy once
-with no `routes` so the Worker is created on its `workers.dev` URL, and check it there. Only then
-remove the custom domain `ralvarez.dev` from the Pages project, uncomment `routes` and deploy again.
+Migrating from the Pages project (the domain is moved by hand): deploy once with `SITE_HOST` unset so
+the Worker is created on its `workers.dev` URL, and check it there. Only then remove the custom domain
+`ralvarez.dev` from the Pages project, set `SITE_HOST=ralvarez.dev` in `.env` and deploy again.
 Moving the domain has a short possible gap.
 
 The dev server runs in background mode per `CLAUDE.md`:

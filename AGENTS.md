@@ -20,7 +20,8 @@ profile.
 - `task verify` — the full pre-commit gate: `check` + `fonts:check` + `content:lint` + `test` +
   `build` + `links:check` + `confidential:check` + `tokens:audit` + `console:verify`.
 - Also: `task projects:sync` (GitHub vs `data/repos.json`), `task smoke`, `task size`,
-  `task changelog`, `task deploy`.
+  `task changelog`, `task deploy` (hostname from `SITE_HOST` in `.env` via `scripts/deploy.mjs`; no routes in
+  `wrangler.jsonc`; unset = workers.dev only).
 
 Run `task verify` before declaring work done.
 

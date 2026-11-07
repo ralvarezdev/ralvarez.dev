@@ -17,6 +17,7 @@ const lab = () => ({
 
 // https://astro.build/config
 export default defineConfig({
-  site: 'https://ralvarez.dev',
+  // SITE_URL comes from SITE_HOST (see scripts/deploy.mjs); unset keeps the default.
+  site: process.env.SITE_URL || 'https://ralvarez.dev',
   integrations: [lab()],
 });
