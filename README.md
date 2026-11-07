@@ -34,10 +34,15 @@ Or through the task runner, which is the discoverable entry point:
 ```sh
 task            # list all tasks
 task verify     # check, tests, build, links, confidentiality and token audit — the pre-commit gate
-task deploy     # verify, then upload dist/ to Cloudflare Pages
+task deploy     # verify, then deploy dist/ as a Cloudflare Worker (static assets)
 ```
 
-`task deploy` needs `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` and `CLOUDFLARE_PAGES_PROJECT` in `.env` (see `.env.example`).
+`task deploy` needs `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` in `.env` (see `.env.example`).
+
+Migrating from the Pages project (`wrangler.jsonc` has `routes` commented out on purpose): deploy once
+with no `routes` so the Worker is created on its `workers.dev` URL, and check it there. Only then
+remove the custom domain `ralvarez.dev` from the Pages project, uncomment `routes` and deploy again.
+Moving the domain has a short possible gap.
 
 The dev server runs in background mode per `CLAUDE.md`:
 

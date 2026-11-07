@@ -72,12 +72,12 @@ session at `/play`, the hexagonal figure.
 |---|---|---|---|---|---|
 | I-1 | Dependabot alert #1 (high), `http-cache-semantics` | Me, with your OK | S | — | Transitive from `astro`, build-time only, no patched version (GHSA-ch52-4w7c-c8xp). Recommend dismissing as "not affected". Dismissing needs your go-ahead. |
 | I-2 | Dependabot PRs and branches | You decide, me to act | S | — | Close the Node 22 PR (pinned) and add a rule ignoring major versions; review `mise-action` 2→4, `checkout` 4→7, `create-pull-request` 7→8. Closing needs your order. |
-| I-3 | Cloudflare secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | You | S | — | Blocks I-4. |
-| I-4 | Deploy job that runs only if `ci` passes on `main` | Me | S | I-3 | Needs a first manual deploy. |
+| I-3 | Cloudflare secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID` | You | S | — | Blocks I-4. Token scope: Workers Scripts > Edit (+ Workers Routes > Edit). `CLOUDFLARE_PAGES_PROJECT` no longer needed. |
+| I-4 | Deploy job that runs only if `ci` passes on `main` | Me | S | I-3 | Needs a first manual deploy. Deploy is a Worker now (`wrangler.jsonc`): first deploy on `workers.dev` with `routes` commented out, verify, then remove the domain from the Pages project, uncomment `routes`, deploy. |
 | I-5 | Allow GitHub Actions to create PRs | You | S | — | Optional secrets: `SYNC_PR_TOKEN` (without it the sync PR doesn't trigger CI) and `CONFIDENTIAL_TERMS`. |
 | I-6 | First `sync-projects` run and review | Me, with your order | S | I-5 | The schedule already ran with no changes. |
 | I-7 | Stale local branches | You decide | S | — | `backup/pre-trailer-removal`, `feat/shared-shell`. Ask before deleting. |
-| I-8 | Pin `wrangler` as a devDependency | Me | S | — | `task deploy` downloads it on every run. |
+| I-8 | Pin `wrangler` as a devDependency | Me | S | — | `task deploy` downloads it on every run (`wrangler deploy`). |
 | I-9 | Screen reader check | You | S | — | Explorer, console modal, `play` frames, masthead, `Section` headings. |
 | I-10 | Measure the Signal at full screen | You | S | — | Your machine and a phone. Headless without GPU: 30 fps at rest, 20 with pointer. Add a quality limiter (M) if real hardware is bad. |
 
