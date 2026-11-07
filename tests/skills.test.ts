@@ -45,7 +45,7 @@ describe('the site-* skills', () => {
 
   it('repeats the hard limits the gates enforce: employer, open to work, allowlist, links', () => {
     const core = readFileSync(join(SKILLS, 'site-authoring/SKILL.md'), 'utf8');
-    for (const phrase of ['employer', 'open to work', 'data/repos.json', '`docs/profile.md` lists', 'task content:lint', 'task confidential:check']) {
+    for (const phrase of ['employer', 'open to work', 'data/repos.json', '`docs/designs/2026-09-30-profile.md` lists', 'task content:lint', 'task confidential:check']) {
       expect(core, phrase).toContain(phrase);
     }
   });

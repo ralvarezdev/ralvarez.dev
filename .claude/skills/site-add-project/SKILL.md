@@ -13,7 +13,7 @@ ledger, sourced draft, approval, profile first.
 
 1. **Is it allowed?** Look in `data/repos.json`. If the repo is not there, say so and
    propose two changes for the owner to approve: its line in `data/repos.json`, and
-   its URL (and homepage, if any) in `docs/profile.md` under *Projects*. Nothing is
+   its URL (and homepage, if any) in `docs/designs/2026-09-30-profile.md` under *Projects*. Nothing is
    requested from GitHub for a repo that is not on the list.
 2. **Is it public?** Run `task projects:sync`; a repo that is private or renamed is an
    error, and it stops here.
@@ -36,7 +36,7 @@ ledger, sourced draft, approval, profile first.
      answer? Any number: where does it come from?
 6. **Ledger and sourced draft**, as in site-authoring. Each section is two to four
    sentences. Write them into the file; the `TODO`s that remain mark real gaps.
-7. **Profile first.** With the owner's OK add the project to `docs/profile.md`
+7. **Profile first.** With the owner's OK add the project to `docs/designs/2026-09-30-profile.md`
    (*Public now*, *Project facts*, and *Featured on home* or *Current focus* if it
    applies). If it is featured on the home, mirror it in `featuredProjects` in
    `src/lib/site.ts`; `tests/profile-parity.test.ts` checks it.

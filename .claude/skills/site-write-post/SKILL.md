@@ -13,7 +13,7 @@ and structures them; it does not supply the ideas.
 ## Steps
 
 1. **Topic and point.** Ask what the post is about and the one thing a reader should
-   take away. `docs/profile.md` says the writing topics are undecided, so ask rather
+   take away. `docs/designs/2026-09-30-profile.md` says the writing topics are undecided, so ask rather
    than propose a calendar. Check it is not about the employer's work.
 2. **Notes.** Ask the owner to dump everything they have: bullets, a README, a thread,
    voice-note text, code. Ask what they do *not* want to say.

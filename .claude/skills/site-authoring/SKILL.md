@@ -6,7 +6,7 @@ description: How text gets onto ralvarez.dev without being invented. Evidence, t
 
 # Authoring text for ralvarez.dev
 
-The site's text is the owner's voice. `docs/profile.md` forbids inventing it, and the
+The site's text is the owner's voice. `docs/designs/2026-09-30-profile.md` forbids inventing it, and the
 facts on the site (a frame rate, a placement, a design that was dropped) are there
 because the owner confirmed them. This skill is the method that makes writing
 faster without breaking that. It does not generate text from a repository; it
@@ -14,7 +14,7 @@ faster without breaking that. It does not generate text from a repository; it
 came from.**
 
 Read first, every time: `CLAUDE.md`, `docs/README.md` (precedence) and
-`docs/profile.md`. If anything below disagrees with the profile, the profile wins.
+`docs/designs/2026-09-30-profile.md`. If anything below disagrees with the profile, the profile wins.
 
 ## Hard limits
 
@@ -24,7 +24,7 @@ Read first, every time: `CLAUDE.md`, `docs/README.md` (precedence) and
 - Never invent a number, date, quote, benchmark, link or claim of what was tried and
   rejected. If it is not from the owner or from evidence the owner has seen, it does
   not go in.
-- Only repositories on `data/repos.json`. Only links `docs/profile.md` lists. The
+- Only repositories on `data/repos.json`. Only links `docs/designs/2026-09-30-profile.md` lists. The
   other socials stay unlinked. The thesis idea may be explained; its code has no link.
 - `public`, `draft`, `status`, `category`, `pinned` and what appears on the home are
   the owner's decisions. Ask; do not infer.
@@ -49,7 +49,7 @@ Read first, every time: `CLAUDE.md`, `docs/README.md` (precedence) and
    `TODO` in a draft; they are never filled by plausible text.
 5. **Approval.** The owner reads and edits. Nothing is published, and `draft` does not
    become `false`, without an explicit yes.
-6. **Write the source first.** The confirmed fact goes into `docs/profile.md`
+6. **Write the source first.** The confirmed fact goes into `docs/designs/2026-09-30-profile.md`
    (for a project: *Project facts, confirmed by the owner*), then the content file,
    then `src/lib/site.ts` where it mirrors the profile.
 7. **Gates.** `task content:lint`, then `task verify`. Fix what they report; do not
@@ -76,7 +76,7 @@ page). Match it; do not decorate it.
 
 | What | Where |
 |---|---|
-| Source of truth for personal content | `docs/profile.md` |
+| Source of truth for personal content | `docs/designs/2026-09-30-profile.md` |
 | The same facts as code | `src/lib/site.ts` (kept in step by `tests/profile-parity.test.ts`) |
 | Projects | `src/content/projects/<id>.md`, allowed by `data/repos.json` |
 | Posts | `src/content/writing/<slug>.md` |

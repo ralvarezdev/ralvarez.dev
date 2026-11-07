@@ -20,7 +20,7 @@ change, so keep it small.
    - *Updated:* is there something worth writing about since the date in the file?
      `updated` means "last time this was worth writing about", not the last commit.
      Change it only if the owner says so.
-3. **Profile first.** Update *Current focus* in `docs/profile.md` (the profile says it
+3. **Profile first.** Update *Current focus* in `docs/designs/2026-09-30-profile.md` (the profile says it
    is shown on the home and `/now` and was confirmed), then each project's `focus`
    (and `updated`, `status` if changed).
 4. **Gates.** `task content:lint`, `task verify`. Commit message
