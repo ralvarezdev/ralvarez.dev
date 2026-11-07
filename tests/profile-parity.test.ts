@@ -14,12 +14,12 @@ import {
 } from '../src/lib/site';
 
 /**
- * src/lib/site.ts mirrors docs/profile.md by hand. The profile wins when they
+ * src/lib/site.ts mirrors docs/designs/2026-09-30-profile.md by hand. The profile wins when they
  * disagree, so these tests fail on the code side: a changed fact has to be
  * changed in both places, profile first.
  */
 
-const profile = readFileSync(new URL('../docs/profile.md', import.meta.url), 'utf8');
+const profile = readFileSync(new URL('../docs/designs/2026-09-30-profile.md', import.meta.url), 'utf8');
 
 /** The text after `- **Label:**` on one line. */
 const field = (label: string): string => new RegExp(`^- \\*\\*${label}:\\*\\*\\s*(.+)$`, 'm').exec(profile)?.[1]?.trim() ?? '';

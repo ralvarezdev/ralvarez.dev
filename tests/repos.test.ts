@@ -50,9 +50,9 @@ describe('data/repos.json', () => {
     }
   });
   it('only lets a public project link its repository once profile.md lists it', () => {
-    const profile = read('docs/profile.md');
+    const profile = read('docs/designs/2026-09-30-profile.md');
     for (const p of projects.filter((p) => p.public !== 'false' && p.source !== 'private')) {
-      expect(profile, `${p.id}: ${p.github} is not in docs/profile.md`).toContain(p.github!);
+      expect(profile, `${p.id}: ${p.github} is not in docs/designs/2026-09-30-profile.md`).toContain(p.github!);
     }
   });
 });

@@ -22,7 +22,7 @@ const policy = JSON.parse(read('data/confidentiality.json'));
 const termsFile = join(ROOT, '.confidential-terms');
 const ctx = {
   employer: policy.employer,
-  allowedUrls: urlsIn(read('docs/profile.md')),
+  allowedUrls: urlsIn(read('docs/designs/2026-09-30-profile.md')),
   repos: JSON.parse(read('data/repos.json')).repos,
   deniedTerms: [
     ...(process.env.CONFIDENTIAL_TERMS ?? '').split(','),

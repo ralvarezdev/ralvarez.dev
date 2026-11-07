@@ -240,12 +240,12 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   ok(`history is unfaked: ${h.total} commits over ${h.activeDays} of ${h.spanDays} days, peak ${h.peak}/day, counts sum correctly`);
 
   // every skill group named must exist in the profile
-  const profile = readFileSync('docs/profile.md', 'utf8');
+  const profile = readFileSync('docs/designs/2026-09-30-profile.md', 'utf8');
   for (const g of HUD.skills.groups) {
-    if (!profile.includes(`**${g.group}:**`)) bad(`skill group "${g.group}" is not in docs/profile.md`);
+    if (!profile.includes(`**${g.group}:**`)) bad(`skill group "${g.group}" is not in docs/designs/2026-09-30-profile.md`);
   }
   if (HUD.skills.total !== HUD.skills.groups.reduce((n, g) => n + g.items.length, 0)) bad('skill total does not match its groups');
-  ok(`${HUD.skills.total} skills in ${HUD.skills.groups.length} groups, all present in docs/profile.md`);
+  ok(`${HUD.skills.total} skills in ${HUD.skills.groups.length} groups, all present in docs/designs/2026-09-30-profile.md`);
 
   /* The bio must be one language, not both.
    *
@@ -254,9 +254,9 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
    * Ramon..." in the middle of it. The word count on screen agreed with the
    * broken string, because the count was read from the same place - a check
    * that shares its input with the thing it checks cannot fail. So this is
-   * checked against docs/profile.md, not against the dataset. */
+   * checked against docs/designs/2026-09-30-profile.md, not against the dataset. */
   {
-    const profileText = readFileSync('docs/profile.md', 'utf8');
+    const profileText = readFileSync('docs/designs/2026-09-30-profile.md', 'utf8');
     const bioSection = profileText.split('## Bio')[1]?.split('\n## ')[0] ?? '';
     if (HUD.bio.en.includes('**ES:**') || HUD.bio.en.includes('Soy Ram')) {
       bad('the English bio contains the Spanish one');
@@ -269,7 +269,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
       if (at < 0) { bad('no ' + tag + ' line in the Bio section'); continue; }
       const line = bioSection.slice(at).split('\n')[0];
       if (!line.includes(HUD.bio[tag.toLowerCase()])) {
-        bad('the ' + tag + ' bio is not the text on its own line in docs/profile.md');
+        bad('the ' + tag + ' bio is not the text on its own line in docs/designs/2026-09-30-profile.md');
       }
     }
     if (HUD.bio.name.startsWith('*') || HUD.bio.location.startsWith('*')) {
@@ -284,9 +284,9 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   // no invented projects: exactly the three that are public
   if (HUD.projects.length !== 3) bad(`${HUD.projects.length} projects in the dataset, expected the 3 public ones`);
   for (const p of HUD.projects) {
-    if (!profile.includes(p.id)) bad(`project "${p.id}" is not in docs/profile.md`);
+    if (!profile.includes(p.id)) bad(`project "${p.id}" is not in docs/designs/2026-09-30-profile.md`);
   }
-  ok('3 projects, all traceable to docs/profile.md — no fictional entries');
+  ok('3 projects, all traceable to docs/designs/2026-09-30-profile.md — no fictional entries');
 }
 
 /* 7. variant discipline

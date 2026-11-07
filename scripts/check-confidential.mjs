@@ -4,7 +4,7 @@
  *
  *   task confidential:check        (needs `task build` first)
  *
- *   1. Every external URL is one docs/profile.md lists, or the site's own.
+ *   1. Every external URL is one docs/designs/2026-09-30-profile.md lists, or the site's own.
  *      A new link means a new line in profile.md first.
  *   2. Every mention of the employer is one of the approved phrases in
  *      data/confidentiality.json.
@@ -36,7 +36,7 @@ const walk = (dir) =>
   });
 
 const policy = JSON.parse(readFileSync(join(ROOT, 'data/confidentiality.json'), 'utf8'));
-const allowedUrls = urlsIn(readFileSync(join(ROOT, 'docs/profile.md'), 'utf8'));
+const allowedUrls = urlsIn(readFileSync(join(ROOT, 'docs/designs/2026-09-30-profile.md'), 'utf8'));
 
 const termsFile = join(ROOT, '.confidential-terms');
 const terms = [
@@ -70,7 +70,7 @@ const unique = [...new Set(findings)];
 if (unique.length) {
   console.error(`\n${unique.length} confidentiality finding(s):\n`);
   for (const f of unique) console.error(`  ${f}`);
-  console.error('\nSee docs/profile.md and data/confidentiality.json.\n');
+  console.error('\nSee docs/designs/2026-09-30-profile.md and data/confidentiality.json.\n');
   process.exit(1);
 }
 const note = terms.length ? `${terms.length} private term(s) checked` : 'no private terms configured (CONFIDENTIAL_TERMS or .confidential-terms)';

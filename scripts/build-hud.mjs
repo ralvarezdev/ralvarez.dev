@@ -27,7 +27,7 @@ import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 const TOKENS = 'src/styles/tokens.css';
-const PROFILE = 'docs/profile.md';
+const PROFILE = 'docs/designs/2026-09-30-profile.md';
 const OUT = 'prototypes/hud/hud-data.js';
 const OUT_CSS = 'prototypes/hud/hud-palettes.css';
 
@@ -141,7 +141,7 @@ function crossCheckAudit() {
 }
 
 /* the bio, verbatim
- * Extracted from docs/profile.md rather than retyped, so a variant that claims
+ * Extracted from docs/designs/2026-09-30-profile.md rather than retyped, so a variant that claims
  * to be showing the real biography cannot quietly be showing a paraphrase.
  * The word count travels with it and the renderer reports what it carried,
  * which turns "nothing was dropped" from a promise into a checkable claim.

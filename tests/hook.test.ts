@@ -13,7 +13,7 @@ describe('checksFor', () => {
     expect(labels('data/confidentiality.json')).toEqual(['content lint']);
   });
   it('checks the profile against the code, and the code against the profile', () => {
-    expect(labels('docs/profile.md')).toEqual(['content lint', 'profile parity']);
+    expect(labels('docs/designs/2026-09-30-profile.md')).toEqual(['content lint', 'profile parity']);
     expect(labels('src/lib/site.ts')).toEqual(['profile parity']);
   });
   it('ignores everything else', () => {

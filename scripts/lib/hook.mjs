@@ -13,7 +13,7 @@ const PARITY = { label: 'profile parity', command: ['pnpm', 'exec', 'vitest', 'r
 export function checksFor(path) {
   if (/^src\/content\/(projects|writing)\/.+\.md$/.test(path)) return [LINT];
   if (/^data\/(repos|confidentiality)\.json$/.test(path)) return [LINT];
-  if (path === 'docs/profile.md') return [LINT, PARITY];
+  if (path === 'docs/designs/2026-09-30-profile.md') return [LINT, PARITY];
   if (path === 'src/lib/site.ts') return [PARITY];
   return [];
 }
