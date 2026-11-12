@@ -13,4 +13,4 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
   secrets-architect = "*"
   token-economy = "*"
   ui-ux-architect = "*"
-  website-concept-architect = "*"
+  website-concept-designer = "*"
