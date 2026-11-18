@@ -52,3 +52,6 @@ sync-report.md
 
 # Generated mockup bundle — the zip in the same folder carries the same boards
 mockups/claude-design/2026-10-07/index.html
+
+# CodeGraph index (local; rebuild with `codegraph init`)
+.codegraph/
