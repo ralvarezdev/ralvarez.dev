@@ -55,3 +55,4 @@ mockups/claude-design/2026-10-07/index.html
 
 # CodeGraph index (local; rebuild with `codegraph init`)
 .codegraph/
+.opencode/skills/
