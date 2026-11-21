@@ -86,6 +86,7 @@ const ogImage = new URL('/og.png', Astro.site ?? 'https://ralvarez.dev');
     <slot name="head" />
   </head>
   <body class:list={[mono && 'mono-route']}>
+    {!bare && <a class="skip-link" href="#main">Skip to content</a>}
     <slot />
     <FxRuntime />
     {!bare && <Console />}
@@ -98,5 +99,22 @@ const ogImage = new URL('/og.png', Astro.site ?? 'https://ralvarez.dev');
   .mono-route {
     font-family: var(--font-mono);
     letter-spacing: var(--track-normal);
+  }
+  /* Off screen until focused; the first Tab lands here. */
+  .skip-link {
+    position: absolute;
+    top: var(--s-2);
+    left: var(--s-2);
+    z-index: var(--z-boot);
+    padding: var(--s-1h) var(--s-2h);
+    background: var(--bg-elev);
+    color: var(--fg);
+    border: 1px solid var(--accent);
+    transform: translateY(-200%);
+  }
+  .skip-link:focus-visible {
+    transform: none;
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
   }
 </style>

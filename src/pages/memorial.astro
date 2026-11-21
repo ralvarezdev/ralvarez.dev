@@ -19,7 +19,7 @@ const marks: Record<string, { rows: readonly string[]; label: string }> = {
 
 <Base title="memorial — ralvarez.dev" description="In memory of Javier Pérez and Luna Margarita.">
   <Workspace>
-    <main class="memorial">
+    <main id="main" class="memorial">
       <h1>In memoriam</h1>
       <ul class="people">
         {
@@ -32,7 +32,7 @@ const marks: Record<string, { rows: readonly string[]; label: string }> = {
                   {'href' in m && (
                     <>
                       {' '}
-                      <a href={m.href} rel="noopener">{m.handle}</a>
+                      <a class="handle" href={m.href} rel="noopener">{m.handle}</a>
                     </>
                   )}
                 </h2>
@@ -76,6 +76,11 @@ const marks: Record<string, { rows: readonly string[]; label: string }> = {
   h2 {
     font: var(--fw-semibold) var(--fs-lead) / var(--lh-ui) var(--font-sans);
     color: var(--fg);
+  }
+  .handle {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
   }
   h2 a {
     font: var(--fs-meta) var(--font-mono);

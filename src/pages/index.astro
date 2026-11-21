@@ -25,7 +25,7 @@ const summary = summarizeProjects((await getPublicProjects()) as unknown as Proj
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
   <Workspace>
-    <main>
+    <main id="main">
       <TmuxSession identity={sceneIdentity} projects={projects} embedded />
     </main>
   </Workspace>

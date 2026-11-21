@@ -24,6 +24,7 @@ import { routes } from '../../lib/site';
     DECODE_ATTR,
     EVENT_REPLAY,
     SESSION,
+    STORE,
     bootLines,
     decodeText,
     freezeParam,
@@ -31,6 +32,7 @@ import { routes } from '../../lib/site';
     initSectionCounter,
     motion,
     runBoot,
+    storage,
   } from '../../lib/fx';
   import { themes } from '../../lib/themes';
 
@@ -41,9 +43,9 @@ import { routes } from '../../lib/site';
   const sections = [...document.querySelectorAll('[data-fx-section]')];
   if (counter && sections.length) initSectionCounter(counter, sections);
 
-  // First visit of the session: the boot sequence on the home, then the
-  // headline decoding in. Each plays once per tab session; the flag is set
-  // before it starts so a reload mid-sequence does not repeat it.
+  // The boot sequence on the home plays on the first visit in this browser;
+  // repeat visits skip it. The headline decode plays once per tab session. Each
+  // flag is set before its sequence starts so a reload mid-sequence does not repeat it.
   const seen = (key: string): boolean => {
     try {
       if (sessionStorage.getItem(key)) return true;
@@ -53,12 +55,17 @@ import { routes } from '../../lib/site';
     }
     return false;
   };
+  const bootPlayed = (): boolean => {
+    if (storage.get(STORE.booted)) return true;
+    storage.set(STORE.booted, '1');
+    return false;
+  };
 
   async function firstVisit(): Promise<void> {
     const root = document.documentElement;
     try {
       if (freezeParam() !== null || motion.reduced()) return;
-      if (location.pathname === '/' && !seen(SESSION.booted)) {
+      if (location.pathname === '/' && !bootPlayed()) {
         const routes = JSON.parse(counter?.dataset.fxRoutes ?? '[]') as { label: string }[];
         await runBoot(bootLines(themes, routes));
       }
