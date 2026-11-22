@@ -53,17 +53,17 @@ export function createProjectList(root: HTMLElement): ProjectList {
     if (counter) counter.textContent = `${selected + 1}/${options.length}`;
   }
 
-  // A row that links to the project's own page follows the link instead of
-  // opening a detail panel. Clicking the anchor itself already navigates.
+  // A row that links to the project's own page (data-href, set when embedded)
+  // navigates instead of opening a detail panel. The row is a plain option, not
+  // a link: a link inside role=option is nested-interactive.
   const follow = (i: number): boolean => {
-    const link = options[i]?.querySelector<HTMLAnchorElement>('a[href]');
-    link?.click();
-    return Boolean(link);
+    const href = options[i]?.dataset.href;
+    if (href) location.assign(href);
+    return Boolean(href);
   };
 
-  const clickHandlers = options.map((_, i) => (e: Event): void => {
+  const clickHandlers = options.map((_, i) => (): void => {
     selected = i;
-    if ((e.target as Element).closest('a')) return;
     if (follow(i)) return;
     open = i;
     paint(true);

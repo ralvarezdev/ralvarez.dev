@@ -16,11 +16,12 @@ export const STORE = {
   busView: 'fx-bus-view',
   /** sessionStorage: pages opened in this tab, for the direction rule. */
   visited: 'fx-visited',
+  /** The boot sequence has played in this browser; repeat visits skip it. */
+  booted: 'fx-booted',
 } as const;
 
-/** sessionStorage flags: the first-visit sequences play once per tab session. */
+/** sessionStorage flags: the headline decode plays once per tab session. */
 export const SESSION = {
-  booted: 'fx-booted',
   name: 'fx-name',
 } as const;
 

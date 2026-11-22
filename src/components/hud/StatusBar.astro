@@ -30,7 +30,7 @@ const here = label
     routes.home);
 ---
 
-<div class="fx-status" role="group" aria-label="Site status">
+<footer class="fx-status" aria-label="Site status">
   <span class="st-route"><span aria-hidden="true">~/</span>{label ?? here?.label}</span>
   <slot />
   <span class="st-right">
@@ -43,7 +43,7 @@ const here = label
       ))}
     </nav>
   </span>
-</div>
+</footer>
 
 <style>
   .fx-status {
@@ -90,6 +90,9 @@ const here = label
     gap: var(--s-1) var(--s-3h);
   }
   .st-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: inherit;
   }
   .st-nav a[aria-current='page'] {

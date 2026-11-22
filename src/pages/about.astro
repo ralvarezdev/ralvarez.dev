@@ -25,7 +25,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   mono
 >
   <Workspace>
-  <div class="shell">
+  <main id="main" class="shell">
     <div class="win fx-frame">
       <div class="session">
         <TerminalBlock cmd="whoami" flush>
@@ -79,7 +79,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
         <Prompt />
       </div>
     </div>
-  </div>
+  </main>
   </Workspace>
   <StatusBar />
 </Base>

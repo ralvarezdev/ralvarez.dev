@@ -103,9 +103,9 @@ const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email 
       <ul class="plist" role="listbox" tabindex="0" aria-label="Public projects" data-tmux-list>
         {
           projects.map((p, i) => (
-            <li role="option" data-tmux-option aria-selected={i === 0 ? 'true' : 'false'} class:list={[i === 0 && 'open']}>
+            <li role="option" data-tmux-option data-href={embedded && p.slug ? `/projects/${p.slug}` : undefined} aria-selected={i === 0 ? 'true' : 'false'} class:list={[i === 0 && 'open']}>
               <span class="cu" data-tmux-caret aria-hidden="true">{i === 0 ? '▾' : '▸'}</span>
-              {embedded && p.slug ? <a class="nm" href={`/projects/${p.slug}`}>{p.name}</a> : <span class="nm">{p.name}</span>}
+              <span class="nm">{p.name}</span>
               <span class="tg">{projectTag(p)}</span>
               <span class="ky" aria-hidden="true">⏎</span>
             </li>
@@ -185,6 +185,7 @@ const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email 
     border: 1px solid var(--border);
   }
   .tmux a { color: var(--accent-3); text-underline-offset: 3px; }
+  .tmux .pf a, .tmux .p0 a { display: inline-flex; align-items: center; min-height: 24px; }
   .tmux a:hover { color: var(--accent); }
   .tmux :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
@@ -374,7 +375,7 @@ const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email 
   .cmd { display: flex; align-items: center; gap: 8px; margin: 0; padding: 3px 12px; min-height: 30px; background: var(--bg); border-top: 1px solid var(--border); font-size: var(--fs-meta); }
   .cmd:focus-within { outline: 2px solid var(--accent); outline-offset: -2px; background: var(--bg-elev); }
   .cmd .colon { color: var(--accent); font-weight: var(--fw-bold); }
-  .cmd input { flex: 1; min-width: 0; background: transparent; border: 0; outline: none; color: var(--fg); font: inherit; caret-color: var(--accent); }
+  .cmd input { flex: 1; min-width: 0; min-height: 24px; background: transparent; border: 0; outline: none; color: var(--fg); font: inherit; caret-color: var(--accent); }
   .cmd input::placeholder { color: var(--fg-muted); opacity: 1; }
   .msg { color: var(--fg-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 46%; font-size: var(--fs-small); }
 
