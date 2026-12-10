@@ -21,7 +21,15 @@ const normalise = (url) => {
 };
 
 /** Hosts that are infrastructure or the site itself: any path is fine. */
-const OPEN_HOSTS = [/^ralvarez\.dev$/, /\.ralvarez\.dev$/, /^www\.w3\.org$/, /^www\.sitemaps\.org$/];
+const OPEN_HOSTS = [
+  /^ralvarez\.dev$/,
+  /\.ralvarez\.dev$/,
+  /^www\.w3\.org$/,
+  /^www\.sitemaps\.org$/,
+  // The vocabulary of structured data, the way the two above are XML namespaces:
+  // a JSON-LD `@context` names it, it is not a link a reader can follow.
+  /^schema\.org$/,
+];
 
 /**
  * External URLs that are not the site's own, an XML namespace, or one of the

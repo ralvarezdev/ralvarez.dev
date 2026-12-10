@@ -32,6 +32,10 @@ describe('unapprovedUrls', () => {
     const urls = ['https://ralvarez.dev/about/', 'https://klevor.ralvarez.dev', 'http://www.w3.org/2000/svg', 'http://www.sitemaps.org/schemas/sitemap/0.9'];
     expect(unapprovedUrls(urls, allowed)).toEqual([]);
   });
+  it('accepts the structured-data vocabulary a JSON-LD context names', () => {
+    // The Person on the home page: schema.org is a vocabulary, not a link a reader follows.
+    expect(unapprovedUrls(['https://schema.org', 'https://schema.org/Person'], allowed)).toEqual([]);
+  });
   it('rejects a link the profile does not list, even on an allowed host', () => {
     expect(unapprovedUrls(['https://github.com/ralvarezdev/private-repo'], allowed)).toEqual(['https://github.com/ralvarezdev/private-repo']);
   });

@@ -7,7 +7,7 @@ related:
   - backlog/pending/smvh71-the-projects-index-skips-a-heading-level.md
   - backlog/done/2hhwqv-the-404-page-has-a-canonical-url-to-a-route-that-does-not-ex.md
   - backlog/done/qde533-page-titles-follow-three-patterns.md
-  - backlog/pending/73nv90-no-person-structured-data.md
+  - backlog/done/73nv90-no-person-structured-data.md
   - backlog/pending/5b3n5z-the-spanish-bio-is-written-but-never-shown.md
 ---
 # Web site review, 2026-12-09
@@ -27,7 +27,7 @@ related:
 | Low | Accessibility | skipped heading level on the projects index | [smvh71](../backlog/pending/smvh71-the-projects-index-skips-a-heading-level.md) |
 | Low | Discoverability | canonical on the 404 page (re-checked) | [2hhwqv](../backlog/done/2hhwqv-the-404-page-has-a-canonical-url-to-a-route-that-does-not-ex.md) |
 | Low | Discoverability | three title patterns (re-checked) | [qde533](../backlog/done/qde533-page-titles-follow-three-patterns.md) |
-| Low | Discoverability | no Person structured data | [73nv90](../backlog/pending/73nv90-no-person-structured-data.md) |
+| Low | Discoverability | no Person structured data | [73nv90](../backlog/done/73nv90-no-person-structured-data.md) |
 | Low | Content | Spanish bio never shown | [5b3n5z](../backlog/pending/5b3n5z-the-spanish-bio-is-written-but-never-shown.md) |
 
 The stale degree comment (q3qbk5) and Pages leftovers in `_headers` (0a6f1f) are already filed.

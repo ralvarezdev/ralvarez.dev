@@ -8,6 +8,7 @@ import { loadSceneProjects } from '../lib/scene-projects';
 import { identity, sceneIdentity } from '../lib/site';
 import { summarizeProjects, type ProjectEntry } from '../lib/projects';
 import { documentTitle } from '../lib/meta';
+import { personJsonLd } from '../lib/structured-data';
 
 /**
  * / — the workspace root: the tmux session fills the page. It says who this is
@@ -25,6 +26,7 @@ const summary = summarizeProjects((await getPublicProjects()) as unknown as Proj
   title={documentTitle(identity.name)}
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
+  <script slot="head" type="application/ld+json" set:html={personJsonLd()} />
   <Workspace>
     <main id="main">
       <TmuxSession identity={sceneIdentity} projects={projects} embedded />
