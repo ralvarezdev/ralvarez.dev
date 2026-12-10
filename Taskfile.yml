@@ -61,9 +61,20 @@ tasks:
     cmds:
       - pnpm test
 
+  lint:
+    desc: Lint TypeScript, CSS and JSON with Biome
+    cmds:
+      - pnpm lint
+
+  lint:fix:
+    desc: Apply Biome fixes and formatting
+    cmds:
+      - pnpm lint:fix
+
   verify:
     desc: Type-check, test, build, check links, and audit tokens — the full pre-commit gate
     cmds:
+      - task: lint
       - task: check
       - task: fonts:check
       - task: content:lint
