@@ -11,6 +11,7 @@ import LidarScene from '../../components/scenes/LidarScene.astro';
 import { sceneIdentity } from '../../lib/site';
 import { diagrams } from '../../lib/diagrams';
 import { sortProjects, type ProjectEntry } from '../../lib/projects';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /projects/[slug] — the case study for one project, in the VS Code editor pane.
@@ -35,7 +36,7 @@ const diagram = diagrams[project.id];
 ---
 
 <Base
-  title={`${project.data.name} — projects — ralvarez.dev`}
+  title={documentTitle(project.data.name, 'projects')}
   description={project.data.summary.replace(/\s+/g, ' ').trim()}
 >
   <IdeLayout projects={projects} title={project.id}>

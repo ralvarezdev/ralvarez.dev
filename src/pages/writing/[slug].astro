@@ -5,6 +5,7 @@ import Base from '../../layouts/Base.astro';
 import WritingLayout from '../../components/WritingLayout.astro';
 import Chip from '../../components/hud/Chip.astro';
 import { isoDate, monthYear, readingTime, sortPosts } from '../../lib/writing';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /writing/[slug] — one article (x3).
@@ -28,7 +29,7 @@ const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
 ---
 
-<Base title={`${post.data.title} — writing — ralvarez.dev`} description={post.data.description}>
+<Base title={documentTitle(post.data.title, 'writing')} description={post.data.description}>
   <WritingLayout title={post.data.title}>
     <div class="sb-toc" data-kind="toc" slot="sidebar">
       {

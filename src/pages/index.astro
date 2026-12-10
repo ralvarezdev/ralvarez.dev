@@ -7,6 +7,7 @@ import { getPublicProjects } from '../lib/content';
 import { loadSceneProjects } from '../lib/scene-projects';
 import { identity, sceneIdentity } from '../lib/site';
 import { summarizeProjects, type ProjectEntry } from '../lib/projects';
+import { documentTitle } from '../lib/meta';
 
 /**
  * / — the workspace root: the tmux session fills the page. It says who this is
@@ -21,7 +22,7 @@ const summary = summarizeProjects((await getPublicProjects()) as unknown as Proj
 ---
 
 <Base
-  title="ralvarez.dev — Ramón Álvarez"
+  title={documentTitle(identity.name)}
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
   <Workspace>

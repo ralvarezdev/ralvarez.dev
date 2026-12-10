@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { SITE_ORIGIN, canonicalUrl } from '../src/lib/meta';
+import { SITE_ORIGIN, canonicalUrl, documentTitle } from '../src/lib/meta';
 
 describe('canonicalUrl', () => {
   it('names the one address of an indexable page', () => {
@@ -19,5 +19,19 @@ describe('canonicalUrl', () => {
 
   it('keeps the trailing slash the sitemap and the routes use', () => {
     expect(canonicalUrl('/projects/', { noindex: false })).toBe(`${SITE_ORIGIN}/projects/`);
+  });
+});
+
+describe('documentTitle', () => {
+  it('puts the page, then the section, then the site', () => {
+    expect(documentTitle('projects')).toBe('projects — ralvarez.dev');
+    expect(documentTitle('klevor', 'projects')).toBe('klevor — projects — ralvarez.dev');
+    expect(documentTitle('not found')).toBe('not found — ralvarez.dev');
+  });
+
+  it('names the home after the person, not after the domain', () => {
+    // The site used three orders: the domain first, the name first, the domain last.
+    expect(documentTitle('Ramón Álvarez')).toBe('Ramón Álvarez — ralvarez.dev');
+    expect(documentTitle('about')).toBe('about — ralvarez.dev');
   });
 });

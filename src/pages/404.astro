@@ -5,6 +5,7 @@ import SectionLabel from '../components/hud/SectionLabel.astro';
 import StatusBar from '../components/hud/StatusBar.astro';
 import Workspace from '../components/Workspace.astro';
 import { getNavRoutes } from '../lib/nav';
+import { documentTitle } from '../lib/meta';
 
 const pages = await getNavRoutes();
 
@@ -14,7 +15,7 @@ const pages = await getNavRoutes();
  */
 ---
 
-<Base title="Not found — ralvarez.dev" description="There is nothing at this address." mono noindex>
+<Base title={documentTitle('not found')} description="There is nothing at this address." mono noindex>
   <Workspace>
   <main id="main" class="nf">
     <Frame class="card">

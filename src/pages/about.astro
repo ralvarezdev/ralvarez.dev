@@ -8,6 +8,7 @@ import TerminalBlock from '../components/hud/TerminalBlock.astro';
 import Prompt from '../components/hud/Prompt.astro';
 import ActivityLog from '../components/hud/ActivityLog.astro';
 import { competitions, facts, identity, links, sceneIdentity } from '../lib/site';
+import { documentTitle } from '../lib/meta';
 
 // Layout: x1 — full terminal session. The window is the page; the shared
 // masthead above it is the way out.
@@ -20,7 +21,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
 ---
 
 <Base
-  title={`${identity.name} — about`}
+  title={documentTitle('about')}
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Backend systems, distributed architecture, and developer tooling.`}
   mono
 >
@@ -57,7 +58,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
           <SectionLabel n="02">robotics · team lead &amp; main programmer</SectionLabel>
           <ActivityLog rows={robotics} variant="kind" />
           <span class="cat-line prose spaced">
-            Architecture, robot code, and model training. Qualified for nationals;
+            Architecture, robot code, and model training. All three qualified for nationals;
             not a win — the engineering is the point.
           </span>
         </TerminalBlock>

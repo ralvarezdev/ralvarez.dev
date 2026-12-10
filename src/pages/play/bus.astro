@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import BusScene from '../../components/scenes/BusScene.astro';
 import { loadSceneProjects } from '../../lib/scene-projects';
 import { sceneIdentity } from '../../lib/site';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /play/bus: the bus diagram on its own, chrome-free.
@@ -16,6 +17,6 @@ import { sceneIdentity } from '../../lib/site';
 const projects = await loadSceneProjects();
 ---
 
-<Base title="bus — ralvarez.dev" bare>
+<Base title={documentTitle('bus')} bare>
   <BusScene identity={sceneIdentity} projects={projects} />
 </Base>

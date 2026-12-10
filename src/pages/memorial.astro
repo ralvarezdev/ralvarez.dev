@@ -5,6 +5,7 @@ import StatusBar from '../components/hud/StatusBar.astro';
 import PixelMark from '../components/PixelMark.astro';
 import { javierMark } from '../lib/memoriam-art';
 import { memoriam } from '../lib/site';
+import { documentTitle } from '../lib/meta';
 
 /**
  * /memorial — the people and the companion this site remembers. Quiet on
@@ -17,7 +18,7 @@ const marks: Record<string, { rows: readonly string[]; label: string }> = {
 };
 ---
 
-<Base title="memorial — ralvarez.dev" description="In memory of Javier Pérez and Luna Margarita.">
+<Base title={documentTitle('memorial')} description="In memory of Javier Pérez and Luna Margarita.">
   <Workspace>
     <main id="main" class="memorial">
       <h1>In memoriam</h1>

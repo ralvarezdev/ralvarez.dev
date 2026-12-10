@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import TmuxSession from '../../components/scenes/TmuxSession.astro';
 import { loadSceneProjects } from '../../lib/scene-projects';
 import { sceneIdentity } from '../../lib/site';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /play/tmux: the tmux session on its own, chrome-free.
@@ -16,6 +17,6 @@ import { sceneIdentity } from '../../lib/site';
 const projects = await loadSceneProjects();
 ---
 
-<Base title="tmux — ralvarez.dev" bare>
+<Base title={documentTitle('tmux')} bare>
   <TmuxSession identity={sceneIdentity} projects={projects} />
 </Base>

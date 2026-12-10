@@ -5,7 +5,8 @@ import StatusBar from '../components/hud/StatusBar.astro';
 import BusScene from '../components/scenes/BusScene.astro';
 import TerminalBlock from '../components/hud/TerminalBlock.astro';
 import SectionLabel from '../components/hud/SectionLabel.astro';
-import { identity, sceneIdentity, thesis } from '../lib/site';
+import { sceneIdentity, thesis } from '../lib/site';
+import { documentTitle } from '../lib/meta';
 
 /**
  * /thesis — the idea behind the degree project, and an illustration of it. The
@@ -15,7 +16,7 @@ import { identity, sceneIdentity, thesis } from '../lib/site';
 ---
 
 <Base
-  title={`${identity.name} — thesis`}
+  title={documentTitle('thesis')}
   description={`${thesis.summary} ${thesis.style}.`}
   mono
 >

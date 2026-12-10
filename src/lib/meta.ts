@@ -29,3 +29,15 @@ export function canonicalUrl(
   if (noindex) return undefined;
   return new URL(pathname, site).href;
 }
+
+/**
+ * The document title of a page: its own name, then the section it sits in, then
+ * the site — `Klevor — projects — ralvarez.dev`.
+ *
+ * One function because the site had three patterns (the home led with the
+ * domain, /about led with the name, the rest trailed it), so a visitor moving
+ * between pages saw the site's name in a different place each time.
+ */
+export function documentTitle(...parts: string[]): string {
+  return [...parts, 'ralvarez.dev'].join(' — ');
+}

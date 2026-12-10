@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro';
 import WritingLayout from '../../components/WritingLayout.astro';
 import { isoDate, monthYear, readingTime, sortPosts } from '../../lib/writing';
 import { links } from '../../lib/site';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /writing — article index (x3).
@@ -21,7 +22,7 @@ const posts = sortPosts(await getPublishedPosts());
 ---
 
 <Base
-  title="writing — ralvarez.dev"
+  title={documentTitle('writing')}
   description="Posts will appear here once they exist."
 >
   <WritingLayout title="Writing" rail={posts.length > 0}>

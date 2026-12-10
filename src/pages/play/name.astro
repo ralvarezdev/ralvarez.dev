@@ -3,6 +3,7 @@ import Base from '../../layouts/Base.astro';
 import NameSignal from '../../components/scenes/NameSignal.astro';
 import { loadSceneProjects } from '../../lib/scene-projects';
 import { sceneIdentity } from '../../lib/site';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /play/name: the Signal on its own, chrome-free.
@@ -16,6 +17,6 @@ import { sceneIdentity } from '../../lib/site';
 const projects = await loadSceneProjects();
 ---
 
-<Base title="name — ralvarez.dev" bare>
+<Base title={documentTitle('name')} bare>
   <NameSignal identity={sceneIdentity} projects={projects} />
 </Base>

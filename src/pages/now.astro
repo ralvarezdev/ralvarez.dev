@@ -6,6 +6,7 @@ import StatusBar from '../components/hud/StatusBar.astro';
 import Panel from '../components/hud/Panel.astro';
 import StatusChip from '../components/hud/StatusChip.astro';
 import { isoDate, langColor, sortProjects, summarizeProjects, type ProjectEntry } from '../lib/projects';
+import { documentTitle } from '../lib/meta';
 
 /**
  * /now — what is in flight, one row per project: the focus line, when it was
@@ -20,7 +21,7 @@ const projects = sortProjects(
 ---
 
 <Base
-  title="now — ralvarez.dev"
+  title={documentTitle('now')}
   description={`What Ramón Álvarez is working on right now: active projects and current focus.`}
   mono
 >

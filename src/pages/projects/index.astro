@@ -5,6 +5,7 @@ import IdeLayout from '../../components/IdeLayout.astro';
 import ProjectGrid from '../../components/ProjectGrid.astro';
 import SectionLabel from '../../components/hud/SectionLabel.astro';
 import { sortProjects, type ProjectEntry } from '../../lib/projects';
+import { documentTitle } from '../../lib/meta';
 
 /**
  * /projects — no slug. The index: every project as a card, in the same editor
@@ -19,7 +20,7 @@ const projects = sortProjects(
 ---
 
 <Base
-  title="projects — ralvarez.dev"
+  title={documentTitle('projects')}
   description="Open-source projects: developer tooling and robotics."
 >
   <IdeLayout projects={projects} title="projects">
