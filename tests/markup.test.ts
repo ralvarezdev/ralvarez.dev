@@ -25,3 +25,15 @@ describe('the project cards', () => {
     expect(grid).toContain('.proj-row h2 {');
   });
 });
+
+describe('the case study header', () => {
+  const caseStudy = read('components/CaseStudy.astro');
+
+  it('wraps the comment header on a phone instead of clipping it', () => {
+    // The block is written at 76 columns: 528 px in mono. A 390 px phone ran it off the
+    // pane with no sign that it scrolled, and the updated date was the part cut off.
+    const mobile = caseStudy.slice(caseStudy.indexOf('@media (max-width: 640px)'));
+    expect(mobile).toMatch(/\.comment-header\s*\{[^}]*white-space:\s*pre-wrap/);
+    expect(mobile).toMatch(/\.comment-header\s*\{[^}]*overflow-x:\s*visible/);
+  });
+});

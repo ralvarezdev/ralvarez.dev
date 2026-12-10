@@ -300,5 +300,15 @@ const tags = ['---', ...header, '---'];
     .gutter {
       display: none;
     }
+    /* The metadata is a comment block written at 76 columns. A phone cannot show that many, and the
+       pane clipped it on the right with no cue: it now wraps, at the same type and line height. */
+    .comment-header {
+      flex: 1;
+      min-width: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: visible;
+      padding-right: 16px;
+    }
   }
 </style>
