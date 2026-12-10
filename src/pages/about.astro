@@ -46,6 +46,20 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
               </span>
             ))
           }
+          {/* The profile carries the bio in both languages; this is the one place it is reachable,
+              marked up as Spanish so a screen reader switches voice. */}
+          <details class="bio-es">
+            <summary>leer en español</summary>
+            <div lang="es">
+              {
+                identity.bio.es.map((line, i) => (
+                  <span class="cat-line prose" class:list={[i > 0 && 'spaced']}>
+                    {line}
+                  </span>
+                ))
+              }
+            </div>
+          </details>
           <span class="cat-line spaced"><span class="cat-key">email:</span>
             <a class="fx-link" href={`mailto:${links.email}`}>{links.email}</a></span>
           <span class="cat-line"><span class="cat-key">github:</span>
@@ -141,6 +155,37 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
   .cat-key { color: var(--accent-2); margin-right: 0.6ch; }
   .hl { color: var(--accent-3); }
   .cat-dim { color: var(--fg-muted); }
+
+  /* The Spanish bio, closed until asked for: a command-like summary, then the same
+     prose lines as the English one. */
+  .bio-es {
+    margin-top: var(--s-3);
+  }
+  .bio-es > summary {
+    cursor: pointer;
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--accent);
+    width: fit-content;
+    list-style: none;
+  }
+  .bio-es > summary::-webkit-details-marker {
+    display: none;
+  }
+  .bio-es > summary::before {
+    content: '+ ';
+    color: var(--fg-faint);
+  }
+  .bio-es[open] > summary::before {
+    content: '− ';
+  }
+  .bio-es[open] > summary {
+    margin-bottom: var(--s-2);
+  }
+  .bio-es > summary:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
 
   /* facts */
   .facts {

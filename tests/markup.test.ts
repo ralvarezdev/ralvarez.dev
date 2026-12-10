@@ -37,3 +37,14 @@ describe('the case study header', () => {
     expect(mobile).toMatch(/\.comment-header\s*\{[^}]*overflow-x:\s*visible/);
   });
 });
+
+describe('the about page', () => {
+  const about = read('pages/about.astro');
+
+  it('offers the Spanish bio and marks it as Spanish', () => {
+    // `lib/site` carries both languages and profile parity tests hold them equal; only the
+    // English one was reachable on the page.
+    expect(about).toContain('identity.bio.es.map');
+    expect(about).toMatch(/<div lang="es">/);
+  });
+});
