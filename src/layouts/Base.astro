@@ -7,6 +7,7 @@ import '../styles/fonts/inter.css';
 import interLatin from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import jetbrainsLatin from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url';
 import { identity, links } from '../lib/site';
+import { canonicalUrl } from '../lib/meta';
 import FxHead from '../components/fx/FxHead.astro';
 import FxRuntime from '../components/fx/FxRuntime.astro';
 import Console from '../components/Console.astro';
@@ -26,7 +27,9 @@ interface Props {
 }
 
 const { title, description, mono = false, bare = false, noindex = false } = Astro.props;
-const canonical = new URL(Astro.url.pathname, Astro.site ?? 'https://ralvarez.dev');
+// A page that keeps itself out of search results declares no canonical: the
+// 404 pointed at /404/, which does not exist.
+const canonical = canonicalUrl(Astro.url.pathname, { noindex: bare || noindex }, Astro.site?.origin);
 const desc =
   description ??
   `${identity.name} — ${identity.title}. ${identity.location}. ${links.github}`;
@@ -40,7 +43,7 @@ const ogImage = new URL('/og.png', Astro.site ?? 'https://ralvarez.dev');
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title}</title>
     <meta name="description" content={desc} />
-    <link rel="canonical" href={canonical} />
+    {canonical && <link rel="canonical" href={canonical} />}
     {(bare || noindex) && <meta name="robots" content="noindex" />}
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
