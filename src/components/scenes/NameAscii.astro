@@ -3,12 +3,12 @@
  * The name, large, decoding and locking in. Presentational: the identity comes
  * in as a prop. The mount code is src/lib/scenes/name.ts.
  */
-import { nameArt } from '../../lib/scenes/tmux/glyphs';
-import type { SceneProps } from '../../lib/scenes/types';
+import { nameArt } from "../../lib/scenes/tmux/glyphs";
+import type { SceneProps } from "../../lib/scenes/types";
 
-interface Props extends Pick<SceneProps, 'identity'> {
+interface Props extends Pick<SceneProps, "identity"> {
   /** Accepted so /play can pass every scene the same props; unused here. */
-  projects?: SceneProps['projects'];
+  projects?: SceneProps["projects"];
   /** Sit inside a page instead of filling the viewport: no min-height, tighter padding, a smaller drawing. */
   compact?: boolean;
   /** The "role · location" line under the drawing. Off where the page already says it. */
@@ -17,7 +17,7 @@ interface Props extends Pick<SceneProps, 'identity'> {
   id?: string;
 }
 
-const { identity, compact = false, role = true, id = 'name-h' } = Astro.props as Props;
+const { identity, compact = false, role = true, id = "name-h" } = Astro.props as Props;
 const art = nameArt(identity.name);
 const props = JSON.stringify({ identity });
 ---

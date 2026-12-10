@@ -1,11 +1,11 @@
 ---
-import { getPublicProjects } from '../../lib/content';
-import Base from '../../layouts/Base.astro';
-import IdeLayout from '../../components/IdeLayout.astro';
-import ProjectGrid from '../../components/ProjectGrid.astro';
-import SectionLabel from '../../components/hud/SectionLabel.astro';
-import { sortProjects, type ProjectEntry } from '../../lib/projects';
-import { documentTitle } from '../../lib/meta';
+import SectionLabel from "../../components/hud/SectionLabel.astro";
+import IdeLayout from "../../components/IdeLayout.astro";
+import ProjectGrid from "../../components/ProjectGrid.astro";
+import Base from "../../layouts/Base.astro";
+import { getPublicProjects } from "../../lib/content";
+import { documentTitle } from "../../lib/meta";
+import { type ProjectEntry, sortProjects } from "../../lib/projects";
 
 /**
  * /projects — no slug. The index: every project as a card, in the same editor
@@ -14,9 +14,7 @@ import { documentTitle } from '../../lib/meta';
  * empty state instead of the work.
  */
 
-const projects = sortProjects(
-  (await getPublicProjects()) as unknown as ProjectEntry[],
-);
+const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 ---
 
 <Base

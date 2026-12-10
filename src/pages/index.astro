@@ -1,14 +1,14 @@
 ---
-import Base from '../layouts/Base.astro';
-import Workspace from '../components/Workspace.astro';
-import StatusBar from '../components/hud/StatusBar.astro';
-import TmuxSession from '../components/scenes/TmuxSession.astro';
-import { getPublicProjects } from '../lib/content';
-import { loadSceneProjects } from '../lib/scene-projects';
-import { identity, sceneIdentity } from '../lib/site';
-import { summarizeProjects, type ProjectEntry } from '../lib/projects';
-import { documentTitle } from '../lib/meta';
-import { personJsonLd } from '../lib/structured-data';
+import StatusBar from "../components/hud/StatusBar.astro";
+import TmuxSession from "../components/scenes/TmuxSession.astro";
+import Workspace from "../components/Workspace.astro";
+import Base from "../layouts/Base.astro";
+import { getPublicProjects } from "../lib/content";
+import { documentTitle } from "../lib/meta";
+import { type ProjectEntry, summarizeProjects } from "../lib/projects";
+import { loadSceneProjects } from "../lib/scene-projects";
+import { identity, sceneIdentity } from "../lib/site";
+import { personJsonLd } from "../lib/structured-data";
 
 /**
  * / — the workspace root: the tmux session fills the page. It says who this is

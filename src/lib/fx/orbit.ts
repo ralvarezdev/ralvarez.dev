@@ -19,8 +19,8 @@
  * Yaw is free; pitch and distance are clamped.
  */
 
-import { clamp, damp } from './math';
-import type { Camera } from './projection';
+import { clamp, damp } from "./math";
+import type { Camera } from "./projection";
 
 /* pure part */
 
@@ -107,7 +107,11 @@ export const clampDist = (dist: number, lim: OrbitLimits): number => clamp(dist,
  * v0 * (1 - e^(-k dt)) / k, so the result does not depend on the frame rate
  * (one 100 ms step and ten 10 ms steps agree). Mutates `s`.
  */
-export function integrateInertia(s: OrbitState, dt: number, tuning: Pick<OrbitTuning, 'inertiaDecay' | 'stopBelow'>): void {
+export function integrateInertia(
+  s: OrbitState,
+  dt: number,
+  tuning: Pick<OrbitTuning, "inertiaDecay" | "stopBelow">,
+): void {
   if (dt <= 0) return;
   const k = tuning.inertiaDecay;
   const keep = Math.exp(-k * dt);
@@ -141,7 +145,8 @@ export function blendVelocity(prev: number, delta: number, dtSec: number, maxSpe
 }
 
 /** Adds a key impulse to a velocity, capped so holding a key cannot run away. */
-export const addImpulse = (v: number, impulse: number, maxSpeed: number): number => clamp(v + impulse, -maxSpeed, maxSpeed);
+export const addImpulse = (v: number, impulse: number, maxSpeed: number): number =>
+  clamp(v + impulse, -maxSpeed, maxSpeed);
 
 /** Wheel delta in pixels whatever the device reports (lines and pages are converted). */
 export function wheelPixels(deltaY: number, deltaMode: number, pageHeight: number): number {
@@ -188,7 +193,7 @@ export interface OrbitOptions {
    * element has focus or ctrl/cmd is held (trackpad pinch), so scrolling the page past the
    * element still works.
    */
-  wheel?: 'always' | 'focused';
+  wheel?: "always" | "focused";
   /** CSS touch-action for the element. 'none' gives full control; 'pan-y' lets a vertical swipe scroll the page. */
   touchAction?: string;
   /** Called whenever input changed the state: wake a loop that is asleep. */
@@ -263,7 +268,7 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
   };
 
   const previousTouchAction = el.style.touchAction;
-  el.style.touchAction = opts.touchAction ?? 'none';
+  el.style.touchAction = opts.touchAction ?? "none";
   const ac = new AbortController();
   const on = <K extends keyof HTMLElementEventMap>(
     type: K,
@@ -271,15 +276,15 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
     o: AddEventListenerOptions = {},
   ): void => el.addEventListener(type, fn, { ...o, signal: ac.signal });
 
-  on('pointerdown', (e) => {
-    if (e.pointerType === 'mouse' && e.button !== 0) return;
+  on("pointerdown", (e) => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
     try {
       el.setPointerCapture(e.pointerId);
     } catch {
       /* a synthetic or already-released pointer: dragging still works without capture */
     }
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    if (e.pointerType === 'mouse') opts.onHoverEnd?.(); // a drag is not a hover
+    if (e.pointerType === "mouse") opts.onHoverEnd?.(); // a drag is not a hover
     touch();
     if (pointers.size === 1) {
       moved = 0;
@@ -296,10 +301,10 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
     changed();
   });
 
-  on('pointermove', (e) => {
+  on("pointermove", (e) => {
     const p = pointers.get(e.pointerId);
     if (!p) {
-      if (e.pointerType === 'mouse' && e.buttons === 0) opts.onHover?.(...local(e));
+      if (e.pointerType === "mouse" && e.buttons === 0) opts.onHover?.(...local(e));
       return;
     }
     const dx = e.clientX - p.x;
@@ -330,8 +335,8 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
     if (pointers.size === 0) {
       dragging = false;
       // No inertia after a pinch, or after holding still before letting go.
-      if (pinched || e.type === 'pointercancel' || e.timeStamp - lastMoveT > tuning.holdMs) s.vYaw = s.vPitch = 0;
-      if (e.type === 'pointerup' && !pinched && moved < tuning.tapSlop) opts.onTap?.(...local(e), e);
+      if (pinched || e.type === "pointercancel" || e.timeStamp - lastMoveT > tuning.holdMs) s.vYaw = s.vPitch = 0;
+      if (e.type === "pointerup" && !pinched && moved < tuning.tapSlop) opts.onTap?.(...local(e), e);
     } else {
       // One finger of a pinch lifted: the other carries on as a drag, from rest.
       s.vYaw = s.vPitch = 0;
@@ -340,21 +345,24 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
     touch();
     changed();
   };
-  on('pointerup', release);
-  on('pointercancel', release);
-  on('pointerleave', (e) => {
-    if (e.pointerType === 'mouse') opts.onHoverEnd?.();
+  on("pointerup", release);
+  on("pointercancel", release);
+  on("pointerleave", (e) => {
+    if (e.pointerType === "mouse") opts.onHoverEnd?.();
   });
 
   on(
-    'wheel',
+    "wheel",
     (e) => {
       const zoomGesture = e.ctrlKey || e.metaKey; // trackpad pinch arrives as ctrl+wheel
-      if (opts.wheel === 'focused' && !zoomGesture && !el.contains(document.activeElement)) return;
+      if (opts.wheel === "focused" && !zoomGesture && !el.contains(document.activeElement)) return;
       e.preventDefault();
       touch();
       const px = wheelPixels(e.deltaY, e.deltaMode, el.clientHeight || 800);
-      s.distTarget = clampDist(distFromWheel(s.distTarget, px, tuning.wheelZoom * (e.ctrlKey ? tuning.pinchWheelBoost : 1)), limits);
+      s.distTarget = clampDist(
+        distFromWheel(s.distTarget, px, tuning.wheelZoom * (e.ctrlKey ? tuning.pinchWheelBoost : 1)),
+        limits,
+      );
       changed();
     },
     { passive: false },
@@ -369,26 +377,39 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
     lastInputAt = Number.NEGATIVE_INFINITY;
     changed();
   };
-  on('dblclick', reset);
+  on("dblclick", reset);
 
-  on('keydown', (e) => {
+  on("keydown", (e) => {
     if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey) return;
     const m = tuning.maxSpeed;
     switch (e.key) {
-      case 'ArrowLeft': s.vYaw = addImpulse(s.vYaw, -tuning.keyYaw, m); break;
-      case 'ArrowRight': s.vYaw = addImpulse(s.vYaw, tuning.keyYaw, m); break;
-      case 'ArrowUp': s.vPitch = addImpulse(s.vPitch, -tuning.keyPitch, m); break;
-      case 'ArrowDown': s.vPitch = addImpulse(s.vPitch, tuning.keyPitch, m); break;
-      case '+':
-      case '=': s.distTarget = clampDist(s.distTarget / tuning.keyZoom, limits); break;
-      case '-':
-      case '_': s.distTarget = clampDist(s.distTarget * tuning.keyZoom, limits); break;
-      case '0':
-      case 'Home':
+      case "ArrowLeft":
+        s.vYaw = addImpulse(s.vYaw, -tuning.keyYaw, m);
+        break;
+      case "ArrowRight":
+        s.vYaw = addImpulse(s.vYaw, tuning.keyYaw, m);
+        break;
+      case "ArrowUp":
+        s.vPitch = addImpulse(s.vPitch, -tuning.keyPitch, m);
+        break;
+      case "ArrowDown":
+        s.vPitch = addImpulse(s.vPitch, tuning.keyPitch, m);
+        break;
+      case "+":
+      case "=":
+        s.distTarget = clampDist(s.distTarget / tuning.keyZoom, limits);
+        break;
+      case "-":
+      case "_":
+        s.distTarget = clampDist(s.distTarget * tuning.keyZoom, limits);
+        break;
+      case "0":
+      case "Home":
         e.preventDefault();
         reset();
         return;
-      default: return;
+      default:
+        return;
     }
     e.preventDefault();
     touch();
@@ -408,7 +429,11 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
       s.dist = easeDist(s.dist, s.distTarget, tuning.resetEase, dt);
       sway = damp(sway, 0, tuning.resetEase, dt);
       phase = 0;
-      const gap = Math.abs(s.yaw - home.yaw) + Math.abs(s.pitch - home.pitch) + Math.abs(Math.log(s.dist / s.distTarget)) + Math.abs(sway);
+      const gap =
+        Math.abs(s.yaw - home.yaw) +
+        Math.abs(s.pitch - home.pitch) +
+        Math.abs(Math.log(s.dist / s.distTarget)) +
+        Math.abs(sway);
       if (gap < 2e-3) {
         s.yaw = home.yaw;
         s.pitch = home.pitch;
@@ -435,8 +460,12 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
 
   return {
     state: s,
-    get yaw() { return s.yaw + sway; },
-    get dragging() { return dragging; },
+    get yaw() {
+      return s.yaw + sway;
+    },
+    get dragging() {
+      return dragging;
+    },
     update,
     apply(): void {
       camera.yaw = s.yaw + sway;

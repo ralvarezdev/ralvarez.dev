@@ -1,11 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import Frame from '../components/hud/Frame.astro';
-import SectionLabel from '../components/hud/SectionLabel.astro';
-import StatusBar from '../components/hud/StatusBar.astro';
-import Workspace from '../components/Workspace.astro';
-import { getNavRoutes } from '../lib/nav';
-import { documentTitle } from '../lib/meta';
+import Frame from "../components/hud/Frame.astro";
+import SectionLabel from "../components/hud/SectionLabel.astro";
+import StatusBar from "../components/hud/StatusBar.astro";
+import Workspace from "../components/Workspace.astro";
+import Base from "../layouts/Base.astro";
+import { documentTitle } from "../lib/meta";
+import { getNavRoutes } from "../lib/nav";
 
 const pages = await getNavRoutes();
 

@@ -16,16 +16,16 @@ export interface ProjectList {
   readonly index: number;
   readonly count: number;
   move(delta: number): void;
-  jump(to: 'first' | 'last'): void;
+  jump(to: "first" | "last"): void;
   openSelected(): void;
   destroy(): void;
 }
 
 export function createProjectList(root: HTMLElement): ProjectList {
-  const list = root.querySelector<HTMLElement>('[data-tmux-list]');
-  const options = [...root.querySelectorAll<HTMLElement>('[data-tmux-option]')];
-  const panels = [...root.querySelectorAll<HTMLElement>('[data-tmux-panel]')];
-  const counter = root.querySelector<HTMLElement>('[data-tmux-count]');
+  const list = root.querySelector<HTMLElement>("[data-tmux-list]");
+  const options = [...root.querySelectorAll<HTMLElement>("[data-tmux-option]")];
+  const panels = [...root.querySelectorAll<HTMLElement>("[data-tmux-panel]")];
+  const counter = root.querySelector<HTMLElement>("[data-tmux-count]");
   const last = Math.max(0, options.length - 1);
   let selected = 0;
   let open = 0;
@@ -36,18 +36,18 @@ export function createProjectList(root: HTMLElement): ProjectList {
 
   function paint(pop: boolean): void {
     options.forEach((li, i) => {
-      li.setAttribute('aria-selected', String(i === selected));
-      li.classList.toggle('open', i === open);
-      const caret = li.querySelector('[data-tmux-caret]');
-      if (caret) caret.textContent = i === open ? '▾' : '▸';
+      li.setAttribute("aria-selected", String(i === selected));
+      li.classList.toggle("open", i === open);
+      const caret = li.querySelector("[data-tmux-caret]");
+      if (caret) caret.textContent = i === open ? "▾" : "▸";
     });
-    list?.setAttribute('aria-activedescendant', options[selected]?.id ?? '');
+    list?.setAttribute("aria-activedescendant", options[selected]?.id ?? "");
     panels.forEach((p, i) => {
       p.hidden = i !== open;
       if (pop && i === open) {
-        p.classList.remove('pop');
+        p.classList.remove("pop");
         void p.offsetWidth; // restart the animation
-        p.classList.add('pop');
+        p.classList.add("pop");
       }
     });
     if (counter) counter.textContent = `${selected + 1}/${options.length}`;
@@ -68,18 +68,22 @@ export function createProjectList(root: HTMLElement): ProjectList {
     open = i;
     paint(true);
   });
-  options.forEach((li, i) => li.addEventListener('click', clickHandlers[i]!));
+  options.forEach((li, i) => li.addEventListener("click", clickHandlers[i]!));
   paint(false);
 
   return {
-    get index() { return selected; },
-    get count() { return options.length; },
+    get index() {
+      return selected;
+    },
+    get count() {
+      return options.length;
+    },
     move(delta): void {
       selected = Math.min(last, Math.max(0, selected + delta));
       paint(false);
     },
     jump(to): void {
-      selected = to === 'first' ? 0 : last;
+      selected = to === "first" ? 0 : last;
       paint(false);
     },
     openSelected(): void {
@@ -88,7 +92,7 @@ export function createProjectList(root: HTMLElement): ProjectList {
       paint(true);
     },
     destroy(): void {
-      options.forEach((li, i) => li.removeEventListener('click', clickHandlers[i]!));
+      options.forEach((li, i) => li.removeEventListener("click", clickHandlers[i]!));
     },
   };
 }

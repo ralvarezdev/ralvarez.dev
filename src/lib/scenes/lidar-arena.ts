@@ -146,11 +146,11 @@ export function buildArena(): Arena {
   addSides(rectSides(-OUTER, -OUTER, OUTER, OUTER), WALL_H, -1, PointClass.Wall);
 
   // Inner wall block. Anything behind it stays dark until the robot drives round.
-  const inner = addTarget('wall', PointClass.Wall, [-INNER, 0, -INNER, INNER, WALL_H, INNER]);
+  const inner = addTarget("wall", PointClass.Wall, [-INNER, 0, -INNER, INNER, WALL_H, INNER]);
   addSides(rectSides(-INNER, -INNER, INNER, INNER), WALL_H, inner, PointClass.Wall);
 
   // Parking slot: two short walls off the near outer wall.
-  const slot = addTarget('parking slot', PointClass.Slot, [5.6, 0, -OUTER, 9.2, SLOT_H, -9.2]);
+  const slot = addTarget("parking slot", PointClass.Slot, [5.6, 0, -OUTER, 9.2, SLOT_H, -9.2]);
   addSides(
     [
       [5.6, -OUTER, 5.6, -9.2],
@@ -171,7 +171,7 @@ export function buildArena(): Arena {
     const [nx, nz] = normal[i0];
     const px = bx + nx * lateral;
     const pz = bz + nz * lateral;
-    const id = addTarget(cls === PointClass.Red ? 'pillar · red' : 'pillar · green', cls, [
+    const id = addTarget(cls === PointClass.Red ? "pillar · red" : "pillar · green", cls, [
       px - PILLAR_HALF,
       0,
       pz - PILLAR_HALF,

@@ -4,10 +4,10 @@
  * single big downscale aliases on sparse glyphs).
  */
 
-import { clamp, type StageContext } from '../../fx';
-import { NCH, buildSprites, canvasOf } from './glyphs';
-import { TIMELINE } from './build';
-import type { SignalSim } from './sim';
+import { clamp, type StageContext } from "../../fx";
+import { TIMELINE } from "./build";
+import { buildSprites, canvasOf, NCH } from "./glyphs";
+import type { SignalSim } from "./sim";
 
 export interface SignalRenderer {
   /** Re-read nothing: the caller passes the resolved colours (accent, accent-2, accent-3, fg) and the mono font. */
@@ -18,8 +18,8 @@ export interface SignalRenderer {
 }
 
 export function createSignalRenderer(): SignalRenderer {
-  let colours: readonly string[] = ['#fff', '#fff', '#fff', '#fff'];
-  let mono = 'monospace';
+  let colours: readonly string[] = ["#fff", "#fff", "#fff", "#fff"];
+  let mono = "monospace";
   let sprites: HTMLCanvasElement[] = [];
   let spriteSize = 4;
   let glow1 = canvasOf(1, 1);
@@ -47,7 +47,7 @@ export function createSignalRenderer(): SignalRenderer {
       const { ctx, canvas, dpr } = sc;
       const { p } = sim;
       // Additive: overlaps bloom toward white.
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = "lighter";
 
       // scan line + trailing wash
       const u = (t - TIMELINE.scanStart) / TIMELINE.scanDur;
@@ -56,7 +56,7 @@ export function createSignalRenderer(): SignalRenderer {
         const y1 = p.y0 - 26;
         const y2 = p.y0 + p.rh + 26;
         const gr = ctx.createLinearGradient(x - 120, 0, x, 0);
-        gr.addColorStop(0, 'rgba(0,0,0,0)');
+        gr.addColorStop(0, "rgba(0,0,0,0)");
         gr.addColorStop(1, colours[2]!);
         ctx.globalAlpha = 0.16;
         ctx.fillStyle = gr;
@@ -69,7 +69,7 @@ export function createSignalRenderer(): SignalRenderer {
         ctx.fillRect(x - 3, y1, 6, y2 - y1);
         ctx.font = `10px ${mono}`;
         ctx.globalAlpha = 0.9;
-        ctx.fillText(`SCAN ${String(Math.round(clamp(u, 0, 1) * 100)).padStart(3, '0')}%`, x + 8, y1 + 10);
+        ctx.fillText(`SCAN ${String(Math.round(clamp(u, 0, 1) * 100)).padStart(3, "0")}%`, x + 8, y1 + 10);
       }
 
       const off = p.fs * 0.1;
@@ -93,23 +93,23 @@ export function createSignalRenderer(): SignalRenderer {
 
       // Bloom: halve repeatedly, then add the small versions back, upscaled.
       ctx.setTransform(1, 0, 0, 1, 0, 0);
-      const g1 = glow1.getContext('2d');
-      const g2 = glow2.getContext('2d');
-      const g3 = glow3.getContext('2d');
+      const g1 = glow1.getContext("2d");
+      const g2 = glow2.getContext("2d");
+      const g3 = glow3.getContext("2d");
       if (g1 && g2 && g3) {
-        for (const g of [g1, g2, g3]) g.globalCompositeOperation = 'copy';
+        for (const g of [g1, g2, g3]) g.globalCompositeOperation = "copy";
         g1.drawImage(canvas, 0, 0, glow1.width, glow1.height);
         g2.drawImage(glow1, 0, 0, glow2.width, glow2.height);
         g3.drawImage(glow2, 0, 0, glow3.width, glow3.height);
         ctx.imageSmoothingEnabled = true;
-        ctx.imageSmoothingQuality = 'high';
+        ctx.imageSmoothingQuality = "high";
         ctx.globalAlpha = 0.4;
         ctx.drawImage(glow2, 0, 0, canvas.width, canvas.height);
         ctx.globalAlpha = 0.7;
         ctx.drawImage(glow3, 0, 0, canvas.width, canvas.height);
       }
       ctx.globalAlpha = 1;
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalCompositeOperation = "source-over";
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     },
   };

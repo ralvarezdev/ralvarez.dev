@@ -11,8 +11,16 @@
  * FxHead sets it before first paint from localStorage.
  */
 
-import { ATTR, DEFAULT_ROUTE_EFFECT, SPEED_DEFAULT, STORE, clampSpeed, isRouteEffect, type RouteEffect } from './constants';
-import { storage } from './storage';
+import {
+  ATTR,
+  clampSpeed,
+  DEFAULT_ROUTE_EFFECT,
+  isRouteEffect,
+  type RouteEffect,
+  SPEED_DEFAULT,
+  STORE,
+} from "./constants";
+import { storage } from "./storage";
 
 const REDUCE_ATTR = ATTR.reduce;
 
@@ -36,8 +44,8 @@ function notify(): void {
 /** Lazy, so importing this module never touches window (SSR-safe). */
 function ensure(): void {
   if (query) return;
-  query = matchMedia('(prefers-reduced-motion: reduce)');
-  query.addEventListener('change', notify);
+  query = matchMedia("(prefers-reduced-motion: reduce)");
+  query.addEventListener("change", notify);
   observer = new MutationObserver(notify);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: [REDUCE_ATTR] });
   last = compute();
@@ -60,18 +68,18 @@ export const motion = {
   /** Site-level override (the "reduce motion" checkbox). Persists. */
   setOverride(on: boolean): void {
     document.documentElement.toggleAttribute(REDUCE_ATTR, on);
-    storage.set(STORE.reduce, on ? '1' : '');
+    storage.set(STORE.reduce, on ? "1" : "");
   },
 
   /** Duration multiplier applied to every transition, from --fx-speed. */
   speed(): number {
-    const v = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--fx-speed'));
+    const v = Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--fx-speed"));
     return Number.isFinite(v) && v > 0 ? v : SPEED_DEFAULT;
   },
 
   setSpeed(v: number): void {
     const s = clampSpeed(v);
-    document.documentElement.style.setProperty('--fx-speed', String(s));
+    document.documentElement.style.setProperty("--fx-speed", String(s));
     storage.set(STORE.speed, String(s));
   },
 

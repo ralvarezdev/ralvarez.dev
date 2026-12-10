@@ -12,8 +12,8 @@
  *   [data-vtitan-layer="perception" | "autonomy"]   optional chips that light up
  */
 
-import { createStage, fontMono, parseColor, readPalette, rgbaOf, mulberry32, type Palette, type Stage } from '../fx';
-import { requireEl, type SceneHandle } from './mount';
+import { createStage, fontMono, mulberry32, type Palette, parseColor, readPalette, rgbaOf, type Stage } from "../fx";
+import { requireEl, type SceneHandle } from "./mount";
 
 /** How far apart the pillars are along the course, and how fast the camera moves. */
 const SPACING = 1;
@@ -36,7 +36,7 @@ function course(): Pillar[] {
 }
 
 export function mountVtitan(root: HTMLElement): SceneHandle {
-  const canvas = requireEl<HTMLCanvasElement>(root, 'canvas[data-vtitan-canvas]', 'vtitan');
+  const canvas = requireEl<HTMLCanvasElement>(root, "canvas[data-vtitan-canvas]", "vtitan");
   const perceptionChip = root.querySelector<HTMLElement>('[data-vtitan-layer="perception"]');
   const autonomyChip = root.querySelector<HTMLElement>('[data-vtitan-layer="autonomy"]');
   const pillars = course();
@@ -69,11 +69,11 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
       const col = (token: keyof Palette, a = 1): string => rgbaOf(parseColor(pal[token]), a);
 
       // sky and floor
-      ctx.fillStyle = col('bg');
+      ctx.fillStyle = col("bg");
       ctx.fillRect(0, 0, w, h);
       const floor = ctx.createLinearGradient(0, horizon, 0, h);
-      floor.addColorStop(0, col('bg-elev', 1));
-      floor.addColorStop(1, col('bg-elev2', 1));
+      floor.addColorStop(0, col("bg-elev", 1));
+      floor.addColorStop(1, col("bg-elev2", 1));
       ctx.fillStyle = floor;
       ctx.fillRect(0, horizon, w, h - horizon);
 
@@ -82,12 +82,12 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
       const yAt = (d: number): number => horizon + (1 - d) ** 1.6 * (h - horizon);
 
       // moving floor lines
-      ctx.strokeStyle = col('border', 0.9);
+      ctx.strokeStyle = col("border", 0.9);
       ctx.lineWidth = 1;
       const lines = 14;
       const shift = (t * SPEED * 3) % 1;
       for (let k = 0; k < lines; k++) {
-        const d = 1 - ((k + shift) / lines);
+        const d = 1 - (k + shift) / lines;
         const y = yAt(d);
         ctx.beginPath();
         ctx.moveTo(mid - half(d), y);
@@ -95,7 +95,7 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
         ctx.stroke();
       }
       // walls
-      ctx.strokeStyle = col('accent-3', 0.55);
+      ctx.strokeStyle = col("accent-3", 0.55);
       ctx.lineWidth = 2;
       for (const side of [-1, 1]) {
         ctx.beginPath();
@@ -120,7 +120,7 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
 
         ctx.fillStyle = rgbaOf(parseColor(fill), 0.85);
         ctx.fillRect(x - pw / 2, base - ph, pw, ph);
-        ctx.fillStyle = col('bg', 0.35);
+        ctx.fillStyle = col("bg", 0.35);
         ctx.fillRect(x - pw / 2, base - ph, pw * 0.28, ph);
 
         // the detector: a box that settles on the pillar as it comes into range
@@ -132,16 +132,16 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
           const by = base - ph - 5 - grow;
           const bw = pw + 10 + grow * 2;
           const bh = ph + 10 + grow * 2;
-          ctx.strokeStyle = col('accent', 0.35 + lock * 0.65);
+          ctx.strokeStyle = col("accent", 0.35 + lock * 0.65);
           ctx.lineWidth = 1.5;
           ctx.strokeRect(bx, by, bw, bh);
           if (lock >= 1 && scale > 0.22) {
-            const label = `pillar · ${p.red ? 'red' : 'green'}`;
+            const label = `pillar · ${p.red ? "red" : "green"}`;
             ctx.font = `${Math.max(10, Math.min(13, w / 70))}px ${font}`;
             const tw = ctx.measureText(label).width + 10;
-            ctx.fillStyle = col('bg', 0.85);
+            ctx.fillStyle = col("bg", 0.85);
             ctx.fillRect(bx, by - 18, tw, 17);
-            ctx.fillStyle = col('fg');
+            ctx.fillStyle = col("fg");
             ctx.fillText(label, bx + 5, by - 5);
           }
         }
@@ -149,8 +149,8 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
 
       // the layers light in turn: detecting, then handing the result to the code that acts on it
       const phase = (t * 1.6) % 2;
-      perceptionChip?.toggleAttribute('data-on', detecting && phase < 1.2);
-      autonomyChip?.toggleAttribute('data-on', detecting && phase >= 0.8);
+      perceptionChip?.toggleAttribute("data-on", detecting && phase < 1.2);
+      autonomyChip?.toggleAttribute("data-on", detecting && phase >= 0.8);
     },
   });
 

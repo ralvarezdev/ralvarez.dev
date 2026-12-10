@@ -18,18 +18,15 @@ export interface PostData {
 /** Newest first. Ties break on slug so the order is stable across builds —
  *  without it, two posts sharing a date can swap places between builds. */
 export function sortPosts<T extends { id: string; data: PostData }>(posts: T[]): T[] {
-  return [...posts].sort(
-    (a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id),
-  );
+  return [...posts].sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
 }
 
 export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);
 
-export const readingTime = (minutes: number): string =>
-  `${minutes} min read`;
+export const readingTime = (minutes: number): string => `${minutes} min read`;
 
 /** "September 2026" — month precision is what an index needs, and a full date
  *  on every row reads as noise when several posts share a month. */
 export function monthYear(d: Date): string {
-  return d.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  return d.toLocaleDateString("en-US", { month: "long", year: "numeric" });
 }

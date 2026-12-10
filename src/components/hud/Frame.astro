@@ -6,18 +6,18 @@
  * converge (the lock-on). Static panels never move. `reveal` opts the frame
  * into the scan reveal; it needs FxHead + FxRuntime on the page to do anything.
  */
-import type { HTMLAttributes } from 'astro/types';
-import '../../styles/fx.css';
+import type { HTMLAttributes } from "astro/types";
+import "../../styles/fx.css";
 
-interface Props extends HTMLAttributes<'div'> {
-  as?: 'div' | 'article' | 'section' | 'aside' | 'dl';
+interface Props extends HTMLAttributes<"div"> {
+  as?: "div" | "article" | "section" | "aside" | "dl";
   live?: boolean;
   reveal?: boolean;
   /** Two corners cut instead of four brackets: for cards and buttons, not whole panels. */
   notch?: boolean;
 }
 
-const { as: Tag = 'div', live = false, reveal = false, notch = false, class: cls, ...rest } = Astro.props;
+const { as: Tag = "div", live = false, reveal = false, notch = false, class: cls, ...rest } = Astro.props;
 ---
 
 <Tag

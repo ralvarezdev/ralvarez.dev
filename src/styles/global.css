@@ -61,8 +61,7 @@
      palette is under it. */
   --shadow-pop: 0 16px 40px rgb(0 0 0 / 0.5);
   --shadow-window:
-    0 0 0 1px rgb(255 255 255 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.05),
-    0 30px 100px rgb(0 0 0 / 0.8);
+    0 0 0 1px rgb(255 255 255 / 0.04), inset 0 1px 0 rgb(255 255 255 / 0.05), 0 30px 100px rgb(0 0 0 / 0.8);
   --scanlines: repeating-linear-gradient(
     0deg,
     rgb(0 0 0 / 0.03) 0px,
@@ -236,7 +235,7 @@ button,
 input,
 select,
 textarea,
-[role='button'] {
+[role="button"] {
   transition:
     color var(--dur-instant) var(--ease),
     border-color var(--dur-instant) var(--ease),

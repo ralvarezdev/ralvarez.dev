@@ -6,11 +6,18 @@
  * A development/demo surface, not site chrome. It carries `fx-chrome-bottom`, so
  * it stays put while the page underneath transitions.
  */
-import { SPEED_DEFAULT, SPEED_MAX, SPEED_MIN, ROUTE_EFFECTS } from '../../lib/fx/constants';
-import { THEME_GROUPS } from '../../lib/themes';
+import { ROUTE_EFFECTS, SPEED_DEFAULT, SPEED_MAX, SPEED_MIN } from "../../lib/fx/constants";
+import { THEME_GROUPS } from "../../lib/themes";
 
-const ROUTE_LABELS = { auto: 'by direction (wipe / glitch)', wipe: 'scan wipe', tear: 'glitch cut (tear)', fade: 'crossfade', none: 'none' } as const;
-import '../../styles/fx.css';
+const ROUTE_LABELS = {
+  auto: "by direction (wipe / glitch)",
+  wipe: "scan wipe",
+  tear: "glitch cut (tear)",
+  fade: "crossfade",
+  none: "none",
+} as const;
+
+import "../../styles/fx.css";
 ---
 
 <div class="bar fx-chrome-bottom" role="group" aria-label="Motion controls">

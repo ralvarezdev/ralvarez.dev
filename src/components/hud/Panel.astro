@@ -4,17 +4,17 @@
  * a padded body. The label is the heading of the panel, so it names it for
  * assistive technology; `labelId` is that heading's id.
  */
-import type { HTMLAttributes } from 'astro/types';
-import SectionLabel from './SectionLabel.astro';
+import type { HTMLAttributes } from "astro/types";
+import SectionLabel from "./SectionLabel.astro";
 
-interface Props extends HTMLAttributes<'section'> {
+interface Props extends HTMLAttributes<"section"> {
   title: string;
   labelId: string;
-  as?: 'section' | 'article' | 'nav' | 'aside';
+  as?: "section" | "article" | "nav" | "aside";
   /** A class for the body, so the panel's user can shape what is inside it. */
   bodyClass?: string;
 }
-const { title, labelId, as: Tag = 'section', class: cls, bodyClass, ...rest } = Astro.props;
+const { title, labelId, as: Tag = "section", class: cls, bodyClass, ...rest } = Astro.props;
 ---
 
 <Tag class:list={['panel fx-frame', cls]} aria-labelledby={labelId} {...rest}>

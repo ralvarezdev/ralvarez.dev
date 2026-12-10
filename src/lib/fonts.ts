@@ -21,44 +21,44 @@ export interface Pairing {
 
 export const PAIRINGS: Pairing[] = [
   {
-    id: 'inter',
-    label: 'Inter + JetBrains Mono',
-    sans: 'Inter',
-    mono: 'JetBrains Mono',
+    id: "inter",
+    label: "Inter + JetBrains Mono",
+    sans: "Inter",
+    mono: "JetBrains Mono",
   },
   {
-    id: 'ibm',
-    label: 'IBM Plex Sans + IBM Plex Mono',
-    sans: 'IBM Plex Sans',
-    mono: 'IBM Plex Mono',
+    id: "ibm",
+    label: "IBM Plex Sans + IBM Plex Mono",
+    sans: "IBM Plex Sans",
+    mono: "IBM Plex Mono",
   },
   {
-    id: 'space',
-    label: 'Space Grotesk + Space Mono',
-    sans: 'Space Grotesk',
-    mono: 'Space Mono',
+    id: "space",
+    label: "Space Grotesk + Space Mono",
+    sans: "Space Grotesk",
+    mono: "Space Mono",
   },
   {
-    id: 'dm',
-    label: 'DM Sans + Fira Code',
-    sans: 'DM Sans',
-    mono: 'Fira Code',
+    id: "dm",
+    label: "DM Sans + Fira Code",
+    sans: "DM Sans",
+    mono: "Fira Code",
   },
   {
-    id: 'outfit',
-    label: 'Outfit + JetBrains Mono',
-    sans: 'Outfit',
-    mono: 'JetBrains Mono',
+    id: "outfit",
+    label: "Outfit + JetBrains Mono",
+    sans: "Outfit",
+    mono: "JetBrains Mono",
   },
   {
-    id: 'mono',
-    label: 'JetBrains Mono only',
-    sans: 'JetBrains Mono',
-    mono: 'JetBrains Mono',
+    id: "mono",
+    label: "JetBrains Mono only",
+    sans: "JetBrains Mono",
+    mono: "JetBrains Mono",
   },
 ];
 
-export const DEFAULT_PAIRING = 'inter';
+export const DEFAULT_PAIRING = "inter";
 
 /** Families a pairing needs, so a theme swap can ensure both are present
  *  before the attribute flips — otherwise the text reflows mid-swap. */

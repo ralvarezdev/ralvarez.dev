@@ -1,4 +1,8 @@
 ---
+import { buildDiagram } from "../../lib/scenes/bus-ascii/diagram";
+import { ARCHITECTURE as arch, legendGroups, neighboursOf, ROLE_LABEL, TONE_TOKEN } from "../../lib/scenes/bus-model";
+import type { SceneProps } from "../../lib/scenes/types";
+import { links } from "../../lib/site";
 /**
  * The bus scene: an interactive 3D diagram of a hexagonal architecture on a
  * NATS message bus, captioned as illustrative. The drawing is a canvas and is
@@ -10,19 +14,15 @@
  * the name panel sits under it, never over it, so rotating the camera cannot
  * slide a block behind the text.
  */
-import Frame from '../hud/Frame.astro';
-import SectionLabel from '../hud/SectionLabel.astro';
-import { links } from '../../lib/site';
-import { ARCHITECTURE as arch, ROLE_LABEL, TONE_TOKEN, legendGroups, neighboursOf } from '../../lib/scenes/bus-model';
-import { buildDiagram } from '../../lib/scenes/bus-ascii/diagram';
-import type { SceneProps } from '../../lib/scenes/types';
+import Frame from "../hud/Frame.astro";
+import SectionLabel from "../hud/SectionLabel.astro";
 
 /** `about: false` where the page already says who this is (the about page). */
 const { identity, about = true } = Astro.props as SceneProps & { about?: boolean };
 
 const diagram = buildDiagram();
 const groups = legendGroups(arch);
-const names = (list: { label: string }[]): string => (list.length ? list.map((n) => n.label).join(', ') : 'none');
+const names = (list: { label: string }[]): string => (list.length ? list.map((n) => n.label).join(", ") : "none");
 const rows = arch.nodes.map((node) => ({ node, ...neighboursOf(arch, node.id) }));
 const bio = `${identity.role} in ${identity.location}, who cares about distributed systems, clean architecture and developer tooling.`;
 ---

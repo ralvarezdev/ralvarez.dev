@@ -6,7 +6,7 @@
  * can become markup.
  */
 
-import type { LinkItem, OutputLine } from './core';
+import type { LinkItem, OutputLine } from "./core";
 
 export interface Terminal {
   print(lines: readonly OutputLine[]): void;
@@ -14,46 +14,46 @@ export interface Terminal {
 }
 
 function anchor(item: LinkItem): HTMLAnchorElement {
-  const a = document.createElement('a');
-  a.className = 'fx-link';
+  const a = document.createElement("a");
+  a.className = "fx-link";
   a.href = item.href;
   a.textContent = item.text;
   if (item.external) {
-    a.target = '_blank';
-    a.rel = 'noopener noreferrer';
+    a.target = "_blank";
+    a.rel = "noopener noreferrer";
   }
   return a;
 }
 
 function lineElement(line: OutputLine): HTMLElement {
-  const el = document.createElement('div');
+  const el = document.createElement("div");
   switch (line.kind) {
-    case 'echo':
-      el.className = 'line echo';
+    case "echo":
+      el.className = "line echo";
       el.textContent = line.text;
       break;
-    case 'row': {
-      el.className = 'line o';
-      const k = document.createElement('span');
-      const v = document.createElement('span');
+    case "row": {
+      el.className = "line o";
+      const k = document.createElement("span");
+      const v = document.createElement("span");
       k.textContent = line.key;
       v.textContent = line.value;
       el.append(k, v);
       break;
     }
-    case 'text':
-      el.className = `line${line.tone ? ` ${line.tone}` : ''}`;
+    case "text":
+      el.className = `line${line.tone ? ` ${line.tone}` : ""}`;
       el.textContent = line.text;
       break;
-    case 'para': {
-      el.className = 'line';
-      const p = document.createElement('p');
+    case "para": {
+      el.className = "line";
+      const p = document.createElement("p");
       p.textContent = line.text;
       el.append(p);
       break;
     }
-    case 'links':
-      el.className = 'line links';
+    case "links":
+      el.className = "line links";
       line.items.forEach((item) => el.append(anchor(item)));
       break;
   }

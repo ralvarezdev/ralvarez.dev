@@ -1,4 +1,6 @@
 ---
+import { getNavRoutes } from "../../lib/nav";
+import { routes } from "../../lib/site";
 /**
  * The one status bar every route ends with. Each route keeps its own metaphor
  * above it (terminal, TUI, IDE, sidebar); this is the part they share: where you
@@ -12,10 +14,8 @@
  * pretending to be the home. The palette picker sits in this bar, so every page
  * has the same one.
  */
-import ConsoleHint from '../ConsoleHint.astro';
-import ThemePicker from '../ThemePicker.astro';
-import { getNavRoutes } from '../../lib/nav';
-import { routes } from '../../lib/site';
+import ConsoleHint from "../ConsoleHint.astro";
+import ThemePicker from "../ThemePicker.astro";
 
 interface Props {
   label?: string;
@@ -26,8 +26,9 @@ const path = Astro.url.pathname;
 const navRoutes = await getNavRoutes();
 const here = label
   ? undefined
-  : (Object.values(routes).find((r) => (r.href === '/' ? path === '/' : path === r.href || path.startsWith(`${r.href}/`))) ??
-    routes.home);
+  : (Object.values(routes).find((r) =>
+      r.href === "/" ? path === "/" : path === r.href || path.startsWith(`${r.href}/`),
+    ) ?? routes.home);
 ---
 
 <footer class="fx-status" aria-label="Site status">
@@ -73,6 +74,12 @@ const here = label
   .st-route {
     color: var(--accent);
     text-transform: uppercase;
+  }
+  /* The keycaps are hints, not controls; drop their box so the bar stays one
+     line at the canvas height. */
+  .fx-status :global(.fx-key) {
+    padding-inline: var(--s-1);
+    border: 0;
   }
   .st-right {
     margin-left: auto;

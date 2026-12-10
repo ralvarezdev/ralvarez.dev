@@ -4,23 +4,23 @@
  * without the shell under it, so it can be shown full size by itself.
  */
 
-import { createLoop } from '../fx';
-import { createIntro } from './tmux/intro';
-import { nameArt } from './tmux/glyphs';
-import { requireEl, type SceneHandle } from './mount';
-import type { SceneProps } from './types';
+import { createLoop } from "../fx";
+import { requireEl, type SceneHandle } from "./mount";
+import { nameArt } from "./tmux/glyphs";
+import { createIntro } from "./tmux/intro";
+import type { SceneProps } from "./types";
 
 export type NameScene = SceneHandle;
 
-export function mountName(root: HTMLElement, props: Pick<SceneProps, 'identity'>): NameScene {
-  const q = <T extends HTMLElement>(sel: string): T => requireEl<T>(root, sel, 'name scene');
+export function mountName(root: HTMLElement, props: Pick<SceneProps, "identity">): NameScene {
+  const q = <T extends HTMLElement>(sel: string): T => requireEl<T>(root, sel, "name scene");
   const intro = createIntro({
     art: nameArt(props.identity.name),
-    artEl: q('[data-name-art]'),
-    sweepEl: q('[data-name-sweep]'),
-    scriptEl: q('[data-name-script]'),
+    artEl: q("[data-name-art]"),
+    sweepEl: q("[data-name-sweep]"),
+    scriptEl: q("[data-name-script]"),
     script: [],
-    hint: '',
+    hint: "",
   });
   const loop = createLoop({
     host: root,

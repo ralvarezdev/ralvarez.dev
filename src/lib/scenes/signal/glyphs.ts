@@ -7,14 +7,41 @@
  * drawing a sprite is far cheaper than thousands of fillText calls per frame.
  */
 
-export const EDGE = ['-', '\\', '|', '/'];
-export const BODY = ['0', '1', '#', '@', '%', '1', '0', '8', '=', '#', '@', '0'];
+export const EDGE = ["-", "\\", "|", "/"];
+export const BODY = ["0", "1", "#", "@", "%", "1", "0", "8", "=", "#", "@", "0"];
 export const NOISE = [
-  '░', '▒', '▓', '█', '⠿', '⣿', '⡇', '⢸', '▌', '▐', '_', '-', '=', '+', '*', '#',
-  '/', '\\', '|', '[', ']', '<', '>', '0', '1', '?', '!', ';', ':',
+  "░",
+  "▒",
+  "▓",
+  "█",
+  "⠿",
+  "⣿",
+  "⡇",
+  "⢸",
+  "▌",
+  "▐",
+  "_",
+  "-",
+  "=",
+  "+",
+  "*",
+  "#",
+  "/",
+  "\\",
+  "|",
+  "[",
+  "]",
+  "<",
+  ">",
+  "0",
+  "1",
+  "?",
+  "!",
+  ";",
+  ":",
 ];
 
-export const CHARS = [...new Set([...EDGE, ...BODY, ...NOISE, '·'])];
+export const CHARS = [...new Set([...EDGE, ...BODY, ...NOISE, "·"])];
 export const NCH = CHARS.length;
 const CI = Object.fromEntries(CHARS.map((c, i) => [c, i])) as Record<string, number>;
 
@@ -26,13 +53,13 @@ export const BODY_I = BODY.map(glyph);
 export const NOISE_I = NOISE.map(glyph);
 // Solid blocks are fine inside the decode scramble, but scattered across the
 // page they read as dirt rather than signal, so the halo dust skips them.
-export const DUST_I = NOISE.filter((c) => !'░▒▓█▌▐⠿⣿'.includes(c)).map(glyph);
+export const DUST_I = NOISE.filter((c) => !"░▒▓█▌▐⠿⣿".includes(c)).map(glyph);
 
 /** Palette slots a particle can use: accent, accent-2, accent-3, fg. */
 export const SLOTS = 4;
 
 const canvasOf = (w: number, h: number): HTMLCanvasElement => {
-  const c = document.createElement('canvas');
+  const c = document.createElement("canvas");
   c.width = Math.max(1, w);
   c.height = Math.max(1, h);
   return c;
@@ -44,13 +71,13 @@ export function buildSprites(size: number, colours: readonly string[], mono: str
   for (let c = 0; c < SLOTS; c++) {
     for (let k = 0; k < NCH; k++) {
       const s = canvasOf(size, size);
-      const x = s.getContext('2d');
+      const x = s.getContext("2d");
       if (x) {
         x.font = `700 ${size * 0.95}px ${mono}`;
-        x.textAlign = 'center';
-        x.textBaseline = 'middle';
-        x.fillStyle = colours[c] ?? '#fff';
-        x.fillText(CHARS[k] ?? '·', size / 2, size / 2 + size * 0.04);
+        x.textAlign = "center";
+        x.textBaseline = "middle";
+        x.fillStyle = colours[c] ?? "#fff";
+        x.fillText(CHARS[k] ?? "·", size / 2, size / 2 + size * 0.04);
       }
       sprites[c * NCH + k] = s;
     }

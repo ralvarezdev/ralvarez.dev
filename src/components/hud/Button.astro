@@ -4,17 +4,17 @@
  * <button>. The label is wrapped in a <span> because the chromatic split on
  * hover is applied to it.
  */
-import '../../styles/fx.css';
+import "../../styles/fx.css";
 
 interface Props {
   href?: string;
-  variant?: 'primary' | 'alt';
-  type?: 'button' | 'submit';
+  variant?: "primary" | "alt";
+  type?: "button" | "submit";
   class?: string;
 }
 
-const { href, variant = 'primary', type = 'button', class: cls } = Astro.props;
-const classes = ['fx-btn', variant === 'alt' && 'fx-btn--alt', cls];
+const { href, variant = "primary", type = "button", class: cls } = Astro.props;
+const classes = ["fx-btn", variant === "alt" && "fx-btn--alt", cls];
 ---
 
 {

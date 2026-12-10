@@ -5,7 +5,7 @@
  */
 
 /** The origin every absolute URL on the site is built from. */
-export const SITE_ORIGIN = 'https://ralvarez.dev';
+export const SITE_ORIGIN = "https://ralvarez.dev";
 
 export interface PageIndexing {
   /** The page keeps itself out of search results (`noindex`). */
@@ -39,5 +39,5 @@ export function canonicalUrl(
  * between pages saw the site's name in a different place each time.
  */
 export function documentTitle(...parts: string[]): string {
-  return [...parts, 'ralvarez.dev'].join(' — ');
+  return [...parts, "ralvarez.dev"].join(" — ");
 }

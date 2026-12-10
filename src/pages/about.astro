@@ -1,21 +1,21 @@
 ---
-import Base from '../layouts/Base.astro';
-import Workspace from '../components/Workspace.astro';
-import StatusBar from '../components/hud/StatusBar.astro';
-import NameSignal from '../components/scenes/NameSignal.astro';
-import SectionLabel from '../components/hud/SectionLabel.astro';
-import TerminalBlock from '../components/hud/TerminalBlock.astro';
-import Prompt from '../components/hud/Prompt.astro';
-import ActivityLog from '../components/hud/ActivityLog.astro';
-import { competitions, facts, identity, links, sceneIdentity } from '../lib/site';
-import { documentTitle } from '../lib/meta';
+import ActivityLog from "../components/hud/ActivityLog.astro";
+import Prompt from "../components/hud/Prompt.astro";
+import SectionLabel from "../components/hud/SectionLabel.astro";
+import StatusBar from "../components/hud/StatusBar.astro";
+import TerminalBlock from "../components/hud/TerminalBlock.astro";
+import NameSignal from "../components/scenes/NameSignal.astro";
+import Workspace from "../components/Workspace.astro";
+import Base from "../layouts/Base.astro";
+import { documentTitle } from "../lib/meta";
+import { competitions, facts, identity, links, sceneIdentity } from "../lib/site";
 
 // Layout: x1 — full terminal session. The window is the page; the shared
 // masthead above it is the way out.
 // Content comes from docs/profile.md. Nothing here may describe Automation
 // Labs work beyond the role title.
 
-const langs = identity.coding.join(' · ');
+const langs = identity.coding.join(" · ");
 
 const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c.entry }));
 ---

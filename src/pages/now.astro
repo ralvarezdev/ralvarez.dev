@@ -1,12 +1,12 @@
 ---
-import { getPublicProjects } from '../lib/content';
-import Base from '../layouts/Base.astro';
-import Workspace from '../components/Workspace.astro';
-import StatusBar from '../components/hud/StatusBar.astro';
-import Panel from '../components/hud/Panel.astro';
-import StatusChip from '../components/hud/StatusChip.astro';
-import { isoDate, langColor, sortProjects, summarizeProjects, type ProjectEntry } from '../lib/projects';
-import { documentTitle } from '../lib/meta';
+import Panel from "../components/hud/Panel.astro";
+import StatusBar from "../components/hud/StatusBar.astro";
+import StatusChip from "../components/hud/StatusChip.astro";
+import Workspace from "../components/Workspace.astro";
+import Base from "../layouts/Base.astro";
+import { getPublicProjects } from "../lib/content";
+import { documentTitle } from "../lib/meta";
+import { isoDate, langColor, type ProjectEntry, sortProjects, summarizeProjects } from "../lib/projects";
 
 /**
  * /now — what is in flight, one row per project: the focus line, when it was
@@ -15,9 +15,7 @@ import { documentTitle } from '../lib/meta';
  * repeated here. The count appears once, in the status bar.
  */
 
-const projects = sortProjects(
-  (await getPublicProjects()) as unknown as ProjectEntry[],
-);
+const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 ---
 
 <Base

@@ -1,6 +1,6 @@
 ---
 /** `| 01 NAME` plus a hairline. `n` is the section number, shown in the accent. The one heading shape for a page section. */
-import '../../styles/fx.css';
+import "../../styles/fx.css";
 
 interface Props {
   n?: string;
@@ -8,12 +8,12 @@ interface Props {
   /** Marks this as a section for the counter in FxRuntime. */
   section?: boolean;
   /** The element, so a label can be the heading it labels. */
-  as?: 'div' | 'h2' | 'h3';
+  as?: "div" | "h2" | "h3";
   id?: string;
   class?: string;
 }
 
-const { n, reveal = false, section = false, as: Tag = 'div', id, class: cls } = Astro.props;
+const { n, reveal = false, section = false, as: Tag = "div", id, class: cls } = Astro.props;
 ---
 
 <Tag id={id} class:list={['fx-label t-label', cls]} data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>

@@ -15,10 +15,22 @@
  * screen coordinates; bus-pick.ts reads the latter to hit-test.
  */
 
-import { clamp, damp, fontMono, mixColor as mixHex, newProjected, project, rgba, type Camera, type Palette, type Projected, type Vec3 } from '../fx';
-import { TONE_TOKEN } from './bus-model';
-import { routePosition, type BusGeometry, type Route, type SceneObject } from './bus-geometry';
-import type { Packet } from './bus-sim';
+import {
+  type Camera,
+  clamp,
+  damp,
+  fontMono,
+  mixColor as mixHex,
+  newProjected,
+  type Palette,
+  type Projected,
+  project,
+  rgba,
+  type Vec3,
+} from "../fx";
+import { type BusGeometry, type Route, routePosition, type SceneObject } from "./bus-geometry";
+import { TONE_TOKEN } from "./bus-model";
+import type { Packet } from "./bus-sim";
 
 /** Screen-space copy of one prism's vertices, refreshed every frame. */
 export interface ProjectedPrism {
@@ -103,7 +115,16 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
       depth: new Float32Array(p.verts.length),
       front: new Uint8Array(p.faces.length),
     })),
-    vis: 1, visT: 1, hl: 0, hlT: 0, pulse: 0, depth: 0, fog: 1, ax: 0, ay: 0, scale: 1,
+    vis: 1,
+    visT: 1,
+    hl: 0,
+    hlT: 0,
+    pulse: 0,
+    depth: 0,
+    fog: 1,
+    ax: 0,
+    ay: 0,
+    scale: 1,
   }));
   const busItem = geo.bus ? items[0]! : null;
   const slabItem = items.find((i) => i.obj === geo.slab)!;
@@ -111,7 +132,7 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
   const byNode = new Map(items.flatMap((i) => (i.obj.nodeId ? [[i.obj.nodeId, i] as const] : [])));
 
   let pal!: Palette;
-  let font = 'ui-monospace, monospace';
+  let font = "ui-monospace, monospace";
   let active = false;
   let drawn = false;
   const proj: Projected = newProjected();
@@ -145,7 +166,9 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
         });
         pr.faces.forEach((f, k) => {
           const toward =
-            f.normal[0] * (camPos[0] - f.center[0]) + f.normal[1] * (camPos[1] - f.center[1]) + f.normal[2] * (camPos[2] - f.center[2]);
+            f.normal[0] * (camPos[0] - f.center[0]) +
+            f.normal[1] * (camPos[1] - f.center[1]) +
+            f.normal[2] * (camPos[2] - f.center[2]);
           sp2.front[k] = toward > 0 ? 1 : 0;
         });
       });
@@ -182,11 +205,11 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
         if (iz < nz - 1) add(a, pts[(iz + 1) * nx + ix]!, radius(ix, iz), radius(ix, iz + 1));
       }
     }
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = "lighter";
     ctx.lineWidth = 1;
     buckets.forEach((seg, k) => {
       if (!seg.length) return;
-      ctx.strokeStyle = rgba(pal['accent-3'], 0.05 + k * 0.045);
+      ctx.strokeStyle = rgba(pal["accent-3"], 0.05 + k * 0.045);
       ctx.beginPath();
       for (let m = 0; m < seg.length; m += 2) {
         ctx.moveTo(seg[m]![0], seg[m]![1]);
@@ -208,7 +231,7 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     const a = item.vis * fog;
     const boost = 1 + item.hl * 2.1 + item.pulse * 1.8;
     const lit = Math.min(1, item.hl + item.pulse * 0.7);
-    ctx.lineJoin = 'round';
+    ctx.lineJoin = "round";
 
     // pass 1: occluder and tint, front faces only
     obj.prisms.forEach((pr, i) => {
@@ -218,19 +241,21 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
         ctx.beginPath();
         traceFace(ctx, sp, f.idx);
         if (obj.occluder) {
-          ctx.globalCompositeOperation = 'source-over';
-          ctx.fillStyle = rgba(pal['bg-elev'], obj.occluder * (0.5 + 0.5 * item.vis));
+          ctx.globalCompositeOperation = "source-over";
+          ctx.fillStyle = rgba(pal["bg-elev"], obj.occluder * (0.5 + 0.5 * item.vis));
           ctx.fill();
         }
-        const shade = f.top ? 1.45 : 0.55 + 0.75 * Math.max(0, f.normal[0] * LIGHT[0] + f.normal[1] * LIGHT[1] + f.normal[2] * LIGHT[2]);
-        ctx.globalCompositeOperation = 'lighter';
+        const shade = f.top
+          ? 1.45
+          : 0.55 + 0.75 * Math.max(0, f.normal[0] * LIGHT[0] + f.normal[1] * LIGHT[1] + f.normal[2] * LIGHT[2]);
+        ctx.globalCompositeOperation = "lighter";
         ctx.fillStyle = rgba(col, clamp(obj.fill * a * boost * shade, 0, 1));
         ctx.fill();
       });
     });
 
     // pass 2: edges. Back edges faint, front edges bright, one path each.
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = "lighter";
     for (const back of [true, false]) {
       ctx.beginPath();
       obj.prisms.forEach((pr, i) => {
@@ -246,7 +271,10 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
         ctx.stroke();
       }
       const base = back ? 0.22 : obj.edge;
-      ctx.strokeStyle = rgba(lit > 0.05 ? mixHex(col, pal.fg, lit * 0.55) : col, clamp(base * a * (1 + lit * 0.5), 0, 1));
+      ctx.strokeStyle = rgba(
+        lit > 0.05 ? mixHex(col, pal.fg, lit * 0.55) : col,
+        clamp(base * a * (1 + lit * 0.5), 0, 1),
+      );
       ctx.lineWidth = back ? 1 : 1.25 + lit * 0.9;
       ctx.stroke();
     }
@@ -257,7 +285,7 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     const { inFrom, inTo, outFrom, outTo } = geo.colorRamp;
     const t1 = clamp((x - inFrom) / (inTo - inFrom || 1), 0, 1);
     const t2 = clamp((x - outFrom) / (outTo - outFrom || 1), 0, 1);
-    return mixHex(mixHex(pal['accent-3'], viaBus ? pal.success : pal.accent, t1), pal['accent-2'], t2);
+    return mixHex(mixHex(pal["accent-3"], viaBus ? pal.success : pal.accent, t1), pal["accent-2"], t2);
   }
 
   function drawPacket(ctx: CanvasRenderingContext2D, cam: Camera, p: Packet, fog: number): void {
@@ -274,8 +302,8 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     const rad = Math.max(1.4, proj.scale * 0.1 * (1 + gate * 0.9));
 
     // trail: the same polyline, sampled further back, fading and thinning
-    ctx.globalCompositeOperation = 'lighter';
-    ctx.lineCap = 'round';
+    ctx.globalCompositeOperation = "lighter";
+    ctx.lineCap = "round";
     let px = headX;
     let py = headY;
     for (let k = 1; k <= TRAIL; k++) {
@@ -331,10 +359,10 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     const rank = (i: Item): number => (i.hlT > 0.5 ? -1 : i.obj.labelRank);
     nodes.sort((a, b) => rank(a) - rank(b));
 
-    ctx.globalCompositeOperation = 'source-over';
-    ctx.textAlign = 'center';
-    ctx.textBaseline = 'bottom';
-    ctx.lineJoin = 'round';
+    ctx.globalCompositeOperation = "source-over";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "bottom";
+    ctx.lineJoin = "round";
     ctx.lineWidth = 3;
     const placed: Placed[] = [];
     for (const item of nodes) {
@@ -342,7 +370,12 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
       const text = item.obj.label!.toUpperCase();
       ctx.font = `600 ${size}px ${font}`;
       const w = ctx.measureText(text).width;
-      const box: Placed = { x0: item.ax - w / 2 - LABEL_GAP, x1: item.ax + w / 2 + LABEL_GAP, y0: item.ay - 6 - size - LABEL_GAP, y1: item.ay - 6 + LABEL_GAP };
+      const box: Placed = {
+        x0: item.ax - w / 2 - LABEL_GAP,
+        x1: item.ax + w / 2 + LABEL_GAP,
+        y0: item.ay - 6 - size - LABEL_GAP,
+        y1: item.ay - 6 + LABEL_GAP,
+      };
       const forced = item.hlT > 0.5;
       if (!forced && placed.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) continue;
       placed.push(box);
@@ -403,8 +436,8 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
       drawObject(ctx, slabItem, 1);
 
       // the dashed ring on the slab: decoration that says "this is a hexagon"
-      ctx.globalCompositeOperation = 'lighter';
-      ctx.strokeStyle = rgba(pal['accent-2'], 0.35);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.strokeStyle = rgba(pal["accent-2"], 0.35);
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 5]);
       ctx.beginPath();
@@ -429,7 +462,7 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
         else if (d.packet) drawPacket(ctx, cam, d.packet, d.fog);
       }
       drawLabels(ctx, cam);
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalCompositeOperation = "source-over";
     },
     anchorOf(id): { x: number; y: number } | null {
       const item = byNode.get(id);

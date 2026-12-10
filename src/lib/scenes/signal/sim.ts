@@ -7,9 +7,9 @@
  * the renderer reads.
  */
 
-import { clamp, hash } from '../../fx';
-import { NOISE_I, DUST_I } from './glyphs';
-import { KIND, type Particles } from './build';
+import { clamp, hash } from "../../fx";
+import { KIND, type Particles } from "./build";
+import { DUST_I, NOISE_I } from "./glyphs";
 
 export interface Pointer {
   on: boolean;
@@ -87,7 +87,7 @@ export function createSignalSim(p: Particles, o: SimOptions): SignalSim {
     const stp = (t * 18) | 0;
     const dstp = (t * 1.6) | 0;
     // Specular sweep: off in still frames so they stay even.
-    const swp = still ? -9 : (t * 0.16) % 1.5 - 0.25;
+    const swp = still ? -9 : ((t * 0.16) % 1.5) - 0.25;
     sim.swp = swp;
 
     // Rare slice glitch, a pure function of t: one 160 ms band shifts sideways.

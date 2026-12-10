@@ -9,20 +9,20 @@
  */
 
 export const PALETTE_TOKENS = [
-  'bg',
-  'bg-elev',
-  'bg-elev2',
-  'border',
-  'control-border',
-  'fg',
-  'fg-muted',
-  'fg-faint',
-  'accent',
-  'accent-2',
-  'accent-3',
-  'success',
-  'warn',
-  'danger',
+  "bg",
+  "bg-elev",
+  "bg-elev2",
+  "border",
+  "control-border",
+  "fg",
+  "fg-muted",
+  "fg-faint",
+  "accent",
+  "accent-2",
+  "accent-3",
+  "success",
+  "warn",
+  "danger",
 ] as const;
 
 export type TokenName = (typeof PALETTE_TOKENS)[number];
@@ -36,13 +36,13 @@ export function readPalette(el: Element = document.documentElement): Palette {
 }
 
 export function fontMono(el: Element = document.documentElement): string {
-  return getComputedStyle(el).getPropertyValue('--font-mono').trim() || 'ui-monospace, monospace';
+  return getComputedStyle(el).getPropertyValue("--font-mono").trim() || "ui-monospace, monospace";
 }
 
 /** Calls `cb` whenever <html data-theme> changes. Returns an unsubscribe function. */
 export function onThemeChange(cb: () => void): () => void {
   const obs = new MutationObserver(cb);
-  obs.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+  obs.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   return () => obs.disconnect();
 }
 
@@ -62,9 +62,9 @@ export function parseColor(input: string): RGB {
   if (hit) return hit;
   const s = input.trim();
   let out: RGB = GREY;
-  if (s.startsWith('#')) {
+  if (s.startsWith("#")) {
     let h = s.slice(1);
-    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join('');
+    if (h.length === 3 || h.length === 4) h = [...h].map((c) => c + c).join("");
     if (h.length === 6 || h.length === 8) {
       const n = Number.parseInt(h.slice(0, 6), 16);
       if (Number.isFinite(n)) out = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -95,6 +95,9 @@ export function rgba(color: string, alpha: number): string {
 /** Mix two colour strings, returning `#rrggbb`. A colour BETWEEN two tokens still follows the theme. */
 export function mixColor(a: string, b: string, t: number): string {
   const c = mixRgb(parseColor(a), parseColor(b), t);
-  const h = (v: number): string => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  const h = (v: number): string =>
+    Math.max(0, Math.min(255, Math.round(v)))
+      .toString(16)
+      .padStart(2, "0");
   return `#${h(c[0])}${h(c[1])}${h(c[2])}`;
 }

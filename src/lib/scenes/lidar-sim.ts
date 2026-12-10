@@ -15,8 +15,8 @@
  * yields the same frame.
  */
 
-import { mulberry32 } from '../fx';
-import { SENSOR_H, type Arena, type PointClassId, PointClass, type RobotPose } from './lidar-arena';
+import { mulberry32 } from "../fx";
+import { type Arena, PointClass, type PointClassId, type RobotPose, SENSOR_H } from "./lidar-arena";
 
 /** Seconds of scan history pre-simulated so that t = 0 is not an empty room. */
 export const WARM = 9;
@@ -213,9 +213,15 @@ export function createLidarSim(arena: Arena): LidarSim {
   }
 
   const sim: LidarSim = {
-    get t() { return t; },
-    get azimuth() { return az; },
-    get robot() { return robot; },
+    get t() {
+      return t;
+    },
+    get azimuth() {
+      return az;
+    },
+    get robot() {
+      return robot;
+    },
     live,
     memory,
     fan,
@@ -224,8 +230,12 @@ export function createLidarSim(arena: Arena): LidarSim {
     liveLife: () => LIFE_REVS * revolution(),
     memoryLife: () => MEMORY_LIFE_REVS * revolution(),
     lockHold: () => REACQUIRE_REVS * revolution(),
-    setSpeed(v) { speed = v; },
-    setDensity(v) { density = v; },
+    setSpeed(v) {
+      speed = v;
+    },
+    setDensity(v) {
+      density = v;
+    },
     reset() {
       rand = mulberry32(1);
       t = 0;

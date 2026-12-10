@@ -22,48 +22,45 @@ export interface FlowDiagramData {
 
 export const diagrams: Record<string, FlowDiagramData> = {
   ralvaskills: {
-    caption: 'How a skill gets from the registry to a machine, and how the MCP finds it.',
+    caption: "How a skill gets from the registry to a machine, and how the MCP finds it.",
     stages: [
       {
-        label: 'registry',
-        nodes: [{ title: 'skills', note: 'declared and versioned' }],
+        label: "registry",
+        nodes: [{ title: "skills", note: "declared and versioned" }],
       },
       {
-        label: 'rsk',
+        label: "rsk",
         nodes: [
-          { title: 'rsk CLI', note: 'caches, versions and shares' },
-          { title: 'rsk MCP', note: 'discovers, suggests for each project, installs' },
+          { title: "rsk CLI", note: "caches, versions and shares" },
+          { title: "rsk MCP", note: "discovers, suggests for each project, installs" },
         ],
       },
       {
-        label: 'every machine',
+        label: "every machine",
         nodes: [
-          { title: '~/.claude/skills', note: 'Claude Code' },
-          { title: '~/.config/opencode/skills', note: 'OpenCode' },
+          { title: "~/.claude/skills", note: "Claude Code" },
+          { title: "~/.config/opencode/skills", note: "OpenCode" },
         ],
       },
     ],
   },
   vtitan: {
-    caption: 'The layers of the robot, from what it sees to the code that acts on it.',
+    caption: "The layers of the robot, from what it sees to the code that acts on it.",
     stages: [
       {
-        label: 'perception',
-        nodes: [{ title: 'YOLO', note: 'object detection on a Raspberry Pi' }],
+        label: "perception",
+        nodes: [{ title: "YOLO", note: "object detection on a Raspberry Pi" }],
       },
       {
-        label: 'autonomy',
+        label: "autonomy",
         nodes: [
-          { title: 'Python', note: 'testable off the robot' },
-          { title: 'Go', note: 'testable off the robot; compiled, so faster' },
+          { title: "Python", note: "testable off the robot" },
+          { title: "Go", note: "testable off the robot; compiled, so faster" },
         ],
       },
       {
-        label: 'on top of it all',
-        nodes: [
-          { title: 'ROS2' },
-          { title: 'documentation', note: 'the robot treated as a system, not a script' },
-        ],
+        label: "on top of it all",
+        nodes: [{ title: "ROS2" }, { title: "documentation", note: "the robot treated as a system, not a script" }],
       },
     ],
   },

@@ -11,9 +11,9 @@
  * the page never reflows mid-transition. See src/lib/fonts.ts.
  */
 
-import tokensCss from '../styles/tokens.css?raw';
-import { PAIRINGS } from '../lib/fonts';
-import { THEME_GROUPS } from '../lib/themes';
+import { PAIRINGS } from "../lib/fonts";
+import { THEME_GROUPS } from "../lib/themes";
+import tokensCss from "../styles/tokens.css?raw";
 
 /**
  * Preview chips, generated from tokens.css at build time.
@@ -30,18 +30,16 @@ import { THEME_GROUPS } from '../lib/themes';
  */
 const swatchCss = (() => {
   const rules: string[] = [];
-  for (const [, selector, body] of tokensCss.matchAll(
-    /(\[data-theme='[\w-]+'\])\s*\{([^}]*)\}/g,
-  )) {
+  for (const [, selector, body] of tokensCss.matchAll(/(\[data-theme='[\w-]+'\])\s*\{([^}]*)\}/g)) {
     const id = selector.match(/data-theme='([\w-]+)'/)?.[1];
     if (!id) continue;
     const token = (name: string) => body.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
-    const bg = token('bg');
-    const ring = token('accent-2') ?? token('accent');
+    const bg = token("bg");
+    const ring = token("accent-2") ?? token("accent");
     if (!bg || !ring) continue;
     rules.push(`.swatch[data-preview='${id}'] { background: ${bg}; box-shadow: inset 0 0 0 3px ${ring}; }`);
   }
-  return rules.join('\n  ');
+  return rules.join("\n  ");
 })();
 
 const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label }));
@@ -214,10 +212,24 @@ const { compact = false, up = false } = Astro.props;
   /* Preview chip fill and ring are GENERATED from tokens.css below, not written
      here. This rule keeps the box itself. */
 
-  /* Compact variant for the terminal titlebar and the sticky masthead. */
+  /* Compact variant for the status bar: plain text so the bar stays one line
+     at the canvas height, with a transparent, token-sized hit area on top so
+     the control is still an easy tap target. */
   .picker.is-compact .trigger {
-    padding: 3px var(--s-2);
+    position: relative;
+    padding: 0;
+    border: 0;
+    background: none;
     font-size: var(--fs-micro);
+  }
+  .picker.is-compact .trigger::after {
+    content: '';
+    position: absolute;
+    inset: calc(-1 * var(--s-3h)) calc(-1 * var(--s-2));
+  }
+  .picker.is-compact .trigger:hover,
+  .picker.is-compact .trigger[aria-expanded='true'] {
+    color: var(--accent);
   }
 </style>
 

@@ -1,11 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import Workspace from '../components/Workspace.astro';
-import StatusBar from '../components/hud/StatusBar.astro';
-import PixelMark from '../components/PixelMark.astro';
-import { javierMark } from '../lib/memoriam-art';
-import { memoriam } from '../lib/site';
-import { documentTitle } from '../lib/meta';
+import StatusBar from "../components/hud/StatusBar.astro";
+import PixelMark from "../components/PixelMark.astro";
+import Workspace from "../components/Workspace.astro";
+import Base from "../layouts/Base.astro";
+import { javierMark } from "../lib/memoriam-art";
+import { documentTitle } from "../lib/meta";
+import { memoriam } from "../lib/site";
 
 /**
  * /memorial — the people and the companion this site remembers. Quiet on
@@ -14,7 +14,7 @@ import { documentTitle } from '../lib/meta';
  * exact dates are left out there and here.
  */
 const marks: Record<string, { rows: readonly string[]; label: string }> = {
-  'Javier Pérez': { rows: javierMark, label: 'A bird against a night sky, in pixels' },
+  "Javier Pérez": { rows: javierMark, label: "A bird against a night sky, in pixels" },
 };
 ---
 

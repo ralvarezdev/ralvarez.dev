@@ -13,24 +13,24 @@
  */
 
 export const GLYPH_ROWS = 6;
-const COMBINING_ACUTE = '́';
+const COMBINING_ACUTE = "́";
 
 /** Rows of the acute mark, drawn above the glyph it modifies. */
-const ACUTE: readonly string[] = ['   ██╗ ', '  ██╔╝ '];
+const ACUTE: readonly string[] = ["   ██╗ ", "  ██╔╝ "];
 
 /** Width given to a letter that has no glyph (kept narrow: a gap, not a hole). */
 const BLANK_WIDTH = 5;
 
 export const GLYPHS: Readonly<Record<string, readonly string[]>> = {
-  R: ['██████╗ ', '██╔══██╗', '██████╔╝', '██╔══██╗', '██║  ██║', '╚═╝  ╚═╝'],
-  A: [' █████╗ ', '██╔══██╗', '███████║', '██╔══██║', '██║  ██║', '╚═╝  ╚═╝'],
-  M: ['███╗   ███╗', '████╗ ████║', '██╔████╔██║', '██║╚██╔╝██║', '██║ ╚═╝ ██║', '╚═╝     ╚═╝'],
-  O: [' ██████╗ ', '██╔═══██╗', '██║   ██║', '██║   ██║', '╚██████╔╝', ' ╚═════╝ '],
-  N: ['███╗   ██╗', '████╗  ██║', '██╔██╗ ██║', '██║╚██╗██║', '██║ ╚████║', '╚═╝  ╚═══╝'],
-  L: ['██╗     ', '██║     ', '██║     ', '██║     ', '███████╗', '╚══════╝'],
-  V: ['██╗   ██╗', '██║   ██║', '██║   ██║', '╚██╗ ██╔╝', ' ╚████╔╝ ', '  ╚═══╝  '],
-  E: ['███████╗', '██╔════╝', '█████╗  ', '██╔══╝  ', '███████╗', '╚══════╝'],
-  Z: ['███████╗', '╚══███╔╝', '  ███╔╝ ', ' ███╔╝  ', '███████╗', '╚══════╝'],
+  R: ["██████╗ ", "██╔══██╗", "██████╔╝", "██╔══██╗", "██║  ██║", "╚═╝  ╚═╝"],
+  A: [" █████╗ ", "██╔══██╗", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
+  M: ["███╗   ███╗", "████╗ ████║", "██╔████╔██║", "██║╚██╔╝██║", "██║ ╚═╝ ██║", "╚═╝     ╚═╝"],
+  O: [" ██████╗ ", "██╔═══██╗", "██║   ██║", "██║   ██║", "╚██████╔╝", " ╚═════╝ "],
+  N: ["███╗   ██╗", "████╗  ██║", "██╔██╗ ██║", "██║╚██╗██║", "██║ ╚████║", "╚═╝  ╚═══╝"],
+  L: ["██╗     ", "██║     ", "██║     ", "██║     ", "███████╗", "╚══════╝"],
+  V: ["██╗   ██╗", "██║   ██║", "██║   ██║", "╚██╗ ██╔╝", " ╚████╔╝ ", "  ╚═══╝  "],
+  E: ["███████╗", "██╔════╝", "█████╗  ", "██╔══╝  ", "███████╗", "╚══════╝"],
+  Z: ["███████╗", "╚══███╔╝", "  ███╔╝ ", " ███╔╝  ", "███████╗", "╚══════╝"],
 };
 
 export interface NameArt {
@@ -48,7 +48,7 @@ interface Letter {
 /** Splits a word into base letters, attaching a combining acute to the previous one. */
 function letters(word: string): Letter[] {
   const out: { ch: string; acute: boolean }[] = [];
-  for (const ch of word.normalize('NFD')) {
+  for (const ch of word.normalize("NFD")) {
     if (ch === COMBINING_ACUTE) {
       const last = out[out.length - 1];
       if (last) last.acute = true;
@@ -62,7 +62,7 @@ function letters(word: string): Letter[] {
 /** The body of one letter, padded so every row has the glyph's full width. */
 function body(ch: string): string[] {
   const g = GLYPHS[ch];
-  if (!g) return Array.from({ length: GLYPH_ROWS }, () => ' '.repeat(BLANK_WIDTH));
+  if (!g) return Array.from({ length: GLYPH_ROWS }, () => " ".repeat(BLANK_WIDTH));
   const w = Math.max(...g.map((r) => r.length));
   return g.map((r) => r.padEnd(w));
 }
@@ -77,10 +77,10 @@ export function wordRows(word: string): string[] {
     const w = rows[0]!.length;
     if (!anyAcute) return rows;
     const off = Math.max(0, Math.floor((w - ACUTE[0]!.length) / 2));
-    const top = ACUTE.map((r) => (l.acute ? ' '.repeat(off) + r : '').padEnd(w).slice(0, w));
+    const top = ACUTE.map((r) => (l.acute ? " ".repeat(off) + r : "").padEnd(w).slice(0, w));
     return [...top, ...rows];
   });
-  return cells[0]!.map((_, r) => cells.map((c) => c[r]).join(''));
+  return cells[0]!.map((_, r) => cells.map((c) => c[r]).join(""));
 }
 
 /** Art for a full name: one block of rows per word, separated by a blank row. */
@@ -93,7 +93,7 @@ export function nameArt(name: string): NameArt {
     .forEach((word, i) => {
       const w = wordRows(word);
       if (!w.length) return;
-      if (i && rows.length) rows.push('');
+      if (i && rows.length) rows.push("");
       rows.push(...w);
     });
   return { rows, cols: Math.max(0, ...rows.map((r) => r.length)) };

@@ -7,7 +7,7 @@
  * face nearest the camera wins.
  */
 
-import type { Item, ProjectedPrism } from './bus-render';
+import type { Item, ProjectedPrism } from "./bus-render";
 
 /** Even-odd point-in-polygon over a face's projected vertices. */
 export function insideFace(sp: ProjectedPrism, idx: readonly number[], x: number, y: number): boolean {

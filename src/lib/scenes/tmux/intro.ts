@@ -12,9 +12,9 @@
  * CSS variable changes, and only when its value does.
  */
 
-import { clamp, hash } from '../../fx';
-import type { NameArt } from './glyphs';
-import type { ScriptBlock } from './profile';
+import { clamp, hash } from "../../fx";
+import type { NameArt } from "./glyphs";
+import type { ScriptBlock } from "./profile";
 
 export interface IntroOptions {
   art: NameArt;
@@ -71,7 +71,7 @@ const DECODE_SPEED = 32;
 const BAND = 7;
 // block-element noise rather than ASCII, so a cell keeps the advance width of
 // the final glyph and the row never shifts while decoding
-const GLITCH = '░▒▓▚▞▌▐▀▄';
+const GLITCH = "░▒▓▚▞▌▐▀▄";
 const FRAME_RATE = 22;
 
 // the sweep: travels for SWEEP_TRAVEL seconds, then rests until the next cycle
@@ -88,37 +88,37 @@ export function createIntro(opts: IntroOptions): Intro {
 
   // the name
   const frag = document.createDocumentFragment();
-  let sweepText = '';
+  let sweepText = "";
   art.rows.forEach((row, r) => {
-    const line = document.createElement('span');
-    line.style.setProperty('--f', (r / Math.max(1, art.rows.length - 1)).toFixed(3));
-    let run = '';
+    const line = document.createElement("span");
+    line.style.setProperty("--f", (r / Math.max(1, art.rows.length - 1)).toFixed(3));
+    let run = "";
     [...row].forEach((ch, c) => {
-      if (ch === ' ') {
-        run += ' ';
-        sweepText += ' ';
+      if (ch === " ") {
+        run += " ";
+        sweepText += " ";
         return;
       }
       if (run) {
         line.append(run);
-        run = '';
+        run = "";
       }
-      const el = document.createElement('span');
-      el.className = ch === '█' ? 'b' : 's';
-      el.textContent = ' ';
+      const el = document.createElement("span");
+      el.className = ch === "█" ? "b" : "s";
+      el.textContent = " ";
       line.append(el);
-      cells.push({ el, col: c, row: r, ch, shown: ' ', state: 0 });
-      sweepText += ch === '█' ? '█' : ' ';
+      cells.push({ el, col: c, row: r, ch, shown: " ", state: 0 });
+      sweepText += ch === "█" ? "█" : " ";
     });
     if (run) line.append(run);
-    line.append('\n');
-    sweepText += '\n';
+    line.append("\n");
+    sweepText += "\n";
     frag.append(line);
   });
   artEl.replaceChildren(frag);
   sweepEl.textContent = sweepText;
-  artEl.style.setProperty('--cols', String(art.cols));
-  sweepEl.style.setProperty('--cols', String(art.cols));
+  artEl.style.setProperty("--cols", String(art.cols));
+  sweepEl.style.setProperty("--cols", String(art.cols));
 
   const decodedAt = DECODE_START + (art.cols + BAND) / DECODE_SPEED;
   let decoded = false;
@@ -128,7 +128,7 @@ export function createIntro(opts: IntroOptions): Intro {
       if (decoded) return;
       for (const c of cells) {
         c.el.textContent = c.ch;
-        c.el.classList.remove('sc');
+        c.el.classList.remove("sc");
         c.shown = c.ch;
         c.state = 2;
       }
@@ -149,21 +149,21 @@ export function createIntro(opts: IntroOptions): Intro {
         v = GLITCH[Math.floor(hash(c.col * 7919 + c.row, frame) * GLITCH.length)]!;
         st = 1;
       } else {
-        v = ' ';
+        v = " ";
         st = 0;
       }
       if (v === c.shown) continue;
       c.shown = v;
       c.el.textContent = v;
       if (st !== c.state) {
-        c.el.classList.toggle('sc', st === 1);
+        c.el.classList.toggle("sc", st === 1);
         c.state = st;
       }
     }
   }
 
   // the highlight sweep
-  let sweepShown = '';
+  let sweepShown = "";
   function sweep(t: number, resting: boolean): void {
     let sx: number;
     if (resting) sx = SWEEP_REST;
@@ -174,36 +174,46 @@ export function createIntro(opts: IntroOptions): Intro {
     const v = `${sx.toFixed(1)}%`;
     if (v === sweepShown) return;
     sweepShown = v;
-    sweepEl.style.setProperty('--sx', v);
+    sweepEl.style.setProperty("--sx", v);
   }
 
   // the typed shell
   const lines: TypedLine[] = [];
   let at = decodedAt;
-  const cursor = document.createElement('span');
-  cursor.className = 'cur';
+  const cursor = document.createElement("span");
+  cursor.className = "cur";
 
-  function addLine(className: string, parts: Array<{ text: string; cls?: string }>, prompt: boolean, start: number, cps: number): TypedLine {
-    const el = document.createElement('div');
+  function addLine(
+    className: string,
+    parts: Array<{ text: string; cls?: string }>,
+    prompt: boolean,
+    start: number,
+    cps: number,
+  ): TypedLine {
+    const el = document.createElement("div");
     el.className = `line ${className}`.trim();
     el.hidden = true;
     if (prompt) {
-      const ps = document.createElement('span');
-      ps.className = 'ps';
-      ps.textContent = '$ ';
+      const ps = document.createElement("span");
+      ps.className = "ps";
+      ps.textContent = "$ ";
       el.append(ps);
     }
     const segs = parts.map((p): Seg => {
-      const host = document.createElement('span');
+      const host = document.createElement("span");
       if (p.cls) host.className = p.cls;
-      const node = document.createTextNode('');
+      const node = document.createTextNode("");
       host.append(node);
       el.append(host);
       return { text: p.text, node, host };
     });
     scriptEl.append(el);
     const line: TypedLine = {
-      el, segs, start, cps, typed: -1,
+      el,
+      segs,
+      start,
+      cps,
+      typed: -1,
       length: segs.reduce((n, s) => n + s.text.length, 0),
     };
     lines.push(line);
@@ -211,21 +221,21 @@ export function createIntro(opts: IntroOptions): Intro {
   }
 
   for (const block of opts.script) {
-    const cmd = addLine('', [{ text: block.command }], true, at, CPS.command);
+    const cmd = addLine("", [{ text: block.command }], true, at, CPS.command);
     at += cmd.length / CPS.command + 0.3;
     if (block.tagline) {
-      const tag = addLine('tag', [{ text: block.tagline }], false, at, CPS.tagline);
+      const tag = addLine("tag", [{ text: block.tagline }], false, at, CPS.tagline);
       at += tag.length / CPS.tagline + 0.35;
     }
     for (const row of block.rows ?? []) {
-      addLine('kv', [{ text: row.key, cls: 'k' }, { text: row.value }], false, at, CPS.row);
+      addLine("kv", [{ text: row.key, cls: "k" }, { text: row.value }], false, at, CPS.row);
       at += 0.16;
     }
     at += 0.35;
   }
-  const hint = addLine('k', [{ text: opts.hint }], false, at, CPS.hint);
+  const hint = addLine("k", [{ text: opts.hint }], false, at, CPS.hint);
   at += hint.length / CPS.hint + 0.3;
-  addLine('', [{ text: '' }], true, at, 1);
+  addLine("", [{ text: "" }], true, at, 1);
   const doneAt = at;
 
   let cursorLine: TypedLine | null = null;
@@ -237,7 +247,7 @@ export function createIntro(opts: IntroOptions): Intro {
           // seeking backwards: put a line that has not started yet away again
           line.typed = -1;
           line.el.hidden = true;
-          line.segs.forEach((s) => (s.node.data = ''));
+          line.segs.forEach((s) => (s.node.data = ""));
         }
         continue;
       }
@@ -254,7 +264,8 @@ export function createIntro(opts: IntroOptions): Intro {
       }
     }
     if (current && current !== cursorLine) {
-      const seg = current.segs.find((s) => s.node.data.length < s.text.length) ?? current.segs[current.segs.length - 1]!;
+      const seg =
+        current.segs.find((s) => s.node.data.length < s.text.length) ?? current.segs[current.segs.length - 1]!;
       seg.host.append(cursor);
       cursorLine = current;
     } else if (!current && cursorLine) {

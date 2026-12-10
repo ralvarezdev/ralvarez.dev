@@ -24,7 +24,7 @@
 
 /* Tokyo Night — default */
 :root,
-[data-theme='tokyo-night'] {
+[data-theme="tokyo-night"] {
   --bg: #07080f;
   --bg-elev: #0c0e1a;
   --bg-elev2: #121420;
@@ -41,7 +41,7 @@
 }
 
 /* Catppuccin Mocha */
-[data-theme='catppuccin-mocha'] {
+[data-theme="catppuccin-mocha"] {
   --bg: #11111b;
   --bg-elev: #181825;
   --bg-elev2: #1e1e2e;
@@ -58,7 +58,7 @@
 }
 
 /* Nord */
-[data-theme='nord'] {
+[data-theme="nord"] {
   --bg: #191d24;
   --bg-elev: #2e3440;
   --bg-elev2: #3b4252;
@@ -81,7 +81,7 @@
 }
 
 /* Dracula */
-[data-theme='dracula'] {
+[data-theme="dracula"] {
   --bg: #0d0f18;
   --bg-elev: #21222c;
   --bg-elev2: #282a36;
@@ -98,7 +98,7 @@
 }
 
 /* Gruvbox Dark */
-[data-theme='gruvbox-dark'] {
+[data-theme="gruvbox-dark"] {
   --bg: #1d2021;
   --bg-elev: #282828;
   --bg-elev2: #3c3836;
@@ -118,7 +118,7 @@
 }
 
 /* Monochrome */
-[data-theme='monochrome'] {
+[data-theme="monochrome"] {
   --bg: #020204;
   --bg-elev: #08080e;
   --bg-elev2: #111118;
@@ -142,7 +142,7 @@
 }
 
 /* Everforest Dark */
-[data-theme='everforest-dark'] {
+[data-theme="everforest-dark"] {
   --bg: #1b1e1c;
   --bg-elev: #272e33;
   --bg-elev2: #2e383c;
@@ -172,7 +172,7 @@
 /* Blade Runner 2049 — amber haze on blue-black, teal in the shadows, magenta
  * practicals. The warm one. Note --fg is warm off-white: the film's palette
  * is lit by sodium vapour, and a neutral white would read as a different film. */
-[data-theme='blade-runner'] {
+[data-theme="blade-runner"] {
   --bg: #0a0d16;
   --bg-elev: #121729;
   --bg-elev2: #1a2138;
@@ -189,7 +189,7 @@
 }
 
 /* Synthwave — the 80s canonical. Magenta and cyan on deep indigo. */
-[data-theme='synthwave'] {
+[data-theme="synthwave"] {
   --bg: #120b26;
   --bg-elev: #1c1038;
   --bg-elev2: #271650;
@@ -207,7 +207,7 @@
 
 /* Cyberpunk 2077 — the game's actual palette. Acid yellow as the primary,
  * which is why it is not just "bright neon": the signature colour is yellow. */
-[data-theme='cyberpunk-2077'] {
+[data-theme="cyberpunk-2077"] {
   --bg: #05070a;
   --bg-elev: #0b0f16;
   --bg-elev2: #131a26;
@@ -228,28 +228,28 @@
  * var(--font-sans) / var(--font-mono) and never a font name directly.
  */
 :root,
-[data-font='inter'] {
-  --font-sans: 'Inter', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+[data-font="inter"] {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
-[data-font='ibm'] {
-  --font-sans: 'IBM Plex Sans', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+[data-font="ibm"] {
+  --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
 }
-[data-font='space'] {
-  --font-sans: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, monospace;
+[data-font="space"] {
+  --font-sans: "Space Grotesk", system-ui, sans-serif;
+  --font-mono: "Space Mono", ui-monospace, monospace;
 }
-[data-font='dm'] {
-  --font-sans: 'DM Sans', system-ui, sans-serif;
-  --font-mono: 'Fira Code', ui-monospace, monospace;
+[data-font="dm"] {
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-mono: "Fira Code", ui-monospace, monospace;
 }
-[data-font='outfit'] {
-  --font-sans: 'Outfit', system-ui, sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+[data-font="outfit"] {
+  --font-sans: "Outfit", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
-[data-font='mono'] {
+[data-font="mono"] {
   /* Mono-only pairing: the terminal layouts (x1, x9) want this. */
-  --font-sans: 'JetBrains Mono', ui-monospace, monospace;
-  --font-mono: 'JetBrains Mono', ui-monospace, monospace;
+  --font-sans: "JetBrains Mono", ui-monospace, monospace;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }

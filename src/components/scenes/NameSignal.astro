@@ -7,18 +7,18 @@
  * `compact` sits inside a page (a whoami, a header): no tagline, no HUD, fewer
  * particles. Without scripts the real name is a plain heading.
  */
-import '../../styles/fx.css';
-import type { SceneProps } from '../../lib/scenes/types';
+import "../../styles/fx.css";
+import type { SceneProps } from "../../lib/scenes/types";
 
-interface Props extends Pick<SceneProps, 'identity'> {
+interface Props extends Pick<SceneProps, "identity"> {
   /** Accepted so /play can pass every scene the same props; unused here. */
-  projects?: SceneProps['projects'];
+  projects?: SceneProps["projects"];
   compact?: boolean;
   /** For a second instance on one page. */
   id?: string;
 }
 
-const { identity, compact = false, id = 'name-h' } = Astro.props as Props;
+const { identity, compact = false, id = "name-h" } = Astro.props as Props;
 const props = JSON.stringify({ identity: { name: identity.name, location: identity.location }, compact });
 ---
 

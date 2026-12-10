@@ -11,11 +11,11 @@
  */
 
 export function queryParams(): URLSearchParams {
-  return new URLSearchParams(typeof location === 'undefined' ? '' : location.search);
+  return new URLSearchParams(typeof location === "undefined" ? "" : location.search);
 }
 
 export function freezeParam(): number | null {
-  const raw = queryParams().get('freeze');
+  const raw = queryParams().get("freeze");
   if (raw === null) return null;
   const n = Number.parseFloat(raw);
   return Number.isFinite(n) ? Math.max(0, n) : null;

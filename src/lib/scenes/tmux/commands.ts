@@ -11,19 +11,16 @@
  * the projects, the palette list and the links are never written here.
  */
 
-import type { SceneIdentity, SceneProject } from '../types';
-import { findTheme, row, type LinkItem, type OutputLine } from '../../console/core';
+import { findTheme, type LinkItem, type OutputLine, row } from "../../console/core";
+import type { SceneIdentity, SceneProject } from "../types";
 
-export { findTheme };
 export type { LinkItem, OutputLine };
+export { findTheme };
 
 export type PaneIndex = 0 | 1 | 2;
 
 /** Something the host has to do after the command ran. */
-export type Effect =
-  | { type: 'focus-pane'; pane: PaneIndex }
-  | { type: 'theme'; id: string }
-  | { type: 'clear' };
+export type Effect = { type: "focus-pane"; pane: PaneIndex } | { type: "theme"; id: string } | { type: "clear" };
 
 export interface CommandResult {
   /** Empty for a blank command. */
@@ -34,8 +31,8 @@ export interface CommandResult {
 }
 
 export interface CommandContext {
-  identity: Pick<SceneIdentity, 'name' | 'title' | 'location' | 'role'>;
-  projects: readonly Pick<SceneProject, 'name' | 'stack' | 'cli'>[];
+  identity: Pick<SceneIdentity, "name" | "title" | "location" | "role">;
+  projects: readonly Pick<SceneProject, "name" | "stack" | "cli">[];
   themes: readonly { id: string; label: string }[];
   /** Active palette id, for marking it in the `theme` listing. */
   currentTheme: string | null;
@@ -48,20 +45,20 @@ export interface CommandContext {
 }
 
 /** What a project's one-word tag is: its CLI if it has one, else its first stack label. */
-export function projectTag(p: Pick<SceneProject, 'stack' | 'cli'>): string {
-  return p.cli ? `cli · ${p.cli}` : (p.stack[0] ?? '');
+export function projectTag(p: Pick<SceneProject, "stack" | "cli">): string {
+  return p.cli ? `cli · ${p.cli}` : (p.stack[0] ?? "");
 }
 
 type Handler = (args: string[], ctx: CommandContext) => CommandResult;
 
-const ok = (lines: OutputLine[] = [], effects: Effect[] = [], status?: CommandResult['status']): CommandResult => ({
+const ok = (lines: OutputLine[] = [], effects: Effect[] = [], status?: CommandResult["status"]): CommandResult => ({
   lines,
   effects,
   status,
 });
 
 const fail = (text: string): CommandResult => ({
-  lines: [{ kind: 'text', text, tone: 'err' }],
+  lines: [{ kind: "text", text, tone: "err" }],
   effects: [],
   status: { text, error: true },
 });
@@ -69,63 +66,62 @@ const fail = (text: string): CommandResult => ({
 const HANDLERS: Readonly<Record<string, Handler>> = {
   help: () =>
     ok([
-      row('help', 'this list'),
-      row('projects', 'jump to the project list'),
-      row('about', 'short bio'),
-      row('contact', 'public links'),
-      row('theme <name>', 'switch palette; "theme" lists them'),
-      row('ls', 'the windows in this session'),
-      row('clear', 'clear this output'),
-      row('keys', 'Tab · Ctrl-b + arrow · j k Enter · ← → in pane 1 · Esc'),
+      row("help", "this list"),
+      row("projects", "jump to the project list"),
+      row("about", "short bio"),
+      row("contact", "public links"),
+      row("theme <name>", 'switch palette; "theme" lists them'),
+      row("ls", "the windows in this session"),
+      row("clear", "clear this output"),
+      row("keys", "Tab · Ctrl-b + arrow · j k Enter · ← → in pane 1 · Esc"),
     ]),
 
   keys: () =>
     ok([
-      row('Tab', 'next pane, then the page (never trapped)'),
-      row('Ctrl-b ←↑↓→', 'move between panes; Ctrl-b o cycles'),
-      row('j k  ↑ ↓', 'move in the project list, scroll in pane 0'),
-      row('Enter', 'open the selected project'),
-      row('← →', 'spin the figure (pane 1)'),
-      row(':', 'command line'),
-      row('Esc', 'leave the command line'),
+      row("Tab", "next pane, then the page (never trapped)"),
+      row("Ctrl-b ←↑↓→", "move between panes; Ctrl-b o cycles"),
+      row("j k  ↑ ↓", "move in the project list, scroll in pane 0"),
+      row("Enter", "open the selected project"),
+      row("← →", "spin the figure (pane 1)"),
+      row(":", "command line"),
+      row("Esc", "leave the command line"),
     ]),
 
   projects: (_a, ctx) =>
     ok(
       ctx.projects.map((p) => row(p.name, projectTag(p))),
-      [{ type: 'focus-pane', pane: 2 }],
+      [{ type: "focus-pane", pane: 2 }],
       { text: `${ctx.projects.length} public projects — pane 2`, error: false },
     ),
 
-  about: (_a, ctx) => ok(ctx.about.map((text): OutputLine => ({ kind: 'para', text }))),
+  about: (_a, ctx) => ok(ctx.about.map((text): OutputLine => ({ kind: "para", text }))),
 
   contact: (_a, ctx) =>
     ok(
-      ctx.contact.map((c): OutputLine => ({
-        kind: 'links',
-        items: [{ href: c.href, text: c.text, external: /^https?:/.test(c.href) }],
-      })),
+      ctx.contact.map(
+        (c): OutputLine => ({
+          kind: "links",
+          items: [{ href: c.href, text: c.text, external: /^https?:/.test(c.href) }],
+        }),
+      ),
     ),
 
   theme: (args, ctx) => {
     const query = args[0];
     if (!query) {
-      return ok(
-        ctx.themes.map((t) => row(t.id, t.id === ctx.currentTheme ? `${t.label}  (current)` : t.label)),
-      );
+      return ok(ctx.themes.map((t) => row(t.id, t.id === ctx.currentTheme ? `${t.label}  (current)` : t.label)));
     }
     const id = findTheme(query, ctx.themes);
     if (!id) return fail(`unknown palette: ${query} (run "theme" to list)`);
-    return ok([{ kind: 'text', text: `palette: ${id}`, tone: 'ok' }], [{ type: 'theme', id }], {
+    return ok([{ kind: "text", text: `palette: ${id}`, tone: "ok" }], [{ type: "theme", id }], {
       text: `palette: ${id}`,
       error: false,
     });
   },
 
-  clear: () => ok([], [{ type: 'clear' }], { text: 'cleared', error: false }),
+  clear: () => ok([], [{ type: "clear" }], { text: "cleared", error: false }),
 
-  ls: (_a, ctx) =>
-    ok([{ kind: 'links', items: ctx.windows.map((w) => ({ href: w.href, text: `${w.label}/` })) }]),
+  ls: (_a, ctx) => ok([{ kind: "links", items: ctx.windows.map((w) => ({ href: w.href, text: `${w.label}/` })) }]),
 };
 
 /** The names a visitor can type, in help order. */
@@ -137,13 +133,13 @@ export const COMMAND_NAMES: readonly string[] = Object.keys(HANDLERS);
  * line, except for `clear`, which wipes it along with everything else.
  */
 export function runCommand(raw: string, ctx: CommandContext): CommandResult {
-  const line = raw.trim().replace(/^:\s*/, '');
+  const line = raw.trim().replace(/^:\s*/, "");
   if (!line) return ok();
-  const [name = '', ...args] = line.split(/\s+/);
-  const echo: OutputLine = { kind: 'echo', text: line };
+  const [name = "", ...args] = line.split(/\s+/);
+  const echo: OutputLine = { kind: "echo", text: line };
   const handler = Object.hasOwn(HANDLERS, name.toLowerCase()) ? HANDLERS[name.toLowerCase()] : undefined;
   // tmux phrases this as "unknown command: foo"
   const result = handler ? handler(args, ctx) : fail(`unknown command: ${name}`);
-  const cleared = result.effects.some((e) => e.type === 'clear');
+  const cleared = result.effects.some((e) => e.type === "clear");
   return { ...result, lines: cleared ? result.lines : [echo, ...result.lines] };
 }

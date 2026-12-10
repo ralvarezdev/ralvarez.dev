@@ -16,18 +16,18 @@
  * Nothing runs at import time: call `mountTmux` with the scene root.
  */
 
-import { createLoop, freezeParam, setTheme } from '../../fx';
-import { isThemeId, themes } from '../../themes';
-import { requireEl, type SceneHandle } from '../mount';
-import type { SceneProps } from '../types';
-import { runCommand, type CommandContext, type CommandResult, type PaneIndex } from './commands';
-import { createFigureControl } from './figure';
-import { nameArt } from './glyphs';
-import { createIntro } from './intro';
-import { createPanes } from './panes';
-import { aboutParagraphs, introScript } from './profile';
-import { createProjectList } from './projects';
-import { createTerminal } from '../../console/terminal';
+import { createTerminal } from "../../console/terminal";
+import { createLoop, freezeParam, setTheme } from "../../fx";
+import { isThemeId, themes } from "../../themes";
+import { requireEl, type SceneHandle } from "../mount";
+import type { SceneProps } from "../types";
+import { type CommandContext, type CommandResult, type PaneIndex, runCommand } from "./commands";
+import { createFigureControl } from "./figure";
+import { nameArt } from "./glyphs";
+import { createIntro } from "./intro";
+import { createPanes } from "./panes";
+import { aboutParagraphs, introScript } from "./profile";
+import { createProjectList } from "./projects";
 
 export type TmuxMount = SceneHandle;
 
@@ -35,7 +35,7 @@ export type TmuxMount = SceneHandle;
 const STATIC_FIGURE_TIME = 3.4;
 const STATUS_MS = 5000;
 const FIGURE_FPS = 30;
-const INTRO_HINT = '# try  :help  ·  :theme nord  ·  j k Enter in the project list';
+const INTRO_HINT = "# try  :help  ·  :theme nord  ·  j k Enter in the project list";
 
 /** Reads the props the component serialised onto the root. */
 export function readSceneProps(root: HTMLElement): SceneProps | null {
@@ -48,51 +48,56 @@ export function readSceneProps(root: HTMLElement): SceneProps | null {
   }
 }
 
-const required = <T extends HTMLElement>(root: HTMLElement, selector: string): T => requireEl<T>(root, selector, 'tmux scene');
+const required = <T extends HTMLElement>(root: HTMLElement, selector: string): T =>
+  requireEl<T>(root, selector, "tmux scene");
 
 export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   const data = props ?? readSceneProps(root);
-  if (!data) throw new Error('tmux scene: no props');
+  if (!data) throw new Error("tmux scene: no props");
   const { identity, projects } = data;
   const q = <T extends HTMLElement>(sel: string): T => required<T>(root, sel);
 
   // the pieces
-  const term = q('[data-tmux-term]');
-  const terminal = createTerminal(q('[data-tmux-log]'), term);
+  const term = q("[data-tmux-term]");
+  const terminal = createTerminal(q("[data-tmux-log]"), term);
   const list = createProjectList(root);
-  const stage = q('[data-tmux-stage]');
+  const stage = q("[data-tmux-stage]");
   const figure = createFigureControl({
     stage,
-    pre: q('[data-tmux-fig]'),
-    probe: q('[data-tmux-probe]'),
-    readout: q('[data-tmux-readout]'),
+    pre: q("[data-tmux-fig]"),
+    probe: q("[data-tmux-probe]"),
+    readout: q("[data-tmux-readout]"),
   });
   const intro = createIntro({
     art: nameArt(identity.name),
-    artEl: q('[data-tmux-art]'),
-    sweepEl: q('[data-tmux-sweep]'),
-    scriptEl: q('[data-tmux-script]'),
-    script: introScript(identity, projects, root.hasAttribute('data-tmux-embedded')),
+    artEl: q("[data-tmux-art]"),
+    sweepEl: q("[data-tmux-sweep]"),
+    scriptEl: q("[data-tmux-script]"),
+    script: introScript(identity, projects, root.hasAttribute("data-tmux-embedded")),
     hint: INTRO_HINT,
   });
 
   // the command line
-  const input = q<HTMLInputElement>('[data-tmux-cmd]');
-  const form = q<HTMLFormElement>('[data-tmux-form]');
-  const status = q('[data-tmux-msg]');
+  const input = q<HTMLInputElement>("[data-tmux-cmd]");
+  const form = q<HTMLFormElement>("[data-tmux-form]");
+  const status = q("[data-tmux-msg]");
   const history: string[] = [];
   let historyAt = 0;
   let statusTimer = 0;
 
-  const paneEls = [...root.querySelectorAll<HTMLElement>('[data-tmux-pane]')] as [HTMLElement, HTMLElement, HTMLElement];
-  const targets: [HTMLElement, HTMLElement, HTMLElement] = [paneEls[0], paneEls[1], q('[data-tmux-list]')];
+  const paneEls = [...root.querySelectorAll<HTMLElement>("[data-tmux-pane]")] as [
+    HTMLElement,
+    HTMLElement,
+    HTMLElement,
+  ];
+  const targets: [HTMLElement, HTMLElement, HTMLElement] = [paneEls[0], paneEls[1], q("[data-tmux-list]")];
 
   const panes = createPanes({
     root,
     panes: paneEls,
     targets,
     command: input,
-    prefixBadge: q('[data-tmux-prefix]'),
+    prefixBadge: q("[data-tmux-prefix]"),
     live: () => ({
       historyLength: history.length,
       projectIndex: list.index,
@@ -108,13 +113,13 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
       termScroll: (dy) => term.scrollBy(0, dy),
       commandFocus: () => input.focus(),
       commandLeave: () => {
-        input.value = '';
+        input.value = "";
         targets[panes.active].focus({ preventScroll: true });
       },
       history: (dir) => {
         if (!history.length) return false;
         historyAt = Math.min(history.length, Math.max(0, historyAt + dir));
-        input.value = history[historyAt] ?? '';
+        input.value = history[historyAt] ?? "";
         return true;
       },
     },
@@ -122,9 +127,9 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
 
   function flash(text: string, error: boolean): void {
     status.textContent = text;
-    status.classList.toggle('err', error);
+    status.classList.toggle("err", error);
     clearTimeout(statusTimer);
-    statusTimer = window.setTimeout(() => (status.textContent = ''), STATUS_MS);
+    statusTimer = window.setTimeout(() => (status.textContent = ""), STATUS_MS);
   }
 
   /** Context for the pure command runner, read fresh so a palette change shows. */
@@ -134,20 +139,27 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
       identity,
       projects,
       themes,
-      currentTheme: document.documentElement.getAttribute('data-theme'),
-      windows: anchors('[data-tmux-win]').map((a) => ({ href: a.getAttribute('href') ?? '/', label: a.dataset.label ?? a.textContent ?? '' })),
-      contact: anchors('[data-tmux-contact]').map((a) => ({ label: a.dataset.label ?? '', href: a.href, text: a.textContent ?? '' })),
+      currentTheme: document.documentElement.getAttribute("data-theme"),
+      windows: anchors("[data-tmux-win]").map((a) => ({
+        href: a.getAttribute("href") ?? "/",
+        label: a.dataset.label ?? a.textContent ?? "",
+      })),
+      contact: anchors("[data-tmux-contact]").map((a) => ({
+        label: a.dataset.label ?? "",
+        href: a.href,
+        text: a.textContent ?? "",
+      })),
       about: aboutParagraphs(identity),
     };
   }
 
   function execute(result: CommandResult): void {
     for (const e of result.effects) {
-      if (e.type === 'clear') terminal.clear();
-      else if (e.type === 'theme' && isThemeId(e.id)) {
+      if (e.type === "clear") terminal.clear();
+      else if (e.type === "theme" && isThemeId(e.id)) {
         const r = input.getBoundingClientRect();
         setTheme(e.id, { x: r.left + 20, y: r.top });
-      } else if (e.type === 'focus-pane') panes.focusPane(e.pane as PaneIndex);
+      } else if (e.type === "focus-pane") panes.focusPane(e.pane as PaneIndex);
     }
     terminal.print(result.lines);
     if (result.status) flash(result.status.text, result.status.error);
@@ -156,21 +168,21 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   const onSubmit = (e: SubmitEvent): void => {
     e.preventDefault();
     const value = input.value;
-    input.value = '';
-    const line = value.trim().replace(/^:\s*/, '');
+    input.value = "";
+    const line = value.trim().replace(/^:\s*/, "");
     if (line) {
       history.push(line);
       historyAt = history.length;
     }
     execute(runCommand(value, commandContext()));
   };
-  form.addEventListener('submit', onSubmit);
+  form.addEventListener("submit", onSubmit);
 
   // the loop: the intro and the figure share one clock
   const loop = createLoop({
     // the whole session, not pane 1: on a narrow screen the figure is below the
     // fold, and the intro in pane 0 must still run while it is read
-    host: q('[data-tmux-session]'),
+    host: q("[data-tmux-session]"),
     maxFps: FIGURE_FPS,
     restTime: intro.doneAt + 1,
     waitForFonts: true,
@@ -193,7 +205,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
       panes.destroy();
       list.destroy();
       figure.destroy();
-      form.removeEventListener('submit', onSubmit);
+      form.removeEventListener("submit", onSubmit);
       clearTimeout(statusTimer);
     },
   };

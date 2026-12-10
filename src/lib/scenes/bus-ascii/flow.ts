@@ -12,11 +12,11 @@
  * packet cannot drift onto a wire that has moved.
  */
 
-import { motion } from '../../fx';
-import type { Diagram } from './diagram';
+import { motion } from "../../fx";
+import type { Diagram } from "./diagram";
 
 const RULER_CHARS = 16;
-const GLYPH = '●';
+const GLYPH = "●";
 const SPEED = 0.34;
 const DENSITY = 2;
 
@@ -28,7 +28,7 @@ export interface AsciiFlow {
 
 interface Packet {
   el: HTMLElement;
-  path: Diagram['journeys'][number];
+  path: Diagram["journeys"][number];
   t: number;
 }
 
@@ -64,11 +64,11 @@ export function mountAsciiFlow(
   }
 
   function build(): void {
-    layer.textContent = '';
+    layer.textContent = "";
     packets = [];
-    const add = (path: Packet['path'], kind: string, count: number, phase: number): void => {
+    const add = (path: Packet["path"], kind: string, count: number, phase: number): void => {
       for (let k = 0; k < count; k++) {
-        const el = document.createElement('span');
+        const el = document.createElement("span");
         el.className = `packet ${kind}`;
         el.textContent = GLYPH;
         layer.append(el);
@@ -77,8 +77,8 @@ export function mountAsciiFlow(
       }
     };
     const n = diagram.journeys.length;
-    diagram.journeys.forEach((path, i) => add(path, 'data', DENSITY, i / n));
-    add(diagram.busPath, 'bus', Math.max(1, Math.round(DENSITY / 2)), 0);
+    diagram.journeys.forEach((path, i) => add(path, "data", DENSITY, i / n));
+    add(diagram.busPath, "bus", Math.max(1, Math.round(DENSITY / 2)), 0);
     packets.forEach(place);
   }
 
@@ -101,7 +101,7 @@ export function mountAsciiFlow(
     // carries the content, intact.
     const want = active && !motion.reduced() && !document.hidden;
     if (motion.reduced()) {
-      layer.textContent = '';
+      layer.textContent = "";
       packets = [];
     } else if (active && !packets.length) {
       measure();
@@ -124,8 +124,8 @@ export function mountAsciiFlow(
     packets.forEach(place);
   };
   const unsub = motion.subscribe(sync);
-  document.addEventListener('visibilitychange', onVisibility);
-  addEventListener('resize', onResize);
+  document.addEventListener("visibilitychange", onVisibility);
+  addEventListener("resize", onResize);
   void pre;
 
   return {
@@ -137,9 +137,9 @@ export function mountAsciiFlow(
       running = false;
       cancelAnimationFrame(raf);
       unsub();
-      document.removeEventListener('visibilitychange', onVisibility);
-      removeEventListener('resize', onResize);
-      layer.textContent = '';
+      document.removeEventListener("visibilitychange", onVisibility);
+      removeEventListener("resize", onResize);
+      layer.textContent = "";
     },
   };
 }

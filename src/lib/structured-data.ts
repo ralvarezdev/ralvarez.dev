@@ -7,22 +7,23 @@
  * phrases of `data/confidentiality.json`, and a bare name in a JSON field is not
  * one of them. What the JSON says is what the page says.
  */
-import { education, identity, links, skills } from './site';
-import { SITE_ORIGIN } from './meta';
+
+import { SITE_ORIGIN } from "./meta";
+import { education, identity, links, skills } from "./site";
 
 export interface PersonSchema {
-  '@context': 'https://schema.org';
-  '@type': 'Person';
+  "@context": "https://schema.org";
+  "@type": "Person";
   name: string;
   url: string;
   jobTitle: string;
   address: {
-    '@type': 'PostalAddress';
+    "@type": "PostalAddress";
     addressLocality: string;
     addressCountry: string;
   };
   alumniOf: {
-    '@type': 'CollegeOrUniversity';
+    "@type": "CollegeOrUniversity";
     name: string;
   };
   knowsAbout: string[];
@@ -33,19 +34,19 @@ export interface PersonSchema {
 /** The Person the home page declares. */
 export function personSchema(): PersonSchema {
   // "Maracaibo, Venezuela" in the profile: schema.org wants the two apart.
-  const [locality] = identity.location.split(',');
+  const [locality] = identity.location.split(",");
   return {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
+    "@context": "https://schema.org",
+    "@type": "Person",
     name: identity.name,
     url: `${SITE_ORIGIN}/`,
     jobTitle: identity.role,
     address: {
-      '@type': 'PostalAddress',
+      "@type": "PostalAddress",
       addressLocality: locality,
-      addressCountry: 'VE',
+      addressCountry: "VE",
     },
-    alumniOf: { '@type': 'CollegeOrUniversity', name: education.school },
+    alumniOf: { "@type": "CollegeOrUniversity", name: education.school },
     knowsAbout: [...identity.coding, ...skills.backend, ...skills.tooling],
     knowsLanguage: [...identity.languages],
     sameAs: [links.github, links.linkedin],

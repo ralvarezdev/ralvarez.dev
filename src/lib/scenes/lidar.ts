@@ -16,12 +16,12 @@
  *   [data-lidar-speed-out] / [data-lidar-density-out]   optional readouts
  */
 
-import { createStage, readPalette, type Stage } from '../fx';
-import { buildArena } from './lidar-arena';
-import type { SceneHandle } from './mount';
-import { createLidarCamera } from './lidar-camera';
-import { createLidarRenderer } from './lidar-render';
-import { createLidarSim, WARM } from './lidar-sim';
+import { createStage, readPalette, type Stage } from "../fx";
+import { buildArena } from "./lidar-arena";
+import { createLidarCamera } from "./lidar-camera";
+import { createLidarRenderer } from "./lidar-render";
+import { createLidarSim, WARM } from "./lidar-sim";
+import type { SceneHandle } from "./mount";
 
 export interface LidarOptions {
   /** Initial sweep speed multiplier (the range input, if present, overrides it). */
@@ -36,10 +36,10 @@ export type LidarScene = SceneHandle;
 const CHROME_ALLOWANCE = 200;
 
 export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarScene {
-  const canvas = root.querySelector<HTMLCanvasElement>('canvas[data-lidar-canvas]');
-  if (!canvas) throw new Error('lidar: root has no canvas[data-lidar-canvas]');
+  const canvas = root.querySelector<HTMLCanvasElement>("canvas[data-lidar-canvas]");
+  if (!canvas) throw new Error("lidar: root has no canvas[data-lidar-canvas]");
 
-  const embedded = root.hasAttribute('data-lidar-embedded');
+  const embedded = root.hasAttribute("data-lidar-embedded");
   const arena = buildArena();
   const sim = createLidarSim(arena);
   const lc = createLidarCamera();
@@ -57,7 +57,12 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
     build(sc) {
       renderer.setPalette(readPalette());
       renderer.resize(sc.canvas);
-      lc.layout(sc.width, embedded ? sc.height : Math.min(sc.height, window.innerHeight - CHROME_ALLOWANCE), window.innerHeight, embedded);
+      lc.layout(
+        sc.width,
+        embedded ? sc.height : Math.min(sc.height, window.innerHeight - CHROME_ALLOWANCE),
+        window.innerHeight,
+        embedded,
+      );
       // A resize in live mode keeps the sim running; a still frame always replays from the start.
       if (sc.still || sim.t < WARM) sim.reset();
     },
@@ -90,12 +95,12 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
       // A still frame has no loop to pick the change up, so replay it.
       if (stage.still) stage.rebuild();
     };
-    el.addEventListener('input', onInput);
+    el.addEventListener("input", onInput);
     sync();
-    return () => el.removeEventListener('input', onInput);
+    return () => el.removeEventListener("input", onInput);
   }
-  const unbindSpeed = bindRange('data-lidar-speed', 'data-lidar-speed-out', (v) => sim.setSpeed(v));
-  const unbindDensity = bindRange('data-lidar-density', 'data-lidar-density-out', (v) => sim.setDensity(v));
+  const unbindSpeed = bindRange("data-lidar-speed", "data-lidar-speed-out", (v) => sim.setSpeed(v));
+  const unbindDensity = bindRange("data-lidar-density", "data-lidar-density-out", (v) => sim.setDensity(v));
 
   // Pointer parallax: a small orbit offset toward the pointer, eased in update().
   const onPointerMove = (e: PointerEvent): void => {
@@ -107,8 +112,8 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
     pointer.x = 0;
     pointer.y = 0;
   };
-  root.addEventListener('pointermove', onPointerMove);
-  root.addEventListener('pointerleave', onPointerLeave);
+  root.addEventListener("pointermove", onPointerMove);
+  root.addEventListener("pointerleave", onPointerLeave);
 
   stage.start();
 
@@ -117,8 +122,8 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
       stage.destroy();
       unbindSpeed();
       unbindDensity();
-      root.removeEventListener('pointermove', onPointerMove);
-      root.removeEventListener('pointerleave', onPointerLeave);
+      root.removeEventListener("pointermove", onPointerMove);
+      root.removeEventListener("pointerleave", onPointerLeave);
     },
   };
 }

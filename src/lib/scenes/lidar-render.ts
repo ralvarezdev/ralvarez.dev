@@ -13,11 +13,11 @@
  * All colour comes from the palette tokens (see `setPalette`).
  */
 
-import { clamp, fontMono, rgba, type Palette, type StageContext } from '../fx';
-import { mixRgb, parseColor, rgbaOf, type RGB } from '../fx/palette';
-import { POINT_CLASS_COUNT, PointClass, SENSOR_H, type Arena, type PointClassId } from './lidar-arena';
-import { FAN_SIZE, LIVE_CAP, MEMORY_CAP, type LidarSim, type PointBuffer } from './lidar-sim';
-import type { LidarCamera } from './lidar-camera';
+import { clamp, fontMono, type Palette, rgba, type StageContext } from "../fx";
+import { mixRgb, parseColor, type RGB, rgbaOf } from "../fx/palette";
+import { type Arena, POINT_CLASS_COUNT, PointClass, type PointClassId, SENSOR_H } from "./lidar-arena";
+import type { LidarCamera } from "./lidar-camera";
+import { FAN_SIZE, LIVE_CAP, type LidarSim, MEMORY_CAP, type PointBuffer } from "./lidar-sim";
 
 /** Alpha quantisation: fewer levels = fewer fills per frame. */
 const LEVELS = 8;
@@ -31,7 +31,18 @@ const POINT_WORLD = 0.105;
 const HEAD_FRACTION = 0.1;
 /** Wire-frame edges between the robot box's 8 corners. */
 const BOX_EDGES: ReadonlyArray<readonly [number, number]> = [
-  [0, 1], [1, 2], [2, 3], [3, 0], [4, 5], [5, 6], [6, 7], [7, 4], [0, 4], [1, 5], [2, 6], [3, 7],
+  [0, 1],
+  [1, 2],
+  [2, 3],
+  [3, 0],
+  [4, 5],
+  [5, 6],
+  [6, 7],
+  [7, 4],
+  [0, 4],
+  [1, 5],
+  [2, 6],
+  [3, 7],
 ];
 
 export interface LidarRenderer {
@@ -49,7 +60,7 @@ export function createLidarRenderer(): LidarRenderer {
   let colour: RGB[] = [];
   let styles: string[][] = [];
   let pal: Palette | null = null;
-  let mono = '';
+  let mono = "";
 
   // Bloom scratch canvases. Created lazily (never at import time).
   let half: HTMLCanvasElement | null = null;
@@ -69,9 +80,9 @@ export function createLidarRenderer(): LidarRenderer {
   function setPalette(p: Palette): void {
     pal = p;
     mono = `500 11px ${fontMono()}`;
-    const muted = parseColor(p['fg-muted']);
+    const muted = parseColor(p["fg-muted"]);
     const fg = parseColor(p.fg);
-    const accent3 = parseColor(p['accent-3']);
+    const accent3 = parseColor(p["accent-3"]);
     colour = [
       mixRgb(muted, accent3, 0.55), // floor: quiet, so the rings read as texture
       accent3, // walls
@@ -84,8 +95,8 @@ export function createLidarRenderer(): LidarRenderer {
   }
 
   function resize(canvas: HTMLCanvasElement): void {
-    half ??= document.createElement('canvas');
-    quarter ??= document.createElement('canvas');
+    half ??= document.createElement("canvas");
+    quarter ??= document.createElement("canvas");
     half.width = Math.max(1, canvas.width >> 1);
     half.height = Math.max(1, canvas.height >> 1);
     quarter.width = Math.max(1, canvas.width >> 2);
@@ -162,7 +173,11 @@ export function createLidarRenderer(): LidarRenderer {
     for (let k = m - 1; k >= 0; k--) {
       // oldest -> newest
       const idx = (fan.count - 1 - k) % FAN_SIZE;
-      const q = lc.at(rx + Math.cos(fan.angle[idx]) * fan.dist[idx], 0.02, rz + Math.sin(fan.angle[idx]) * fan.dist[idx]);
+      const q = lc.at(
+        rx + Math.cos(fan.angle[idx]) * fan.dist[idx],
+        0.02,
+        rz + Math.sin(fan.angle[idx]) * fan.dist[idx],
+      );
       if (!q.visible) {
         have = false;
         continue;
@@ -199,7 +214,12 @@ export function createLidarRenderer(): LidarRenderer {
     const s = Math.sin(hd);
     const L = 1.3;
     const Wd = 0.9;
-    const corners: Array<readonly [number, number]> = [[-L, -Wd], [L, -Wd], [L, Wd], [-L, Wd]];
+    const corners: Array<readonly [number, number]> = [
+      [-L, -Wd],
+      [L, -Wd],
+      [L, Wd],
+      [-L, Wd],
+    ];
     const screen: Array<[number, number] | null> = [];
     for (const y of [0.2, 0.8]) {
       for (const [lx, lz] of corners) {
@@ -251,17 +271,17 @@ export function createLidarRenderer(): LidarRenderer {
   /** Bloom: downsample twice, blur the small copy, add both back. Cheap because the buffers are small. */
   function bloom(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, dpr: number): void {
     if (!half || !quarter) return;
-    const hctx = half.getContext('2d');
-    const qctx = quarter.getContext('2d');
+    const hctx = half.getContext("2d");
+    const qctx = quarter.getContext("2d");
     if (!hctx || !qctx) return;
     hctx.clearRect(0, 0, half.width, half.height);
     hctx.drawImage(canvas, 0, 0, half.width, half.height);
     qctx.clearRect(0, 0, quarter.width, quarter.height);
-    qctx.filter = 'blur(2px)';
+    qctx.filter = "blur(2px)";
     qctx.drawImage(half, 0, 0, quarter.width, quarter.height);
-    qctx.filter = 'none';
+    qctx.filter = "none";
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.globalCompositeOperation = 'lighter';
+    ctx.globalCompositeOperation = "lighter";
     ctx.globalAlpha = 1.1;
     ctx.drawImage(quarter, 0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = 0.3;
@@ -279,9 +299,9 @@ export function createLidarRenderer(): LidarRenderer {
     const palette = pal;
     if (!palette) return;
     const { ctx, width } = sc;
-    ctx.globalCompositeOperation = 'source-over';
+    ctx.globalCompositeOperation = "source-over";
     ctx.font = mono;
-    ctx.textBaseline = 'alphabetic';
+    ctx.textBaseline = "alphabetic";
     const hold = sim.lockHold();
     arena.targets.forEach((target, ti) => {
       const state = sim.targets[ti];
@@ -316,7 +336,12 @@ export function createLidarRenderer(): LidarRenderer {
       ctx.strokeStyle = rgbaOf(col, 1);
       ctx.lineWidth = 1 + pulse * 0.8;
       ctx.beginPath();
-      for (const [ux, uy] of [[-1, -1], [1, -1], [1, 1], [-1, 1]] as const) {
+      for (const [ux, uy] of [
+        [-1, -1],
+        [1, -1],
+        [1, 1],
+        [-1, 1],
+      ] as const) {
         const px = cx + ux * hw;
         const py = cy + uy * hh;
         ctx.moveTo(px - ux * arm, py);
@@ -346,16 +371,18 @@ export function createLidarRenderer(): LidarRenderer {
   return {
     setPalette,
     resize,
-    get drawn() { return drawn; },
+    get drawn() {
+      return drawn;
+    },
     draw(sc, sim, lc, arena) {
       const { ctx, canvas, dpr } = sc;
-      ctx.globalCompositeOperation = 'lighter';
+      ctx.globalCompositeOperation = "lighter";
       drawFan(ctx, sim, lc);
       drawPoints(ctx, sim, lc);
       drawRobot(ctx, sim, lc);
       bloom(ctx, canvas, dpr);
       drawBoxes(sc, sim, lc, arena);
-      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalCompositeOperation = "source-over";
     },
   };
 }

@@ -20,7 +20,7 @@
  *   - After the prefix, an unrecognised key is not swallowed.
  */
 
-import type { PaneIndex } from './commands';
+import type { PaneIndex } from "./commands";
 
 export interface KeyInput {
   key: string;
@@ -39,7 +39,7 @@ export interface KeyInput {
  *   body         nothing in particular is focused (the page itself)
  *   other        something outside the session
  */
-export type TargetKind = 'command' | 'field' | 'interactive' | 'pane' | 'body' | 'other';
+export type TargetKind = "command" | "field" | "interactive" | "pane" | "body" | "other";
 
 export interface KeyState {
   target: TargetKind;
@@ -62,17 +62,17 @@ export interface KeyState {
 }
 
 export type KeyAction =
-  | { type: 'prefix-toggle' }
-  | { type: 'prefix-cancel' }
-  | { type: 'focus-pane'; pane: PaneIndex }
-  | { type: 'command-focus' }
-  | { type: 'command-leave' }
-  | { type: 'history'; direction: -1 | 1 }
-  | { type: 'project-move'; delta: number }
-  | { type: 'project-jump'; to: 'first' | 'last' }
-  | { type: 'project-open' }
-  | { type: 'figure-nudge'; direction: -1 | 1 }
-  | { type: 'term-scroll'; delta: number };
+  | { type: "prefix-toggle" }
+  | { type: "prefix-cancel" }
+  | { type: "focus-pane"; pane: PaneIndex }
+  | { type: "command-focus" }
+  | { type: "command-leave" }
+  | { type: "history"; direction: -1 | 1 }
+  | { type: "project-move"; delta: number }
+  | { type: "project-jump"; to: "first" | "last" }
+  | { type: "project-open" }
+  | { type: "figure-nudge"; direction: -1 | 1 }
+  | { type: "term-scroll"; delta: number };
 
 export interface KeyResult {
   action: KeyAction;
@@ -81,83 +81,83 @@ export interface KeyResult {
 }
 
 /** Pane layout is one tall pane on the left, two stacked on the right. */
-const NEIGHBOUR: Readonly<Record<string, Partial<Record<PaneIndex, PaneIndex | 'right'>>>> = {
+const NEIGHBOUR: Readonly<Record<string, Partial<Record<PaneIndex, PaneIndex | "right">>>> = {
   ArrowLeft: { 1: 0, 2: 0 },
-  ArrowRight: { 0: 'right' },
+  ArrowRight: { 0: "right" },
   ArrowUp: { 2: 1 },
   ArrowDown: { 1: 2 },
 };
 
-const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock']);
+const MODIFIER_KEYS = new Set(["Shift", "Control", "Alt", "Meta", "AltGraph", "CapsLock"]);
 const TERM_STEP = 40;
 
 const consume = (action: KeyAction): KeyResult => ({ action, consume: true });
 
 export function resolveKey(k: KeyInput, s: KeyState): KeyResult | null {
   const bare = !k.ctrl && !k.alt && !k.meta;
-  const insideSession = s.target !== 'other' && s.target !== 'body';
+  const insideSession = s.target !== "other" && s.target !== "body";
 
-  if (s.target === 'command') {
-    if (k.key === 'Escape') return consume({ type: 'command-leave' });
-    if (bare && !k.shift && (k.key === 'ArrowUp' || k.key === 'ArrowDown') && s.historyLength > 0) {
-      return consume({ type: 'history', direction: k.key === 'ArrowUp' ? -1 : 1 });
+  if (s.target === "command") {
+    if (k.key === "Escape") return consume({ type: "command-leave" });
+    if (bare && !k.shift && (k.key === "ArrowUp" || k.key === "ArrowDown") && s.historyLength > 0) {
+      return consume({ type: "history", direction: k.key === "ArrowUp" ? -1 : 1 });
     }
     return null;
   }
-  if (s.target === 'field') return null;
+  if (s.target === "field") return null;
 
   // The prefix: only while focus is inside the session, never with Shift or Alt.
-  if (k.ctrl && !k.alt && !k.meta && !k.shift && k.key.toLowerCase() === 'b' && insideSession) {
-    return consume({ type: 'prefix-toggle' });
+  if (k.ctrl && !k.alt && !k.meta && !k.shift && k.key.toLowerCase() === "b" && insideSession) {
+    return consume({ type: "prefix-toggle" });
   }
 
   if (s.prefix) {
     if (MODIFIER_KEYS.has(k.key)) return null; // still waiting for the real key
-    if (!bare) return { action: { type: 'prefix-cancel' }, consume: false };
-    if (k.key === 'Escape') return consume({ type: 'prefix-cancel' });
-    if (k.key === 'o') return consume({ type: 'focus-pane', pane: ((s.active + 1) % 3) as PaneIndex });
-    if (/^[0-2]$/.test(k.key)) return consume({ type: 'focus-pane', pane: Number(k.key) as PaneIndex });
+    if (!bare) return { action: { type: "prefix-cancel" }, consume: false };
+    if (k.key === "Escape") return consume({ type: "prefix-cancel" });
+    if (k.key === "o") return consume({ type: "focus-pane", pane: ((s.active + 1) % 3) as PaneIndex });
+    if (/^[0-2]$/.test(k.key)) return consume({ type: "focus-pane", pane: Number(k.key) as PaneIndex });
     const to = NEIGHBOUR[k.key]?.[s.active];
-    if (to !== undefined) return consume({ type: 'focus-pane', pane: to === 'right' ? s.lastRight : to });
-    if (k.key in NEIGHBOUR) return consume({ type: 'prefix-cancel' }); // an edge: nothing to move to
-    return { action: { type: 'prefix-cancel' }, consume: false };
+    if (to !== undefined) return consume({ type: "focus-pane", pane: to === "right" ? s.lastRight : to });
+    if (k.key in NEIGHBOUR) return consume({ type: "prefix-cancel" }); // an edge: nothing to move to
+    return { action: { type: "prefix-cancel" }, consume: false };
   }
 
   if (!bare) return null;
 
   // `:` opens the command line from the session, or from a bare page.
-  if (k.key === ':' && (insideSession || s.target === 'body')) return consume({ type: 'command-focus' });
+  if (k.key === ":" && (insideSession || s.target === "body")) return consume({ type: "command-focus" });
 
   // Bare keys with focus elsewhere on the page are not ours.
-  if (s.target === 'other') return null;
+  if (s.target === "other") return null;
   // Links and buttons keep their own keys.
-  if (s.target === 'interactive') return null;
+  if (s.target === "interactive") return null;
   // Nothing focused: only the letter keys, which are not scroll keys, and only
   // while the session is on screen. Arrows and space stay with the page.
-  const bodyOnly = s.target === 'body';
+  const bodyOnly = s.target === "body";
   if (bodyOnly && !s.sessionVisible) return null;
   const arrows = !bodyOnly;
 
-  const down = k.key === 'j' || (arrows && k.key === 'ArrowDown');
-  const up = k.key === 'k' || (arrows && k.key === 'ArrowUp');
+  const down = k.key === "j" || (arrows && k.key === "ArrowDown");
+  const up = k.key === "k" || (arrows && k.key === "ArrowUp");
 
   if (s.active === 2) {
     const last = s.projectCount - 1;
-    if (down && s.projectIndex < last) return consume({ type: 'project-move', delta: 1 });
-    if (up && s.projectIndex > 0) return consume({ type: 'project-move', delta: -1 });
-    if (k.key === 'g' && s.projectIndex !== 0) return consume({ type: 'project-jump', to: 'first' });
-    if (k.key === 'G' && s.projectIndex !== last) return consume({ type: 'project-jump', to: 'last' });
-    if (k.key === 'Enter' && !bodyOnly) return consume({ type: 'project-open' });
+    if (down && s.projectIndex < last) return consume({ type: "project-move", delta: 1 });
+    if (up && s.projectIndex > 0) return consume({ type: "project-move", delta: -1 });
+    if (k.key === "g" && s.projectIndex !== 0) return consume({ type: "project-jump", to: "first" });
+    if (k.key === "G" && s.projectIndex !== last) return consume({ type: "project-jump", to: "last" });
+    if (k.key === "Enter" && !bodyOnly) return consume({ type: "project-open" });
     return null;
   }
   if (s.active === 1 && arrows) {
-    if (k.key === 'ArrowLeft' || k.key === 'h') return consume({ type: 'figure-nudge', direction: -1 });
-    if (k.key === 'ArrowRight' || k.key === 'l') return consume({ type: 'figure-nudge', direction: 1 });
+    if (k.key === "ArrowLeft" || k.key === "h") return consume({ type: "figure-nudge", direction: -1 });
+    if (k.key === "ArrowRight" || k.key === "l") return consume({ type: "figure-nudge", direction: 1 });
     return null;
   }
   if (s.active === 0) {
-    if (down && s.termCanScrollDown) return consume({ type: 'term-scroll', delta: TERM_STEP });
-    if (up && s.termCanScrollUp) return consume({ type: 'term-scroll', delta: -TERM_STEP });
+    if (down && s.termCanScrollDown) return consume({ type: "term-scroll", delta: TERM_STEP });
+    if (up && s.termCanScrollUp) return consume({ type: "term-scroll", delta: -TERM_STEP });
   }
   return null;
 }

@@ -16,11 +16,11 @@
  *   [data-sig-phase] [data-sig-ptr] [data-sig-clock]   optional HUD readouts
  */
 
-import { createStage, fontMono, readPalette, type Stage } from '../../fx';
-import { requireEl, type SceneHandle } from '../mount';
-import { SCAN_END, TIMELINE, buildParticles, layoutName, type Layout } from './build';
-import { createSignalRenderer } from './render';
-import { createSignalSim, type Pointer, type SignalSim } from './sim';
+import { createStage, fontMono, readPalette, type Stage } from "../../fx";
+import { requireEl, type SceneHandle } from "../mount";
+import { buildParticles, type Layout, layoutName, SCAN_END, TIMELINE } from "./build";
+import { createSignalRenderer } from "./render";
+import { createSignalSim, type Pointer, type SignalSim } from "./sim";
 
 export interface SignalProps {
   identity: { name: string; location: string };
@@ -31,19 +31,19 @@ export interface SignalProps {
 export type SignalScene = SceneHandle;
 
 /** Where the HUD clock reads. The site's owner lives in Maracaibo (UTC-4, no DST). */
-const CLOCK_ZONE = 'America/Caracas';
+const CLOCK_ZONE = "America/Caracas";
 const SANS_FALLBACK = "Inter, 'Helvetica Neue', Arial, system-ui, sans-serif";
 
 export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene {
-  const q = <T extends HTMLElement>(sel: string): T => requireEl<T>(root, sel, 'signal scene');
+  const q = <T extends HTMLElement>(sel: string): T => requireEl<T>(root, sel, "signal scene");
   const opt = <T extends HTMLElement>(sel: string): T | null => root.querySelector<T>(sel);
-  const canvas = q<HTMLCanvasElement>('canvas[data-sig-canvas]');
-  const zone = q('[data-sig-zone]');
-  const tag = opt('[data-sig-tag]');
-  const loc = opt('[data-sig-loc]');
-  const phaseEl = opt('[data-sig-phase]');
-  const ptrEl = opt('[data-sig-ptr]');
-  const clockEl = opt('[data-sig-clock]');
+  const canvas = q<HTMLCanvasElement>("canvas[data-sig-canvas]");
+  const zone = q("[data-sig-zone]");
+  const tag = opt("[data-sig-tag]");
+  const loc = opt("[data-sig-loc]");
+  const phaseEl = opt("[data-sig-phase]");
+  const ptrEl = opt("[data-sig-ptr]");
+  const clockEl = opt("[data-sig-clock]");
   const compact = props.compact ?? false;
 
   const renderer = createSignalRenderer();
@@ -53,23 +53,23 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
 
   // tagline: real text stays in the DOM, revealed per character
   const chars: HTMLElement[] = [];
-  const caret = document.createElement('span');
-  caret.className = 'sig-caret';
-  caret.setAttribute('aria-hidden', 'true');
+  const caret = document.createElement("span");
+  caret.className = "sig-caret";
+  caret.setAttribute("aria-hidden", "true");
   let typed = -1;
   if (tag) {
-    const text = (tag.textContent ?? '').trim();
-    tag.textContent = '';
+    const text = (tag.textContent ?? "").trim();
+    tag.textContent = "";
     for (const w of text.split(/( )/)) {
-      if (w === ' ') {
-        tag.append(' ');
+      if (w === " ") {
+        tag.append(" ");
         continue;
       }
-      const word = document.createElement('span');
-      word.style.whiteSpace = 'nowrap';
+      const word = document.createElement("span");
+      word.style.whiteSpace = "nowrap";
       for (const ch of w) {
-        const s = document.createElement('span');
-        s.className = 'sig-c';
+        const s = document.createElement("span");
+        s.className = "sig-c";
         s.textContent = ch;
         word.append(s);
         chars.push(s);
@@ -77,42 +77,49 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
       tag.append(word);
     }
   }
-  root.classList.add('sig-ready');
+  root.classList.add("sig-ready");
 
   function setTyped(n: number): void {
     const k = Math.max(0, Math.min(chars.length, n));
     if (k === typed || !chars.length) return;
-    chars.forEach((c, i) => c.classList.toggle('on', i < k));
+    chars.forEach((c, i) => c.classList.toggle("on", i < k));
     if (k < chars.length) chars[k]!.before(caret);
     else chars[k - 1]!.after(caret);
     typed = k;
   }
 
   // HUD
-  const city = props.identity.location.split(',')[0]!.trim().toUpperCase();
-  const fmt = new Intl.DateTimeFormat('en-GB', { timeZone: CLOCK_ZONE, hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const city = props.identity.location.split(",")[0]!.trim().toUpperCase();
+  const fmt = new Intl.DateTimeFormat("en-GB", {
+    timeZone: CLOCK_ZONE,
+    hour12: false,
+    hour: "2-digit",
+    minute: "2-digit",
+    second: "2-digit",
+  });
   const tick = (): void => {
     if (clockEl) clockEl.textContent = `${city} · ${fmt.format(new Date())}`;
   };
   tick();
   const clockTimer = clockEl ? window.setInterval(tick, 1000) : 0;
   let lastHud = -1;
-  const nf = new Intl.NumberFormat('en-US');
+  const nf = new Intl.NumberFormat("en-US");
 
   function ui(t: number, still: boolean): void {
     const typedAt = TIMELINE.typeStart + chars.length / TIMELINE.typeCps;
     setTyped(still ? chars.length : Math.floor((t - TIMELINE.typeStart) * TIMELINE.typeCps));
-    loc?.classList.toggle('in', still || t > typedAt + 0.2);
+    loc?.classList.toggle("in", still || t > typedAt + 0.2);
     const now = performance.now();
     if (now - lastHud > 250 || lastHud < 0 || still) {
       lastHud = now;
       if (phaseEl) {
-        phaseEl.textContent = t < TIMELINE.scanStart ? 'BOOT' : t < SCAN_END ? 'SCAN' : t < TIMELINE.lockEnd ? 'DECODE' : 'LOCKED';
+        phaseEl.textContent =
+          t < TIMELINE.scanStart ? "BOOT" : t < SCAN_END ? "SCAN" : t < TIMELINE.lockEnd ? "DECODE" : "LOCKED";
       }
       if (ptrEl && sim) {
         const xy = pointer.on
-          ? `${String(Math.round(pointer.x)).padStart(4, '0')}:${String(Math.round(pointer.y)).padStart(4, '0')}`
-          : '----:----';
+          ? `${String(Math.round(pointer.x)).padStart(4, "0")}:${String(Math.round(pointer.y)).padStart(4, "0")}`
+          : "----:----";
         ptrEl.textContent = `PTR ${xy} · ${nf.format(sim.p.n)} PTS`;
       }
     }
@@ -128,8 +135,8 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
     waitForFonts: true,
     build(sc) {
       const pal = readPalette();
-      renderer.setPalette([pal.accent, pal['accent-2'], pal['accent-3'], pal.fg], fontMono());
-      const sans = getComputedStyle(root).getPropertyValue('--font-sans').trim() || SANS_FALLBACK;
+      renderer.setPalette([pal.accent, pal["accent-2"], pal["accent-3"], pal.fg], fontMono());
+      const sans = getComputedStyle(root).getPropertyValue("--font-sans").trim() || SANS_FALLBACK;
       layout = layoutName(props.identity.name, sc.width, sans, { compact, viewH: window.innerHeight });
       if (zone.style.height !== `${layout.zoneH}px`) zone.style.height = `${layout.zoneH}px`;
       const sr = root.getBoundingClientRect();
@@ -145,7 +152,7 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
     },
     onTheme() {
       const pal = readPalette();
-      renderer.setPalette([pal.accent, pal['accent-2'], pal['accent-3'], pal.fg], fontMono());
+      renderer.setPalette([pal.accent, pal["accent-2"], pal["accent-3"], pal.fg], fontMono());
     },
     draw(sc, t) {
       if (!sim) return;
@@ -163,15 +170,15 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
   const onLeave = (): void => {
     pointer.on = false;
   };
-  root.addEventListener('pointermove', onMove);
-  root.addEventListener('pointerleave', onLeave);
+  root.addEventListener("pointermove", onMove);
+  root.addEventListener("pointerleave", onLeave);
 
   stage.start();
   return {
     destroy() {
       stage.destroy();
-      root.removeEventListener('pointermove', onMove);
-      root.removeEventListener('pointerleave', onLeave);
+      root.removeEventListener("pointermove", onMove);
+      root.removeEventListener("pointerleave", onLeave);
       if (clockTimer) clearInterval(clockTimer);
     },
   };

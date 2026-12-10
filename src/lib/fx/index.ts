@@ -15,16 +15,17 @@
  *   decode      text that resolves from noise
  *   boot        the typed boot sequence overlay
  */
-export * from './constants';
-export * from './storage';
-export * from './math';
-export * from './env';
-export * from './motion';
-export * from './palette';
-export * from './loop';
-export * from './stage';
-export * from './projection';
-export * from './reveal';
-export * from './theme';
-export * from './decode';
-export * from './boot';
+
+export * from "./boot";
+export * from "./constants";
+export * from "./decode";
+export * from "./env";
+export * from "./loop";
+export * from "./math";
+export * from "./motion";
+export * from "./palette";
+export * from "./projection";
+export * from "./reveal";
+export * from "./stage";
+export * from "./storage";
+export * from "./theme";

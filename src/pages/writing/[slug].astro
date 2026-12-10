@@ -1,11 +1,11 @@
 ---
-import { render, type CollectionEntry } from 'astro:content';
-import { getPublishedPosts } from '../../lib/content';
-import Base from '../../layouts/Base.astro';
-import WritingLayout from '../../components/WritingLayout.astro';
-import Chip from '../../components/hud/Chip.astro';
-import { isoDate, monthYear, readingTime, sortPosts } from '../../lib/writing';
-import { documentTitle } from '../../lib/meta';
+import { type CollectionEntry, render } from "astro:content";
+import Chip from "../../components/hud/Chip.astro";
+import WritingLayout from "../../components/WritingLayout.astro";
+import Base from "../../layouts/Base.astro";
+import { getPublishedPosts } from "../../lib/content";
+import { documentTitle } from "../../lib/meta";
+import { isoDate, monthYear, readingTime, sortPosts } from "../../lib/writing";
 
 /**
  * /writing/[slug] — one article (x3).
@@ -24,7 +24,7 @@ export async function getStaticPaths() {
   return posts.map((post) => ({ params: { slug: post.id }, props: { post } }));
 }
 
-const { post } = Astro.props as { post: CollectionEntry<'writing'> };
+const { post } = Astro.props as { post: CollectionEntry<"writing"> };
 const { Content, headings } = await render(post);
 const toc = headings.filter((h) => h.depth === 2);
 ---

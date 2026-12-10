@@ -7,8 +7,8 @@
  * terminal window, a TUI, an editor, a sidebar. The metaphors stay; the way
  * around the site does not.
  */
-import { getNavRoutes } from '../lib/nav';
-import HexMark from './hud/HexMark.astro';
+import { getNavRoutes } from "../lib/nav";
+import HexMark from "./hud/HexMark.astro";
 
 interface Props {
   /** On a workspace page the explorer is the way around, so the page links give way to its toggle. */
@@ -17,7 +17,7 @@ interface Props {
 const { workspace = false } = Astro.props;
 
 const path = Astro.url.pathname;
-const nav = (await getNavRoutes()).filter((r) => r.href !== '/');
+const nav = (await getNavRoutes()).filter((r) => r.href !== "/");
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 

@@ -1,17 +1,17 @@
 ---
-import { render } from 'astro:content';
-import { getPublicProjects } from '../../lib/content';
-import Base from '../../layouts/Base.astro';
-import IdeLayout from '../../components/IdeLayout.astro';
-import CaseStudy from '../../components/CaseStudy.astro';
-import FlowDiagram from '../../components/FlowDiagram.astro';
-import VtitanScene from '../../components/scenes/VtitanScene.astro';
-import BusScene from '../../components/scenes/BusScene.astro';
-import LidarScene from '../../components/scenes/LidarScene.astro';
-import { sceneIdentity } from '../../lib/site';
-import { diagrams } from '../../lib/diagrams';
-import { sortProjects, type ProjectEntry } from '../../lib/projects';
-import { documentTitle } from '../../lib/meta';
+import { render } from "astro:content";
+import CaseStudy from "../../components/CaseStudy.astro";
+import FlowDiagram from "../../components/FlowDiagram.astro";
+import IdeLayout from "../../components/IdeLayout.astro";
+import BusScene from "../../components/scenes/BusScene.astro";
+import LidarScene from "../../components/scenes/LidarScene.astro";
+import VtitanScene from "../../components/scenes/VtitanScene.astro";
+import Base from "../../layouts/Base.astro";
+import { getPublicProjects } from "../../lib/content";
+import { diagrams } from "../../lib/diagrams";
+import { documentTitle } from "../../lib/meta";
+import { type ProjectEntry, sortProjects } from "../../lib/projects";
+import { sceneIdentity } from "../../lib/site";
 
 /**
  * /projects/[slug] — the case study for one project, in the VS Code editor pane.
@@ -27,9 +27,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const projects = sortProjects(
-  (await getPublicProjects()) as unknown as ProjectEntry[],
-);
+const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 
 const { Content } = await render(project);
 const diagram = diagrams[project.id];

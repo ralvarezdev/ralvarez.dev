@@ -1,11 +1,11 @@
 ---
+import Explorer from "./Explorer.astro";
 /**
  * The frame the content pages share: the masthead, the explorer beside the
  * page, and the page itself. Each route keeps its own look inside the slot;
  * the frame does not change between them. Routes add the status bar after it.
  */
-import Masthead from './Masthead.astro';
-import Explorer from './Explorer.astro';
+import Masthead from "./Masthead.astro";
 ---
 
 <Masthead workspace />
@@ -20,7 +20,7 @@ import Explorer from './Explorer.astro';
   :root {
     --explorer-w: 224px;
     /* The status bar's height on one line, so a page can fill exactly the screen between the masthead and it. */
-    --status-h: 38px;
+    --status-h: 28px;
   }
 </style>
 <style>

@@ -11,7 +11,7 @@ interface Props {
   label?: string;
   size?: string;
 }
-const { rows, label, size = '64px' } = Astro.props;
+const { rows, label, size = "64px" } = Astro.props;
 
 const cols = Math.max(...rows.map((r) => r.length));
 const runs: { x: number; y: number; w: number }[] = [];

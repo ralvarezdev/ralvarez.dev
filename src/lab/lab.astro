@@ -14,23 +14,24 @@
  * src/pages with an empty getStaticPaths still emitted its CSS and the scene
  * scripts into dist/_astro, and changed how ThemePicker's CSS was split.)
  */
-import { getCollection } from 'astro:content';
-import Base from '../layouts/Base.astro';
-import FxControls from '../components/fx/FxControls.astro';
-import Frame from '../components/hud/Frame.astro';
-import SectionLabel from '../components/hud/SectionLabel.astro';
-import Button from '../components/hud/Button.astro';
-import Chip from '../components/hud/Chip.astro';
-import Readout from '../components/hud/Readout.astro';
-import StageDemo from '../components/fx/StageDemo.astro';
-import LidarScene from '../components/scenes/LidarScene.astro';
-import BusScene from '../components/scenes/BusScene.astro';
-import TmuxSession from '../components/scenes/TmuxSession.astro';
-import { sceneIdentity } from '../lib/site';
-import { sortFeatured, toSceneProject, type ProjectEntry } from '../lib/projects';
+import { getCollection } from "astro:content";
+import FxControls from "../components/fx/FxControls.astro";
+import StageDemo from "../components/fx/StageDemo.astro";
+import Button from "../components/hud/Button.astro";
+import Chip from "../components/hud/Chip.astro";
+import Frame from "../components/hud/Frame.astro";
+import HexFigure from "../components/hud/HexFigure.astro";
+import Readout from "../components/hud/Readout.astro";
+import SectionLabel from "../components/hud/SectionLabel.astro";
+import BusScene from "../components/scenes/BusScene.astro";
+import LidarScene from "../components/scenes/LidarScene.astro";
+import TmuxSession from "../components/scenes/TmuxSession.astro";
+import Base from "../layouts/Base.astro";
+import { type ProjectEntry, sortFeatured, toSceneProject } from "../lib/projects";
+import { sceneIdentity } from "../lib/site";
 
 export function getStaticPaths() {
-  return [undefined, 'lidar', 'bus', 'tmux'].map((scene) => ({ params: { scene } }));
+  return [undefined, "lidar", "bus", "tmux"].map((scene) => ({ params: { scene } }));
 }
 
 const { scene } = Astro.params;
@@ -38,7 +39,7 @@ const SCENES = { lidar: LidarScene, bus: BusScene, tmux: TmuxSession } as const;
 const Scene = scene && scene in SCENES ? SCENES[scene as keyof typeof SCENES] : null;
 
 const entries = sortFeatured(
-  (await getCollection('projects')).filter((p) => p.data.public) as unknown as ProjectEntry[],
+  (await getCollection("projects")).filter((p) => p.data.public) as unknown as ProjectEntry[],
 );
 const projects = entries.map(toSceneProject);
 const who = sceneIdentity;
@@ -112,6 +113,56 @@ const who = sceneIdentity;
             <StageDemo />
             <p class="muted">createStage in thirty lines. Try <code>?freeze=2</code> and <code>?freeze=5</code>.</p>
           </section>
+
+          <section data-fx-section>
+            <SectionLabel n="04" reveal>home ideas · candidates</SectionLabel>
+            <p class="lede" data-fx-reveal>Ideas to pull into the tmux home; none replaces it.</p>
+            <div class="grid">
+              <Frame reveal>
+                <p class="muted">hex figure · hero glyph</p>
+                <HexFigure size="220px" label="illustrative" />
+              </Frame>
+              <Frame reveal>
+                <p class="muted">readouts · 2x2</p>
+                <div class="kv2">
+                  <Readout items={[{ key: 'role', value: who.role }, { key: 'place', value: who.location }]} />
+                  <Readout items={[{ key: 'langs', value: 'Go · Python · JavaScript · C++' }, { key: 'focus', value: 'distributed systems' }]} />
+                </div>
+              </Frame>
+              <Frame reveal>
+                <p class="muted">project row · hover nudge</p>
+                <ul class="rows">
+                  {projects.map((p, i) => (
+                    <li class="row-line">
+                      <span class="idx">{String(i + 1).padStart(2, '0')}</span>
+                      <span class="nm">{p.name}</span>
+                      <span class="ds">{p.summary}</span>
+                    </li>
+                  ))}
+                </ul>
+              </Frame>
+            </div>
+          </section>
+
+          <section data-fx-section>
+            <SectionLabel n="05" reveal>about decisions · candidates</SectionLabel>
+            <p class="lede" data-fx-reveal>Decisions to pull into the terminal about; none replaces it.</p>
+            <div class="grid">
+              <Frame reveal><h2>Bio</h2><p class="muted">bracketed card</p></Frame>
+              <Frame reveal><h2>Robotics</h2><p class="muted">bracketed card</p></Frame>
+              <Frame reveal><h2>Facts</h2><p class="muted">bracketed card</p></Frame>
+            </div>
+            <Frame reveal class="kvcard">
+              <p class="muted">contact · key/value list</p>
+              <Readout
+                items={[
+                  { key: 'email', value: 'inquiries@ralvarez.dev', href: 'mailto:inquiries@ralvarez.dev' },
+                  { key: 'github', value: 'github.com/ralvarezdev', href: 'https://github.com/ralvarezdev' },
+                  { key: 'linkedin', value: 'linkedin.com/in/ralvarezdev', href: 'https://www.linkedin.com/in/ralvarezdev' },
+                ]}
+              />
+            </Frame>
+          </section>
         </div>
       )
     }
@@ -145,4 +196,19 @@ const who = sceneIdentity;
   .grid { display: grid; gap: var(--s-4); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .status { margin-top: var(--s-4); font: 13px/1.4 var(--font-mono); color: var(--fg-muted); }
   code { font-family: var(--font-mono); color: var(--accent-3); }
+
+  /* adoption-candidate helpers */
+  .kv2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-3); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row-line {
+    display: grid; grid-template-columns: auto 1fr; gap: var(--s-1) var(--s-3);
+    padding: var(--s-2) 0; border-top: var(--hairline);
+    transition: padding-left calc(var(--fx-dur-lock) * var(--fx-speed)) var(--ease),
+      background var(--dur-instant) var(--ease);
+  }
+  .row-line:hover { padding-left: var(--s-3); background: var(--bg-elev); }
+  .idx { color: var(--fg-faint); font-family: var(--font-mono); }
+  .nm { color: var(--fg); font-weight: var(--fw-medium); }
+  .ds { grid-column: 2; color: var(--fg-muted); font-size: var(--fs-meta); }
+  .kvcard { margin-top: var(--s-4); }
 </style>

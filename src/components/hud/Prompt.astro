@@ -8,7 +8,7 @@ interface Props {
   flush?: boolean;
 }
 const { flush = false } = Astro.props;
-const hasCommand = Astro.slots.has('default');
+const hasCommand = Astro.slots.has("default");
 ---
 
 <p class:list={['prompt', { flush }]}><span class="ps">~/ralvarez.dev</span> <span class="git">(main)</span><span class="dollar">$</span> {hasCommand ? <span class="cmd"><slot /></span> : <span class="fx-cursor" aria-hidden="true"></span>}</p>

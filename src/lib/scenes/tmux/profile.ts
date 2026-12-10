@@ -6,9 +6,9 @@
  * Pure data and pure functions: no DOM.
  */
 
-import { cares, competitions, education, identity as site, skills } from '../../site';
-import type { SceneIdentity, SceneProject } from '../types';
-import { projectTag } from './commands';
+import { cares, competitions, education, identity as site, skills } from "../../site";
+import type { SceneIdentity, SceneProject } from "../types";
+import { projectTag } from "./commands";
 
 /** A `key  value` row in a terminal block. */
 export interface ProfileRow {
@@ -24,14 +24,14 @@ export interface ScriptBlock {
   rows?: ProfileRow[];
 }
 
-const CARES = cares.join(' · ');
-const LED = ['robotics teams', ...competitions.map((c) => c.event)].join(' · ');
+const CARES = cares.join(" · ");
+const LED = ["robotics teams", ...competitions.map((c) => c.event)].join(" · ");
 
 const STACK: ProfileRow[] = [
-  { key: 'langs', value: site.coding.join(' · ') },
-  { key: 'backend', value: skills.backend.join(' · ') },
-  { key: 'tooling', value: skills.tooling.join(' · ') },
-  { key: 'setup', value: skills.setup.join(' · ') },
+  { key: "langs", value: site.coding.join(" · ") },
+  { key: "backend", value: skills.backend.join(" · ") },
+  { key: "tooling", value: skills.tooling.join(" · ") },
+  { key: "setup", value: skills.setup.join(" · ") },
 ];
 
 /** The typed intro in pane 0, built from the props plus the constants above. */
@@ -44,24 +44,24 @@ export function introScript(
   // (about), and the projects are the list in pane 2.
   if (embedded) {
     return [
-      { command: 'whoami', tagline: identity.title },
-      { command: 'cat focus', rows: [{ key: 'role', value: identity.role }] },
+      { command: "whoami", tagline: identity.title },
+      { command: "cat focus", rows: [{ key: "role", value: identity.role }] },
     ];
   }
   return [
-    { command: 'whoami', tagline: identity.title },
+    { command: "whoami", tagline: identity.title },
     {
-      command: 'cat focus',
+      command: "cat focus",
       rows: [
-        { key: 'role', value: identity.role },
-        { key: 'base', value: identity.location },
-        { key: 'cares', value: CARES },
-        { key: 'led', value: LED },
+        { key: "role", value: identity.role },
+        { key: "base", value: identity.location },
+        { key: "cares", value: CARES },
+        { key: "led", value: LED },
       ],
     },
-    { command: 'cat stack', rows: STACK },
+    { command: "cat stack", rows: STACK },
     {
-      command: 'ls projects/',
+      command: "ls projects/",
       rows: projects.map((p) => ({ key: p.name, value: projectTag(p) })),
     },
   ];
@@ -71,7 +71,7 @@ export function introScript(
 export function aboutParagraphs(identity: SceneIdentity): string[] {
   return [
     `${identity.title}. Based in ${identity.location}, working as a ${identity.role}.`,
-    `${education.degree} from ${education.school}, ${education.honours}. Cares about ${cares.join(', ')}.`,
-    `Has led teams to national robotics competitions (${competitions.map((c) => c.event).join(', ')}), designing the architecture, programming the robots and training their models.`,
+    `${education.degree} from ${education.school}, ${education.honours}. Cares about ${cares.join(", ")}.`,
+    `Has led teams to national robotics competitions (${competitions.map((c) => c.event).join(", ")}), designing the architecture, programming the robots and training their models.`,
   ];
 }

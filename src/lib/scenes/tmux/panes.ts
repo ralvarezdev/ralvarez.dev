@@ -10,12 +10,12 @@
  * unambiguously a session key. Tab is never looked at.
  */
 
-import type { PaneIndex } from './commands';
-import { resolveKey, type KeyAction, type KeyState, type TargetKind } from './keys';
+import type { PaneIndex } from "./commands";
+import { type KeyAction, type KeyState, resolveKey, type TargetKind } from "./keys";
 
 export interface PaneHandlers {
   projectMove(delta: number): void;
-  projectJump(to: 'first' | 'last'): void;
+  projectJump(to: "first" | "last"): void;
   projectOpen(): void;
   figureNudge(direction: -1 | 1): void;
   termScroll(delta: number): void;
@@ -34,10 +34,7 @@ export interface PanesOptions {
   command: HTMLInputElement;
   prefixBadge: HTMLElement;
   /** Live numbers keys.ts needs; read on every key press. */
-  live(): Pick<
-    KeyState,
-    'historyLength' | 'projectIndex' | 'projectCount' | 'termCanScrollUp' | 'termCanScrollDown'
-  >;
+  live(): Pick<KeyState, "historyLength" | "projectIndex" | "projectCount" | "termCanScrollUp" | "termCanScrollDown">;
   handlers: PaneHandlers;
 }
 
@@ -61,7 +58,7 @@ export function createPanes(opts: PanesOptions): Panes {
   function setActive(i: PaneIndex): void {
     active = i;
     if (i > 0) lastRight = i as 1 | 2;
-    panes.forEach((p, k) => p.classList.toggle('is-active', k === i));
+    panes.forEach((p, k) => p.classList.toggle("is-active", k === i));
   }
 
   function focusPane(i: PaneIndex): void {
@@ -77,27 +74,40 @@ export function createPanes(opts: PanesOptions): Panes {
   }
 
   function kindOf(el: EventTarget | null): TargetKind {
-    if (!(el instanceof HTMLElement) || el === document.body || el === document.documentElement) return 'body';
-    if (!root.contains(el)) return 'other';
-    if (el === command) return 'command';
-    if (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return 'field';
-    if (el.closest('a[href], button, summary, [role="button"]')) return 'interactive';
-    return 'pane';
+    if (!(el instanceof HTMLElement) || el === document.body || el === document.documentElement) return "body";
+    if (!root.contains(el)) return "other";
+    if (el === command) return "command";
+    if (el.isContentEditable || /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return "field";
+    if (el.closest('a[href], button, summary, [role="button"]')) return "interactive";
+    return "pane";
   }
 
   function apply(action: KeyAction): void {
     switch (action.type) {
-      case 'prefix-toggle': return setPrefix(!prefix);
-      case 'prefix-cancel': return setPrefix(false);
-      case 'focus-pane': setPrefix(false); return focusPane(action.pane);
-      case 'command-focus': return handlers.commandFocus();
-      case 'command-leave': return handlers.commandLeave();
-      case 'history': handlers.history(action.direction); return;
-      case 'project-move': return handlers.projectMove(action.delta);
-      case 'project-jump': return handlers.projectJump(action.to);
-      case 'project-open': return handlers.projectOpen();
-      case 'figure-nudge': return handlers.figureNudge(action.direction);
-      case 'term-scroll': return handlers.termScroll(action.delta);
+      case "prefix-toggle":
+        return setPrefix(!prefix);
+      case "prefix-cancel":
+        return setPrefix(false);
+      case "focus-pane":
+        setPrefix(false);
+        return focusPane(action.pane);
+      case "command-focus":
+        return handlers.commandFocus();
+      case "command-leave":
+        return handlers.commandLeave();
+      case "history":
+        handlers.history(action.direction);
+        return;
+      case "project-move":
+        return handlers.projectMove(action.delta);
+      case "project-jump":
+        return handlers.projectJump(action.to);
+      case "project-open":
+        return handlers.projectOpen();
+      case "figure-nudge":
+        return handlers.figureNudge(action.direction);
+      case "term-scroll":
+        return handlers.termScroll(action.delta);
     }
   }
 
@@ -113,26 +123,31 @@ export function createPanes(opts: PanesOptions): Panes {
   };
 
   panes.forEach((p, i) => {
-    p.addEventListener('focusin', () => setActive(i as PaneIndex));
-    p.addEventListener('pointerdown', (e) => {
+    p.addEventListener("focusin", () => setActive(i as PaneIndex));
+    p.addEventListener("pointerdown", (e) => {
       setActive(i as PaneIndex);
       // The list is the pane's one focus target; clicking its empty space should land there
-      if (i === 2 && e.target instanceof Element && !e.target.closest('a')) targets[2].focus({ preventScroll: true });
+      if (i === 2 && e.target instanceof Element && !e.target.closest("a")) targets[2].focus({ preventScroll: true });
     });
   });
   setActive(2);
-  document.addEventListener('keydown', onKeyDown);
-  const io = new IntersectionObserver(([en]) => {
-    sessionVisible = (en?.intersectionRatio ?? 0) >= 0.5;
-  }, { threshold: [0, 0.5, 1] });
+  document.addEventListener("keydown", onKeyDown);
+  const io = new IntersectionObserver(
+    ([en]) => {
+      sessionVisible = (en?.intersectionRatio ?? 0) >= 0.5;
+    },
+    { threshold: [0, 0.5, 1] },
+  );
   io.observe(root);
 
   return {
-    get active() { return active; },
+    get active() {
+      return active;
+    },
     setActive,
     focusPane,
     destroy(): void {
-      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener("keydown", onKeyDown);
       io.disconnect();
       clearTimeout(prefixTimer);
     },

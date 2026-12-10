@@ -1,13 +1,13 @@
 ---
+import { isoDate, type ProjectEntry } from "../lib/projects";
+import Chip from "./hud/Chip.astro";
 /**
  * The project cards, one grid for every page that lists them (the home's work
  * section, the /projects index). Cards use the frame language of the hero: corner
  * brackets that converge on hover, mono chips for the stack, one stretched link.
  */
-import Frame from './hud/Frame.astro';
-import Chip from './hud/Chip.astro';
-import StatusChip from './hud/StatusChip.astro';
-import { isoDate, type ProjectEntry } from '../lib/projects';
+import Frame from "./hud/Frame.astro";
+import StatusChip from "./hud/StatusChip.astro";
 
 interface Props {
   projects: ProjectEntry[];

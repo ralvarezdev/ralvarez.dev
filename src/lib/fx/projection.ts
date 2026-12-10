@@ -11,7 +11,7 @@
  * them every frame, and a fresh object per point shows up in the GC.
  */
 
-import type { Vec3 } from './math';
+import type { Vec3 } from "./math";
 
 export interface Camera {
   yaw: number;

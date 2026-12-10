@@ -6,9 +6,9 @@
  * second sidebar or an activity bar of its own.
  */
 
-import Workspace from './Workspace.astro';
-import StatusBar from './hud/StatusBar.astro';
-import { summarizeProjects, type ProjectEntry } from '../lib/projects';
+import { type ProjectEntry, summarizeProjects } from "../lib/projects";
+import StatusBar from "./hud/StatusBar.astro";
+import Workspace from "./Workspace.astro";
 
 interface Props {
   projects: ProjectEntry[];

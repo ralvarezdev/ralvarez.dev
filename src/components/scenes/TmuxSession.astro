@@ -13,11 +13,11 @@
  * src/lib/scenes/tmux only adds motion and interaction. Palette, speed and
  * reduced motion are the site-wide controls, not repeated in this scene.
  */
-import '../../styles/fx.css';
-import type { SceneProps } from '../../lib/scenes/types';
-import { links, routes } from '../../lib/site';
-import { nameArt } from '../../lib/scenes/tmux/glyphs';
-import { projectTag } from '../../lib/scenes/tmux/commands';
+import "../../styles/fx.css";
+import { projectTag } from "../../lib/scenes/tmux/commands";
+import { nameArt } from "../../lib/scenes/tmux/glyphs";
+import type { SceneProps } from "../../lib/scenes/types";
+import { links, routes } from "../../lib/site";
 
 interface Props extends SceneProps {
   /**
@@ -30,16 +30,16 @@ interface Props extends SceneProps {
 const { identity, projects, embedded = false } = Astro.props as Props;
 
 const art = nameArt(identity.name);
-const here = Astro.url.pathname.replace(/\/$/, '') || '/';
+const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const windows = Object.values(routes).map((r, i) => ({ ...r, n: i, current: r.href === here }));
-const place = identity.location.replace(/,\s*/, ' · ').replace('Venezuela', 'VE');
-const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+const place = identity.location.replace(/,\s*/, " · ").replace("Venezuela", "VE");
+const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const props = JSON.stringify({ identity, projects });
 const contact = [
-  { label: 'github', href: links.github, text: bare(links.github) },
-  { label: 'linkedin', href: links.linkedin, text: bare(links.linkedin) },
+  { label: "github", href: links.github, text: bare(links.github) },
+  { label: "linkedin", href: links.linkedin, text: bare(links.linkedin) },
 ];
-const mail = { label: 'email', href: `mailto:${links.email}`, text: links.email };
+const mail = { label: "email", href: `mailto:${links.email}`, text: links.email };
 ---
 
 <div class:list={['tmux', embedded && 'embedded']} data-fx-scene="tmux" data-tmux-props={props} data-tmux-embedded={embedded ? '' : undefined}>

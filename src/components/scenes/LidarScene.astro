@@ -1,4 +1,6 @@
 ---
+import type { SceneProps } from "../../lib/scenes/types";
+import Chip from "../hud/Chip.astro";
 /**
  * Hero scene: a generated lidar arena behind the name and the public work.
  *
@@ -7,13 +9,16 @@
  * controls are scene-local, inline in the legend rail, so no bar covers text.
  * The mount code lives in src/lib/scenes/lidar.ts.
  */
-import Frame from '../hud/Frame.astro';
-import Chip from '../hud/Chip.astro';
-import SectionLabel from '../hud/SectionLabel.astro';
-import type { SceneProps } from '../../lib/scenes/types';
+import Frame from "../hud/Frame.astro";
+import SectionLabel from "../hud/SectionLabel.astro";
 
 /** `cards: false` for a page that already lists the work (the home). */
-const { identity, projects, cards = true, embedded = false } = Astro.props as SceneProps & {
+const {
+  identity,
+  projects,
+  cards = true,
+  embedded = false,
+} = Astro.props as SceneProps & {
   cards?: boolean;
   /** On a case study: no name, no scrim, the arena centred and the key along the bottom. */
   embedded?: boolean;

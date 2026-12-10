@@ -9,7 +9,7 @@
  * For a scene with no canvas (DOM or SVG), use `createLoop` directly.
  */
 
-import { createLoop, type Loop } from './loop';
+import { createLoop, type Loop } from "./loop";
 
 export interface StageContext {
   readonly ctx: CanvasRenderingContext2D;
@@ -43,8 +43,8 @@ export type Stage = Loop;
 export function createStage(opts: StageOptions): Stage {
   const { canvas } = opts;
   const host = opts.host ?? canvas.parentElement ?? canvas;
-  const g = canvas.getContext('2d');
-  if (!g) throw new Error('fx/stage: 2D canvas is unavailable');
+  const g = canvas.getContext("2d");
+  if (!g) throw new Error("fx/stage: 2D canvas is unavailable");
   const maxDpr = opts.maxDpr ?? 2;
 
   let dpr = 1;
@@ -53,10 +53,18 @@ export function createStage(opts: StageOptions): Stage {
   const sc: StageContext = {
     ctx: g,
     canvas,
-    get width() { return loop.width; },
-    get height() { return loop.height; },
-    get dpr() { return dpr; },
-    get still() { return loop.still; },
+    get width() {
+      return loop.width;
+    },
+    get height() {
+      return loop.height;
+    },
+    get dpr() {
+      return dpr;
+    },
+    get still() {
+      return loop.still;
+    },
   };
 
   loop = createLoop({
@@ -74,7 +82,7 @@ export function createStage(opts: StageOptions): Stage {
     render(t) {
       g.setTransform(1, 0, 0, 1, 0, 0);
       g.globalAlpha = 1;
-      g.globalCompositeOperation = 'source-over';
+      g.globalCompositeOperation = "source-over";
       g.clearRect(0, 0, canvas.width, canvas.height);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
       opts.draw(sc, t);

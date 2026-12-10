@@ -11,9 +11,9 @@
  * FxHead sets. Without JS, or without FxHead, everything is simply visible.
  */
 
-import { REVEAL_ATTR } from './constants';
-import { motion } from './motion';
-import { queryParams } from './env';
+import { REVEAL_ATTR } from "./constants";
+import { queryParams } from "./env";
+import { motion } from "./motion";
 
 const SELECTOR = `[${REVEAL_ATTR}]`;
 
@@ -30,21 +30,21 @@ export function initReveal(root: ParentNode = document): Reveal {
   // Stagger by index among reveal siblings, so a row of cards sweeps in order.
   for (const el of els) {
     const sibs = [...(el.parentElement?.children ?? [])].filter((c) => c.hasAttribute(REVEAL_ATTR));
-    el.style.setProperty('--fx-i', String(sibs.indexOf(el)));
+    el.style.setProperty("--fx-i", String(sibs.indexOf(el)));
   }
 
   const onEnd = (e: AnimationEvent): void => {
-    if (e.animationName === 'fx-scan' && e.target instanceof HTMLElement) e.target.classList.add('is-done');
+    if (e.animationName === "fx-scan" && e.target instanceof HTMLElement) e.target.classList.add("is-done");
   };
-  document.addEventListener('animationend', onEnd);
+  document.addEventListener("animationend", onEnd);
 
-  const showAll = (): void => els.forEach((el) => el.classList.add('is-in', 'is-done'));
+  const showAll = (): void => els.forEach((el) => el.classList.add("is-in", "is-done"));
 
   function start(): void {
     io?.disconnect();
     // `still` skips the scroll trigger (headless browsers never fire
     // IntersectionObserver, so a screenshot would otherwise show nothing).
-    if (motion.reduced() || queryParams().has('still') || !('IntersectionObserver' in window)) {
+    if (motion.reduced() || queryParams().has("still") || !("IntersectionObserver" in window)) {
       showAll();
       return;
     }
@@ -52,7 +52,7 @@ export function initReveal(root: ParentNode = document): Reveal {
       (entries) => {
         for (const e of entries) {
           if (!e.isIntersecting) continue;
-          e.target.classList.add('is-in');
+          e.target.classList.add("is-in");
           io?.unobserve(e.target);
         }
       },
@@ -68,14 +68,14 @@ export function initReveal(root: ParentNode = document): Reveal {
 
   return {
     replay(): void {
-      els.forEach((el) => el.classList.remove('is-in', 'is-done'));
+      els.forEach((el) => el.classList.remove("is-in", "is-done"));
       void document.body.offsetWidth; // restart the animation, not just re-add the class
       start();
     },
     destroy(): void {
       io?.disconnect();
       unsub();
-      document.removeEventListener('animationend', onEnd);
+      document.removeEventListener("animationend", onEnd);
     },
   };
 }
@@ -86,7 +86,7 @@ export function initReveal(root: ParentNode = document): Reveal {
  */
 export function initSectionCounter(el: HTMLElement, sections: readonly Element[]): () => void {
   if (!sections.length) return () => {};
-  const pad = (n: number): string => (n < 10 ? '0' : '') + n;
+  const pad = (n: number): string => (n < 10 ? "0" : "") + n;
   let ticking = 0;
   const update = (): void => {
     let cur = 0;
@@ -102,7 +102,7 @@ export function initSectionCounter(el: HTMLElement, sections: readonly Element[]
       update();
     });
   };
-  addEventListener('scroll', onScroll, { passive: true });
+  addEventListener("scroll", onScroll, { passive: true });
   update();
-  return () => removeEventListener('scroll', onScroll);
+  return () => removeEventListener("scroll", onScroll);
 }

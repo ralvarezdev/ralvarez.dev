@@ -23,7 +23,7 @@
  * printed from node.
  */
 
-import { clamp, createCamera, newProjected, project, type Camera, type Projected, type Vec3 } from '../../fx';
+import { type Camera, clamp, createCamera, newProjected, type Projected, project, type Vec3 } from "../../fx";
 
 /** Colour classes. The component's CSS maps each to a token; JS never sees colour. */
 export const CLS = {
@@ -90,7 +90,7 @@ const CAMERA_DIST = 8.5;
 const APOTHEM = SHELL_R * Math.cos(Math.PI / 6);
 
 /** Darkest to brightest. No blank: a dark pixel of the core is still part of the core. */
-const RAMP = '.,:-=+*#%@';
+const RAMP = ".,:-=+*#%@";
 /** How much of the sphere's normal leaks into each facet: 0 is faceted, 1 is nearly smooth. */
 const SOFT = 0.3;
 const BAYER4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5] as const;
@@ -112,16 +112,41 @@ const code = (s: string): number => s.charCodeAt(0);
 const PHI = (1 + Math.sqrt(5)) / 2;
 const ICO_V: Vec3[] = (
   [
-    [-1, PHI, 0], [1, PHI, 0], [-1, -PHI, 0], [1, -PHI, 0],
-    [0, -1, PHI], [0, 1, PHI], [0, -1, -PHI], [0, 1, -PHI],
-    [PHI, 0, -1], [PHI, 0, 1], [-PHI, 0, -1], [-PHI, 0, 1],
+    [-1, PHI, 0],
+    [1, PHI, 0],
+    [-1, -PHI, 0],
+    [1, -PHI, 0],
+    [0, -1, PHI],
+    [0, 1, PHI],
+    [0, -1, -PHI],
+    [0, 1, -PHI],
+    [PHI, 0, -1],
+    [PHI, 0, 1],
+    [-PHI, 0, -1],
+    [-PHI, 0, 1],
   ] as Vec3[]
 ).map((v) => unit(v));
 const ICO_F: ReadonlyArray<readonly [number, number, number]> = [
-  [0, 11, 5], [0, 5, 1], [0, 1, 7], [0, 7, 10], [0, 10, 11],
-  [1, 5, 9], [5, 11, 4], [11, 10, 2], [10, 7, 6], [7, 1, 8],
-  [3, 9, 4], [3, 4, 2], [3, 2, 6], [3, 6, 8], [3, 8, 9],
-  [4, 9, 5], [2, 4, 11], [6, 2, 10], [8, 6, 7], [9, 8, 1],
+  [0, 11, 5],
+  [0, 5, 1],
+  [0, 1, 7],
+  [0, 7, 10],
+  [0, 10, 11],
+  [1, 5, 9],
+  [5, 11, 4],
+  [11, 10, 2],
+  [10, 7, 6],
+  [7, 1, 8],
+  [3, 9, 4],
+  [3, 4, 2],
+  [3, 2, 6],
+  [3, 6, 8],
+  [3, 8, 9],
+  [4, 9, 5],
+  [2, 4, 11],
+  [6, 2, 10],
+  [8, 6, 7],
+  [9, 8, 1],
 ];
 /** Unique edges of the icosahedron, as vertex index pairs. */
 const ICO_E: ReadonlyArray<readonly [number, number]> = (() => {
@@ -228,9 +253,9 @@ function fillTriangle(g: Grid, a: Projected, b: Projected, c: Projected, fn: Pix
 function slopeChar(dx: number, dy: number): number {
   const ax = Math.abs(dx);
   const ay = Math.abs(dy);
-  if (ay < ax * 0.38) return code('-');
-  if (ay > ax * 2.6) return code('|');
-  return dx * dy > 0 ? code('\\') : code('/');
+  if (ay < ax * 0.38) return code("-");
+  if (ay > ax * 2.6) return code("|");
+  return dx * dy > 0 ? code("\\") : code("/");
 }
 
 /**
@@ -285,7 +310,7 @@ export function createFigure(): Figure {
     const W = g.cols * g.cw;
     const H = g.rows * g.lh;
     g.depth.fill(Infinity);
-    g.ch.fill(code(' '));
+    g.ch.fill(code(" "));
     g.cls.fill(CLS.none);
 
     // px per world unit at the target plane: fit the shell with a small margin
@@ -341,7 +366,8 @@ export function createFigure(): Figure {
     HEX_V.forEach((v, i) => project(cam, v, hexP[i]!));
     const front: boolean[] = HEX_FACE_N.map((n, fi) => {
       const nv = viewRot(cam, n);
-      const centre = fi === FACE_TOP ? [0, SHELL_H, 0] : fi === FACE_BOTTOM ? [0, -SHELL_H, 0] : [n[0] * APOTHEM, 0, n[2] * APOTHEM];
+      const centre =
+        fi === FACE_TOP ? [0, SHELL_H, 0] : fi === FACE_BOTTOM ? [0, -SHELL_H, 0] : [n[0] * APOTHEM, 0, n[2] * APOTHEM];
       const cv = viewRot(cam, [centre[0]!, centre[1]! - cam.target[1], centre[2]!]);
       return dot(nv, [camPos[0] - cv[0], camPos[1] - cv[1], camPos[2] - cv[2]]) > 0;
     });
@@ -353,7 +379,7 @@ export function createFigure(): Figure {
       const threshold = (0.03 + 0.14 * lit) * 16;
       const paint: PixelFn = (i, j, idx) => {
         if (BAYER4[(j & 3) * 4 + (i & 3)]! >= threshold) return;
-        g.ch[idx] = code('.');
+        g.ch[idx] = code(".");
         g.cls[idx] = CLS.glass;
       };
       fillTriangle(g, hexP[quad[0]]!, hexP[quad[1]]!, hexP[quad[2]]!, paint);
@@ -375,16 +401,12 @@ export function createFigure(): Figure {
       const outer: Vec3 = [dir[0] * APOTHEM, 0, dir[2] * APOTHEM];
       project(cam, inner, pa);
       project(cam, outer, pb);
-      drawLine(g, pa, pb, CLS.port, 0.02, code('·'));
-      drawPoint(g, pb, code('O'), CLS.node, 0.08);
+      drawLine(g, pa, pb, CLS.port, 0.02, code("·"));
+      drawPoint(g, pb, code("O"), CLS.node, 0.08);
       const f = (view.t * 0.42 + i / 6) % 1;
-      const at: Vec3 = [
-        outer[0] + (inner[0] - outer[0]) * f,
-        0,
-        outer[2] + (inner[2] - outer[2]) * f,
-      ];
+      const at: Vec3 = [outer[0] + (inner[0] - outer[0]) * f, 0, outer[2] + (inner[2] - outer[2]) * f];
       project(cam, at, pa);
-      drawPoint(g, pa, code('*'), CLS.packet, 0.1);
+      drawPoint(g, pa, code("*"), CLS.packet, 0.1);
     });
 
     // 3c. lit edges on top, with a vertex mark where they meet
@@ -394,7 +416,7 @@ export function createFigure(): Figure {
     for (let i = 0; i < HEX_V.length; i++) {
       const k = i % 6;
       const cap = i < 6 ? FACE_TOP : FACE_BOTTOM;
-      if (front[cap] || front[k] || front[(k + 5) % 6]) drawPoint(g, hexP[i]!, code('+'), CLS.edgeFront, 0.14);
+      if (front[cap] || front[k] || front[(k + 5) % 6]) drawPoint(g, hexP[i]!, code("+"), CLS.edgeFront, 0.14);
     }
   }
 
@@ -406,27 +428,27 @@ export function createFigure(): Figure {
  * coalesced by class; blank cells ride along with the current run, so a mostly
  * empty row costs almost nothing to assign.
  */
-export function gridToHtml(g: Grid, prefix = 'f'): string {
-  let html = '';
+export function gridToHtml(g: Grid, prefix = "f"): string {
+  let html = "";
   for (let j = 0; j < g.rows; j++) {
-    let run = '';
+    let run = "";
     let cur = 0;
     for (let i = 0; i < g.cols; i++) {
       const idx = j * g.cols + i;
       const c = g.ch[idx]!;
       if (c === 32) {
-        run += ' ';
+        run += " ";
         continue;
       }
       const k = g.cls[idx]!;
       if (k !== cur) {
         html += cur ? `<i class="${prefix}${cur}">${run}</i>` : run;
-        run = '';
+        run = "";
         cur = k;
       }
       run += String.fromCharCode(c);
     }
-    html += (cur ? `<i class="${prefix}${cur}">${run}</i>` : run) + '\n';
+    html += (cur ? `<i class="${prefix}${cur}">${run}</i>` : run) + "\n";
   }
   return html;
 }
@@ -437,5 +459,5 @@ export function gridToText(g: Grid): string {
   for (let j = 0; j < g.rows; j++) {
     lines.push(String.fromCharCode(...g.ch.subarray(j * g.cols, (j + 1) * g.cols)).trimEnd());
   }
-  return lines.join('\n');
+  return lines.join("\n");
 }

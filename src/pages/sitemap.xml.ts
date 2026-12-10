@@ -1,7 +1,7 @@
-import type { APIRoute } from 'astro';
-import { getPublicProjects, getPublishedPosts } from '../lib/content';
-import { isoDate } from '../lib/projects';
-import { getNavRoutes } from '../lib/nav';
+import type { APIRoute } from "astro";
+import { getPublicProjects, getPublishedPosts } from "../lib/content";
+import { getNavRoutes } from "../lib/nav";
+import { isoDate } from "../lib/projects";
 
 /**
  * /sitemap.xml: the pages worth indexing, built from the same sources as the
@@ -9,8 +9,8 @@ import { getNavRoutes } from '../lib/nav';
  * noindex and left out. URLs end in a slash, matching each page's canonical.
  */
 export const GET: APIRoute = async ({ site }) => {
-  const origin = site ?? new URL('https://ralvarez.dev');
-  const slashed = (path: string): string => (path === '/' ? path : `${path.replace(/\/$/, '')}/`);
+  const origin = site ?? new URL("https://ralvarez.dev");
+  const slashed = (path: string): string => (path === "/" ? path : `${path.replace(/\/$/, "")}/`);
 
   const projects = await getPublicProjects();
   const posts = await getPublishedPosts();
@@ -24,10 +24,10 @@ export const GET: APIRoute = async ({ site }) => {
   const urls = entries
     .map(({ path, lastmod }) => {
       const loc = new URL(path, origin).href;
-      return `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${isoDate(lastmod)}</lastmod>` : ''}</url>`;
+      return `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${isoDate(lastmod)}</lastmod>` : ""}</url>`;
     })
-    .join('\n');
+    .join("\n");
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
-  return new Response(body, { headers: { 'Content-Type': 'application/xml; charset=utf-8' } });
+  return new Response(body, { headers: { "Content-Type": "application/xml; charset=utf-8" } });
 };

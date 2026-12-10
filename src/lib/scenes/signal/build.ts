@@ -11,8 +11,8 @@
  * Pure apart from the offscreen canvas: no page state is read here.
  */
 
-import { clamp, hash } from '../../fx';
-import { BODY_I, DUST_I, EDGE_I, canvasOf, glyph } from './glyphs';
+import { clamp, hash } from "../../fx";
+import { BODY_I, canvasOf, DUST_I, EDGE_I, glyph } from "./glyphs";
 
 /** Sequence, in simulation seconds. Every phase is a pure function of t. */
 export const TIMELINE = {
@@ -82,11 +82,11 @@ export interface LayoutOptions {
 export function layoutName(name: string, W: number, font: string, opts: LayoutOptions): Layout {
   const text = name.toUpperCase();
   const stacked = opts.compact || W < 760 || W / opts.viewH < 2.1;
-  const lines = stacked ? text.split(' ') : [text];
-  const m = canvasOf(1, 1).getContext('2d');
-  if (!m) throw new Error('signal: 2D canvas is unavailable');
+  const lines = stacked ? text.split(" ") : [text];
+  const m = canvasOf(1, 1).getContext("2d");
+  if (!m) throw new Error("signal: 2D canvas is unavailable");
   m.font = `900 100px ${font}`;
-  m.letterSpacing = '7px';
+  m.letterSpacing = "7px";
   const w100 = Math.max(...lines.map((l) => m.measureText(l).width));
   let target = opts.compact
     ? Math.min(W * 0.95, 440)
@@ -132,27 +132,20 @@ export function layoutName(name: string, W: number, font: string, opts: LayoutOp
  * `left0`/`y0` are where the name's box sits inside the stage (CSS px). `density`
  * scales the number of particles (1 is the design value).
  */
-export function buildParticles(
-  l: Layout,
-  W: number,
-  H: number,
-  left0: number,
-  y0: number,
-  density: number,
-): Particles {
+export function buildParticles(l: Layout, W: number, H: number, left0: number, y0: number, density: number): Particles {
   const { fs, rw, rh } = l;
   const rc = canvasOf(rw, rh);
-  const rx = rc.getContext('2d', { willReadFrequently: true });
-  if (!rx) throw new Error('signal: 2D canvas is unavailable');
+  const rx = rc.getContext("2d", { willReadFrequently: true });
+  if (!rx) throw new Error("signal: 2D canvas is unavailable");
   rx.font = l.font;
   rx.letterSpacing = `${fs * 0.07}px`;
-  rx.textAlign = 'center';
-  rx.textBaseline = 'alphabetic';
-  rx.fillStyle = '#fff';
+  rx.textAlign = "center";
+  rx.textBaseline = "alphabetic";
+  rx.fillStyle = "#fff";
   // Fill AND stroke: a font without a real 900 weight renders thin, which would
   // starve the interior of particles. The stroke guarantees a heavy silhouette.
-  rx.strokeStyle = '#fff';
-  rx.lineJoin = 'round';
+  rx.strokeStyle = "#fff";
+  rx.lineJoin = "round";
   rx.lineWidth = fs * 0.05;
   l.lines.forEach((line, i) => {
     rx.fillText(line, rw / 2, l.ascent + i * l.pitch + 2);
@@ -207,13 +200,22 @@ export function buildParticles(
     }
   }
 
-  interface Rec { x: number; y: number; z: number; ch: number; col: number; a: number; k: ParticleKind; id: number }
+  interface Rec {
+    x: number;
+    y: number;
+    z: number;
+    ch: number;
+    col: number;
+    a: number;
+    k: ParticleKind;
+    id: number;
+  }
   const front: Rec[] = [];
   const back: Rec[] = [];
   const dust: Rec[] = [];
   const bevel = fs * 0.3;
   const appear = (x: number): number => TIMELINE.scanStart + clamp((x - left0) / rw, 0, 1) * TIMELINE.scanDur;
-  const hash3 = ['#', '@', '%'];
+  const hash3 = ["#", "@", "%"];
 
   for (let j = 0; j < ny; j++) {
     for (let i = 0; i < nx; i++) {
@@ -230,11 +232,14 @@ export function buildParticles(
       let a: number;
       if (edge) {
         // Sobel gradient -> outline tangent -> one of - \ | /
-        const gx = C(i + 1, j - 1) + 2 * C(i + 1, j) + C(i + 1, j + 1) - (C(i - 1, j - 1) + 2 * C(i - 1, j) + C(i - 1, j + 1));
-        const gy = C(i - 1, j + 1) + 2 * C(i, j + 1) + C(i + 1, j + 1) - (C(i - 1, j - 1) + 2 * C(i, j - 1) + C(i + 1, j - 1));
+        const gx =
+          C(i + 1, j - 1) + 2 * C(i + 1, j) + C(i + 1, j + 1) - (C(i - 1, j - 1) + 2 * C(i - 1, j) + C(i - 1, j + 1));
+        const gy =
+          C(i - 1, j + 1) + 2 * C(i, j + 1) + C(i + 1, j + 1) - (C(i - 1, j - 1) + 2 * C(i, j - 1) + C(i + 1, j - 1));
         let a2 = Math.atan2(gx, -gy);
         if (a2 < 0) a2 += Math.PI;
-        const q = a2 < Math.PI / 8 || a2 > (7 * Math.PI) / 8 ? 0 : a2 < (3 * Math.PI) / 8 ? 1 : a2 < (5 * Math.PI) / 8 ? 2 : 3;
+        const q =
+          a2 < Math.PI / 8 || a2 > (7 * Math.PI) / 8 ? 0 : a2 < (3 * Math.PI) / 8 ? 1 : a2 < (5 * Math.PI) / 8 ? 2 : 3;
         ch = EDGE_I[q]!;
         col = 3;
         a = 1;
@@ -249,7 +254,7 @@ export function buildParticles(
       }
       front.push({ x, y, z: h * bevel - bevel * 0.3, ch, col, a, k: KIND.front, id });
       if (edge && hash(id, 5) > 0.5) {
-        back.push({ x, y, z: -fs * 0.3, ch: glyph('+'), col: 1, a: 0.22, k: KIND.back, id: id + 7919 });
+        back.push({ x, y, z: -fs * 0.3, ch: glyph("+"), col: 1, a: 0.22, k: KIND.back, id: id + 7919 });
       }
     }
   }
@@ -319,7 +324,8 @@ export function buildParticles(
     P.ch0[i] = p.ch;
     P.ba[i] = p.a;
     P.tApp[i] = appear(p.x) + (p.k === KIND.dust ? hash(p.id, 2) * 0.5 : 0);
-    P.tLock[i] = p.k === KIND.front ? P.tApp[i]! + 0.35 + hash(p.id, 1) * 0.9 : p.k === KIND.back ? P.tApp[i]! + 0.6 : 1e9;
+    P.tLock[i] =
+      p.k === KIND.front ? P.tApp[i]! + 0.35 + hash(p.id, 1) * 0.9 : p.k === KIND.back ? P.tApp[i]! + 0.6 : 1e9;
   });
   return P;
 }

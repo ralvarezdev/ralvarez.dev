@@ -11,8 +11,8 @@
  * dragging spins it directly. Both are toys that show the geometry is live.
  */
 
-import { clamp, damp } from '../../fx';
-import { createFigure, createGrid, gridSize, gridToHtml, type Grid } from './solid3d';
+import { clamp, damp } from "../../fx";
+import { createFigure, createGrid, type Grid, gridSize, gridToHtml } from "./solid3d";
 
 export interface FigureViewOptions {
   /** Box the figure is centred in; sets the grid size. */
@@ -74,8 +74,8 @@ export function createFigureControl(opts: FigureViewOptions): FigureControl {
     });
     pre.innerHTML = gridToHtml(grid);
     if (readout) {
-      const deg = (((yaw * 180) / Math.PI) % 360 + 360) % 360;
-      readout.textContent = `yaw ${String(Math.round(deg)).padStart(3, '0')}°`;
+      const deg = ((((yaw * 180) / Math.PI) % 360) + 360) % 360;
+      readout.textContent = `yaw ${String(Math.round(deg)).padStart(3, "0")}°`;
     }
   }
 
@@ -110,10 +110,10 @@ export function createFigureControl(opts: FigureViewOptions): FigureControl {
   const onUp = (): void => {
     dragX = null;
   };
-  stage.addEventListener('pointerdown', onDown);
-  stage.addEventListener('pointermove', onMove);
-  stage.addEventListener('pointerup', onUp);
-  stage.addEventListener('pointercancel', onUp);
+  stage.addEventListener("pointerdown", onDown);
+  stage.addEventListener("pointermove", onMove);
+  stage.addEventListener("pointerup", onUp);
+  stage.addEventListener("pointercancel", onUp);
 
   return {
     build,
@@ -121,10 +121,10 @@ export function createFigureControl(opts: FigureViewOptions): FigureControl {
     render,
     nudge,
     destroy(): void {
-      stage.removeEventListener('pointerdown', onDown);
-      stage.removeEventListener('pointermove', onMove);
-      stage.removeEventListener('pointerup', onUp);
-      stage.removeEventListener('pointercancel', onUp);
+      stage.removeEventListener("pointerdown", onDown);
+      stage.removeEventListener("pointermove", onMove);
+      stage.removeEventListener("pointerup", onUp);
+      stage.removeEventListener("pointercancel", onUp);
     },
   };
 }

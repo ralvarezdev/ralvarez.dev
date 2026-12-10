@@ -27,16 +27,16 @@
  * something is moving (inertia, easing, a highlight) and stops when it settles.
  */
 
-import { STORE, createCamera, createStage, motion, queryParams, readPalette, storage, type Stage } from '../fx';
-import { createOrbit, wrapAngle, type Orbit } from '../fx/orbit';
-import { ARCHITECTURE, ROLE_LABEL, TONE_TOKEN, type Architecture } from './bus-model';
-import { buildDiagram } from './bus-ascii/diagram';
-import { requireEl, type SceneHandle } from './mount';
-import { mountAsciiFlow, type AsciiFlow } from './bus-ascii/flow';
-import { buildGeometry } from './bus-geometry';
-import { pickNode } from './bus-pick';
-import { createBusRenderer } from './bus-render';
-import { createBusSim, type BusSim } from './bus-sim';
+import { createCamera, createStage, motion, queryParams, readPalette, STORE, type Stage, storage } from "../fx";
+import { createOrbit, type Orbit, wrapAngle } from "../fx/orbit";
+import { buildDiagram } from "./bus-ascii/diagram";
+import { type AsciiFlow, mountAsciiFlow } from "./bus-ascii/flow";
+import { buildGeometry } from "./bus-geometry";
+import { ARCHITECTURE, type Architecture, ROLE_LABEL, TONE_TOKEN } from "./bus-model";
+import { pickNode } from "./bus-pick";
+import { createBusRenderer } from "./bus-render";
+import { type BusSim, createBusSim } from "./bus-sim";
+import { requireEl, type SceneHandle } from "./mount";
 
 export interface BusOptions {
   /** Swap the picture by passing another architecture. Defaults to the one in bus-model.ts. */
@@ -57,20 +57,20 @@ const WARMUP_STEP = 1 / 60;
 /** Fixed moment shown when motion is reduced and no ?freeze is given. */
 const REST_TIME = 3.5;
 
-const required = <T extends Element>(root: ParentNode, selector: string): T => requireEl<T>(root, selector, 'bus');
+const required = <T extends Element>(root: ParentNode, selector: string): T => requireEl<T>(root, selector, "bus");
 
 export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
-  const viewport = required<HTMLElement>(root, '[data-bus-viewport]');
-  const canvas = required<HTMLCanvasElement>(viewport, 'canvas[data-bus-canvas]');
-  const tip = viewport.querySelector<HTMLElement>('[data-bus-tip]');
-  const rateInput = root.querySelector<HTMLInputElement>('[data-bus-rate]');
-  const rateOut = root.querySelector<HTMLElement>('[data-bus-rate-out]');
-  const autoButton = root.querySelector<HTMLButtonElement>('[data-bus-auto]');
-  const resetButton = root.querySelector<HTMLButtonElement>('[data-bus-reset]');
+  const viewport = required<HTMLElement>(root, "[data-bus-viewport]");
+  const canvas = required<HTMLCanvasElement>(viewport, "canvas[data-bus-canvas]");
+  const tip = viewport.querySelector<HTMLElement>("[data-bus-tip]");
+  const rateInput = root.querySelector<HTMLInputElement>("[data-bus-rate]");
+  const rateOut = root.querySelector<HTMLElement>("[data-bus-rate-out]");
+  const autoButton = root.querySelector<HTMLButtonElement>("[data-bus-auto]");
+  const resetButton = root.querySelector<HTMLButtonElement>("[data-bus-reset]");
   const readout = {
-    yaw: root.querySelector<HTMLElement>('[data-bus-yaw]'),
-    pitch: root.querySelector<HTMLElement>('[data-bus-pitch]'),
-    zoom: root.querySelector<HTMLElement>('[data-bus-zoom]'),
+    yaw: root.querySelector<HTMLElement>("[data-bus-yaw]"),
+    pitch: root.querySelector<HTMLElement>("[data-bus-pitch]"),
+    zoom: root.querySelector<HTMLElement>("[data-bus-zoom]"),
   };
 
   const arch = opts.architecture ?? ARCHITECTURE;
@@ -78,7 +78,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   const geo = buildGeometry(arch);
   const renderer = createBusRenderer(geo);
   const cam = createCamera({ ...HOME, target: [0, geo.targetY, 0] });
-  const forced = queryParams().get('hover');
+  const forced = queryParams().get("hover");
 
   let sim: BusSim = createBusSim(geo.routes);
   let warmed = false;
@@ -90,7 +90,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   let focusId: string | null = null;
   let pinId: string | null = null;
 
-  const coarse = matchMedia('(pointer: coarse)').matches;
+  const coarse = matchMedia("(pointer: coarse)").matches;
 
   /* camera */
 
@@ -101,8 +101,8 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     // flow right-to-left half the time, which reads worse.
     sway: { amplitude: 0.34, rate: 0.13, idleAfter: 2.5, ease: 2 },
     // The scene sits in a scrolling page: do not steal the wheel or a vertical swipe from it.
-    wheel: 'focused',
-    touchAction: coarse ? 'pan-y' : 'none',
+    wheel: "focused",
+    touchAction: coarse ? "pan-y" : "none",
     onChange: () => wake(),
     onHover(x, y) {
       if (forced) return;
@@ -119,7 +119,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
     },
     onTap(x, y, e) {
       // Touch has no hover: a tap pins a node instead.
-      if (e.pointerType === 'mouse') return;
+      if (e.pointerType === "mouse") return;
       const id = pickNode(renderer.items, x, y);
       pinId = id === pinId ? null : id;
       applyActive();
@@ -200,20 +200,20 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
 
   /* highlight and tooltip */
 
-  const legend = [...root.querySelectorAll<HTMLElement>('[data-node]')];
+  const legend = [...root.querySelectorAll<HTMLElement>("[data-node]")];
 
   function applyActive(): void {
     const id = hoverId ?? focusId ?? pinId;
     renderer.setActive(id);
     for (const b of legend) {
-      b.classList.toggle('on', b.dataset.node === id);
-      b.setAttribute('aria-pressed', String(b.dataset.node === pinId));
+      b.classList.toggle("on", b.dataset.node === id);
+      b.setAttribute("aria-pressed", String(b.dataset.node === pinId));
     }
     const node = id ? nodes.get(id) : undefined;
     if (tip && node) {
-      const name = tip.querySelector('[data-tip-name]');
-      const role = tip.querySelector<HTMLElement>('[data-tip-role]');
-      const summary = tip.querySelector('[data-tip-summary]');
+      const name = tip.querySelector("[data-tip-name]");
+      const role = tip.querySelector<HTMLElement>("[data-tip-role]");
+      const summary = tip.querySelector("[data-tip-summary]");
       if (name) name.textContent = node.label;
       if (role) {
         role.textContent = ROLE_LABEL[node.role];
@@ -221,7 +221,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       }
       if (summary) summary.textContent = node.summary;
     }
-    tip?.toggleAttribute('data-show', Boolean(node));
+    tip?.toggleAttribute("data-show", Boolean(node));
     wake();
   }
 
@@ -245,13 +245,28 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
 
   // The legend is the keyboard path to everything the pointer can do on the canvas.
   const nodeOf = (target: EventTarget | null): string | null =>
-    target instanceof Element ? (target.closest<HTMLElement>('[data-node]')?.dataset.node ?? null) : null;
+    target instanceof Element ? (target.closest<HTMLElement>("[data-node]")?.dataset.node ?? null) : null;
   for (const b of legend) {
-    listen(b, 'mouseenter', () => { hoverId = nodeOf(b); applyActive(); });
-    listen(b, 'mouseleave', () => { hoverId = null; applyActive(); });
-    listen(b, 'focus', () => { focusId = nodeOf(b); applyActive(); });
-    listen(b, 'blur', () => { focusId = null; applyActive(); });
-    listen(b, 'click', () => { pinId = pinId === nodeOf(b) ? null : nodeOf(b); applyActive(); });
+    listen(b, "mouseenter", () => {
+      hoverId = nodeOf(b);
+      applyActive();
+    });
+    listen(b, "mouseleave", () => {
+      hoverId = null;
+      applyActive();
+    });
+    listen(b, "focus", () => {
+      focusId = nodeOf(b);
+      applyActive();
+    });
+    listen(b, "blur", () => {
+      focusId = null;
+      applyActive();
+    });
+    listen(b, "click", () => {
+      pinId = pinId === nodeOf(b) ? null : nodeOf(b);
+      applyActive();
+    });
   }
 
   /* controls */
@@ -267,23 +282,27 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   };
   const showAuto = (): void => {
     if (!autoButton) return;
-    autoButton.setAttribute('aria-pressed', String(auto));
-    autoButton.textContent = `auto-orbit: ${auto ? 'on' : 'off'}`;
+    autoButton.setAttribute("aria-pressed", String(auto));
+    autoButton.textContent = `auto-orbit: ${auto ? "on" : "off"}`;
   };
   if (rateInput) {
     rate = Number.parseFloat(rateInput.value) || rate;
-    listen(rateInput, 'input', () => {
+    listen(rateInput, "input", () => {
       rate = Number.parseFloat(rateInput.value) || 0;
       showRate();
     });
   }
   showRate();
   showAuto();
-  if (autoButton) listen(autoButton, 'click', () => { auto = !auto; showAuto(); });
-  if (resetButton) listen(resetButton, 'click', () => orbit.reset());
+  if (autoButton)
+    listen(autoButton, "click", () => {
+      auto = !auto;
+      showAuto();
+    });
+  if (resetButton) listen(resetButton, "click", () => orbit.reset());
 
   /** Camera numbers, written only when they change: cheap enough to call every frame. */
-  const shown = { yaw: '', pitch: '', zoom: '' };
+  const shown = { yaw: "", pitch: "", zoom: "" };
   function writeReadout(): void {
     const set = (key: keyof typeof shown, el: HTMLElement | null, text: string): void => {
       if (!el || shown[key] === text) return;
@@ -291,34 +310,36 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       el.textContent = text;
     };
     const deg = (rad: number): number => Math.round((rad * 180) / Math.PI);
-    set('yaw', readout.yaw, `${deg(wrapAngle(orbit.yaw))}°`);
-    set('pitch', readout.pitch, `${deg(cam.pitch)}°`);
-    set('zoom', readout.zoom, `${(HOME_DIST / cam.dist).toFixed(2)}×`);
+    set("yaw", readout.yaw, `${deg(wrapAngle(orbit.yaw))}°`);
+    set("pitch", readout.pitch, `${deg(cam.pitch)}°`);
+    set("zoom", readout.zoom, `${(HOME_DIST / cam.dist).toFixed(2)}×`);
   }
 
   /* the view switch: 3d | ascii
    * The same architecture twice. The text view is server-rendered (readable with
    * scripting off); this only toggles it and animates its packets. */
-  const modeButtons = [...root.querySelectorAll<HTMLButtonElement>('[data-bus-mode]')];
-  const asciiPre = root.querySelector<HTMLElement>('[data-ascii-pre]');
-  const asciiLayer = root.querySelector<HTMLElement>('[data-ascii-packets]');
-  const asciiRuler = root.querySelector<HTMLElement>('[data-ascii-ruler]');
+  const modeButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-bus-mode]")];
+  const asciiPre = root.querySelector<HTMLElement>("[data-ascii-pre]");
+  const asciiLayer = root.querySelector<HTMLElement>("[data-ascii-packets]");
+  const asciiRuler = root.querySelector<HTMLElement>("[data-ascii-ruler]");
   const asciiFlow: AsciiFlow | null =
     asciiPre && asciiLayer && asciiRuler
       ? mountAsciiFlow({ pre: asciiPre, layer: asciiLayer, ruler: asciiRuler }, buildDiagram())
       : null;
 
-  function setMode(mode: '3d' | 'ascii', remember: boolean): void {
-    if (mode === 'ascii' && !asciiFlow) return;
+  function setMode(mode: "3d" | "ascii", remember: boolean): void {
+    if (mode === "ascii" && !asciiFlow) return;
     root.dataset.mode = mode;
-    modeButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.busMode === mode)));
-    asciiFlow?.setActive(mode === 'ascii');
+    modeButtons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.busMode === mode)));
+    asciiFlow?.setActive(mode === "ascii");
     if (remember) storage.set(STORE.busView, mode);
   }
   modeButtons.forEach((b) =>
-    b.addEventListener('click', () => setMode(b.dataset.busMode === 'ascii' ? 'ascii' : '3d', true), { signal: ac.signal }),
+    b.addEventListener("click", () => setMode(b.dataset.busMode === "ascii" ? "ascii" : "3d", true), {
+      signal: ac.signal,
+    }),
   );
-  setMode(storage.get(STORE.busView) === 'ascii' ? 'ascii' : '3d', false);
+  setMode(storage.get(STORE.busView) === "ascii" ? "ascii" : "3d", false);
 
   /* go */
 

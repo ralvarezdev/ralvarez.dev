@@ -7,7 +7,7 @@
  * the copy.
  */
 
-import { createCamera, damp, project, newProjected, type Camera, type Projected, type Vec3 } from '../fx';
+import { type Camera, createCamera, damp, newProjected, type Projected, project, type Vec3 } from "../fx";
 
 /** Camera distance from the target, in arena units. */
 export const CAMERA_DIST = 40;
@@ -47,7 +47,9 @@ export function createLidarCamera(): LidarCamera {
 
   return {
     cam,
-    get compact() { return compact; },
+    get compact() {
+      return compact;
+    },
 
     layout(width, viewHeight, viewport, centered = false) {
       compact = !centered && width < COMPACT_WIDTH;

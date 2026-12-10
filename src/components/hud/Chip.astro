@@ -3,10 +3,10 @@
  * Small mono tag. Without `tone` it is a plain stack label: no colour, no
  * meaning. With `tone` it is a status chip, and the colour carries the state.
  */
-import '../../styles/fx.css';
+import "../../styles/fx.css";
 
 interface Props {
-  tone?: 'ok' | 'warn' | 'dim';
+  tone?: "ok" | "warn" | "dim";
 }
 
 const { tone } = Astro.props;

@@ -1,10 +1,10 @@
 ---
-import { getPublishedPosts } from '../../lib/content';
-import Base from '../../layouts/Base.astro';
-import WritingLayout from '../../components/WritingLayout.astro';
-import { isoDate, monthYear, readingTime, sortPosts } from '../../lib/writing';
-import { links } from '../../lib/site';
-import { documentTitle } from '../../lib/meta';
+import WritingLayout from "../../components/WritingLayout.astro";
+import Base from "../../layouts/Base.astro";
+import { getPublishedPosts } from "../../lib/content";
+import { documentTitle } from "../../lib/meta";
+import { links } from "../../lib/site";
+import { isoDate, monthYear, readingTime, sortPosts } from "../../lib/writing";
 
 /**
  * /writing — article index (x3).

@@ -7,16 +7,16 @@
  *   kind    date, name, a chip                 (the /about log and robotics list)
  * It takes the font of whatever it sits in.
  */
-import '../../styles/fx.css';
-import Chip from './Chip.astro';
-import StatusChip from './StatusChip.astro';
-import type { LogRow } from '../../lib/projects';
+import "../../styles/fx.css";
+import type { LogRow } from "../../lib/projects";
+import Chip from "./Chip.astro";
+import StatusChip from "./StatusChip.astro";
 
 interface Props {
   rows: LogRow[];
-  variant?: 'note' | 'status' | 'kind';
+  variant?: "note" | "status" | "kind";
 }
-const { rows, variant = 'note' } = Astro.props;
+const { rows, variant = "note" } = Astro.props;
 ---
 
 <ul class={`log log--${variant}`}>

@@ -6,12 +6,12 @@
  * other state swap you want animated with the same effect language.
  */
 
-import { EVENT_THEME, RUN_DATASET_KEY, STORE } from './constants';
-import { motion } from './motion';
-import { storage } from './storage';
-import type { ThemeId } from '../themes';
+import type { ThemeId } from "../themes";
+import { EVENT_THEME, RUN_DATASET_KEY, STORE } from "./constants";
+import { motion } from "./motion";
+import { storage } from "./storage";
 
-export type TransitionKind = 'theme' | 'lab' | 'page';
+export type TransitionKind = "theme" | "lab" | "page";
 
 const root = (): HTMLElement => document.documentElement;
 
@@ -40,19 +40,19 @@ export function runTransition(kind: TransitionKind, change: () => void): ViewTra
 function setOrigin(x: number, y: number): void {
   const r = Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y));
   const s = root().style;
-  s.setProperty('--fx-vt-x', `${x}px`);
-  s.setProperty('--fx-vt-y', `${y}px`);
-  s.setProperty('--fx-vt-r', `${Math.ceil(r)}px`);
+  s.setProperty("--fx-vt-x", `${x}px`);
+  s.setProperty("--fx-vt-y", `${y}px`);
+  s.setProperty("--fx-vt-r", `${Math.ceil(r)}px`);
 }
 
 /** `onApplied` runs inside the transition, right after the attribute changes. */
 export function setTheme(id: ThemeId, origin?: { x: number; y: number }, onApplied?: () => void): void {
   const apply = (): void => {
-    root().setAttribute('data-theme', id);
+    root().setAttribute("data-theme", id);
     storage.set(STORE.theme, id);
     document.dispatchEvent(new CustomEvent(EVENT_THEME, { detail: id }));
     onApplied?.();
   };
   setOrigin(origin?.x ?? innerWidth / 2, origin?.y ?? innerHeight / 2);
-  runTransition('theme', apply);
+  runTransition("theme", apply);
 }

@@ -37,17 +37,29 @@
   --fx-dur-theme: 620ms;
   --fx-dur-type: 700ms;
   --fx-dur-stagger: 70ms;
-  --fx-ease: cubic-bezier(.2, .7, .1, 1);
+  --fx-ease: cubic-bezier(0.2, 0.7, 0.1, 1);
   /* Sweeps need a flatter curve than UI easing: with --fx-ease a reveal is ~85%
      done after 30% of the time, which reads as a fade rather than a sweep. */
-  --fx-ease-scan: cubic-bezier(.4, .05, .3, 1);
+  --fx-ease-scan: cubic-bezier(0.4, 0.05, 0.3, 1);
   --fx-clip: polygon(0 0, calc(100% - 9px) 0, 100% 9px, 100% 100%, 9px 100%, 0 calc(100% - 9px));
 }
 
 /* Registered so the browser can interpolate them. */
-@property --fx-p { syntax: '<percentage>'; inherits: false; initial-value: 112%; }
-@property --fx-o { syntax: '<length>'; inherits: false; initial-value: 0px; }
-@property --fx-c { syntax: '<color>'; inherits: false; initial-value: transparent; }
+@property --fx-p {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 112%;
+}
+@property --fx-o {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --fx-c {
+  syntax: "<color>";
+  inherits: false;
+  initial-value: transparent;
+}
 
 /* frame: four corner brackets drawn as backgrounds
    --fx-o is how far they sit inside the box; lock-on is just --fx-o: 0 -> 8px. */
@@ -66,120 +78,305 @@
     linear-gradient(var(--fx-c), var(--fx-c)), linear-gradient(var(--fx-c), var(--fx-c));
   background-repeat: no-repeat;
   background-size:
-    var(--fx-s) 2px, 2px var(--fx-s), var(--fx-s) 2px, 2px var(--fx-s),
-    var(--fx-s) 2px, 2px var(--fx-s), var(--fx-s) 2px, 2px var(--fx-s);
+    var(--fx-s) 2px,
+    2px var(--fx-s),
+    var(--fx-s) 2px,
+    2px var(--fx-s),
+    var(--fx-s) 2px,
+    2px var(--fx-s),
+    var(--fx-s) 2px,
+    2px var(--fx-s);
   background-position:
-    var(--fx-o) var(--fx-o), var(--fx-o) var(--fx-o),
-    calc(100% - var(--fx-o)) var(--fx-o), calc(100% - var(--fx-o)) var(--fx-o),
-    var(--fx-o) calc(100% - var(--fx-o)), var(--fx-o) calc(100% - var(--fx-o)),
-    calc(100% - var(--fx-o)) calc(100% - var(--fx-o)), calc(100% - var(--fx-o)) calc(100% - var(--fx-o));
+    var(--fx-o) var(--fx-o),
+    var(--fx-o) var(--fx-o),
+    calc(100% - var(--fx-o)) var(--fx-o),
+    calc(100% - var(--fx-o)) var(--fx-o),
+    var(--fx-o) calc(100% - var(--fx-o)),
+    var(--fx-o) calc(100% - var(--fx-o)),
+    calc(100% - var(--fx-o)) calc(100% - var(--fx-o)),
+    calc(100% - var(--fx-o)) calc(100% - var(--fx-o));
   transition:
     --fx-o calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
     --fx-c calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
 }
-.fx-frame.fx-live { cursor: pointer; }
+.fx-frame.fx-live {
+  cursor: pointer;
+}
 /* notched: two opposite corners cut, the other two keep their brackets. The cut
    would clip the focus ring, so it is dropped while the card has focus. */
-.fx-frame--notch { clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px)); }
-.fx-frame--notch:focus-within { clip-path: none; }
+.fx-frame--notch {
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+}
+.fx-frame--notch:focus-within {
+  clip-path: none;
+}
 .fx-frame.fx-live:hover,
-.fx-frame.fx-live:focus-within { --fx-c: var(--accent); --fx-o: 8px; }
+.fx-frame.fx-live:focus-within {
+  --fx-c: var(--accent);
+  --fx-o: 8px;
+}
 
 /* section label: `| 01 NAME` plus a hairline */
 /* The type comes from .t-label (type.css); SectionLabel puts both classes on it. */
 .fx-label {
-  display: flex; align-items: center; gap: var(--s-2h); margin-bottom: var(--s-4, 16px);
+  display: flex;
+  align-items: center;
+  gap: var(--s-2h);
+  margin-bottom: var(--s-4, 16px);
 }
-.fx-label b { color: var(--accent); font-weight: var(--fw-medium); }
-.fx-label::before { content: ""; width: 2px; height: 11px; background: var(--accent); }
-.fx-label::after { content: ""; flex: 1; order: 2; height: 1px; background: linear-gradient(90deg, var(--border), transparent); }
+.fx-label b {
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}
+.fx-label::before {
+  content: "";
+  width: 2px;
+  height: 11px;
+  background: var(--accent);
+}
+.fx-label::after {
+  content: "";
+  flex: 1;
+  order: 2;
+  height: 1px;
+  background: linear-gradient(90deg, var(--border), transparent);
+}
 
 /* buttons: clipped corner, a sheen on hover, a brief chromatic split */
 .fx-btn {
-  position: relative; display: inline-flex; align-items: center; gap: var(--s-2); overflow: hidden;
-  padding: var(--s-3) var(--s-5); font: var(--fw-semibold) var(--fs-small) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); text-transform: uppercase;
-  text-decoration: none; color: var(--bg); background: var(--accent);
-  border: 0; cursor: pointer; clip-path: var(--fx-clip);
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  overflow: hidden;
+  padding: var(--s-3) var(--s-5);
+  font: var(--fw-semibold) var(--fs-small) / var(--lh-none) var(--font-mono);
+  letter-spacing: var(--track-label);
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--bg);
+  background: var(--accent);
+  border: 0;
+  cursor: pointer;
+  clip-path: var(--fx-clip);
 }
 .fx-btn--alt {
-  color: var(--fg); background: color-mix(in srgb, var(--accent) 7%, transparent);
+  color: var(--fg);
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
   box-shadow: inset 0 0 0 1px var(--control-border);
 }
 .fx-btn::after {
-  content: ""; position: absolute; inset: 0; pointer-events: none; transform: translateX(-120%);
-  background: linear-gradient(100deg, transparent 30%, color-mix(in srgb, var(--fg) 45%, transparent) 50%, transparent 70%);
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-120%);
+  background: linear-gradient(
+    100deg,
+    transparent 30%,
+    color-mix(in srgb, var(--fg) 45%, transparent) 50%,
+    transparent 70%
+  );
 }
-.fx-btn:hover::after { animation: fx-sheen calc(var(--fx-dur-sheen) * var(--fx-speed)) var(--fx-ease); }
-.fx-btn:hover span { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; }
+.fx-btn:hover::after {
+  animation: fx-sheen calc(var(--fx-dur-sheen) * var(--fx-speed)) var(--fx-ease);
+}
+.fx-btn:hover span {
+  animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1;
+}
 /* clip-path would cut the focus ring off, so drop it while focused */
-.fx-btn:focus-visible { clip-path: none; }
-@keyframes fx-sheen { to { transform: translateX(120%); } }
-@keyframes fx-chroma {
-  0% { text-shadow: -2px 0 var(--accent-3), 2px 0 var(--accent-2); }
-  100% { text-shadow: none; }
+.fx-btn:focus-visible {
+  clip-path: none;
 }
-.fx-link { color: var(--fg); text-decoration: none; border-bottom: 1px solid var(--accent); }
-.fx-link:hover { animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1; color: var(--accent); }
+@keyframes fx-sheen {
+  to {
+    transform: translateX(120%);
+  }
+}
+@keyframes fx-chroma {
+  0% {
+    text-shadow:
+      -2px 0 var(--accent-3),
+      2px 0 var(--accent-2);
+  }
+  100% {
+    text-shadow: none;
+  }
+}
+.fx-link {
+  color: var(--fg);
+  text-decoration: none;
+  border-bottom: 1px solid var(--accent);
+}
+.fx-link:hover {
+  animation: fx-chroma calc(var(--fx-dur-chroma) * var(--fx-speed)) steps(2) 1;
+  color: var(--accent);
+}
 /* a bordered link used as an action: case study, repository, demo */
-.fx-action { display: inline-block; padding: var(--s-1h) var(--s-3); border: 1px solid var(--control-border); color: var(--fg-muted); text-decoration: none; }
-.fx-action:hover { border-color: var(--accent); color: var(--fg); text-decoration: none; }
+.fx-action {
+  display: inline-block;
+  padding: var(--s-1h) var(--s-3);
+  border: 1px solid var(--control-border);
+  color: var(--fg-muted);
+  text-decoration: none;
+}
+.fx-action:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  text-decoration: none;
+}
 /* links inside markdown prose */
-.fx-prose a { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+.fx-prose a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
 
 /* a key cap: the `Ctrl` and `K` of the console hint */
-.fx-key { font: inherit; padding: 0 var(--s-1h); border: 1px solid var(--control-border); color: var(--fg); }
+.fx-key {
+  font: inherit;
+  padding: 0 var(--s-1h);
+  border: 1px solid var(--control-border);
+  color: var(--fg);
+}
 
 /* chips and readouts */
-.fx-chips { display: flex; flex-wrap: wrap; gap: var(--s-1h); margin-top: var(--s-3); }
+.fx-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s-1h);
+  margin-top: var(--s-3);
+}
 .fx-chip {
-  display: inline-flex; align-items: center; gap: var(--s-1h); font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-snug); padding: var(--s-1h) var(--s-2); color: var(--fg-muted);
-  border: 1px solid var(--border); background: color-mix(in srgb, var(--accent) 4%, transparent);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-1h);
+  font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+  letter-spacing: var(--track-snug);
+  padding: var(--s-1h) var(--s-2);
+  color: var(--fg-muted);
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--accent) 4%, transparent);
 }
 /* status chips: the colour is the state, which is why plain tags carry none */
-.fx-chip--ok { color: var(--success); border-color: color-mix(in srgb, var(--success) 40%, transparent); background: color-mix(in srgb, var(--success) 8%, transparent); }
-.fx-chip--warn { color: var(--warn); border-color: color-mix(in srgb, var(--warn) 40%, transparent); background: color-mix(in srgb, var(--warn) 8%, transparent); }
-.fx-chip--dim { color: var(--fg-muted); }
+.fx-chip--ok {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+  background: color-mix(in srgb, var(--success) 8%, transparent);
+}
+.fx-chip--warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 40%, transparent);
+  background: color-mix(in srgb, var(--warn) 8%, transparent);
+}
+.fx-chip--dim {
+  color: var(--fg-muted);
+}
 /* the same state colours without the box, for dense rows */
-.fx-state { white-space: nowrap; color: var(--fg-muted); }
-.fx-state--ok { color: var(--success); }
-.fx-state--warn { color: var(--warn); }
+.fx-state {
+  white-space: nowrap;
+  color: var(--fg-muted);
+}
+.fx-state--ok {
+  color: var(--success);
+}
+.fx-state--warn {
+  color: var(--warn);
+}
 /* Key / value rows, the one layout for every readout. It goes on a <dl> of dt/dd
    pairs, or on a <div> wrapping one pair when the rows need their own element
    (site.status staggers its rows in). --readout-fs lets a terminal keep its own
    text size. */
-.fx-readout { display: grid; grid-template-columns: var(--readout-key) minmax(0, 1fr); gap: var(--s-1h) var(--s-3); font: var(--readout-fs, var(--fs-meta)) / var(--lh-normal) var(--font-mono); }
-.fx-readout dt { color: var(--fg-muted); }
-.fx-readout dd { min-width: 0; overflow-wrap: anywhere; color: var(--fg); }
+.fx-readout {
+  display: grid;
+  grid-template-columns: var(--readout-key) minmax(0, 1fr);
+  gap: var(--s-1h) var(--s-3);
+  font: var(--readout-fs, var(--fs-meta)) / var(--lh-normal) var(--font-mono);
+}
+.fx-readout dt {
+  color: var(--fg-muted);
+}
+.fx-readout dd {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  color: var(--fg);
+}
 /* On a phone the key sits above its value: a key column leaves a sliver of value. */
-@media (max-width: 640px) { .fx-readout { grid-template-columns: minmax(0, 1fr); gap: 0; } .fx-readout dd { margin-bottom: var(--s-2h); } }
+@media (max-width: 640px) {
+  .fx-readout {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .fx-readout dd {
+    margin-bottom: var(--s-2h);
+  }
+}
 
 /* ambient: the only things that loop at idle */
-.fx-caret::after { content: "▌"; color: var(--accent); animation: fx-blink var(--dur-blink) steps(1) infinite; margin-left: var(--s-half); }
+.fx-caret::after {
+  content: "▌";
+  color: var(--accent);
+  animation: fx-blink var(--dur-blink) steps(1) infinite;
+  margin-left: var(--s-half);
+}
 /* the block cursor that ends a prompt */
 .fx-cursor {
-  display: inline-block; width: 8px; height: 14px; background: var(--accent); vertical-align: middle;
+  display: inline-block;
+  width: 8px;
+  height: 14px;
+  background: var(--accent);
+  vertical-align: middle;
   animation: fx-blink var(--dur-blink) steps(1) infinite;
 }
-@keyframes fx-blink { 50% { opacity: 0; } }
+@keyframes fx-blink {
+  50% {
+    opacity: 0;
+  }
+}
 /* a live status dot; --fx-dot-size resizes it where it sits in a tighter row */
 .fx-dot {
   --fx-dot-size: 8px;
-  display: inline-block; width: var(--fx-dot-size); height: var(--fx-dot-size); border-radius: 50%; background: var(--success); margin-right: var(--s-2);
-  box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent); animation: fx-dot 2.2s ease-out infinite;
+  display: inline-block;
+  width: var(--fx-dot-size);
+  height: var(--fx-dot-size);
+  border-radius: 50%;
+  background: var(--success);
+  margin-right: var(--s-2);
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--success) 60%, transparent);
+  animation: fx-dot 2.2s ease-out infinite;
 }
-@keyframes fx-dot { 70%, 100% { box-shadow: 0 0 0 9px transparent; } }
+@keyframes fx-dot {
+  70%,
+  100% {
+    box-shadow: 0 0 0 9px transparent;
+  }
+}
 .fx-type {
-  display: inline-block; overflow: hidden; white-space: nowrap; vertical-align: bottom; width: 0;
-  animation: fx-type calc(var(--fx-dur-type) * var(--fx-speed)) steps(var(--fx-n)) .25s forwards;
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+  width: 0;
+  animation: fx-type calc(var(--fx-dur-type) * var(--fx-speed)) steps(var(--fx-n)) 0.25s forwards;
 }
-@keyframes fx-type { to { width: calc(var(--fx-n) * 1ch); } }
+@keyframes fx-type {
+  to {
+    width: calc(var(--fx-n) * 1ch);
+  }
+}
 
 /* focus ring pulses in */
 :where(.fx-btn, .fx-link, .fx-action, .fx-frame):focus-visible {
-  outline: 2px solid var(--accent); outline-offset: 3px;
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
   animation: fx-fpulse calc(var(--fx-dur-pulse) * var(--fx-speed)) var(--fx-ease);
 }
-@keyframes fx-fpulse { from { outline-offset: 10px; outline-color: transparent; } }
+@keyframes fx-fpulse {
+  from {
+    outline-offset: 10px;
+    outline-color: transparent;
+  }
+}
 
 /* scan reveal
    The mask edge is soft (8%) so the leading edge reads as a glow, not a cut.
@@ -188,52 +385,129 @@
 .fx-js [data-fx-reveal] {
   --fx-p: 0%;
   -webkit-mask-image: linear-gradient(90deg, black calc(var(--fx-p) - 8%), transparent var(--fx-p));
-          mask-image: linear-gradient(90deg, black calc(var(--fx-p) - 8%), transparent var(--fx-p));
+  mask-image: linear-gradient(90deg, black calc(var(--fx-p) - 8%), transparent var(--fx-p));
 }
 .fx-js [data-fx-reveal].is-in {
   animation: fx-scan calc(var(--fx-dur-scan) * var(--fx-speed)) var(--fx-ease)
-             calc(var(--fx-i, 0) * var(--fx-dur-stagger) * var(--fx-speed)) both;
+    calc(var(--fx-i, 0) * var(--fx-dur-stagger) * var(--fx-speed)) both;
 }
-@keyframes fx-scan { from { --fx-p: 0%; } to { --fx-p: 112%; } }
+@keyframes fx-scan {
+  from {
+    --fx-p: 0%;
+  }
+  to {
+    --fx-p: 112%;
+  }
+}
 /* once finished, drop the mask entirely: no lingering compositing cost, and
    focus rings and shadows are no longer clipped */
-.fx-js [data-fx-reveal].is-done { -webkit-mask-image: none; mask-image: none; animation: none; }
+.fx-js [data-fx-reveal].is-done {
+  -webkit-mask-image: none;
+  mask-image: none;
+  animation: none;
+}
 
 /* section counter */
 .fx-counter {
-  position: fixed; right: clamp(14px, 3vw, 32px); top: 66px; z-index: var(--z-hud); pointer-events: none;
-  font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-label); color: var(--fg-muted);
+  position: fixed;
+  right: clamp(14px, 3vw, 32px);
+  top: 66px;
+  z-index: var(--z-hud);
+  pointer-events: none;
+  font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+  letter-spacing: var(--track-label);
+  color: var(--fg-muted);
 }
-.fx-counter b { color: var(--accent); font-weight: var(--fw-medium); }
-@media (max-width: 640px) { .fx-counter { display: none; } }
+.fx-counter b {
+  color: var(--accent);
+  font-weight: var(--fw-medium);
+}
+@media (max-width: 640px) {
+  .fx-counter {
+    display: none;
+  }
+}
 
 /* reduced motion: cancel, do not shorten */
-[data-fx-reduce] .fx-frame, [data-fx-reduce] .fx-btn, [data-fx-reduce] .fx-btn::after,
-[data-fx-reduce] .fx-caret::after, [data-fx-reduce] .fx-cursor, [data-fx-reduce] .fx-dot, [data-fx-reduce] .fx-type,
-[data-fx-reduce] .fx-link, [data-fx-reduce] [data-fx-reveal] {
-  animation: none !important; transition: none !important;
+[data-fx-reduce] .fx-frame,
+[data-fx-reduce] .fx-btn,
+[data-fx-reduce] .fx-btn::after,
+[data-fx-reduce] .fx-caret::after,
+[data-fx-reduce] .fx-cursor,
+[data-fx-reduce] .fx-dot,
+[data-fx-reduce] .fx-type,
+[data-fx-reduce] .fx-link,
+[data-fx-reduce] [data-fx-reveal] {
+  animation: none !important;
+  transition: none !important;
 }
-[data-fx-reduce] [data-fx-reveal] { -webkit-mask-image: none; mask-image: none; }
-[data-fx-reduce] .fx-type { width: calc(var(--fx-n) * 1ch); }
+[data-fx-reduce] [data-fx-reveal] {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+[data-fx-reduce] .fx-type {
+  width: calc(var(--fx-n) * 1ch);
+}
 @media (prefers-reduced-motion: reduce) {
-  .fx-frame, .fx-btn, .fx-btn::after, .fx-caret::after, .fx-cursor, .fx-dot, .fx-type, .fx-link, [data-fx-reveal] {
-    animation: none !important; transition: none !important;
+  .fx-frame,
+  .fx-btn,
+  .fx-btn::after,
+  .fx-caret::after,
+  .fx-cursor,
+  .fx-dot,
+  .fx-type,
+  .fx-link,
+  [data-fx-reveal] {
+    animation: none !important;
+    transition: none !important;
   }
-  [data-fx-reveal] { -webkit-mask-image: none; mask-image: none; }
-  .fx-type { width: calc(var(--fx-n) * 1ch); }
+  [data-fx-reveal] {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .fx-type {
+    width: calc(var(--fx-n) * 1ch);
+  }
 }
 
 /* boot sequence overlay (lib/fx/boot.ts) */
 .fxb {
-  position: fixed; inset: 0; z-index: var(--z-boot); padding: clamp(24px, 7vw, 96px);
-  background: var(--bg); color: var(--fg-muted); font: var(--fs-ui) / var(--lh-loose) var(--font-mono); cursor: pointer;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-boot);
+  padding: clamp(24px, 7vw, 96px);
+  background: var(--bg);
+  color: var(--fg-muted);
+  font: var(--fs-ui) / var(--lh-loose) var(--font-mono);
+  cursor: pointer;
 }
-.fxb pre { margin: 0; font: inherit; white-space: pre-wrap; }
-.fxb-skip { position: absolute; right: 24px; bottom: 20px; font-size: var(--fs-micro); letter-spacing: var(--track-label); color: var(--fg-muted); }
-.fxb.out { opacity: 0; transition: opacity calc(var(--fx-dur-fade) * var(--fx-speed)); }
+.fxb pre {
+  margin: 0;
+  font: inherit;
+  white-space: pre-wrap;
+}
+.fxb-skip {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  font-size: var(--fs-micro);
+  letter-spacing: var(--track-label);
+  color: var(--fg-muted);
+}
+.fxb.out {
+  opacity: 0;
+  transition: opacity calc(var(--fx-dur-fade) * var(--fx-speed));
+}
 
 /* headline decode (lib/fx/decode.ts) */
 /* Hidden until its sequence plays. The animation is the safety net: if the
    script never clears the flag, the headline appears after 4s anyway. */
-html[data-fx-intro] [data-fx-decode] { visibility: hidden; animation: fx-intro-fail 0s 4s forwards; }
-@keyframes fx-intro-fail { to { visibility: visible; } }
+html[data-fx-intro] [data-fx-decode] {
+  visibility: hidden;
+  animation: fx-intro-fail 0s 4s forwards;
+}
+@keyframes fx-intro-fail {
+  to {
+    visibility: visible;
+  }
+}

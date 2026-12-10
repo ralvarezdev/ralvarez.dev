@@ -1,6 +1,6 @@
-import { defineCollection } from 'astro:content';
-import { glob } from 'astro/loaders';
-import { z } from 'astro/zod';
+import { defineCollection } from "astro:content";
+import { glob } from "astro/loaders";
+import { z } from "astro/zod";
 
 /**
  * Public projects. Hand-curated, one file each — NOT fetched from the GitHub
@@ -10,46 +10,48 @@ import { z } from 'astro/zod';
  * never be added. See docs/profile.md § Projects.
  */
 const projects = defineCollection({
-  loader: glob({ base: './src/content/projects', pattern: '**/*.md' }),
-  schema: z.object({
-    /** Repo name. Doubles as the slug for /projects/[slug]. */
-    name: z.string(),
-    /** CLI binary, when it differs from the repo name. */
-    cli: z.string().optional(),
-    /** Primary language(s), freeform — display only. */
-    lang: z.string(),
-    /** One or two sentences. Written, not generated. */
-    summary: z.string(),
-    /** Never "open to work" — profile.md says the opposite. */
-    status: z.enum(['active', 'wip', 'archived']),
-    category: z.enum(['tooling', 'robotics', 'platform']),
-    tags: z.array(z.string()).default([]),
-    /**
-     * Hand-maintained. Means "last time this was worth writing about", NOT a
-     * commit timestamp — nothing fetches it.
-     */
-    updated: z.coerce.date(),
-    /** Absent only for `source: private`. */
-    github: z.url().optional(),
-    /**
-     * `private`: the idea is explained and the source is not public, so there is
-     * no repository to link (the thesis). Everything else is `public` and must
-     * link its allowed repository. The content lint holds both to that.
-     */
-    source: z.enum(['public', 'private']).default('public'),
-    demo: z.url().optional(),
-    /** One line for the /now focus panel. */
-    focus: z.string().optional(),
-    /** Shown in the home featured section. */
-    pinned: z.boolean().default(false),
-    /** Never set true for anything not publicly visible. */
-    public: z.boolean().default(true),
-    /** A work in progress: kept out of every page, the sitemap, the console and the scenes until it is false. */
-    draft: z.boolean().default(false),
-  }).refine((d) => (d.source === 'private' ? !d.github && !d.demo : Boolean(d.github)), {
-    message: 'a public project links its github; a private-source project links nothing',
-    path: ['github'],
-  }),
+  loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
+  schema: z
+    .object({
+      /** Repo name. Doubles as the slug for /projects/[slug]. */
+      name: z.string(),
+      /** CLI binary, when it differs from the repo name. */
+      cli: z.string().optional(),
+      /** Primary language(s), freeform — display only. */
+      lang: z.string(),
+      /** One or two sentences. Written, not generated. */
+      summary: z.string(),
+      /** Never "open to work" — profile.md says the opposite. */
+      status: z.enum(["active", "wip", "archived"]),
+      category: z.enum(["tooling", "robotics", "platform"]),
+      tags: z.array(z.string()).default([]),
+      /**
+       * Hand-maintained. Means "last time this was worth writing about", NOT a
+       * commit timestamp — nothing fetches it.
+       */
+      updated: z.coerce.date(),
+      /** Absent only for `source: private`. */
+      github: z.url().optional(),
+      /**
+       * `private`: the idea is explained and the source is not public, so there is
+       * no repository to link (the thesis). Everything else is `public` and must
+       * link its allowed repository. The content lint holds both to that.
+       */
+      source: z.enum(["public", "private"]).default("public"),
+      demo: z.url().optional(),
+      /** One line for the /now focus panel. */
+      focus: z.string().optional(),
+      /** Shown in the home featured section. */
+      pinned: z.boolean().default(false),
+      /** Never set true for anything not publicly visible. */
+      public: z.boolean().default(true),
+      /** A work in progress: kept out of every page, the sitemap, the console and the scenes until it is false. */
+      draft: z.boolean().default(false),
+    })
+    .refine((d) => (d.source === "private" ? !d.github && !d.demo : Boolean(d.github)), {
+      message: "a public project links its github; a private-source project links nothing",
+      path: ["github"],
+    }),
 });
 
 /**
@@ -61,7 +63,7 @@ const projects = defineCollection({
  * Nothing may describe Automation Labs work. See docs/profile.md.
  */
 const writing = defineCollection({
-  loader: glob({ base: './src/content/writing', pattern: '**/*.md' }),
+  loader: glob({ base: "./src/content/writing", pattern: "**/*.md" }),
   schema: z.object({
     title: z.string(),
     /** One or two sentences. Used for the index entry and the meta description. */

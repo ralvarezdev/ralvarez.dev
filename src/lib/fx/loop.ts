@@ -15,9 +15,9 @@
  * same image.
  */
 
-import { freezeParam } from './env';
-import { motion } from './motion';
-import { onThemeChange } from './palette';
+import { freezeParam } from "./env";
+import { motion } from "./motion";
+import { onThemeChange } from "./palette";
 
 export interface LoopInfo {
   /** Host size in CSS pixels. */
@@ -82,9 +82,15 @@ export function createLoop(opts: LoopOptions): Loop {
   let resizeRaf = 0;
 
   const info: LoopInfo = {
-    get width() { return width; },
-    get height() { return height; },
-    get still() { return freeze !== null || motion.reduced(); },
+    get width() {
+      return width;
+    },
+    get height() {
+      return height;
+    },
+    get still() {
+      return freeze !== null || motion.reduced();
+    },
   };
 
   function measure(): void {
@@ -157,23 +163,37 @@ export function createLoop(opts: LoopOptions): Loop {
   const onVisibility = (): void => sync();
 
   return {
-    get width() { return width; },
-    get height() { return height; },
-    get still() { return info.still; },
-    get time() { return t; },
-    get fps() { return fps; },
-    get running() { return raf !== 0; },
+    get width() {
+      return width;
+    },
+    get height() {
+      return height;
+    },
+    get still() {
+      return info.still;
+    },
+    get time() {
+      return t;
+    },
+    get fps() {
+      return fps;
+    },
+    get running() {
+      return raf !== 0;
+    },
 
     start(): void {
       wantRun = true;
       ro.observe(host);
       io.observe(host);
-      document.addEventListener('visibilitychange', onVisibility);
+      document.addEventListener("visibilitychange", onVisibility);
       unsubs.push(motion.subscribe(() => rebuild()));
-      unsubs.push(onThemeChange(() => {
-        opts.onTheme?.(info);
-        if (!raf) opts.render(t, info);
-      }));
+      unsubs.push(
+        onThemeChange(() => {
+          opts.onTheme?.(info);
+          if (!raf) opts.render(t, info);
+        }),
+      );
       rebuild();
       if (opts.waitForFonts && document.fonts?.ready) void document.fonts.ready.then(rebuild);
     },
@@ -189,7 +209,7 @@ export function createLoop(opts: LoopOptions): Loop {
       raf = 0;
       ro.disconnect();
       io.disconnect();
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener("visibilitychange", onVisibility);
       unsubs.forEach((u) => u());
     },
   };

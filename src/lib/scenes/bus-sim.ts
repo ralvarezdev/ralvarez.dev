@@ -10,8 +10,8 @@
  * These are decoration, not telemetry, and the scene says so.
  */
 
-import { mulberry32 } from '../fx';
-import type { Route } from './bus-geometry';
+import { mulberry32 } from "../fx";
+import type { Route } from "./bus-geometry";
 
 export interface Packet {
   route: Route;
