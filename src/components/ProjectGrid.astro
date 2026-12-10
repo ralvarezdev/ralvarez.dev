@@ -22,7 +22,7 @@ const { projects } = Astro.props as Props;
         <Frame as="article" live notch class="proj">
           <div class="proj-row">
             <span class="proj-idx">{String(i + 1).padStart(2, '0')}</span>
-            <h3><a href={`/projects/${p.id}`}>{p.id}</a></h3>
+            <h2><a href={`/projects/${p.id}`}>{p.id}</a></h2>
             {p.data.cli && <code class="proj-cli">{p.data.cli}</code>}
           </div>
           <p class="proj-desc">{p.data.summary}</p>
@@ -70,24 +70,24 @@ const { projects } = Astro.props as Props;
     font: var(--fs-micro) / var(--lh-none) var(--font-mono);
     color: var(--accent);
   }
-  .proj-row h3 {
+  .proj-row h2 {
     font: var(--fw-semibold) var(--fs-card) / var(--lh-snug) var(--font-mono);
     letter-spacing: var(--track-tight);
   }
   /* Stretched link: the whole card is the target, one tab stop per card. */
-  .proj-row h3 a {
+  .proj-row h2 a {
     color: var(--fg);
     text-decoration: none;
   }
-  .proj-row h3 a::after {
+  .proj-row h2 a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
-  .proj-row h3 a:focus-visible {
+  .proj-row h2 a:focus-visible {
     outline: none;
   }
-  .grid :global(.proj):has(h3 a:focus-visible) {
+  .grid :global(.proj):has(h2 a:focus-visible) {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
   }
