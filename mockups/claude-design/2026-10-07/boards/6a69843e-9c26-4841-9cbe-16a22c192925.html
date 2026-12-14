@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Home tablet</title>
+<script src="../assets/resources.js"></script>
+<script src="../assets/654b7f6201e7.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="../assets/16ce313e58db.css">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--danger:#f7768e;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+a{color:inherit;text-decoration:none}
+.mast{position:relative;height:50px;flex:none;display:flex;align-items:center;justify-content:space-between;padding:0 20px;background:var(--bg-elev);border-bottom:1px solid var(--border)}
+.mast::before{content:"";position:absolute;left:0;right:0;top:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent-2),transparent)}
+.wm{font-family:var(--mono);font-size:15px;font-weight:600;letter-spacing:-.01em;color:var(--fg)}
+.wm b{color:var(--accent);font-weight:700}
+.exp{width:224px;flex:none;background:var(--bg-elev);border-right:1px solid var(--border);display:flex;flex-direction:column;justify-content:space-between;padding:16px 0;font-family:var(--mono);font-size:13px}
+.exp a{display:flex;align-items:center;gap:10px;padding:6px 20px;color:var(--fg-muted)}
+.exp a.cur{background:var(--bg-elev2);color:var(--accent)}
+.exp a.sub{padding-left:42px}
+.exp .sep{height:1px;background:var(--border);margin:10px 20px}
+.exp .sl{width:12px;flex:none;font-size:10px;text-align:center}
+.exp .ic{display:block;width:9px;height:12px;border:1px solid currentColor;opacity:.75;margin:0 1px}
+.sb{height:28px;flex:none;display:flex;align-items:center;gap:12px;background:var(--bg-elev);border-top:1px solid var(--border);font-family:var(--mono);font-size:11px;color:var(--fg-muted);padding-right:12px;white-space:nowrap;overflow:hidden}
+.sb .rt{background:var(--accent);color:var(--bg);align-self:stretch;display:flex;align-items:center;padding:0 14px;font-weight:600}
+.sb .gap{flex:1}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.brk{background-color:var(--bg-elev);border:1px solid var(--border);background-image:linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint)),linear-gradient(var(--fg-faint),var(--fg-faint));background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px;background-repeat:no-repeat}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.v{font-family:var(--mono);font-size:13px;color:var(--fg);margin-top:5px;line-height:1.45}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid var(--control-border);color:var(--fg);white-space:nowrap}
+.hxw{position:relative;width:255px;height:225px}
+.hx{position:absolute;left:0;top:0;width:340px;height:300px;transform:scale(.75);transform-origin:0 0}
+.hx .h{position:absolute;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+.sp{position:absolute;left:170px;top:150px;width:130px;height:1px;background:linear-gradient(90deg,var(--accent-3),var(--accent));transform-origin:0 50%;opacity:.85}
+.sp::after{content:"";position:absolute;left:64%;top:-2px;width:5px;height:5px;background:var(--warn)}
+.pt{position:absolute;width:8px;height:8px;background:var(--accent-2)}
+.pj{border-top:1px solid var(--border);padding:14px 0 2px;display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:baseline}
+</style>
+</helmet>
+<div style="width:768px;height:1024px;display:flex;flex-direction:column;background:var(--bg);color:var(--fg);font-family:var(--sans);overflow:hidden">
+
+<header class="mast">
+<a class="wm" href="#">ralvarez<b>.</b>dev</a>
+</header>
+
+<div style="flex:1;display:flex;min-height:0">
+
+<nav class="exp" aria-label="Files">
+<div>
+<a class="cur" href="#"><span class="ic"></span>home</a>
+<a href="#"><span class="ic"></span>now</a>
+<a href="#"><span class="ic"></span>about</a>
+<a href="#"><span class="ic"></span>thesis</a>
+<a href="#"><span class="sl">▾</span>projects/</a>
+<a class="sub" href="#">ralvaskills</a>
+<a class="sub" href="#">vtitan</a>
+<a class="sub" href="#">klevor</a>
+<div class="sep"></div>
+<a href="#"><span class="ic"></span>memorial</a>
+</div>
+<div>
+<a href="#">email ↗</a>
+<a href="#">github ↗</a>
+<a href="#">linkedin ↗</a>
+</div>
+</nav>
+
+<main style="flex:1;min-width:0;padding:32px 32px 0;display:flex;flex-direction:column;gap:28px;overflow:hidden">
+
+<div style="display:flex;flex-direction:column">
+<div class="lbl"><i>00</i>Index</div>
+<h1 style="margin:20px 0 0;font-size:48px;line-height:1.04;letter-spacing:-.03em;font-weight:600">Ramón Álvarez</h1>
+<p style="margin:14px 0 0;font-size:18px;line-height:1.45;text-wrap:pretty">Backend Engineer at Automation Labs, working remotely from Maracaibo, Venezuela.</p>
+<p style="margin:12px 0 0;font-size:15px;line-height:1.6;color:var(--fg-muted);text-wrap:pretty">Computer engineer. I lead robotics teams that have qualified for national competitions, and I build the tools around them.</p>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin-top:22px">
+<div><div class="k">Role</div><div class="v">Backend Engineer</div></div>
+<div><div class="k">Employer</div><div class="v">Automation Labs · remote</div></div>
+<div><div class="k">Languages</div><div class="v">Go · Python · JavaScript · C++</div></div>
+<div><div class="k">Degree</div><div class="v">Computer Eng., URU · Cum Laude</div></div>
+</div>
+</div>
+
+<section class="brk" aria-label="hex.core, illustrative" style="padding:14px 20px 16px;display:flex;flex-direction:column;gap:10px">
+<div style="display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:12px"><span>hex.core</span><span class="chip" style="border-color:var(--fg-faint);color:var(--fg-muted)">illustrative</span></div>
+<div style="display:flex;align-items:center;justify-content:center;gap:28px">
+<div class="hxw" aria-hidden="true"><div class="hx">
+<div class="sp" style="transform:rotate(0deg)"></div>
+<div class="sp" style="transform:rotate(60deg)"></div>
+<div class="sp" style="transform:rotate(120deg)"></div>
+<div class="sp" style="transform:rotate(180deg)"></div>
+<div class="sp" style="transform:rotate(240deg)"></div>
+<div class="sp" style="transform:rotate(300deg)"></div>
+<div class="h" style="left:50px;top:46px;width:240px;height:208px;background:var(--accent-2)"></div>
+<div class="h" style="left:52px;top:48px;width:236px;height:204px;background:var(--bg-elev)"></div>
+<div class="h" style="left:95px;top:85px;width:150px;height:130px;background:var(--control-border)"></div>
+<div class="h" style="left:97px;top:87px;width:146px;height:126px;background:var(--bg-elev)"></div>
+<div style="position:absolute;left:0;top:0;width:340px;height:300px;filter:drop-shadow(0 0 10px color-mix(in srgb,var(--accent-3) 55%,transparent))"><div class="h" style="left:142px;top:126px;width:56px;height:48px;background:var(--accent-3)"></div></div>
+<div class="pt" style="left:300px;top:146px"></div>
+<div class="pt" style="left:233px;top:262px"></div>
+<div class="pt" style="left:99px;top:262px"></div>
+<div class="pt" style="left:32px;top:146px"></div>
+<div class="pt" style="left:99px;top:30px"></div>
+<div class="pt" style="left:233px;top:30px"></div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:10px;font-family:var(--mono);font-size:11px;color:var(--fg-muted)">
+<span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;background:var(--accent)"></span>adapters</span>
+<span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;background:var(--accent-2)"></span>ports</span>
+<span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;background:var(--accent-3)"></span>core</span>
+<span style="display:flex;gap:8px;align-items:center"><span style="width:8px;height:8px;background:var(--warn)"></span>traffic</span>
+</div>
+</div>
+</section>
+
+<section style="display:flex;flex-direction:column;gap:14px">
+<div class="lbl"><i>01</i>Projects</div>
+<div style="display:flex;flex-direction:column">
+<a class="pj" href="#"><span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">01</span><span style="font-size:18px;font-weight:600">ralvaskills <span style="font-family:var(--mono);font-size:12px;font-weight:400;color:var(--fg-muted)">rsk</span></span><span class="chip"><span style="color:var(--accent-3)">●</span>Go</span><span></span><span style="grid-column:2 / 4;font-size:14px;line-height:1.5;color:var(--fg-muted)">A registry of AI skills, served by the rsk CLI and over MCP.</span></a>
+<a class="pj" href="#"><span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">02</span><span style="font-size:18px;font-weight:600">vtitan</span><span style="display:flex;gap:6px"><span class="chip"><span style="color:var(--warn)">●</span>Python</span><span class="chip"><span style="color:var(--accent-3)">●</span>Go</span></span><span></span><span style="grid-column:2 / 4;font-size:14px;line-height:1.5;color:var(--fg-muted)">The WRO 2026 robot. YOLO object detection on a Raspberry Pi.</span></a>
+<a class="pj" href="#"><span style="font-family:var(--mono);font-size:11px;color:var(--accent-2)">03</span><span style="font-size:18px;font-weight:600">klevor</span><span class="chip"><span style="color:var(--warn)">●</span>Python</span><span></span><span style="grid-column:2 / 4;font-size:14px;line-height:1.5;color:var(--fg-muted)">The WRO 2025 robot. A Hailo-8 NPU and an RPLidar.</span></a>
+</div>
+</section>
+
+</main>
+</div>
+
+<footer class="sb">
+<span class="rt">~/</span>
+<span>3 projects</span>
+<span class="gap"></span>
+<span>tokyo-night</span>
+<span>motion on</span>
+<span>` console</span>
+<a href="#">now</a><a href="#">about</a><a href="#">thesis</a><a href="#">projects</a>
+</footer>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:768,&quot;height&quot;:1024}}">
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+
+
+</body></html>

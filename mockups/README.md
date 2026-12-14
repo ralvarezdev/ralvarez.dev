@@ -41,9 +41,9 @@ mockups/
 
 | Topic | Date | What it is | Status |
 |---|---|---|---|
-| `ui-proposals` | 2026-05-24 | The five chosen x-series mockups (`x1`, `x3`, `x5`, `x7`, `x9`) plus `design-tokens.html` and `theme-switcher-demo.html`. Mapped to routes in `../docs/site-architecture.md`. | Chosen |
-| `archive` | 2026-05-24 | The superseded α/β/γ exploration: 3 full-page concepts and 19 refinements. Kept for design history. | Reference only |
-| `claude-design` | 2026-10-07 | The Claude Design canvas for the `feat/workspace` redesign: 27 boards plus notes. The binding spec is `handoff.md`. | Design spec |
+| `ui-proposals` | 2026-05-24 | The five chosen x-series mockups (`x1`, `x3`, `x5`, `x7`, `x9`) plus `design-tokens.html` and `theme-switcher-demo.html`. Mapped to routes in `../docs/designs/2026-05-24-site-architecture.md`. | `shipped` |
+| `archive` | 2026-05-24 | The superseded α/β/γ exploration: 3 full-page concepts and 19 refinements. Kept for design history. | `superseded` |
+| `claude-design` | 2026-10-07 | The Claude Design canvas for the `feat/workspace` redesign: 27 boards plus notes. The binding spec is `handoff.md`. | `decided` |
 
 Open the `index.html` in a date folder for that set. Each topic's `README.md`
 maps its files; `archive/` must never be built from.
@@ -52,6 +52,8 @@ maps its files; `archive/` must never be built from.
 
 `handoff.md` is the developer brief. The canvas boards are unpacked under
 `assets/canvas/` — 27 `.dc.html` files plus `canvas.json`, the same set the
-original `ralvarez-dev-mockups.zip` carried. `index.html` is the bundled
-single-file viewer (16 MB); it is generated and **gitignored** because it
-duplicates the boards. View it locally, do not commit it.
+original `ralvarez-dev-mockups.zip` carried. `index.html` was the bundled single-file viewer (16 MB); it is compressed
+to a small gallery that links the shared extracted boards (`boards/` and
+`assets/`) and remains **gitignored** because it is local viewer output.
+
+New rounds use `_shared/v1/` (tokens, stock chrome, fonts, preview bar, verifier) and `mockups/.gitignore` ignores capture output.

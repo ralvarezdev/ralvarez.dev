@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Blueprint tokens</title>
+<script src="../assets/resources.js"></script>
+<script src="../assets/654b7f6201e7.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="../assets/16ce313e58db.css">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.tk{display:grid;grid-template-columns:28px 128px 1fr;gap:12px;align-items:center;min-height:36px;border-top:1px solid var(--border);font-family:var(--mono);font-size:12px}
+.tk span.d{font-family:var(--sans);font-size:13px;color:var(--fg-muted);line-height:1.4}
+.sc{display:flex;align-items:baseline;gap:16px;padding:7px 0;border-top:1px solid var(--border)}
+.sc .px{flex:none;width:44px;font-family:var(--mono);font-size:11px;color:var(--fg-muted)}
+.sp{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;color:var(--fg-muted);height:22px}
+.sp s{display:block;height:8px;background:var(--accent)}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#07080f;color:#c0caf5;font-family:var(--sans);overflow:hidden">
+
+<div style="position:absolute;left:64px;top:48px">
+<div class="k" style="color:#bb9af7">Blueprint 02</div>
+<h1 style="margin:8px 0 0;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Tokens, type and shape</h1>
+<p style="margin:10px 0 0;max-width:640px;font-size:15px;line-height:1.6;color:#9aa5ce">Design in roles, not hex values. Values shown are Tokyo Night; every palette fills the same slots.</p>
+</div>
+
+<div style="position:absolute;left:64px;top:188px;width:420px">
+<div class="lbl"><i>01</i>Colour roles</div>
+<div style="margin-top:12px">
+<sc-for list="{{tokens}}" as="t" hint-placeholder-count="12">
+<div class="tk"><span style="display:block;width:28px;height:20px;border:1px solid #3b4261;background:{{t.hex}}"></span><span>{{t.name}}</span><span class="d">{{t.role}}</span></div>
+</sc-for>
+</div>
+</div>
+
+<div style="position:absolute;left:540px;top:188px;width:420px">
+<div class="lbl"><i>02</i>Type</div>
+<p style="margin:12px 0 4px;font-size:14px;line-height:1.55;color:#9aa5ce">Mono for anything machine-like: labels, keys, commands, status, chips. Sans for sentences. Six switchable pairings; Inter with JetBrains Mono is the default.</p>
+<div style="margin-top:8px">
+<div class="sc"><span class="px">11</span><span style="font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#9aa5ce">Micro label</span></div>
+<div class="sc"><span class="px">12</span><span style="font-family:var(--mono);font-size:12px">Small, readouts</span></div>
+<div class="sc"><span class="px">13</span><span style="font-family:var(--mono);font-size:13px">Meta, default UI</span></div>
+<div class="sc"><span class="px">14</span><span style="font-size:14px">UI sentence</span></div>
+<div class="sc"><span class="px">16</span><span style="font-size:16px">Body, case studies</span></div>
+<div class="sc"><span class="px">17</span><span style="font-size:17px;font-weight:600">Card title</span></div>
+<div class="sc"><span class="px">20</span><span style="font-size:20px">Lead sentence</span></div>
+<div class="sc"><span class="px">60</span><span style="font-size:60px;line-height:1;letter-spacing:-.03em;font-weight:600">Display</span></div>
+</div>
+<p style="margin:14px 0 0;font-family:var(--mono);font-size:11px;color:#9aa5ce">Uppercase labels +0.16 em. Display −0.03 em.</p>
+</div>
+
+<div style="position:absolute;left:1016px;top:188px;width:360px">
+<div class="lbl"><i>03</i>Space</div>
+<div style="margin-top:12px">
+<sc-for list="{{space}}" as="s" hint-placeholder-count="8"><div class="sp"><span style="width:28px">{{s.n}}</span><s style="width:{{s.n}}px"></s></div></sc-for>
+</div>
+
+<div class="lbl" style="margin-top:28px"><i>04</i>Shape</div>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px">
+<div><div class="k" style="margin-bottom:8px">Control, r 0</div><span style="display:inline-flex;font-family:var(--mono);font-size:11px;padding:2px 8px;border:1px solid #5f6a96">chip</span></div>
+<div><div class="k" style="margin-bottom:8px">Window, r 10</div><div style="height:30px;border:1px solid #5f6a96;border-radius:10px"></div></div>
+<div><div class="k" style="margin-bottom:8px">Brackets</div>
+<div style="height:46px;background-color:#0c0e1a;border:1px solid #1c2036;background-image:linear-gradient(#7aa2f7,#7aa2f7),linear-gradient(#7aa2f7,#7aa2f7),linear-gradient(#3b4261,#3b4261),linear-gradient(#3b4261,#3b4261),linear-gradient(#3b4261,#3b4261),linear-gradient(#3b4261,#3b4261),linear-gradient(#3b4261,#3b4261),linear-gradient(#3b4261,#3b4261);background-position:0 0,0 0,100% 0,100% 0,0 100%,0 100%,100% 100%,100% 100%;background-size:12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px,12px 1px,1px 12px;background-repeat:no-repeat"></div></div>
+<div><div class="k" style="margin-bottom:8px">The one gradient</div><div style="height:2px;margin-top:22px;background:linear-gradient(90deg,#7aa2f7,#bb9af7,transparent)"></div></div>
+</div>
+<div style="display:flex;gap:6px;margin-top:20px;align-items:stretch"><div style="flex:1;height:34px;background:#07080f;border:1px solid #1c2036;font-family:var(--mono);font-size:10px;padding:4px 6px;color:#9aa5ce">bg</div><div style="flex:1;height:34px;background:#0c0e1a;border:1px solid #1c2036;font-family:var(--mono);font-size:10px;padding:4px 6px;color:#9aa5ce">elev</div><div style="flex:1;height:34px;background:#131627;border:1px solid #1c2036;font-family:var(--mono);font-size:10px;padding:4px 6px;color:#9aa5ce">elev2</div></div>
+<p style="margin:8px 0 0;font-size:13px;line-height:1.5;color:#9aa5ce">Surfaces step by lightness, never by hue.</p>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+renderVals() {
+return {
+tokens: [
+{ hex: '#07080f', name: 'bg', role: 'The page' },
+{ hex: '#0c0e1a', name: 'bg-elev', role: 'Raised: panels, status bar, explorer' },
+{ hex: '#131627', name: 'bg-elev2', role: 'Hover rows, current row' },
+{ hex: '#1c2036', name: 'border', role: 'Decorative hairlines' },
+{ hex: '#5f6a96', name: 'control-border', role: 'Borders of controls, 3:1 or better' },
+{ hex: '#c0caf5', name: 'fg', role: 'Main text' },
+{ hex: '#9aa5ce', name: 'fg-muted', role: 'Keys, captions, secondary' },
+{ hex: '#3b4261', name: 'fg-faint', role: 'Grid and decoration only, never text' },
+{ hex: '#7aa2f7', name: 'accent', role: 'Links, current page, focus, brand dot' },
+{ hex: '#bb9af7', name: 'accent-2', role: 'Prompts, section numbers' },
+{ hex: '#7dcfff', name: 'accent-3', role: 'Code, highlights, walls in scenes' },
+{ hex: '#9ece6a', name: 'status', role: 'success, warn, danger: always with a glyph and a word' }
+],
+space: [4, 8, 12, 16, 24, 32, 48, 72].map((n) => ({ n: n }))
+};
+}
+}
+</script>
+
+
+</body></html>

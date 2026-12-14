@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Blueprint rules and roadmap</title>
+<script src="../assets/resources.js"></script>
+<script src="../assets/654b7f6201e7.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="../assets/16ce313e58db.css">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--success:#9ece6a;--warn:#e0af68;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl{display:flex;align-items:center;gap:12px;font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.lbl i{font-style:normal;color:var(--accent-2)}
+.lbl::after{content:"";flex:1;height:1px;background:var(--border)}
+.rule{display:grid;grid-template-columns:24px 1fr;gap:12px;padding:12px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.5}
+.rule b{font-family:var(--mono);font-weight:500;color:var(--accent-2);font-size:12px;padding-top:2px}
+.rule span{color:var(--fg-muted)}
+.rule span em{font-style:normal;color:var(--fg)}
+.rm{display:grid;grid-template-columns:minmax(0,1fr) 92px;gap:12px;align-items:baseline;padding:11px 0;border-top:1px solid var(--border);font-size:14px;line-height:1.45}
+.rm span.s{font-family:var(--mono);font-size:11px;text-align:right}
+.rm small{display:block;color:var(--fg-muted);font-size:13px;margin-top:2px}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#07080f;color:#c0caf5;font-family:var(--sans);overflow:hidden">
+
+<div style="position:absolute;left:64px;top:48px">
+<div class="k" style="color:#bb9af7">Blueprint 05</div>
+<h1 style="margin:8px 0 0;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Rules and roadmap</h1>
+<p style="margin:10px 0 0;max-width:680px;font-size:15px;line-height:1.6;color:#9aa5ce">What no design may break, and what to draw or write next.</p>
+</div>
+
+<div style="position:absolute;left:64px;top:188px;width:580px">
+<div class="lbl"><i>01</i>Fixed rules</div>
+<div style="margin-top:8px">
+<div class="rule"><b>1</b><div><em>Exposure, not hiring.</em> <span>No "open to work", no availability, no call to hire.</span></div></div>
+<div class="rule"><b>2</b><div><em>Confidential work stays out.</em> <span>Employer and role title appear; its work does not.</span></div></div>
+<div class="rule"><b>3</b><div><em>Only real content.</em> <span>No invented projects, stats, versions or testimonials. Scenes say "illustrative" and show no fake telemetry.</span></div></div>
+<div class="rule"><b>4</b><div><em>Links are limited.</em> <span>GitHub, LinkedIn and one email only.</span></div></div>
+<div class="rule"><b>5</b><div><em>AA everywhere.</em> <span>Every palette passes for text on the page and on raised surfaces. A new colour is re-checked.</span></div></div>
+<div class="rule"><b>6</b><div><em>Works without scripts.</em> <span>Navigation, content and reading never need JavaScript. Scripts add motion, the console and the phone slide.</span></div></div>
+<div class="rule"><b>7</b><div><em>Reduced motion.</em> <span>Every moving thing has a still version. Nothing flashes.</span></div></div>
+</div>
+</div>
+
+<div style="position:absolute;left:716px;top:188px;width:660px">
+<div class="lbl"><i>02</i>Roadmap</div>
+<div style="margin-top:8px">
+<div class="rm"><div>Frame, tokens, components, page recipes<small>This board set.</small></div><span class="s" style="color:#9ece6a">● drawn</span></div>
+<div class="rm"><div>Home, About, Now, Projects, Case study, Memorial<small>Directions on the canvas, plus a clickable prototype.</small></div><span class="s" style="color:#9ece6a">● drawn</span></div>
+<div class="rm"><div>Real copy and project text<small>Bio, section text per project, note per memorial entry. Largest single gain.</small></div><span class="s" style="color:#e0af68">● to write</span></div>
+<div class="rm"><div>Photos of the robots and the team<small>Duotone in the active palette so they fit every theme.</small></div><span class="s" style="color:#e0af68">● to gather</span></div>
+<div class="rm"><div>Hex mark as the site's logo<small>Favicon, boot screen, 404, share image.</small></div><span class="s" style="color:#7dcfff">● to draw</span></div>
+<div class="rm"><div>Share cards per page<small>Matters most for a site built for exposure.</small></div><span class="s" style="color:#7dcfff">● to draw</span></div>
+<div class="rm"><div>Editor-style tabs for visited pages<small>Falls back to a single current-file tab without scripts.</small></div><span class="s" style="color:#7dcfff">● to draw</span></div>
+<div class="rm"><div>vtitan figure: arena with a camera cone<small>Compare with the camera scene.</small></div><span class="s" style="color:#7dcfff">● to draw</span></div>
+<div class="rm"><div>Compact density mode, light palette<small>Both off by default; a light theme is a new decision.</small></div><span class="s" style="color:#9aa5ce">○ later</span></div>
+</div>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+
+
+</body></html>

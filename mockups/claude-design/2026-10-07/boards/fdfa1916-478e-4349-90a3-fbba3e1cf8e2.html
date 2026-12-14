@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>Blueprint page recipes</title>
+<script src="../assets/resources.js"></script>
+<script src="../assets/654b7f6201e7.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link rel="stylesheet" href="../assets/16ce313e58db.css">
+<style>
+:root{--bg:#07080f;--bg-elev:#0c0e1a;--bg-elev2:#131627;--border:#1c2036;--control-border:#5f6a96;--fg:#c0caf5;--fg-muted:#9aa5ce;--fg-faint:#3b4261;--accent:#7aa2f7;--accent-2:#bb9af7;--accent-3:#7dcfff;--sans:'Inter',system-ui,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:#07080f}
+.k{font-family:var(--mono);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--fg-muted)}
+.rc{border:1px solid var(--border);background:var(--bg-elev);padding:16px;display:flex;flex-direction:column;gap:12px}
+.mini{position:relative;height:110px;border:1px solid var(--border);background:var(--bg);background-image:radial-gradient(circle,var(--fg-faint) 1px,transparent 1.5px);background-size:14px 14px}
+.mini div{position:absolute}
+.rc dl{margin:0;display:grid;grid-template-columns:70px 1fr;gap:6px 10px;font-size:13px;line-height:1.45}
+.rc dt{font-family:var(--mono);font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--fg-muted);padding-top:2px}
+.rc dd{margin:0;color:var(--fg)}
+.rc dd.o{color:var(--accent-3)}
+</style>
+</helmet>
+<div style="position:relative;width:1440px;height:900px;background:#07080f;color:#c0caf5;font-family:var(--sans);overflow:hidden">
+
+<div style="position:absolute;left:64px;top:48px">
+<div class="k" style="color:#bb9af7">Blueprint 04</div>
+<h1 style="margin:8px 0 0;font-size:40px;line-height:1.1;letter-spacing:-.03em;font-weight:600">Page recipes</h1>
+<p style="margin:10px 0 0;max-width:680px;font-size:15px;line-height:1.6;color:#9aa5ce">Each page picks one archetype, one signature element, and carries one open question. The mockups on this canvas are directions for these recipes, not final copy.</p>
+</div>
+
+<div style="position:absolute;left:64px;top:196px;width:1312px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px">
+<sc-for list="{{recipes}}" as="r" hint-placeholder-count="8">
+<article class="rc">
+<div class="mini"><sc-for list="{{r.blocks}}" as="b" hint-placeholder-count="5"><div style="left:{{b.x}}px;top:{{b.y}}px;width:{{b.w}}px;height:{{b.h}}px;background:{{b.bg}};border:{{b.bd}}"></div></sc-for></div>
+<div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:17px;font-weight:600">{{r.name}}</span><span style="font-family:var(--mono);font-size:11px;color:#9aa5ce">{{r.route}}</span></div>
+<dl>
+<dt>Shape</dt><dd>{{r.shape}}</dd>
+<dt>Signature</dt><dd>{{r.sig}}</dd>
+<dt>Open</dt><dd class="o">{{r.open}}</dd>
+</dl>
+</article>
+</sc-for>
+</div>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script="" data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:900}}">
+class Component extends DCLogic {
+renderVals() {
+const F = '#3b4261', M = '#9aa5ce', A = '#7aa2f7', B = '#bb9af7', C = '#7dcfff', N = 'none', L = '1px solid #5f6a96', T = 'transparent';
+const r = (x, y, w, h, bg, bd) => ({ x: x, y: y, w: w, h: h, bg: bg || T, bd: bd || N });
+return {
+recipes: [
+{ name: 'Home', route: '/', shape: 'Index: hero left, figure right, three projects below', sig: 'The hex.core figure', open: 'Calm index, or the tmux session as the first screen?',
+blocks: [r(10, 12, 92, 10, M), r(10, 30, 70, 5, F), r(10, 40, 84, 4, F), r(10, 52, 60, 4, F), r(130, 10, 96, 62, T, L), r(166, 30, 22, 20, C), r(10, 84, 64, 14, F), r(88, 84, 64, 14, F), r(166, 84, 64, 14, F)] },
+{ name: 'Now', route: '/now', shape: 'One framed table, one row per project', sig: 'Status chips and dates', open: 'A timeline of updates once there is real history' ,
+blocks: [r(10, 10, 220, 90, T, L), r(18, 24, 50, 4, A), r(86, 24, 30, 4, F), r(130, 24, 60, 4, F), r(18, 50, 50, 4, A), r(86, 50, 30, 4, F), r(130, 50, 80, 4, F), r(18, 76, 50, 4, A), r(86, 76, 30, 4, F), r(130, 76, 70, 4, F)] },
+{ name: 'About', route: '/about', shape: 'Prompt line, name, then three bracketed cards', sig: 'The whoami prompt', open: 'Keep or drop the Signal particle field?',
+blocks: [r(10, 10, 60, 4, B), r(10, 22, 100, 10, M), r(10, 40, 130, 4, F), r(10, 56, 68, 44, T, L), r(86, 56, 68, 44, T, L), r(162, 56, 68, 44, T, L)] },
+{ name: 'Projects', route: '/projects', shape: 'Three equal cards in a row, stacked on phones', sig: 'Brackets converge on hover', open: 'Status values and dates are placeholders',
+blocks: [r(10, 12, 68, 86, T, L), r(86, 12, 68, 86, T, L), r(162, 12, 68, 86, T, L), r(18, 22, 20, 4, B), r(18, 34, 44, 8, M), r(94, 34, 44, 8, M), r(170, 34, 44, 8, M), r(18, 82, 30, 8, F), r(94, 82, 30, 8, F), r(170, 82, 30, 8, F)] },
+{ name: 'Case study', route: '/projects/x', shape: 'Editor pane: metadata comment block, text left, figure right', sig: 'A different figure per project', open: 'vtitan: camera scene, or the arena with a camera cone?',
+blocks: [r(10, 8, 90, 4, F), r(10, 18, 220, 22, T, L), r(10, 50, 100, 5, M), r(10, 60, 100, 4, F), r(10, 70, 100, 4, F), r(10, 80, 90, 4, F), r(124, 50, 106, 52, T, L), r(160, 66, 8, 8, C), r(190, 76, 8, 8, C)] },
+{ name: 'Thesis', route: '/thesis', shape: 'Terminal: three lines, then the bus diagram', sig: '3D hexagonal message bus', open: 'Moves into projects when uns-platform publishes',
+blocks: [r(10, 10, 220, 92, T, L), r(18, 20, 80, 4, B), r(18, 30, 120, 4, F), r(18, 40, 100, 4, F), r(40, 60, 30, 30, T, L), r(100, 56, 40, 38, T, '1px solid #bb9af7'), r(170, 60, 30, 30, T, L), r(70, 74, 30, 2, A), r(140, 74, 30, 2, A)] },
+{ name: 'Memorial', route: '/memorial', shape: 'Narrow centred column, nothing else', sig: 'Pixel marks, no motion', open: 'Luna: still, idle, or a shared scene',
+blocks: [r(90, 8, 60, 4, F), r(70, 24, 24, 24, T, L), r(102, 28, 50, 5, M), r(102, 38, 36, 4, F), r(70, 62, 24, 24, T, L), r(102, 66, 50, 5, M), r(102, 76, 36, 4, F)] },
+{ name: 'Writing, 404, Colophon', route: '/writing', shape: 'Sidebar list and article; a card of real pages; a table of build numbers', sig: 'Empty states that say something true', open: 'Writing stays hidden until a post exists',
+blocks: [r(10, 10, 60, 90, T, L), r(16, 20, 40, 4, F), r(16, 32, 40, 4, F), r(16, 44, 40, 4, F), r(82, 12, 100, 8, M), r(82, 30, 148, 4, F), r(82, 42, 140, 4, F), r(82, 54, 120, 4, F), r(82, 72, 148, 26, T, L)] }
+]
+};
+}
+}
+</script>
+
+
+</body></html>

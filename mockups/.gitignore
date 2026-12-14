@@ -1,0 +1,9 @@
+# Generated capture/cache output: keep only reference images deliberately committed.
+**/_captures/
+**/.cache/
+**/shots/
+**/screens/
+**/shots-*/
+**/tmp/
+**/node_modules/
+**/.vite/
