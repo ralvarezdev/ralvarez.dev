@@ -37,7 +37,7 @@ const VGUT = 1;      // vertical gutter between stacked panels
 const HALF = Math.floor((W - GUT) / 2);      // 53, with a 2-column gutter
 const RIGHT = HALF + GUT;
 
-/* ── header ───────────────────────────────────────────────────────────────
+/* header
  * Plain, and it says what this file is in the first line, because a reader
  * arriving here from the other four needs to know they are looking at a
  * control and not at a broken page. */
@@ -46,7 +46,7 @@ s.put(2, 1, 'TERMINAL', 'hud-fg');
 s.put(11, 1, '· control: no effects, no braille, no heavy frames, no motion', 'hud-faint');
 s.put(W - 26, 1, `commit ${HUD.generated.commit}`, 'hud-faint');
 
-/* ── left column ────────────────────────────────────────────────────────
+/* left column
  * 13 + 1 + 11 + 1 + 10 + 1 + 7 = 43 rows from row 3, so 3..45 — one past the
  * bottom. The arithmetic is written out because getting it wrong throws from
  * Screen.set rather than failing visibly, and because a control that does not
@@ -63,7 +63,7 @@ panels.panelBurst(s, 0, TOP + H_FLOORS + VGUT, HALF, H_BURST);
 panels.panelSkills(s, 0, TOP + H_FLOORS + VGUT + H_BURST + VGUT, HALF, H_SKILLS);
 panels.panelRoutes(s, 0, TOP + H_FLOORS + VGUT + H_BURST + VGUT + H_SKILLS + VGUT, HALF, H_ROUTES);
 
-/* ── right column ───────────────────────────────────────────────────────*/
+/* right column */
 panels.panelWorst(s, RIGHT, TOP, HALF, 7);
 panels.panelRepo(s, RIGHT, TOP + 7 + VGUT, HALF, 7);
 panels.panelLog(s, RIGHT, TOP + 7 + VGUT + 7 + VGUT, HALF, 8);

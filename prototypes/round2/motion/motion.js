@@ -29,7 +29,7 @@
   var reduced = function () { return root.hasAttribute('data-reduce'); };
   var $ = function (id) { return document.getElementById(id); };
 
-  /* ── pre-paint ─────────────────────────────────────────────────────── */
+  /* pre-paint */
   root.dataset.theme = qs.get('theme') || store.get('theme', 'cyberpunk-2077');
   root.dataset.vt = qs.get('vt') || store.get('vt', 'wipe');
   var spd = parseFloat(qs.get('speed') || store.get('speed', '1'));
@@ -51,7 +51,7 @@
     root.style.setProperty('--vt-r', Math.ceil(r) + 'px');
   }
 
-  /* ── same-document transition helper ───────────────────────────────── */
+  /* same-document transition helper */
   function run(kind, change, after) {
     if (!document.startViewTransition || reduced()) { change(); return null; }
     root.dataset.vtRun = kind;
@@ -76,7 +76,7 @@
   document.addEventListener('DOMContentLoaded', function () {
     var io = null;
 
-    /* ── scan reveal ─────────────────────────────────────────────────── */
+    /* scan reveal */
     var rv = [].slice.call(document.querySelectorAll('.rv'));
     rv.forEach(function (el) {                     // stagger: index among .rv siblings
       var sibs = [].filter.call(el.parentNode.children, function (c) { return c.classList.contains('rv'); });
@@ -104,7 +104,7 @@
       startReveal();
     }
 
-    /* ── section counter ─────────────────────────────────────────────── */
+    /* section counter */
     var secs = [].slice.call(document.querySelectorAll('[data-sec]'));
     var counter = $('counter');
     function updateCounter() {
@@ -121,7 +121,7 @@
     }, { passive: true });
     updateCounter();
 
-    /* ── control bar ─────────────────────────────────────────────────── */
+    /* control bar */
     var themeSel = $('theme'), vtSel = $('vt'), spdIn = $('speed'), spdOut = $('speedv'), rmIn = $('rm');
     themeSel.value = root.dataset.theme;
     vtSel.value = root.dataset.vt;
@@ -146,7 +146,7 @@
     });
     var rb = $('replay'); if (rb) rb.addEventListener('click', replayReveal);
 
-    /* ── transition lab (home only) ──────────────────────────────────── */
+    /* transition lab (home only) */
     var labA = $('labA'), labB = $('labB');
     function swapLab(after) {
       return run('lab', function () { labA.hidden = !labA.hidden; labB.hidden = !labB.hidden; }, after);
@@ -159,7 +159,7 @@
     var ht = $('httpNote');
     if (ht && location.protocol === 'file:') ht.hidden = false;
 
-    /* ── boot sequence (home, once per session) ──────────────────────── */
+    /* boot sequence (home, once per session) */
     var bootEl = $('boot'), bootTimer = 0;
     function endBoot() {
       clearTimeout(bootTimer);
@@ -201,7 +201,7 @@
 
     startReveal();
 
-    /* ── verification hooks ──────────────────────────────────────────── */
+    /* verification hooks */
     var demo = qs.get('demo'), at = parseFloat(qs.get('at') || '0.5');
     if (demo) addEventListener('load', function () {
       if (demo === 'page') previewPage(freezeAt(at));

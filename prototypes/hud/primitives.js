@@ -1,4 +1,4 @@
-/* ═══ ASCII primitives ═════════════════════════════════════════════════════
+/* ASCII primitives
  *
  * Shared by every HUD variant. Not a framework: five functions and two grids.
  *
@@ -42,7 +42,7 @@ export const RAMP = {
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/* ══ Screen ═══════════════════════════════════════════════════════════════
+/* Screen
  * A character grid where every cell carries a glyph and a colour role. Built
  * rather than concatenated from strings for the same reason the architecture
  * diagram is: hand-aligned columns drift the moment a label changes length,
@@ -100,9 +100,9 @@ export class Screen {
 
   /* A full box. `style` picks the character set, which is most of what
    * separates one HUD's register from another's:
-   *   heavy   ┏━┓  machined, instrument-panel
-   *   light   ┌─┐  ordinary terminal
-   *   double  ╔═╗  formal, document-ish
+   * heavy machined, instrument-panel
+   * light ordinary terminal
+   * double formal, document-ish
    *   bracket ╹ ╹  corner brackets only, no rules — the diegetic variant
    */
   box(x, y, w, h, { style = 'light', role, title, titleRole } = {}) {
@@ -244,7 +244,7 @@ export class Screen {
   }
 }
 
-/* ══ braille ══════════════════════════════════════════════════════════════
+/* braille
  * A 2x4 subpixel canvas addressed in braille cells. This is the highest
  * resolution available in a text grid without images.
  */
@@ -359,7 +359,7 @@ export class Braille {
   }
 }
 
-/* ══ meters ═══════════════════════════════════════════════════════════════ */
+/* meters */
 
 /* Horizontal bar. Returns one string; the caller decides the role, so a bar
  * showing a passing ratio and a bar showing a failing one differ in colour and
@@ -444,7 +444,7 @@ export function shortDate(iso) {
   return `${d} ${months[Number(m) - 1]} ${String(y).slice(2)}`;
 }
 
-/* ══ prose ═════════════════════════════════════════════════════════════════
+/* prose
  * Word wrap. Present because a HUD variant has to be able to carry readable
  * text without becoming a wall, and because the diegetic variant is the one
  * that depends on prose surviving a character grid intact.
@@ -478,7 +478,7 @@ export function para(text, width, { indent = 0, role } = {}) {
   return wrap(text, width - indent).lines.map((l, i) => ({ text: (i === 0 ? ' '.repeat(indent) : '') + l, role }));
 }
 
-/* ══ the contrast scale ════════════════════════════════════════════════════
+/* the contrast scale
  * Shared by the two scope variants so they are directly comparable: the ASCII
  * one draws it in braille, the vector one in SVG, and if the mapping lived in
  * each of them the two plots could drift apart while still looking like the

@@ -37,7 +37,6 @@ export function buildDiagram(): Diagram {
    * meaningless without the row name next to it, so they are named.
    *
    *   col  2      18 20    22                     65 67    69      85
-   *        ├───────┤  ┆                        ┆  ┤───────┤
    *      inbound  spine  application boundary  spine  outbound
    */
   const IN_C = 2,

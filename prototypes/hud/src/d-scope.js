@@ -28,7 +28,7 @@ import { mount, provenance } from '../runtime.js';
 const W = 148, H = 42;
 const s = new Screen(W, H);
 
-/* ── the scope ──────────────────────────────────────────────────────────
+/* the scope
  * 74x40 braille cells: 148x160 dots, enough for a circle about 72 across. */
 const SC_W = 74, SC_H = 40;
 // The scale itself now lives in primitives.js, shared with the vector scope, so
@@ -45,7 +45,7 @@ const polar = (theta, frac) => [
   Math.round(cy + Math.sin(theta) * frac * maxR),
 ];
 
-/* ── layer 1: rings, built once ──────────────────────────────────────────*/
+/* layer 1: rings, built once */
 const rings = new Braille(SC_W, SC_H);
 for (const r of RINGS) rings.ring(cx, cy, Math.round(rOf(r) * maxR), 1);
 rings.ring(cx, cy, Math.round(rOf(THRESHOLD) * maxR), 2);   // the line to clear
@@ -58,7 +58,7 @@ HUD.matrix.forEach((_, ri) => {
   rings.line(x0, y0, x1, y1);
 });
 
-/* ── layer 2: 130 blips, built once ──────────────────────────────────────
+/* layer 2: 130 blips, built once
  * Each blip is a three-dot triangle rather than a single dot. At this radius a
  * lone dot for 5.57:1 and a lone dot for 18:1 are both one dot, which erases
  * exactly the difference the plot exists to show.
@@ -84,7 +84,7 @@ HUD.matrix.forEach((row, ri) => {
 // verify-hud.mjs, against tokens.css, not against this file.
 if (points.some((p) => !p.pass)) blips.disc(cx, cy, 3);
 
-/* ── layer 3: the sweep, redrawn每 frame ─────────────────────────────────*/
+/* layer 3: the sweep, redrawn每 frame */
 const sweep = new Braille(SC_W, SC_H);
 const TRAIL = 0.9;          // radians of decay behind the leading edge
 const PERIOD = 4000;        // ms per revolution
@@ -104,7 +104,7 @@ function drawSweep(angle) {
   return sweep.toLines().join('\n');
 }
 
-/* ── DOM: three stacked layers ───────────────────────────────────────────*/
+/* DOM: three stacked layers */
 const layer = (id, braille, label) => {
   const el = document.createElement('pre');
   el.id = id;
@@ -127,7 +127,7 @@ sweepEl.id = 'scope-sweep';
 sweepEl.setAttribute('aria-hidden', 'true');
 box.appendChild(sweepEl);
 
-/* ── the key, in words as well as colour ─────────────────────────────────
+/* the key, in words as well as colour
  * The layers differ by colour alone, which is not an accessible encoding on
  * its own. The key states the ring values as text. */
 const key = document.createElement('div');
@@ -139,7 +139,7 @@ key.innerHTML = [
   `<span><span class="f">inside the heavy ring would be a failure</span> <b>${points.filter((p) => p.inside).length} are</b></span>`,
 ].join('');
 
-/* ── the grid below the scope ──────────────────────────────────────────
+/* the grid below the scope
  * The scope is its own element, so it cannot sit in a gap in this grid; it sits
  * above it. The grid is therefore a wide, short dashboard rather than a
  * cockpit, which is the right shape for a page whose hero is a circle. */
@@ -185,7 +185,7 @@ const stat = [
 s.put(2, H - 2, stat.map(([k, v]) => `${k} ${v}`).join('  ·  '), 'hud-dim');
 s.put(W - 30, H - 2, `commit ${HUD.generated.commit}`, 'hud-faint');
 
-/* ── motion ─────────────────────────────────────────────────────────────
+/* motion
  * Cancelled outright under prefers-reduced-motion, not slowed. There is no
  * meaningful intermediate state for a rotating line, and the rings and blips
  * are a complete instrument on their own — so the reduced frame is the plot

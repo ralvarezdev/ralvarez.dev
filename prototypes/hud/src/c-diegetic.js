@@ -46,7 +46,7 @@ const MEASURE = W - RAIL * 2 - 6;       // 86 columns of prose
 const CX = RAIL + 3;
 const RX = W - RAIL + 2;
 
-/* ── corner brackets, not boxes ──────────────────────────────────────────
+/* corner brackets, not boxes
  * The single most important difference between this and the other variants. A
  * box says "this region is a component". A bracket says "there is an instrument
  * here". The prose in the middle is not a component and must not look like one. */
@@ -63,7 +63,7 @@ s.put(3, 1, 'RALVAREZ.DEV', 'hud-a');
 s.put(17, 1, '// read this, ignore the rest', 'hud-faint');
 s.put(W - 22, 1, `COMMIT ${HUD.generated.commit}`, 'hud-faint');
 
-/* ── left rail: the numbers that decide whether things work ──────────────*/
+/* left rail: the numbers that decide whether things work */
 /* Panel heights, and the arithmetic that has to fit.
  *
  * The rails run from row 3 to row 38: 36 rows, 3 + 36 = 39, which leaves the
@@ -82,12 +82,12 @@ panels.panelFloors(s, 2, TOP, RAIL - 4, H_FLOORS);
 panels.panelBurst(s, 2, TOP + H_FLOORS + GUT, RAIL - 4, H_BURST);
 panels.panelSkills(s, 2, TOP + H_FLOORS + GUT + H_BURST + GUT, RAIL - 4, H_SKILLS);
 
-/* ── right rail ──────────────────────────────────────────────────────────*/
+/* right rail */
 panels.panelTokens(s, RX, TOP, RAIL - 4, H_TOKENS);
 panels.panelRoutes(s, RX, TOP + H_TOKENS + GUT, RAIL - 4, H_ROUTES);
 panels.panelWorst(s, RX, TOP + H_TOKENS + GUT + H_ROUTES + GUT, RAIL - 4, H_WORST);
 
-/* ── the middle: prose, at a readable measure ────────────────────────────
+/* the middle: prose, at a readable measure
  * The bio is the real English one, extracted from docs/profile.md into the
  * generated dataset rather than retyped here — a variant that claims to be
  * showing the actual biography should not be carrying a paraphrase of it in a
@@ -114,7 +114,7 @@ const carried = bioLines.join(' ').split(/\s+/).filter(Boolean).length;
 s.put(CX, y2, `bio: ${carried} of ${HUD.bio.words.en} words from docs/profile.md, ${bioLines.length} lines at ${MEASURE} columns`, carried === HUD.bio.words.en ? 'hud-ok' : 'hud-bad');
 s.put(CX, y2 + 1, `rails: ${RAIL * 2} of ${W} columns · middle ${MEASURE} (${Math.round((MEASURE / W) * 100)}%) is prose`, 'hud-faint');
 
-/* ── ticker ─────────────────────────────────────────────────────────────
+/* ticker
  * The one place the frame crosses the content, and it is a single row at the
  * very bottom. A ticker through the middle of the prose would undo the entire
  * premise of this variant. */

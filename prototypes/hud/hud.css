@@ -206,7 +206,7 @@ body {
 a { color: var(--accent); text-decoration: none; }
 a:hover { text-decoration: underline; }
 
-/* ── colour roles ────────────────────────────────────────────────────────
+/* colour roles
    Named for what they mean in a HUD, not which token they happen to resolve
    to. A panel that means "this is passing" asks for --hud-ok and gets whatever
    the active palette considers green, so it is correct in all ten. */
@@ -220,7 +220,7 @@ a:hover { text-decoration: underline; }
 .hud-warn  { color: var(--warn); }
 .hud-bad   { color: var(--danger); }
 
-/* ── frame ──────────────────────────────────────────────────────────────*/
+/* frame */
 .hud {
   position: relative;
   max-width: 1680px;
@@ -283,13 +283,13 @@ pre.hud-canvas {
 }
 .hud-scroll { overflow-x: auto; overflow-y: hidden; padding-bottom: 4px; }
 
-/* ── swatch cells ────────────────────────────────────────────────────────
+/* swatch cells
    The one place a literal colour is painted, and it arrives as an inline
    background from generated data. `color: transparent` would hide the block
    glyph, so the glyph is kept and simply sits on top of its own background. */
 pre.hud-canvas span[style] { color: transparent; }
 
-/* ── control bar ────────────────────────────────────────────────────────*/
+/* control bar */
 .hud-bar {
   position: fixed;
   left: 0; right: 0; bottom: 0;
@@ -326,7 +326,7 @@ pre.hud-canvas span[style] { color: transparent; }
 .hud-bar .flag b { color: var(--success); font-weight: 500; }
 .hud-bar input[type='range'] { width: 96px; accent-color: var(--accent); }
 
-/* ══ effects ═════════════════════════════════════════════════════════════
+/* effects
    All of it opt-in. With data-fx="off" the page is a monospace grid on a flat
    background, which is the control condition for every claim made about the
    ASCII carrying the effect on its own. */
@@ -394,7 +394,7 @@ body[data-fx='on'] .hud-scroll::before {
   body[data-fx='on'] .hud-scroll::before { animation: none; display: none; }
 }
 
-/* ══ variant F: vector ════════════════════════════════════════════════════
+/* variant F: vector
  * The only page here with no character grid, so it needs a layout of its own.
  * Everything below is presentation; there is no data in this file.
  */
@@ -445,7 +445,7 @@ body[data-fx='on'] .panel::after {
 body[data-fx='on'] .panel::before { top: 0; left: 0; border-right: 0; border-bottom: 0; }
 body[data-fx='on'] .panel::after { bottom: 0; right: 0; border-left: 0; border-top: 0; }
 
-/* ── the scope ───────────────────────────────────────────────────────────*/
+/* the scope */
 .scope { display: block; width: 100%; height: auto; }
 .scope .ring { fill: none; stroke: var(--fg-faint); stroke-width: 1; opacity: .55; }
 .scope .ring--aa { stroke: var(--warn); stroke-width: 2; opacity: .9; }
@@ -483,7 +483,7 @@ body[data-fx='on'] .sweep-arm { animation: radar 4s linear infinite; }
 .ringkey i { width: 14px; height: 0; border-top: 1px solid var(--fg-faint); display: inline-block; }
 .ringkey i.rk--aa { border-top-width: 2px; border-top-color: var(--warn); }
 
-/* ── data tables ─────────────────────────────────────────────────────────*/
+/* data tables */
 table.d { width: 100%; border-collapse: collapse; font-size: 12.5px; }
 table.d caption {
   text-align: left; color: var(--fg-faint); font-size: 11px;
@@ -506,7 +506,7 @@ table.d tr + tr th, table.d tr + tr td { border-top: 1px solid color-mix(in srgb
   box-shadow: 0 0 0 1px color-mix(in srgb, var(--success) 30%, transparent);
 }
 
-/* ── the sparkline ───────────────────────────────────────────────────────*/
+/* the sparkline */
 .fig { margin: 0; }
 .fig svg { display: block; width: 100%; height: 62px; }
 .fig .axis { stroke: var(--fg-faint); stroke-width: 1; }
@@ -515,20 +515,20 @@ table.d tr + tr th, table.d tr + tr td { border-top: 1px solid color-mix(in srgb
   margin-top: 8px; font-family: var(--hud-font); font-size: 11px; color: var(--fg-faint);
 }
 
-/* ── the token map ───────────────────────────────────────────────────────*/
+/* the token map */
 .tokenmap { display: grid; gap: 3px; }
 .tmrow { display: grid; grid-template-columns: 62px 1fr; gap: 8px; align-items: center; }
 .tmname { font-family: var(--hud-font); font-size: 11px; color: var(--fg-faint); }
 .tmswatches { display: flex; gap: 1px; }
 .tmswatches i { display: block; flex: 1; height: 13px; }
 
-/* ── stats ───────────────────────────────────────────────────────────────*/
+/* stats */
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 5px 14px; margin: 0; }
 .stats div { display: flex; justify-content: space-between; gap: 8px; border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent); padding-bottom: 3px; }
 .stats dt { color: var(--fg-faint); font-size: 11.5px; }
 .stats dd { margin: 0; font-family: var(--hud-font); font-size: 11.5px; color: var(--fg); font-variant-numeric: tabular-nums; }
 
-/* ══ variant G: the window is CSS ═════════════════════════════════════════
+/* variant G: the window is CSS
  * The argument of this variant is that a rounded bordered container is chrome
  * around output rather than part of it. Every other page here draws its frame
  * in glyphs, which puts the frame inside the text: it cannot be restyled,

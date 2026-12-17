@@ -1,4 +1,4 @@
-/* ═══ panels ═══════════════════════════════════════════════════════════════
+/* panels
  *
  * One builder per real dataset. Each draws into a Screen at a given rectangle
  * and returns nothing, so a variant is a layout and nothing else.
@@ -27,7 +27,7 @@ import { HUD as D } from './hud-data.js';
  * all because a caller had forgotten one line. A module that imports its data
  * cannot be half-initialised. */
 
-/* ── frame style ──────────────────────────────────────────────────────────
+/* frame style
  * One setting for the whole module rather than a per-panel option, because a
  * variant's register is a page-level decision. Variant E exists to test what is
  * left when the heavy frames are removed, and it was drawing them anyway: every
@@ -63,7 +63,7 @@ export const SHORT = {
 };
 export const shortName = (p) => SHORT[p] ?? p.slice(0, 7);
 
-/* ── worst passing ratio per palette ──────────────────────────────────────
+/* worst passing ratio per palette
  * The number that matters for a palette is its floor, not its average. A
  * palette can look excellent on eleven pairs and be unusable on the twelfth. */
 export function panelFloors(s, x, y, w, h, { title = 'CONTRAST FLOOR · worst pair per palette' } = {}) {
@@ -98,7 +98,7 @@ export function panelFloors(s, x, y, w, h, { title = 'CONTRAST FLOOR · worst pa
   return s;
 }
 
-/* ── the full contrast matrix, as a braille bar matrix ────────────────
+/* the full contrast matrix, as a braille bar matrix
  *
  * One row per token pair, one bar per palette, two braille cells of height so
  * each bar has eight levels.
@@ -190,7 +190,7 @@ export function panelMatrix(s, x, y, w, h, { title = 'CONTRAST MATRIX · bar = r
   return s;
 }
 
-/* ── commit history ──────────────────────────────────────────────────────
+/* commit history
  * Real, and lopsided. 23 commits across 5 active days inside a 329-day span, so
  * the series is mostly floor with one spike. The panel says so in words as well
  * as showing it, because a sparkline of a mostly-empty series invites the reader
@@ -229,7 +229,7 @@ export function panelBurst(s, x, y, w, h, { title = 'COMMIT BURST · commits per
   return s;
 }
 
-/* ── token luminance map ─────────────────────────────────────────────────
+/* token luminance map
  * Every token's relative luminance across all ten palettes, as a bar grid.
  *
  * This is the one panel that shows the palette system as a system rather than
@@ -301,7 +301,7 @@ export function panelTokens(s, x, y, w, h, { title = 'TOKEN LUMINANCE · relativ
   return s;
 }
 
-/* ── skills, as a real taxonomy ──────────────────────────────────────────
+/* skills, as a real taxonomy
  * Straight out of docs/profile.md. A bar per group sized by how many items it
  * holds, which is a real property of the profile rather than an opinion about
  * which skills matter. */
@@ -324,7 +324,7 @@ export function panelSkills(s, x, y, w, h, { title = 'SKILLS · from docs/profil
   return s;
 }
 
-/* ── routes, by length ─────────────────────────────────────────────────── */
+/* routes, by length */
 export function panelRoutes(s, x, y, w, h, { title = 'ROUTES · source lines' } = {}) {
   drawFrame(s, x, y, w, h, { title });
   const routes = D.repo.routes;
@@ -339,7 +339,7 @@ export function panelRoutes(s, x, y, w, h, { title = 'ROUTES · source lines' } 
   return s;
 }
 
-/* ── the five worst ratios in the whole system ─────────────────────────── */
+/* the five worst ratios in the whole system */
 export function panelWorst(s, x, y, w, h, { title = 'MARGIN · five lowest ratios' } = {}) {
   drawFrame(s, x, y, w, h, { title });
   D.summary.worst.slice(0, h - 2).forEach((v, i) => {
@@ -359,7 +359,7 @@ export function panelWorst(s, x, y, w, h, { title = 'MARGIN · five lowest ratio
   return s;
 }
 
-/* ── the palette system as swatches ──────────────────────────────────────
+/* the palette system as swatches
  * The only panel that emits literal colours, and they come from the dataset,
  * which comes from tokens.css. It is a duplicate of the palette picker on the
  * real site, generated from the same source rather than typed out — the failure
@@ -382,7 +382,7 @@ export function panelSwatches(s, x, y, w, h, { title = 'SPECTRUM · 10 × 13 tok
   return s;
 }
 
-/* ── recent work, verbatim ─────────────────────────────────────────────── */
+/* recent work, verbatim */
 export function panelLog(s, x, y, w, h, { title = 'LOG · recent subjects' } = {}) {
   drawFrame(s, x, y, w, h, { title });
   D.history.recent.slice(0, h - 2).forEach((subject, i) => {
@@ -403,7 +403,7 @@ export function panelLog(s, x, y, w, h, { title = 'LOG · recent subjects' } = {
   return s;
 }
 
-/* ── the architecture diagram's own measurements ─────────────────────────
+/* the architecture diagram's own measurements
  * The HUD reporting on the other prototype in the same directory. Every number
  * is measured by the diagram's verifier, not estimated. */
 export function panelDiagram(s, x, y, w, h, { title = 'DIAGRAM · measured' } = {}) {
@@ -427,7 +427,7 @@ export function panelDiagram(s, x, y, w, h, { title = 'DIAGRAM · measured' } = 
   return s;
 }
 
-/* ── repository totals ─────────────────────────────────────────────────── */
+/* repository totals */
 export function panelRepo(s, x, y, w, h, { title = 'REPO' } = {}) {
   drawFrame(s, x, y, w, h, { title });
   const r = D.repo;
@@ -446,7 +446,7 @@ export function panelRepo(s, x, y, w, h, { title = 'REPO' } = {}) {
   return s;
 }
 
-/* ── one line of provenance, drawn into the grid ────────────────────────
+/* one line of provenance, drawn into the grid
  * Every variant carries this. A HUD full of numbers has to say where they came
  * from, or it is indistinguishable from the fake ones.
  *

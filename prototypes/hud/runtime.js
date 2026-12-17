@@ -1,4 +1,4 @@
-/* ═══ runtime ══════════════════════════════════════════════════════════════
+/* runtime
  * Mounts a Screen into a page and wires the shared control bar. Every variant
  * builds a Screen and calls mount(); none of them touch the DOM itself, so a
  * fix to the bar or the palette switch reaches all five at once.

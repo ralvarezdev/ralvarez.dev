@@ -53,7 +53,7 @@ const COL = 34;                  // label column width
 const NAME = 10;                 // shortName is at most 8; 10 leaves a gap
 const GUT = 3;
 
-/* ── headings ───────────────────────────────────────────────────────────
+/* headings
  * Uppercase, dim, one blank line above. That is a section separator, and it
  * is made of nothing but a change of weight and some vertical space. */
 let y = 0;
@@ -64,7 +64,7 @@ const heading = (t) => {
   y += 1;
 };
 
-/* ── header ─────────────────────────────────────────────────────────────*/
+/* header */
 s.put(L, y, 'HUD G', 'hud-a');
 s.put(L + 7, y, 'modern terminal — no box-drawing at all', 'hud-faint');
 s.put(W - 24, y, `commit ${HUD.generated.commit}`, 'hud-faint');
@@ -72,7 +72,7 @@ y += 1;
 s.put(L, y, `${HUD.palettes.length} palettes · ${HUD.summary.checks} ratios · ${HUD.skills.total} skills · ${HUD.history.total} commits`, 'hud-faint');
 y += 1;
 
-/* ── contrast floor ─────────────────────────────────────────────────────*/
+/* contrast floor */
 heading('contrast floor · worst pair per palette');
 {
   const floors = HUD.palettes.map((p) => {
@@ -93,7 +93,7 @@ heading('contrast floor · worst pair per palette');
   }
 }
 
-/* ── the same five, as two columns ──────────────────────────────────────
+/* the same five, as two columns
  * Side by side rather than stacked, because density per line is the whole
  * register here and a 96-column grid is wasted on one fact per row. */
 heading('margin · lowest ratios            routes · source lines');
@@ -123,7 +123,7 @@ heading('margin · lowest ratios            routes · source lines');
   y = top + rows;
 }
 
-/* ── skills ─────────────────────────────────────────────────────────────*/
+/* skills */
 heading('skills · from docs/profile.md');
 {
   const groups = HUD.skills.groups;
@@ -139,7 +139,7 @@ heading('skills · from docs/profile.md');
   }
 }
 
-/* ── commit history, as a tool would print it ───────────────────────────
+/* commit history, as a tool would print it
  * A sparkline needs a y axis to mean anything, so this one states its scale
  * rather than leaving the reader to infer it. E drew the same series in a
  * frame; here it is a line of text with a caption. */
@@ -160,7 +160,7 @@ heading('commit burst · per day, zero-anchored');
   y += 1;
 }
 
-/* ── repo and log ───────────────────────────────────────────────────────*/
+/* repo and log */
 heading('repo                          log · recent subjects');
 {
   const facts = [
@@ -187,7 +187,7 @@ heading('repo                          log · recent subjects');
   y = top + Math.max(facts.length, 6);
 }
 
-/* ── the projects, because three lines is the whole public portfolio ────*/
+/* the projects, because three lines is the whole public portfolio */
 heading('projects');
 for (const p of HUD.projects) {
   s.put(L, y, p.id.padEnd(14), 'hud-a');

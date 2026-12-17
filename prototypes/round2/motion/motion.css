@@ -64,7 +64,7 @@ a { color: var(--accent-3); }
 
 .wrap { position: relative; z-index: 1; width: 100%; max-width: 1040px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
 
-/* ── chrome: top nav, bottom control bar ──────────────────────────────────
+/* chrome: top nav, bottom control bar
    Both carry a view-transition-name so they stay put while the content changes;
    the wipe or glitch only ever affects the page body. */
 .top {
@@ -121,7 +121,7 @@ a { color: var(--accent-3); }
 }
 .counter b { color: var(--accent); font-weight: 500; }
 
-/* ── building blocks ──────────────────────────────────────────────────── */
+/* building blocks */
 main { position: relative; z-index: 1; padding: clamp(28px, 6vw, 72px) 0 clamp(36px, 6vw, 72px); }
 section { padding: clamp(22px, 4vw, 40px) 0; }
 .lbl {
@@ -231,7 +231,7 @@ p + p { margin-top: 12px; }
    focus rings / shadows are no longer clipped */
 .js .rv.done { -webkit-mask-image: none; mask-image: none; animation: none; }
 
-/* ── boot overlay (home, first visit of the session) ──────────────────── */
+/* boot overlay (home, first visit of the session) */
 .boot {
   display: none; position: fixed; inset: 0; z-index: 100; padding: clamp(24px, 7vw, 96px);
   background: var(--bg); font: 14px/1.9 var(--font-mono); color: var(--fg-muted);
@@ -242,7 +242,7 @@ p + p { margin-top: 12px; }
 .boot .skip { position: absolute; right: 24px; bottom: 20px; font-size: 11px; letter-spacing: .14em; color: var(--fg-faint); }
 .boot.out { opacity: 0; transition: opacity calc(240ms * var(--speed)); }
 
-/* ── transition lab panel ─────────────────────────────────────────────── */
+/* transition lab panel */
 .lab { view-transition-name: lab; min-height: 190px; }
 .lab[hidden], .lab [hidden] { display: none; }
 .lab .tag { font: 11px/1 var(--font-mono); letter-spacing: .16em; color: var(--accent); margin-bottom: 10px; display: block; }
@@ -261,7 +261,7 @@ html[data-alt] .alt-tag { opacity: 1; }
   .kv { grid-template-columns: 6em 1fr; }
 }
 
-/* ══════════════ view transitions ═══════════════════════════════════════
+/* view transitions
    Cross-document: @view-transition opts every page in. It only takes effect
    over http(s) and between same-origin pages, so from file:// the route effect
    is invisible; the lab panel and the palette switch use same-document
@@ -364,7 +364,7 @@ html[data-vt-run="theme"]::view-transition-group(vt-scan), html[data-vt-run="the
   to   { clip-path: circle(var(--vt-r, 150vmax) at var(--vt-x, 50%) var(--vt-y, 50%)); }
 }
 
-/* ══════════════ reduced motion: cancel, do not shorten ══════════════ */
+/* reduced motion: cancel, do not shorten */
 html[data-reduce] *, html[data-reduce] *::before, html[data-reduce] *::after {
   animation: none !important; transition: none !important;
 }

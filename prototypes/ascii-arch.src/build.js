@@ -1,4 +1,4 @@
-/* ═══ the drawing ═══════════════════════════════════════════════════════════
+/* the drawing
  *
  * Built into a character grid, never hand-typed. Hand-aligned box diagrams rot
  * the moment a label changes length, and a drawing that is one column off is
@@ -12,12 +12,11 @@
  * alignment for real instead of assuming it.
  */
 function buildDiagram() {
-  /* ── geometry ───────────────────────────────────────────────────────────
+  /* geometry
    * One row per band, one column per character cell. Every number below is
    * meaningless without the row name next to it, so they are named.
    *
    *   col  2      18 20    22                     65 67    69      85
-   *        ├───────┤  ┆                        ┆  ┤───────┤
    *      inbound  spine  application boundary  spine  outbound
    */
   const IN_C = 2,   IN_W = 17;        // inbound adapters,  cols 2..18
@@ -69,7 +68,7 @@ function buildDiagram() {
     return c + s.length;
   };
 
-  /* ── the two adapter stacks ───────────────────────────────────────────
+  /* the two adapter stacks
    * Drawn by a loop because they are the same shape, and a loop cannot get one
    * of them out of step with the other. */
   const drawStack = (c0, w, names, kind, wallCol) => {
@@ -92,7 +91,7 @@ function buildDiagram() {
   drawStack(IN_C, IN_W, ['▸ OPC UA', '▸ Modbus', '▸ MQTT'], 'in', IN_C + IN_W - 1);
   drawStack(OUT_C, OUT_W, ['MCP', 'REST', 'gRPC'], 'out', OUT_C);
 
-  /* ── the application boundary ──────────────────────────────────────────
+  /* the application boundary
    * Dashed on all four sides, and that is the one piece of the drawing doing
    * conceptual work rather than describing hardware. In hexagonal architecture
    * the hexagon is a logical boundary, not a deployable process, so it is drawn
@@ -118,7 +117,7 @@ function buildDiagram() {
   label(R_PORT, AD1_C + 1, 'inbound port ↓', 'port');
   label(R_PORT, AD2_C - 1, 'outbound port ↑', 'port');
 
-  /* ── core: adapter → domain → adapter, hung off the NATS bus ───────────
+  /* core: adapter → domain → adapter, hung off the NATS bus
    * The labels sit on their own row with empty rows above and below. That is not
    * styling, it is the reason the flow works at all: the packets travel the
    * main row, and because that row is empty inside every box, a packet crosses
@@ -160,7 +159,7 @@ function buildDiagram() {
   // that class of bug as "a path cell sits on a letter"; it is worth the row.
   label(R_BUS - 1, Math.round((tap1 + tap2) / 2) - 2, 'NATS', 'nats');
 
-  /* ── wiring ────────────────────────────────────────────────────────────
+  /* wiring
    * Each wire runs to a shared spine, so "three protocols, one port" is drawn
    * as a tee rather than asserted in a caption. */
   for (const r of [R_A, R_MAIN, R_C]) {
@@ -194,7 +193,7 @@ function buildDiagram() {
   set(R_MAIN, bL, '┼', 'port');
   set(R_MAIN, bR, '┼', 'port');
 
-  /* ── flow paths ────────────────────────────────────────────────────────
+  /* flow paths
    * Waypoints in the same coordinates as the glyphs. A journey is one inbound
    * protocol, across the core, out to one interface. All nine combinations are
    * drawn, because the convergence is the claim and only drawing every pairing
@@ -225,7 +224,7 @@ function buildDiagram() {
   }
   const busPath = expand([[R_BUS, tap1], [R_BUS, tap2]]);
 
-  /* ── emit ──────────────────────────────────────────────────────────────
+  /* emit
    * Runs of equal role share one span, so the DOM is a few dozen nodes instead
    * of one per cell, and a role can never be split across two elements. */
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

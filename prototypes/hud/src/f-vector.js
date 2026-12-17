@@ -38,7 +38,7 @@ const short = (p) => ({
   'blade-runner': 'blade', synthwave: 'synth', 'cyberpunk-2077': 'cp2077',
 }[p] ?? p.slice(0, 7));
 
-/* ══ the scope, in SVG ═══════════════════════════════════════════════════
+/* the scope, in SVG
  * 440x440 user units, so it scales to any box without re-plotting. */
 const SZ = 440, C = SZ / 2, RIM = 186;
 const xy = (angle, frac) => [
@@ -95,7 +95,7 @@ const scope = `
   <g class="sweep-arm" style="transform-origin:${C}px ${C}px"><path d="${sweepPath}" fill="url(#sweepGrad)"/></g>
 </svg>`;
 
-/* ══ panels, in HTML ═════════════════════════════════════════════════════
+/* panels, in HTML
  * Same rules as panels.js: only what the data supports, and worst case rather
  * than average. The bars are CSS widths computed from the ratio, so the number
  * on screen and the length of the bar come from one expression. */

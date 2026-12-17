@@ -50,33 +50,33 @@ const H_WORST  = 7;    // 5 entries, + 2 border
 const H_REPO   = 7;    // 5 facts, + 2 border
 const H_DIAG   = 7;    // 4 facts, + 2 border
 
-/* ── header ───────────────────────────────────────────────────────────────*/
+/* header */
 s.box(0, 0, W, 3, { style: 'light', role: 'hud-faint' });
 s.put(2, 1, 'PANEL WALL', 'hud-a');
 s.put(14, 1, '· eleven panels, no centre, no hero', 'hud-faint');
 s.put(W - 42, 1, `${HUD.summary.checks} ratios · ${HUD.palettes.length} palettes · ${HUD.skills.total} skills`, 'hud-faint');
 
-/* ── column 0: 28 + 1 + 7 = rows 3..38 ───────────────────────────────────*/
+/* column 0: 28 + 1 + 7 = rows 3..38 */
 panels.panelMatrix(s, colX(0), TOP, COLW, H_MATRIX);
 panels.panelWorst(s, colX(0), TOP + H_MATRIX + GUT, COLW, H_WORST);
 
-/* ── column 1: 13 + 1 + 10 + 1 + 8 = rows 3..35 ──────────────────────────*/
+/* column 1: 13 + 1 + 10 + 1 + 8 = rows 3..35 */
 panels.panelFloors(s, colX(1), TOP, COLW, H_FLOORS);
 panels.panelSkills(s, colX(1), TOP + H_FLOORS + GUT, COLW, H_SKILLS);
 panels.panelLog(s, colX(1), TOP + H_FLOORS + GUT + H_SKILLS + GUT, COLW, H_LOG);
 
-/* ── column 2: 18 + 1 + 9 + 1 + 7 = rows 3..38 ──────────────────────────*/
+/* column 2: 18 + 1 + 9 + 1 + 7 = rows 3..38 */
 panels.panelTokens(s, colX(2), TOP, COLW, H_TOKENS);
 panels.panelRoutes(s, colX(2), TOP + H_TOKENS + GUT, COLW, H_ROUTES);
 panels.panelRepo(s, colX(2), TOP + H_TOKENS + GUT + H_ROUTES + GUT, COLW, H_REPO);
 
-/* ── column 3: 11 + 1 + 12 + 1 + 7 = rows 3..34, caption at 36 ───────────*/
+/* column 3: 11 + 1 + 12 + 1 + 7 = rows 3..34, caption at 36 */
 panels.panelBurst(s, colX(3), TOP, COLW, H_BURST);
 panels.panelSwatches(s, colX(3), TOP + H_BURST + GUT, COLW, H_SWATCH);
 panels.panelDiagram(s, colX(3), TOP + H_BURST + GUT + H_SWATCH + GUT, COLW, H_DIAG);
 panels.provenanceLine(s, colX(3) + 2, TOP + H_BURST + GUT + H_SWATCH + GUT + H_DIAG + 1, COLW - 2);
 
-/* ── bottom bar, spanning all four columns at row 39 ──────────────────────
+/* bottom bar, spanning all four columns at row 39
  * The one element that crosses columns. A wall needs a baseline or the eye has
  * no way to finish; a full-width rule with the most recent work on it gives the
  * ragged columns somewhere to resolve. It starts below the tallest column, which
