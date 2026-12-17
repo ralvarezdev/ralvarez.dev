@@ -1,101 +1,131 @@
-version = 1
+version = 2
 
 [[skills]]
   name = "website-concept-designer"
   version = "2.0.2"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "ui-ux-architect"
   version = "1.4.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "astro-architect"
   version = "1.2.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "repo-tooling-architect"
   version = "1.11.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "secrets-architect"
   version = "1.2.1"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "docker-architect"
   version = "1.3.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "ci-cd-architect"
   version = "1.3.1"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "docs-architect"
   version = "1.3.2"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "rsk-guide"
   version = "0.5.6"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "commit-author"
   version = "1.12.2"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "token-economy"
   version = "1.1.3"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "adhd-mode"
   version = "1.0.3"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "test-designer"
   version = "1.6.1"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "unslop"
   version = "1.0.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "guardrail-builder"
   version = "1.0.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "blast-radius-reviewer"
   version = "1.0.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "comment-hygiene"
   version = "0.4.2"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "web-app-reviewer"
   version = "1.2.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "web-app-planner"
   version = "1.0.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
 
 [[skills]]
   name = "mockup-architect"
   version = "1.3.0"
-  source = "registry"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
+
+[[skills]]
+  name = "@ralvarezdev/skills/ralvabacklog"
+  version = "0.1.0"
+  source = "@ralvarezdev/skills"
+  transport = "git"
+  url = "git@github.com:ralvarezdev/skills.git"
+  commit = "aca060fdb06d2f7250e82af4466e479db6a874cb"
+  tree = "95e46d8fb9d2e675304c6262c2582e219ef43d94"
+  path = "skills/workflows/ralvabacklog"

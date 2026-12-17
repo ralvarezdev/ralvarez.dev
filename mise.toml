@@ -21,3 +21,4 @@ pnpm = "12.5.1"
 # Anything older than ~3.20 does not understand `version: '3'` in a Taskfile
 # and silently reports "No matches" for every task.
 task = "3.53.1"
+"go:go.ralva.dev/ralvabacklog/cmd/rbg" = "0.2.0"
