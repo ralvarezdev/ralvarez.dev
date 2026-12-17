@@ -73,7 +73,7 @@ kbd{
   background:var(--bg-elev2);
 }
 
-/* ── the grid of panes ─────────────────────────────────────────────────── */
+/* the grid of panes */
 .session{
   flex:1;min-height:0;display:grid;gap:6px;padding:6px;
   grid-template-columns:minmax(0,1.22fr) minmax(0,1fr);
@@ -132,7 +132,7 @@ kbd{
 }
 .pf a{color:var(--fg-muted)}.pf a:hover{color:var(--accent)}
 
-/* ── pane 0: name + terminal ───────────────────────────────────────────── */
+/* pane 0: name + terminal */
 .body0{flex:1;min-height:0;display:flex;flex-direction:column;padding:14px 18px 6px}
 .art{position:relative;container-type:inline-size;flex:none}
 .artpre{
@@ -170,7 +170,7 @@ kbd{
 #log .ok{color:var(--success)}
 #log p{white-space:normal;max-width:70ch;font-family:var(--font-sans);font-size:13.5px;line-height:1.55;color:var(--fg)}
 
-/* ── pane 1: the 3D figure ─────────────────────────────────────────────── */
+/* pane 1: the 3D figure */
 .stage3d{position:relative;flex:1;min-height:0;overflow:hidden}
 .fig,.probe{font-family:var(--font-mono);font-size:10.5px;line-height:12px;white-space:pre}
 .fig{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
@@ -187,7 +187,7 @@ kbd{
 .c9{color:var(--accent);font-weight:700}
 .c10{color:color-mix(in srgb,var(--fg) 85%,var(--accent-3))}
 
-/* ── pane 2: projects ──────────────────────────────────────────────────── */
+/* pane 2: projects */
 #plist{list-style:none;margin:8px 8px 0;outline:none;border:1px solid transparent;border-radius:2px}
 #plist:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 #plist li{
@@ -391,7 +391,7 @@ function setTheme(name) { root.dataset.theme = name; themeSel.value = name; }
 themeSel.addEventListener('change', () => setTheme(themeSel.value));
 if (THEMES.includes(params.get('theme'))) setTheme(params.get('theme'));
 
-/* ══════════ 1. NAME ART — generated from a glyph table ══════════════════
+/* 1. NAME ART — generated from a glyph table
    ANSI-shadow style, 6 rows per glyph, only the letters this name needs.
    The word list comes from the real string, so accents are detected with
    Unicode NFD (Ó -> O + U+0301) instead of being drawn by hand. */
@@ -458,7 +458,7 @@ const cells = [];
   hi.textContent = hiText;
 })();
 
-/* ══════════ 2. INTRO TIMELINE (decode, sweep, typed terminal) ═══════════ */
+/* 2. INTRO TIMELINE (decode, sweep, typed terminal) */
 const Intro = (() => {
   const T0 = 0.25, SPEED = 32, BAND = 7;                // decode: columns/s, scramble width
   const DONE_AT = T0 + (ART_COLS + BAND) / SPEED;
@@ -536,7 +536,7 @@ const Intro = (() => {
   return { update, DONE_AT };
 })();
 
-/* ══════════ 3. ASCII 3D — hexagonal prism around a lit icosahedron ══════
+/* 3. ASCII 3D — hexagonal prism around a lit icosahedron
    Software rasteriser into a char grid, z-buffered. Faces are flat-shaded
    (Lambert + 2x2 ordered dither, so a face reads as texture, not a flat
    colour); edges are drawn on top with slope-aware characters - / \ |.
@@ -683,7 +683,7 @@ const Hex = (() => {
   return { render, measure, nudge, step, size: () => cols + '×' + rows, get t() { return curT; } };
 })();
 
-/* ══════════ 4. PROJECTS LIST ════════════════════════════════════════════
+/* 4. PROJECTS LIST
    Copy is lifted from docs/profile.md. Only the three public projects. */
 const PROJECTS = [
   { name: 'ralvaskills', tag: 'CLI · rsk', title: 'ralvaskills — CLI: rsk',
@@ -738,7 +738,7 @@ const List = (() => {
   return { move, jump, openCur };
 })();
 
-/* ══════════ 5. PANES, FOCUS, PREFIX KEY ═════════════════════════════════ */
+/* 5. PANES, FOCUS, PREFIX KEY */
 const panes = [$('#pane0'), $('#pane1'), $('#pane2')];
 const focusTargets = [panes[0], panes[1], $('#plist')];
 let active = 2, lastRight = 1;
@@ -759,7 +759,7 @@ const DIR = { ArrowLeft: { 1: 0, 2: 0 }, ArrowRight: { 0: null }, ArrowUp: { 2: 
 const pfx = $('#pfx'); let prefix = false, pfxTimer = 0;
 function setPrefix(on) { prefix = on; pfx.hidden = !on; clearTimeout(pfxTimer); if (on) pfxTimer = setTimeout(() => setPrefix(false), 2000); }
 
-/* ══════════ 6. COMMAND LINE ═════════════════════════════════════════════ */
+/* 6. COMMAND LINE */
 const cmd = $('#cmd'), msg = $('#msg'), log = $('#log'), term = $('#term');
 const hist = []; let hi = 0, msgTimer = 0;
 function flash(text, err) { msg.textContent = text; msg.classList.toggle('err', !!err); clearTimeout(msgTimer); msgTimer = setTimeout(() => { msg.textContent = ''; }, 5000); }
@@ -812,7 +812,7 @@ function run(raw) {
 $('#cmdform').addEventListener('submit', e => { e.preventDefault(); const v = cmd.value; cmd.value = ''; run(v); });
 function leaveCmd() { cmd.value = ''; cmd.blur(); focusTargets[active].focus({ preventScroll: true }); }
 
-/* ══════════ 7. KEYBOARD ═════════════════════════════════════════════════
+/* 7. KEYBOARD
    Tab is left native on purpose: panes are real tab stops, so Tab cycles
    0 -> 1 -> 2 and then continues to the links and controls (no keyboard trap). */
 document.addEventListener('keydown', e => {
@@ -850,7 +850,7 @@ document.addEventListener('keydown', e => {
   }
 });
 
-/* ══════════ 8. LOOP + LIFECYCLE ═════════════════════════════════════════ */
+/* 8. LOOP + LIFECYCLE */
 const stat = $('#stat'), motionBtn = $('#motion');
 let t = 0, last = 0, raf = 0, running = false, userPaused = reduced, figVisible = true, acc = 0;
 const costs = []; let costN = 0;

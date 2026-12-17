@@ -33,7 +33,7 @@
   in 7-bit ASCII without hand-hacking every corner. The claim is loosened to
   "text-native", which is what it always meant.
 
-  ── Palette ──────────────────────────────────────────────────────────────
+  Palette
   The ten theme blocks below are GENERATED from src/styles/tokens.css, not
   hand-copied. That is not fussiness. The last time a palette was duplicated by
   hand into a second file, Nord and Monochrome shipped 12-digit hex values for a
@@ -224,7 +224,7 @@ h1 {
 }
 .lede em { color: var(--fg); font-style: normal; }
 
-/* ── the diagram ─────────────────────────────────────────────────────────
+/* the diagram
    A <pre> in a real monospace face, so column alignment comes from the font
    metrics rather than from hand-counting. It is static HTML: the drawing is
    complete and readable with scripting off and with reduced motion. Only the
@@ -281,7 +281,7 @@ h1 {
   color: var(--fg-faint); margin-bottom: 30px;
 }
 
-/* ── legend ──────────────────────────────────────────────────────────────*/
+/* legend */
 .legend {
   display: flex; flex-wrap: wrap; gap: 9px 24px; margin-bottom: 30px;
   font-family: var(--font-mono); font-size: 11.5px; color: var(--fg-faint);
@@ -318,7 +318,7 @@ td b { color: var(--fg); font-weight: 500; }
   letter-spacing: .05em; margin-right: 2px;
 }
 
-/* ── control bar ─────────────────────────────────────────────────────────*/
+/* control bar */
 .bar {
   position: sticky; bottom: 0;
   display: flex; flex-wrap: wrap; gap: 12px 18px; align-items: center;
@@ -489,7 +489,7 @@ input[type=range] { width: 104px; accent-color: var(--accent); }
 
 <script>
 /*__BEGIN_BUILD__*/
-/* ═══ the drawing ═══════════════════════════════════════════════════════════
+/* the drawing
  *
  * Built into a character grid, never hand-typed. Hand-aligned box diagrams rot
  * the moment a label changes length, and a drawing that is one column off is
@@ -503,12 +503,11 @@ input[type=range] { width: 104px; accent-color: var(--accent); }
  * alignment for real instead of assuming it.
  */
 function buildDiagram() {
-  /* ── geometry ───────────────────────────────────────────────────────────
+  /* geometry
    * One row per band, one column per character cell. Every number below is
    * meaningless without the row name next to it, so they are named.
    *
    *   col  2      18 20    22                     65 67    69      85
-   *        ├───────┤  ┆                        ┆  ┤───────┤
    *      inbound  spine  application boundary  spine  outbound
    */
   const IN_C = 2,   IN_W = 17;        // inbound adapters,  cols 2..18
@@ -560,7 +559,7 @@ function buildDiagram() {
     return c + s.length;
   };
 
-  /* ── the two adapter stacks ───────────────────────────────────────────
+  /* the two adapter stacks
    * Drawn by a loop because they are the same shape, and a loop cannot get one
    * of them out of step with the other. */
   const drawStack = (c0, w, names, kind, wallCol) => {
@@ -583,7 +582,7 @@ function buildDiagram() {
   drawStack(IN_C, IN_W, ['▸ OPC UA', '▸ Modbus', '▸ MQTT'], 'in', IN_C + IN_W - 1);
   drawStack(OUT_C, OUT_W, ['MCP', 'REST', 'gRPC'], 'out', OUT_C);
 
-  /* ── the application boundary ──────────────────────────────────────────
+  /* the application boundary
    * Dashed on all four sides, and that is the one piece of the drawing doing
    * conceptual work rather than describing hardware. In hexagonal architecture
    * the hexagon is a logical boundary, not a deployable process, so it is drawn
@@ -651,7 +650,7 @@ function buildDiagram() {
   // that class of bug as "a path cell sits on a letter"; it is worth the row.
   label(R_BUS - 1, Math.round((tap1 + tap2) / 2) - 2, 'NATS', 'nats');
 
-  /* ── wiring ────────────────────────────────────────────────────────────
+  /* wiring
    * Each wire runs to a shared spine, so "three protocols, one port" is drawn
    * as a tee rather than asserted in a caption. */
   for (const r of [R_A, R_MAIN, R_C]) {
@@ -685,7 +684,7 @@ function buildDiagram() {
   set(R_MAIN, bL, '┼', 'port');
   set(R_MAIN, bR, '┼', 'port');
 
-  /* ── flow paths ────────────────────────────────────────────────────────
+  /* flow paths
    * Waypoints in the same coordinates as the glyphs. A journey is one inbound
    * protocol, across the core, out to one interface. All nine combinations are
    * drawn, because the convergence is the claim and only drawing every pairing
@@ -716,7 +715,7 @@ function buildDiagram() {
   }
   const busPath = expand([[R_BUS, tap1], [R_BUS, tap2]]);
 
-  /* ── emit ──────────────────────────────────────────────────────────────
+  /* emit
    * Runs of equal role share one span, so the DOM is a few dozen nodes instead
    * of one per cell, and a role can never be split across two elements. */
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');

@@ -6,8 +6,7 @@
 <title>round 2 — "One skin": the shared grammar for five routes</title>
 <link rel="stylesheet" href="../../src/styles/tokens.css">
 <style>
-/* ════════════════════════════════════════════════════════════════════════
- * "ONE SKIN" — round 2 prototype
+/* "ONE SKIN" — round 2 prototype
  *
  * The owner's complaint is consistency. The chosen site is five route
  * archetypes (startup landing, VS Code, lazygit/k9s, terminal, docs sidebar)
@@ -85,7 +84,7 @@ section,.rt{scroll-margin-top:64px}
 /* The focus ring. One rule for every focusable thing on every route. */
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* ═══ G7 · ornament ════════════════════════════════════════════════════════
+/* G7 · ornament
  * A diamond + a thin double rule. Sized in em so it scales with its context.
  * It appears in exactly four places, always identical: the end of a section
  * label, the left of a route status bar, the brand in the rail, and the
@@ -98,7 +97,7 @@ section,.rt{scroll-margin-top:64px}
 .orn::after{content:'';width:2.7em;height:.3em;border-block:1px solid var(--fg-faint)}
 .orn--lg{font-size:34px}
 
-/* ═══ G2 · section label ═══════════════════════════════════════════════════
+/* G2 · section label
  * `// 01 NAME` + hairline with a tick at the start + the ornament at the end.
  * The tick is the grammar's selection marker: it also marks the active rail
  * link and the selected row in every list. */
@@ -113,7 +112,7 @@ section,.rt{scroll-margin-top:64px}
 .sec .rule::before{content:'';position:absolute;left:0;top:-3px;width:2px;height:7px;background:var(--accent)}
 .sec .orn{font-size:var(--t-1)}
 
-/* ═══ G1 · the frame ═══════════════════════════════════════════════════════
+/* G1 · the frame
  * Hairline box + four corner brackets. Brackets are one ::before painted with
  * eight gradients, so the frame costs no extra elements.
  *   rest     dim brackets, hairline border
@@ -186,7 +185,7 @@ section,.rt{scroll-margin-top:64px}
   filter:drop-shadow(0 0 4px color-mix(in srgb,var(--accent) 80%,transparent));
 }
 
-/* ═══ G3 · readouts & chips ═══════════════════════════════════════════════ */
+/* G3 · readouts & chips */
 .ro{display:grid;gap:7px;font:400 var(--t-2)/1.45 var(--font-mono)}
 .ro>div{display:grid;grid-template-columns:7em 1fr;gap:10px;align-items:baseline}
 .ro dt{display:flex;align-items:baseline;gap:6px;color:var(--fg-muted)}
@@ -212,7 +211,7 @@ section,.rt{scroll-margin-top:64px}
 }
 .tags{display:flex;flex-wrap:wrap;gap:5px}
 
-/* ═══ G4 · buttons ════════════════════════════════════════════════════════ */
+/* G4 · buttons */
 .btn{
   --line:var(--control-border);
   display:inline-flex;align-items:center;gap:9px;position:relative;cursor:pointer;
@@ -247,7 +246,7 @@ section,.rt{scroll-margin-top:64px}
 .btn--ghost:disabled,.btn--ghost.is-disabled{background:none;border-style:dashed}
 .btn--ghost:disabled::before,.btn--ghost.is-disabled::before{opacity:0}
 
-/* ═══ G6 · motion: the scan reveal ════════════════════════════════════════
+/* G6 · motion: the scan reveal
  * One element property (--p, 0→1) drives BOTH the clip-path sweep and a 2px
  * accent leading edge, so the line is always exactly on the reveal boundary.
  * The clip is padded 14px on the top/left/bottom so brackets and focus rings
@@ -277,7 +276,7 @@ html.freeze *,html.freeze *::before,html.freeze *::after{animation:none!importan
   *,*::before,*::after{animation:none!important;transition:none!important}
 }
 
-/* ═══ shared route shell (rail · body · status bar) ═══════════════════════ */
+/* shared route shell (rail · body · status bar) */
 .rail{
   display:flex;align-items:center;gap:2px;
   font:500 var(--t-1)/1 var(--font-mono);letter-spacing:.06em;
@@ -306,7 +305,7 @@ html.freeze *,html.freeze *::before,html.freeze *::after{animation:none!importan
 .rt-body{flex:1;background:var(--bg);min-height:360px;font-size:12px;line-height:1.55}
 .rt-body h4{font-family:var(--font-sans)}
 
-/* ═══ page chrome ═════════════════════════════════════════════════════════ */
+/* page chrome */
 .top{
   position:sticky;top:0;z-index:30;
   background:color-mix(in srgb,var(--bg) 82%,transparent);
@@ -418,7 +417,7 @@ h1.display em{
 .vs-table li::before{content:'◆ ';font-size:8px;color:var(--fg-faint);vertical-align:2px}
 .vs-table b{color:var(--fg);font-weight:500}
 
-/* ═══ R1 · home — startup landing ═════════════════════════════════════════ */
+/* R1 · home — startup landing */
 .hm-hero{position:relative;overflow:hidden;padding:30px 22px 26px;isolation:isolate;
   background:
     radial-gradient(70% 90% at 92% -10%,color-mix(in srgb,var(--accent-2) 26%,transparent),transparent 70%),
@@ -454,7 +453,7 @@ h1.display em{
   .hm-cards .card{min-height:0}
 }
 
-/* ═══ R2 · /projects — VS Code ════════════════════════════════════════════ */
+/* R2 · /projects — VS Code */
 .vs{display:grid;grid-template-columns:148px minmax(0,1fr);min-height:366px}
 .vs-side{border-right:1px solid var(--border);background:var(--bg-elev);padding:12px 0}
 .vs-side .lbl{font:600 10px/1 var(--font-mono);letter-spacing:.16em;color:var(--fg-muted);padding:0 12px 10px;text-transform:uppercase}
@@ -491,7 +490,7 @@ h1.display em{
   .vs-file[aria-current]::before{top:auto;height:2px;width:auto;right:0}
 }
 
-/* ═══ R3 · /now — TUI panels ═══════════════════════════════════════════════ */
+/* R3 · /now — TUI panels */
 .tui{display:grid;grid-template-columns:182px minmax(0,1fr);gap:20px 16px;padding:22px 14px 14px;min-height:366px;align-items:start}
 .pn-t{position:absolute;top:-7px;left:12px;background:var(--bg);padding:0 6px;font:600 10px/14px var(--font-mono);letter-spacing:.14em;text-transform:uppercase;color:var(--accent-3);z-index:4}
 .tui .panel{padding:16px 0 8px}
@@ -511,7 +510,7 @@ h1.display em{
 .tui-more{font:11px/1.5 var(--font-mono);color:var(--fg-muted);padding:0 14px 6px}
 @container (max-width:479px){.tui{grid-template-columns:1fr}}
 
-/* ═══ R4 · /about — terminal session ═══════════════════════════════════════ */
+/* R4 · /about — terminal session */
 .term{padding:20px 18px 24px;min-height:366px;font:12px/1.7 var(--font-mono);color:var(--fg-muted)}
 .term .cmd{color:var(--fg);margin-top:14px}
 .term .cmd:first-child{margin-top:0}
@@ -521,7 +520,7 @@ h1.display em{
 .term .out a{color:var(--accent-3);text-underline-offset:3px}
 .term .cur{display:inline-block;width:.62em;height:1.15em;background:var(--accent);vertical-align:-.2em;margin-left:2px}
 
-/* ═══ R5 · /writing — docs sidebar, empty ═════════════════════════════════ */
+/* R5 · /writing — docs sidebar, empty */
 .dc{display:grid;grid-template-columns:166px minmax(0,1fr);min-height:366px}
 .dc-side{border-right:1px solid var(--border);background:var(--bg-elev);padding:16px 14px;display:grid;gap:18px;align-content:start}
 .dc-side .id{display:grid;gap:3px}
@@ -544,7 +543,7 @@ h1.display em{
   .dc-side{border-right:0;border-bottom:1px solid var(--border)}
 }
 
-/* ═══ Part 3 · palette strip ═════════════════════════════════════════════ */
+/* Part 3 · palette strip */
 .pal{padding:14px 14px 16px}
 .pal-cap{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .pal-cap .sw{display:flex;gap:4px}
@@ -567,7 +566,7 @@ h1.display em{
 footer.pf{margin-top:56px;padding:22px 0 8px;border-top:1px solid var(--border);display:flex;gap:14px;align-items:center;flex-wrap:wrap;font:var(--t-2)/1.5 var(--font-mono);color:var(--fg-muted)}
 footer.pf .orn{font-size:12px}
 
-/* ═══ control bar (same look as prototypes/ascii-3d.html) ═════════════════ */
+/* control bar (same look as prototypes/ascii-3d.html) */
 .bar{
   position:fixed;left:0;right:0;bottom:0;z-index:40;
   display:flex;flex-wrap:wrap;gap:12px;align-items:center;
