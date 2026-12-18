@@ -135,3 +135,9 @@ version = 2
   version = "1.0.0"
   source = "@ralvarez-ai/ralvaskills"
   transport = "registry"
+
+[[skills]]
+  name = "seo-reviewer"
+  version = "1.0.1"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
