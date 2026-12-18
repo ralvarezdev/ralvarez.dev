@@ -129,3 +129,9 @@ version = 2
   commit = "aca060fdb06d2f7250e82af4466e479db6a874cb"
   tree = "95e46d8fb9d2e675304c6262c2582e219ef43d94"
   path = "skills/workflows/ralvabacklog"
+
+[[skills]]
+  name = "typescript-architect"
+  version = "1.0.0"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"
