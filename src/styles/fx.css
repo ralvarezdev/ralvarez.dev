@@ -144,6 +144,56 @@
   }
 }
 
+/* Tactile press detent, fine-pointer 1px specular rim, and magnetic CTA pull. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-fx-reduce]) .fx-press:active {
+    transform: scale(0.97);
+  }
+}
+.fx-specular:not(.fx-live)::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 78%, transparent),
+    transparent 62%
+  );
+  -webkit-mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(black 0 0) content-box,
+    linear-gradient(black 0 0);
+  mask-composite: exclude;
+  transition: opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+}
+.fx-specular:not(.fx-live)[data-specular="on"]::before {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce), (forced-colors: active), (pointer: coarse) {
+  .fx-specular:not(.fx-live)::before {
+    display: none;
+  }
+}
+[data-fx-reduce] .fx-specular:not(.fx-live)::before {
+  display: none;
+}
+.fx-magnet {
+  display: inline-flex;
+  transition: transform calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html:not([data-fx-reduce]) .fx-magnet[data-mag="on"] {
+    transform: translate3d(var(--mag-x, 0px), var(--mag-y, 0px), 0);
+  }
+}
+
 /* section label: `| 01 NAME` plus a hairline */
 /* The type comes from .t-label (type.css); SectionLabel puts both classes on it. */
 .fx-label {
@@ -527,8 +577,8 @@
   transition: opacity calc(var(--fx-dur-fade) * var(--fx-speed));
 }
 
-/* progressive scroll-driven depth: final state lives in HTML, starts at 0.2
-   so fast scrolling never exposes blank regions. */
+/* progressive scroll-driven depth: transform-only so text never renders at
+   partial opacity mid-scroll (WCAG contrast safe). */
 @media (prefers-reduced-motion: no-preference) {
   @supports ((animation-timeline: view()) and (animation-range: entry)) {
     html:not([data-fx-reduce]) .fx-scroll-in {
@@ -538,11 +588,9 @@
     }
     @keyframes fx-scroll-reveal {
       from {
-        opacity: 0.2;
         translate: 0 18px;
       }
       to {
-        opacity: 1;
         translate: 0 0;
       }
     }

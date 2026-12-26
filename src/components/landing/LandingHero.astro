@@ -25,17 +25,19 @@ const { identity = sceneIdentity } = Astro.props;
           ))}
         </ul>
         <div class="actions">
-          <a class="btn-primary" href="#systems">Explore systems</a>
-          <a class="btn-ghost" href="/projects">Open workspace</a>
-          <button type="button" class="btn-ghost btn-console" data-fxc-launch aria-keyshortcuts="Control+K">
+          <span class="fx-magnet" data-fx-magnet>
+            <a class="btn-primary fx-press" href="#systems">Explore systems</a>
+          </span>
+          <a class="btn-ghost fx-press" href="/projects">Open workspace</a>
+          <button type="button" class="btn-ghost btn-console fx-press" data-fxc-launch aria-keyshortcuts="Control+K">
             Console <kbd aria-hidden="true">Ctrl+K</kbd>
           </button>
         </div>
       </div>
 
       <div class="hero-ctls">
-        <button type="button" class="hud-ctl" data-sig-pause>Pause motion</button>
-        <button type="button" class="hud-ctl sig-js-only" data-sig-replay>Replay scan</button>
+        <button type="button" class="hud-ctl fx-press" data-sig-pause>Pause motion</button>
+        <button type="button" class="hud-ctl sig-js-only fx-press" data-sig-replay>Replay scan</button>
         <span class="hud-hint sig-js-only" aria-hidden="true">click field to pulse</span>
       </div>
     </div>

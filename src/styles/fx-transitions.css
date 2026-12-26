@@ -251,6 +251,16 @@ html[data-fx-run="theme"]::view-transition-group(fx-tear) {
   }
 }
 
+/* Scoped local filter/list reflows: keep root out of the transition snapshot
+   so filtering cards never hijacks the root wipe or theme reveal. */
+html[data-fx-run="local"] {
+  view-transition-name: none;
+}
+html[data-fx-run="local"]::view-transition-group(*) {
+  animation-duration: calc(var(--fx-dur-fade) * var(--fx-speed));
+  animation-timing-function: var(--fx-ease);
+}
+
 /* reduced motion: cancel, do not shorten */
 html[data-fx-reduce]::view-transition-group(*),
 html[data-fx-reduce]::view-transition-old(*),

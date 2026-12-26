@@ -30,10 +30,10 @@ import HexFigure from "../hud/HexFigure.astro";
     </details>
 
     <nav class="profile-links" aria-label="Contact and links">
-      <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
-      <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
-      <a href={`mailto:${links.email}`}>{links.email}</a>
-      <button type="button" class="profile-cmd" data-fxc-launch aria-keyshortcuts="Control+K">
+      <a class="fx-press" href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+      <a class="fx-press" href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      <a class="fx-press" href={`mailto:${links.email}`}>{links.email}</a>
+      <button type="button" class="profile-cmd fx-press" data-fxc-launch aria-keyshortcuts="Control+K">
         Open console
       </button>
     </nav>
@@ -100,6 +100,23 @@ import HexFigure from "../hud/HexFigure.astro";
   .es-bio div {
     margin-top: var(--s-3);
     color: var(--fg-muted);
+  }
+  .es-bio::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  .es-bio:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-fx-reduce])) .es-bio::details-content {
+      transition:
+        block-size calc(var(--fx-dur-fade) * var(--fx-speed)) var(--fx-ease),
+        content-visibility calc(var(--fx-dur-fade) * var(--fx-speed)),
+        display calc(var(--fx-dur-fade) * var(--fx-speed));
+      transition-behavior: allow-discrete;
+    }
   }
   .profile-links {
     display: flex;

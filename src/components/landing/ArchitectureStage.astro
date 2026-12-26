@@ -2,10 +2,11 @@
 /**
  * Full-bleed centerpiece for the degree thesis (uns-platform): explains the
  * distributed hexagonal NATS telemetry architecture and embeds the live
- * interactive 3D / ASCII BusScene. Source code is private; idea is public.
+ * interactive 3D / ASCII BusScene. Protocol chips couple directly to BusScene
+ * via custom events. Source code is private; idea is public.
  */
 import type { SceneProject } from "../../lib/scenes/types";
-import { education, sceneIdentity, thesis } from "../../lib/site";
+import { education, routes, sceneIdentity, thesis } from "../../lib/site";
 import Chip from "../hud/Chip.astro";
 import BusScene from "../scenes/BusScene.astro";
 
@@ -14,6 +15,15 @@ interface Props {
 }
 
 const { projects } = Astro.props;
+
+const NODE_ID: Record<string, string> = {
+  "OPC UA": "opcua",
+  Modbus: "modbus",
+  MQTT: "mqtt",
+  MCP: "mcp",
+  REST: "rest",
+  gRPC: "grpc",
+};
 ---
 
 <section id="architecture" class="band band--defer band--arch" aria-labelledby="arch-h">
@@ -27,19 +37,41 @@ const { projects } = Astro.props;
       <p class="arch-sub">
         {thesis.summary} {education.school} ({education.years}).
       </p>
-      <div class="pipeline" aria-label="Architecture data flow">
+      <div class="pipeline" role="group" aria-label="Architecture data flow controls">
         <span class="pipe-group">
-          {thesis.inputs.map((n) => <Chip>{n}</Chip>)}
+          {thesis.inputs.map((label) => (
+            <button
+              type="button"
+              class="pipe-btn fx-press"
+              data-pipe-node={NODE_ID[label] ?? label.toLowerCase()}
+              aria-pressed="false"
+            >
+              {label}
+            </button>
+          ))}
         </span>
         <span class="pipe-arrow" aria-hidden="true">→</span>
-        <span class="pipe-core">NATS · {thesis.style}</span>
+        <button type="button" class="pipe-btn pipe-btn--core fx-press" data-pipe-node="bus" aria-pressed="false">
+          NATS · {thesis.style}
+        </button>
         <span class="pipe-arrow" aria-hidden="true">→</span>
         <span class="pipe-group">
-          {thesis.outputs.map((n) => <Chip>{n}</Chip>)}
+          {thesis.outputs.map((label) => (
+            <button
+              type="button"
+              class="pipe-btn fx-press"
+              data-pipe-node={NODE_ID[label] ?? label.toLowerCase()}
+              aria-pressed="false"
+            >
+              {label}
+            </button>
+          ))}
         </span>
       </div>
     </div>
-    <a class="arch-cta" href="/thesis">Read thesis architecture</a>
+    <span class="fx-magnet" data-fx-magnet>
+      <a class="arch-cta fx-press" href={routes.thesis.href}>Read thesis architecture</a>
+    </span>
   </header>
 
   <div class="arch-stage">
@@ -98,12 +130,38 @@ const { projects } = Astro.props;
     flex-wrap: wrap;
     gap: var(--s-1h);
   }
-  .pipe-core {
-    padding: var(--s-1) var(--s-2h);
-    border: 1px solid var(--accent-2);
-    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+  .pipe-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--s-2h);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev);
     color: var(--fg);
-    font: var(--fw-semibold) var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    cursor: pointer;
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pipe-btn--core {
+    border-color: var(--accent-2);
+    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+    font-weight: var(--fw-semibold);
+  }
+  .pipe-btn:hover,
+  .pipe-btn:focus-visible,
+  .pipe-btn:global(.is-active) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-elev));
+    color: var(--accent);
+  }
+  .pipe-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
   }
   .pipe-arrow {
     color: var(--accent);
@@ -130,4 +188,63 @@ const { projects } = Astro.props;
   .arch-stage {
     min-width: 0;
   }
+  @media (pointer: coarse) {
+    .pipe-btn {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pipe-btn {
+      transition: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .pipe-btn {
+    transition: none;
+  }
 </style>
+
+<script>
+  import { freezeParam, motion } from "../../lib/fx";
+
+  const section = document.getElementById("architecture");
+  const busRoot = section?.querySelector<HTMLElement>('[data-fx-scene="bus"]') ?? null;
+  if (section && busRoot) {
+    const chips = [...section.querySelectorAll<HTMLButtonElement>("[data-pipe-node]")];
+    const emit = (type: "bus:hover" | "bus:pin" | "bus:pulse", id: string | null): void => {
+      busRoot.dispatchEvent(new CustomEvent(type, { detail: { id } }));
+    };
+
+    for (const btn of chips) {
+      const id = btn.dataset.pipeNode ?? null;
+      btn.addEventListener("mouseenter", () => emit("bus:hover", id));
+      btn.addEventListener("mouseleave", () => emit("bus:hover", null));
+      btn.addEventListener("focus", () => emit("bus:hover", id));
+      btn.addEventListener("blur", () => emit("bus:hover", null));
+      btn.addEventListener("click", () => emit("bus:pin", id));
+    }
+
+    busRoot.addEventListener("bus:state", (e) => {
+      const detail = (e as CustomEvent<{ active?: string | null; pinned?: string | null }>).detail;
+      const active = detail?.active ?? null;
+      const pinned = detail?.pinned ?? null;
+      for (const btn of chips) {
+        const id = btn.dataset.pipeNode ?? "";
+        btn.classList.toggle("is-active", id === active);
+        btn.setAttribute("aria-pressed", String(id === pinned));
+      }
+    });
+
+    if (freezeParam() === null && !motion.reduced() && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            emit("bus:pulse", "bus");
+            io.disconnect();
+          }
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(section);
+    }
+  }
+</script>

@@ -11,9 +11,10 @@ import { EVENT_THEME, RUN_DATASET_KEY, STORE } from "./constants";
 import { motion } from "./motion";
 import { storage } from "./storage";
 
-export type TransitionKind = "theme" | "lab" | "page";
+export type TransitionKind = "theme" | "lab" | "page" | "local";
 
 const root = (): HTMLElement => document.documentElement;
+let runSeq = 0;
 
 /**
  * Runs `change` inside a view transition tagged `kind`, so the CSS can pick the
@@ -25,11 +26,16 @@ export function runTransition(kind: TransitionKind, change: () => void): ViewTra
     change();
     return null;
   }
+  const seq = ++runSeq;
   root().dataset[RUN_DATASET_KEY] = kind;
   const tr = document.startViewTransition(change);
-  void tr.finished.finally(() => {
-    delete root().dataset[RUN_DATASET_KEY];
-  });
+  const clear = (): void => {
+    if (runSeq === seq) delete root().dataset[RUN_DATASET_KEY];
+  };
+  const noop = (): void => {};
+  void tr.ready.catch(noop);
+  void tr.updateCallbackDone.catch(noop);
+  void tr.finished.then(clear, clear);
   return tr;
 }
 
