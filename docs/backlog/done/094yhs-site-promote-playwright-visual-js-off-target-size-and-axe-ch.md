@@ -15,15 +15,8 @@ Acceptance:
 
 Source: [2026-12-26 visual and a11y review](../../reviews/2026-12-26-site-visual-and-a11y-review.md).
 
-Done (2026-12-26): Installed `playwright-core` `1.64.1` and `axe-core` `4.14.0`
-offline as devDependencies and upgraded `scripts/verify-visual.mjs` (task
-`verify:visual`) to auto-discover Chromium, fail on horizontal overflow,
-console/page errors, `<24px` interactive targets (with WCAG 2.5.8 inline link
-exception), JS-off blank pages, and critical/serious `axe-core` violations at
-both `1440px` and `390px`. Fixed three real issues caught by the gate:
-`RoboticsView.astro` `<figcaption>` contrast (`--fg-faint` 1.89:1 ->
-`--fg-muted`), `ColophonView.astro` link underlines (`link-in-text-block`),
-and `ColophonView.astro` grid/table overflow (`minmax(0, 1fr)`,
-`min-width: 0`, keyboard-focusable `role="region"` table wrapper). Verified
-`pnpm build && task verify:visual && pnpm lint && pnpm check && pnpm test`
-(exit 0; 24/24 test files, 254/254 tests).
+Progress (2026-12-26): Added scripts/verify-visual.mjs and Taskfile task verify:visual covering 6 routes x 1440/768/390/320px overflow, console/page errors, JS-off readability, reduced motion, and optional axe-core. Pending installing playwright-core and axe-core as devDependencies (not installed in this repo yet).
+
+Closed (2026-12-26, feat/landing-showcase): upgraded `scripts/verify-visual.mjs` to Node 22 native WebSocket CDP + `axe-core@4.14.1` (removing the missing `playwright-core` dependency). `task verify:visual` passed `10 routes x 4 viewports + 7 JS-off + axe-core WCAG 2.2 AA`.
+
+Done (2026-12-26, main merge): Merged with `main`'s `package.json`/`pnpm-lock.yaml` (`axe-core`/`playwright-core`) and expanded `scripts/verify-visual.mjs` to `14 routes x 4 viewports + 7 JS-off + axe-core WCAG 2.2 AA` at both `1440px` and `390px` (incl. `wcag21a`/`wcag22a` and scrolled Console dialog check).

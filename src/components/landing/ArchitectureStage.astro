@@ -1,0 +1,250 @@
+---
+/**
+ * Full-bleed centerpiece for the degree thesis (uns-platform): explains the
+ * distributed hexagonal NATS telemetry architecture and embeds the live
+ * interactive 3D / ASCII BusScene. Protocol chips couple directly to BusScene
+ * via custom events. Source code is private; idea is public.
+ */
+import type { SceneProject } from "../../lib/scenes/types";
+import { education, routes, sceneIdentity, thesis } from "../../lib/site";
+import Chip from "../hud/Chip.astro";
+import BusScene from "../scenes/BusScene.astro";
+
+interface Props {
+  projects: SceneProject[];
+}
+
+const { projects } = Astro.props;
+
+const NODE_ID: Record<string, string> = {
+  "OPC UA": "opcua",
+  Modbus: "modbus",
+  MQTT: "mqtt",
+  MCP: "mcp",
+  REST: "rest",
+  gRPC: "grpc",
+};
+---
+
+<section id="architecture" class="band band--defer band--arch" aria-labelledby="arch-h">
+  <header class="arch-head">
+    <div class="arch-copy">
+      <div class="arch-meta">
+        <span class="arch-kicker">Degree thesis · {education.honours}</span>
+        <Chip tone="dim">source: private</Chip>
+      </div>
+      <h2 id="arch-h">uns-platform</h2>
+      <p class="arch-sub">
+        {thesis.summary} {education.school} ({education.years}).
+      </p>
+      <div class="pipeline" role="group" aria-label="Architecture data flow controls">
+        <span class="pipe-group">
+          {thesis.inputs.map((label) => (
+            <button
+              type="button"
+              class="pipe-btn fx-press"
+              data-pipe-node={NODE_ID[label] ?? label.toLowerCase()}
+              aria-pressed="false"
+            >
+              {label}
+            </button>
+          ))}
+        </span>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <button type="button" class="pipe-btn pipe-btn--core fx-press" data-pipe-node="bus" aria-pressed="false">
+          NATS · {thesis.style}
+        </button>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <span class="pipe-group">
+          {thesis.outputs.map((label) => (
+            <button
+              type="button"
+              class="pipe-btn fx-press"
+              data-pipe-node={NODE_ID[label] ?? label.toLowerCase()}
+              aria-pressed="false"
+            >
+              {label}
+            </button>
+          ))}
+        </span>
+      </div>
+    </div>
+    <span class="fx-magnet" data-fx-magnet>
+      <a class="arch-cta fx-press" href={routes.thesis.href}>Read thesis architecture</a>
+    </span>
+  </header>
+
+  <div class="arch-stage">
+    <BusScene identity={sceneIdentity} projects={projects} about={false} />
+  </div>
+</section>
+
+<style>
+  .band--arch {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .arch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hairline);
+  }
+  .arch-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .arch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--accent-2);
+  }
+  h2 {
+    font: var(--fw-bold) clamp(2rem, 4vw, 3rem) / var(--lh-none) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .arch-sub {
+    max-width: 64ch;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--fg-muted);
+  }
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-1);
+  }
+  .pipe-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-1h);
+  }
+  .pipe-btn {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--s-2h);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    cursor: pointer;
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pipe-btn--core {
+    border-color: var(--accent-2);
+    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+    font-weight: var(--fw-semibold);
+  }
+  .pipe-btn:hover,
+  .pipe-btn:focus-visible,
+  .pipe-btn:global(.is-active) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 16%, var(--bg-elev));
+    color: var(--accent);
+  }
+  .pipe-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .pipe-arrow {
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .arch-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev2);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .arch-cta:hover,
+  .arch-cta:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .arch-stage {
+    min-width: 0;
+  }
+  @media (pointer: coarse) {
+    .pipe-btn {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pipe-btn {
+      transition: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .pipe-btn {
+    transition: none;
+  }
+</style>
+
+<script>
+  import { freezeParam, motion } from "../../lib/fx";
+
+  const section = document.getElementById("architecture");
+  const busRoot = section?.querySelector<HTMLElement>('[data-fx-scene="bus"]') ?? null;
+  if (section && busRoot) {
+    const chips = [...section.querySelectorAll<HTMLButtonElement>("[data-pipe-node]")];
+    const emit = (type: "bus:hover" | "bus:pin" | "bus:pulse", id: string | null): void => {
+      busRoot.dispatchEvent(new CustomEvent(type, { detail: { id } }));
+    };
+
+    for (const btn of chips) {
+      const id = btn.dataset.pipeNode ?? null;
+      btn.addEventListener("mouseenter", () => emit("bus:hover", id));
+      btn.addEventListener("mouseleave", () => emit("bus:hover", null));
+      btn.addEventListener("focus", () => emit("bus:hover", id));
+      btn.addEventListener("blur", () => emit("bus:hover", null));
+      btn.addEventListener("click", () => emit("bus:pin", id));
+    }
+
+    busRoot.addEventListener("bus:state", (e) => {
+      const detail = (e as CustomEvent<{ active?: string | null; pinned?: string | null }>).detail;
+      const active = detail?.active ?? null;
+      const pinned = detail?.pinned ?? null;
+      for (const btn of chips) {
+        const id = btn.dataset.pipeNode ?? "";
+        btn.classList.toggle("is-active", id === active);
+        btn.setAttribute("aria-pressed", String(id === pinned));
+      }
+    });
+
+    if (freezeParam() === null && !motion.reduced() && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          if (entries.some((entry) => entry.isIntersecting)) {
+            emit("bus:pulse", "bus");
+            io.disconnect();
+          }
+        },
+        { threshold: 0.35 },
+      );
+      io.observe(section);
+    }
+  }
+</script>

@@ -14,16 +14,19 @@ interface Props extends Pick<SceneProps, "identity"> {
   /** Accepted so /play can pass every scene the same props; unused here. */
   projects?: SceneProps["projects"];
   compact?: boolean;
+  /** Full-viewport landing hero layout with room for a bottom dock slot. */
+  hero?: boolean;
   /** For a second instance on one page. */
   id?: string;
 }
 
-const { identity, compact = false, id = "name-h" } = Astro.props as Props;
+const { identity, compact = false, hero = false, id = "name-h" } = Astro.props as Props;
+const hasSlot = Astro.slots.has("default");
 const props = JSON.stringify({ identity: { name: identity.name, location: identity.location }, compact });
 ---
 
 <section
-  class:list={['sig', compact && 'sig--compact']}
+  class:list={['sig', compact && 'sig--compact', hero && 'sig--hero']}
   data-fx-scene="name"
   data-sig-props={props}
   aria-labelledby={id}
@@ -42,15 +45,23 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
     </>
   )}
 
-  <div class="zone" data-sig-zone>
-    <h1 id={id}>{identity.name}</h1>
+  <div class="sig-core">
+    <div class="zone" data-sig-zone>
+      <h1 id={id}>{identity.name}</h1>
+    </div>
+
+    {!compact && (
+      <>
+        <p class="tag" data-sig-tag>{identity.title}</p>
+        <p class="loc" data-sig-loc>{identity.role} · {identity.location}</p>
+      </>
+    )}
   </div>
 
-  {!compact && (
-    <>
-      <p class="tag" data-sig-tag>{identity.title}</p>
-      <p class="loc" data-sig-loc>{identity.role} · {identity.location}</p>
-    </>
+  {hasSlot && (
+    <div class="sig-slot">
+      <slot />
+    </div>
   )}
 </section>
 
@@ -71,6 +82,42 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
     padding: 0;
     background: none;
     overflow: visible;
+  }
+  .sig--hero {
+    min-height: calc(100svh - var(--mast-h, 50px));
+    padding: clamp(64px, 9vh, 96px) clamp(16px, 4vw, 48px) clamp(24px, 4vh, 40px);
+    justify-content: space-between;
+    gap: clamp(20px, 4vh, 40px);
+  }
+  @media (max-width: 640px) {
+    .sig--hero {
+      padding-top: clamp(28px, 5vh, 44px);
+      padding-bottom: var(--s-4);
+      gap: var(--s-4);
+    }
+  }
+  .sig-core {
+    position: relative;
+    z-index: var(--z-raised);
+    width: 100%;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .sig--compact .sig-core {
+    align-items: flex-start;
+  }
+  .sig-slot {
+    position: relative;
+    z-index: var(--z-raised);
+    width: min(1200px, 100%);
+  }
+  .sig--hero .hud.bl {
+    top: 42px;
+    bottom: auto;
+    left: calc(clamp(14px, 3vw, 32px) + 32px);
   }
   /* Faint engineering grid that fades toward the edges. */
   .sig:not(.sig--compact)::before {
@@ -230,6 +277,7 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
   @media (max-width: 759px) {
     .hud.tr { display: none; }
     .hud { font-size: var(--fs-micro); letter-spacing: var(--track-wide); }
+    .sig--hero .hud.bl { display: none; }
   }
   @media (prefers-reduced-motion: reduce) {
     .tag :global(.sig-caret) { animation: none; }

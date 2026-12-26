@@ -81,8 +81,8 @@ export function sortFeatured<T extends { id: string }>(entries: readonly T[]): T
 
 /** The plain object a scene receives for one public project. */
 export function toSceneProject(p: ProjectEntry): SceneProject {
-  const { name, summary, tags, github, demo, cli } = p.data;
-  return { slug: p.id, name, summary, stack: tags, github, demo, cli };
+  const { name, summary, tags, github, demo, cli, lang, status, focus, category, source } = p.data;
+  return { slug: p.id, name, summary, stack: tags, github, demo, cli, lang, status, focus, category, source };
 }
 
 export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);

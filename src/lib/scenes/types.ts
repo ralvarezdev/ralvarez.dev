@@ -24,6 +24,11 @@ export interface SceneProject {
   github?: string;
   demo?: string;
   cli?: string;
+  lang?: string;
+  status?: string;
+  focus?: string;
+  category?: string;
+  source?: "public" | "private";
 }
 
 export interface SceneProps {

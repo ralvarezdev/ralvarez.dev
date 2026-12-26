@@ -23,14 +23,27 @@ interface Props {
   bare?: boolean;
   /** Keep a page with the full chrome out of search results (the 404). */
   noindex?: boolean;
+  /** Optional route-specific OpenGraph image path (defaults to /og.png). */
+  ogImage?: string;
+  /** Alt text matching `ogImage`. */
+  ogImageAlt?: string;
 }
 
-const { title, description, mono = false, bare = false, noindex = false } = Astro.props;
+const {
+  title,
+  description,
+  mono = false,
+  bare = false,
+  noindex = false,
+  ogImage: ogImageProp,
+  ogImageAlt,
+} = Astro.props;
 // A page that keeps itself out of search results declares no canonical: the
 // 404 pointed at /404/, which does not exist.
 const canonical = canonicalUrl(Astro.url.pathname, { noindex: bare || noindex }, Astro.site?.origin);
 const desc = description ?? `${identity.name} — ${identity.title}. ${identity.location}. ${links.github}`;
-const ogImage = new URL("/og.png", Astro.site ?? "https://ralvarez.dev");
+const ogImage = new URL(ogImageProp ?? "/og.png", Astro.site ?? "https://ralvarez.dev");
+const ogAlt = ogImageAlt ?? `${identity.name}: ${identity.title}`;
 ---
 
 <!doctype html>
@@ -56,7 +69,7 @@ const ogImage = new URL("/og.png", Astro.site ?? "https://ralvarez.dev");
           <meta property="og:image" content={ogImage} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content={`${identity.name}: ${identity.title}`} />
+          <meta property="og:image:alt" content={ogAlt} />
           <meta name="twitter:card" content="summary_large_image" />
         </>
       )

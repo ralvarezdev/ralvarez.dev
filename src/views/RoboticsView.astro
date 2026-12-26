@@ -1,85 +1,555 @@
 ---
+/**
+ * /robotics — Season-by-season engineering timeline across ORC 2025, WRO 2025,
+ * WRO 2026, and WRO 2027 Future Engineers. All facts come from src/lib/site.ts
+ * and src/content/projects/{klevor,vtitan,wro-fe-2027}.md; each schematic is a
+ * zero-JS animated SVG labelled as illustrative.
+ */
+import "../styles/fx.css";
+import Chip from "../components/hud/Chip.astro";
+import Frame from "../components/hud/Frame.astro";
+import SectionLabel from "../components/hud/SectionLabel.astro";
+import StatusBar from "../components/hud/StatusBar.astro";
+import Workspace from "../components/Workspace.astro";
 import { competitions } from "../lib/site";
+
+interface SeasonDetail {
+  id: "orc-2025" | "wro-2025" | "wro-2026" | "wro-2027";
+  event: string;
+  team: string;
+  badge: string;
+  badgeTone: "ok" | "dim" | "warn";
+  summary: string;
+  tags: string[];
+  links: { label: string; href: string; external?: boolean }[];
+}
+
+const byEvent = new Map(competitions.map((c) => [c.event, c]));
+const orc25 = byEvent.get("ORC 2025");
+const wro25 = byEvent.get("WRO 2025");
+const wro26 = byEvent.get("WRO 2026");
+
+const seasons: SeasonDetail[] = [
+  {
+    id: "orc-2025",
+    event: orc25?.event ?? "ORC 2025",
+    team: orc25?.team ?? "Lightning Bolt",
+    badge: "Qualified for nationals",
+    badgeTone: "dim",
+    summary: "Line followers. Team Leader and main programmer; qualified for nationals.",
+    tags: ["line followers", "control loop"],
+    links: [],
+  },
+  {
+    id: "wro-2025",
+    event: wro25?.event ?? "WRO 2025",
+    team: `${wro25?.team ?? "Steel Bot"} · klevor`,
+    badge: "Qualified for nationals",
+    badgeTone: "dim",
+    summary:
+      "Python, YOLOv11 on a Hailo-8 NPU (~30 fps), RPLidar navigation, and serial control over a Raspberry Pi 5.",
+    tags: ["Python", "YOLOv11", "Hailo-8 NPU", "RPLidar", "Raspberry Pi 5"],
+    links: [
+      { label: "Case study", href: "/projects/klevor" },
+      { label: "Lidar playground", href: "/play/lidar" },
+    ],
+  },
+  {
+    id: "wro-2026",
+    event: wro26?.event ?? "WRO 2026",
+    team: `${wro26?.team ?? "Voltimor"} · vtitan`,
+    badge: "Qualified for nationals",
+    badgeTone: "dim",
+    summary:
+      "Layered autonomy with YOLO object detection on a Raspberry Pi, off-robot testable Python and compiled Go, ROS2, and system documentation.",
+    tags: ["Python", "Go", "ROS2", "YOLO", "Raspberry Pi"],
+    links: [
+      { label: "Case study", href: "/projects/vtitan" },
+      { label: "GitHub", href: "https://github.com/teamvoltimor/vtitan", external: true },
+    ],
+  },
+  {
+    id: "wro-2027",
+    event: "WRO 2027",
+    team: "Future Engineers · Smart Warehouse",
+    badge: "Next season",
+    badgeTone: "ok",
+    summary:
+      "Unofficial interactive 3D study tool for the Smart Warehouse challenge with rulebook or random rounds, robot clearance routes, scoring, and cited rulebook pages.",
+    tags: ["TypeScript", "React", "Three.js", "Rapier3D", "Zustand"],
+    links: [
+      { label: "Case study", href: "/projects/wro-fe-2027" },
+      { label: "Live 3D tool", href: "https://wro.ralvarez.dev/fe/2027/", external: true },
+    ],
+  },
+];
 ---
 
-<main id="main" class="robotics">
-  <h1>Robotics</h1>
-  <p class="lede">
-    Team Leader and main programmer across three national robotics qualifications (designed the architecture, built the
-    robots, trained the models). None of the three won. Next up: WRO 2027 Future Engineers.
-  </p>
-
-  <ol class="timeline">
-    {competitions.map((entry) => (
-      <li class="card">
-        <div class="meta">
-          <span class="event">{entry.event}</span>
-          <span class="badge">Qualified for nationals</span>
+<Workspace>
+  <main id="main" class="robotics">
+    <header class="rb-head">
+      <SectionLabel n="01">robotics</SectionLabel>
+      <h1>Three national runs, and the next season</h1>
+      <p class="lede">
+        Team Leader and main programmer across three national robotics qualifications (designed the architecture,
+        built the robots, trained the models). None of the three won. Next up: WRO 2027 Future Engineers.
+      </p>
+      <div class="rb-stats" role="list" aria-label="Robotics summary">
+        <div class="stat" role="listitem">
+          <strong>03</strong>
+          <span>national qualifications</span>
         </div>
-        <h2>{entry.team}</h2>
-        <p>{entry.entry}</p>
-        <figure class="fig" aria-label={`Illustrative diagram for ${entry.team}`}>
-          <svg viewBox="0 0 240 72" width="240" height="72" aria-hidden="true">
-            <rect x="16" y="18" width="208" height="36" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.5" />
-            <circle cx="52" cy="54" r="9" fill="var(--bg-elev2)" stroke="var(--fg-muted)" stroke-width="1.5" />
-            <circle cx="188" cy="54" r="9" fill="var(--bg-elev2)" stroke="var(--fg-muted)" stroke-width="1.5" />
-            <line x1="88" y1="36" x2="152" y2="36" stroke="var(--fg-faint)" stroke-dasharray="4 3" />
-          </svg>
-          <figcaption>Illustrative figure</figcaption>
-        </figure>
-      </li>
-    ))}
-    <li class="card is-next">
-      <div class="meta">
-        <span class="event">WRO 2027</span>
-        <span class="badge">Next</span>
+        <div class="stat" role="listitem">
+          <strong>~30 fps</strong>
+          <span>Hailo-8 NPU inference (klevor)</span>
+        </div>
+        <div class="stat" role="listitem">
+          <strong>2027</strong>
+          <span>Smart Warehouse prep</span>
+        </div>
       </div>
-      <h2>Future Engineers</h2>
-      <p>Upcoming season.</p>
-    </li>
-  </ol>
-</main>
+    </header>
+
+    <ol class="timeline">
+      {seasons.map((s, i) => (
+        <li class:list={["entry", s.id === "wro-2027" && "is-next"]}>
+          <span class="rail-node" aria-hidden="true">
+            {String(i + 1).padStart(2, "0")}
+          </span>
+          <Frame as="article" class="card">
+            <div class="card-copy">
+              <div class="meta">
+                <span class="event">{s.event}</span>
+                <Chip tone={s.badgeTone}>{s.badge}</Chip>
+              </div>
+              <h2>{s.team}</h2>
+              <p class="summary">{s.summary}</p>
+              <div class="fx-chips">
+                {s.tags.map((tag) => <Chip>{tag}</Chip>)}
+              </div>
+              {s.links.length > 0 && (
+                <div class="actions">
+                  {s.links.map((lnk) => (
+                    <a
+                      class="rb-link fx-press"
+                      href={lnk.href}
+                      rel={lnk.external ? "noopener noreferrer" : undefined}
+                      target={lnk.external ? "_blank" : undefined}
+                    >
+                      {lnk.external ? `↗ ${lnk.label}` : lnk.label}
+                    </a>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <figure class="fig" aria-label={`Illustrative schematic for ${s.event} ${s.team}`}>
+              <svg
+                class="rb-svg"
+                viewBox="0 0 380 112"
+                width="380"
+                height="112"
+                role="img"
+                aria-label={`Illustrative ${s.event} diagram`}
+              >
+                <defs>
+                  <pattern id={`rb-grid-${s.id}`} width="16" height="16" patternUnits="userSpaceOnUse">
+                    <path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="0.7"></path>
+                  </pattern>
+                  <pattern id={`rb-hatch-${s.id}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+                    <rect width="6" height="6" fill="color-mix(in srgb, var(--warn) 12%, var(--bg-elev))"></rect>
+                    <line x1="0" y1="0" x2="0" y2="6" stroke="var(--warn)" stroke-width="1.6" opacity="0.4"></line>
+                  </pattern>
+                  {s.id === "orc-2025" && (
+                    <path id="rb-track-orc" d="M 28 82 C 88 82, 108 26, 178 26 C 248 26, 266 84, 352 60" fill="none"></path>
+                  )}
+                  {s.id === "wro-2025" && (
+                    <>
+                      <path id="rb-ray-1" d="M 110 56 L 190 22" fill="none"></path>
+                      <path id="rb-ray-2" d="M 110 56 L 204 56" fill="none"></path>
+                      <path id="rb-ray-3" d="M 110 56 L 184 90" fill="none"></path>
+                      <path id="rb-npu" d="M 206 56 L 274 56" fill="none"></path>
+                    </>
+                  )}
+                  {s.id === "wro-2026" && (
+                    <>
+                      <path id="rb-vt-1" d="M 148 48 C 194 48, 200 34, 240 34" fill="none"></path>
+                      <path id="rb-vt-2" d="M 148 64 C 194 64, 200 78, 240 78" fill="none"></path>
+                      <path id="rb-vt-3" d="M 294 34 C 314 34, 314 56, 330 56" fill="none"></path>
+                      <path id="rb-vt-4" d="M 294 78 C 314 78, 314 56, 330 56" fill="none"></path>
+                    </>
+                  )}
+                  {s.id === "wro-2027" && (
+                    <path id="rb-route-27" d="M 46 84 C 102 84, 130 48, 192 54 C 248 60, 276 26, 332 28" fill="none"></path>
+                  )}
+                </defs>
+
+                <rect width="380" height="112" fill={`url(#rb-grid-${s.id})`} opacity="0.7"></rect>
+
+                {s.id === "orc-2025" && (
+                  <g aria-hidden="true">
+                    <path d="M 28 82 C 88 82, 108 26, 178 26 C 248 26, 266 84, 352 60" stroke="var(--control-border)" stroke-width="10" fill="none" stroke-linecap="round"></path>
+                    <path d="M 28 82 C 88 82, 108 26, 178 26 C 248 26, 266 84, 352 60" stroke="var(--accent-3)" stroke-width="2" stroke-dasharray="6 6" fill="none"></path>
+                    <g class="rb-packet">
+                      <polygon points="-10,-7 12,0 -10,7 -6,0" fill="var(--accent)"></polygon>
+                      <path d="M 10 -4 L 26 -14 L 26 14 L 10 4 Z" fill="var(--accent-3)" opacity="0.24"></path>
+                      <circle r="3" fill="var(--fg)"></circle>
+                      <animateMotion dur="3.8s" begin="-0.8s" repeatCount="indefinite" rotate="auto">
+                        <mpath href="#rb-track-orc"></mpath>
+                      </animateMotion>
+                    </g>
+                    <text x="16" y="18" class="rb-lbl">IR track scan</text>
+                    <text x="364" y="102" text-anchor="end" class="rb-lbl">differential drive</text>
+                  </g>
+                )}
+
+                {s.id === "wro-2025" && (
+                  <g aria-hidden="true">
+                    <circle cx="110" cy="56" r="46" class="rb-ring"></circle>
+                    <circle cx="110" cy="56" r="30" class="rb-ring"></circle>
+                    <circle cx="110" cy="56" r="14" class="rb-chip-a"></circle>
+                    <text x="110" y="60" text-anchor="middle" class="rb-node-t">Pi 5</text>
+                    <use href="#rb-ray-1" class="rb-wire-c3" stroke-dasharray="3 3"></use>
+                    <use href="#rb-ray-2" class="rb-wire-c3" stroke-dasharray="3 3"></use>
+                    <use href="#rb-ray-3" class="rb-wire-c3" stroke-dasharray="3 3"></use>
+                    <circle cx="190" cy="22" r="4" fill="var(--danger)"></circle>
+                    <circle cx="204" cy="56" r="4" fill="var(--success)"></circle>
+                    <circle cx="184" cy="90" r="4" fill="var(--warn)"></circle>
+                    <use href="#rb-npu" class="rb-wire-a"></use>
+                    <rect x="274" y="34" width="88" height="44" rx="3" class="rb-box"></rect>
+                    <text x="318" y="53" text-anchor="middle" class="rb-node-t">Hailo-8</text>
+                    <text x="318" y="68" text-anchor="middle" class="rb-lbl">~30 fps YOLO</text>
+                    <circle r="3" class="rb-packet" fill="var(--fg)">
+                      <animateMotion dur="1.8s" begin="-0.3s" repeatCount="indefinite"><mpath href="#rb-ray-1"></mpath></animateMotion>
+                    </circle>
+                    <circle r="3" class="rb-packet" fill="var(--accent-3)">
+                      <animateMotion dur="1.5s" begin="-0.7s" repeatCount="indefinite"><mpath href="#rb-npu"></mpath></animateMotion>
+                    </circle>
+                    <text x="16" y="18" class="rb-lbl">RPLidar 360°</text>
+                  </g>
+                )}
+
+                {s.id === "wro-2026" && (
+                  <g aria-hidden="true">
+                    <path d="M 38 56 L 118 22 L 118 90 Z" fill="var(--accent-3)" opacity="0.14" stroke="var(--accent-3)" stroke-width="1"></path>
+                    <rect x="20" y="42" width="36" height="28" rx="3" class="rb-chip-a"></rect>
+                    <text x="38" y="60" text-anchor="middle" class="rb-lbl-fg">cam</text>
+                    <rect x="86" y="32" width="12" height="20" rx="1" fill="var(--danger)" opacity="0.88"></rect>
+                    <rect x="98" y="60" width="12" height="22" rx="1" fill="var(--success)" opacity="0.88"></rect>
+                    <rect x="82" y="28" width="20" height="28" fill="none" stroke="var(--accent-3)" stroke-width="1.2"></rect>
+                    <rect x="94" y="56" width="20" height="30" fill="none" stroke="var(--accent-3)" stroke-width="1.2"></rect>
+                    <rect x="122" y="40" width="26" height="32" rx="2" class="rb-box"></rect>
+                    <text x="135" y="60" text-anchor="middle" class="rb-lbl-fg">Pi</text>
+                    <use href="#rb-vt-1" class="rb-wire-c2"></use>
+                    <use href="#rb-vt-2" class="rb-wire-ok"></use>
+                    <use href="#rb-vt-3" class="rb-wire-c2"></use>
+                    <use href="#rb-vt-4" class="rb-wire-ok"></use>
+                    <rect x="240" y="20" width="54" height="28" rx="2" class="rb-box-c2"></rect>
+                    <text x="267" y="38" text-anchor="middle" class="rb-node-t">Python</text>
+                    <rect x="240" y="64" width="54" height="28" rx="2" class="rb-box-ok"></rect>
+                    <text x="267" y="82" text-anchor="middle" class="rb-node-t">Go</text>
+                    <rect x="330" y="38" width="38" height="36" rx="8" class="rb-chip-a"></rect>
+                    <text x="349" y="60" text-anchor="middle" class="rb-lbl-fg">ROS2</text>
+                    <circle r="2.8" class="rb-packet" fill="var(--accent-2)">
+                      <animateMotion dur="2.1s" begin="-0.4s" repeatCount="indefinite"><mpath href="#rb-vt-1"></mpath></animateMotion>
+                    </circle>
+                    <circle r="2.8" class="rb-packet" fill="var(--success)">
+                      <animateMotion dur="1.9s" begin="-0.9s" repeatCount="indefinite"><mpath href="#rb-vt-2"></mpath></animateMotion>
+                    </circle>
+                    <text x="16" y="18" class="rb-lbl">YOLO + off-robot tests</text>
+                  </g>
+                )}
+
+                {s.id === "wro-2027" && (
+                  <g aria-hidden="true">
+                    <rect x="112" y="16" width="58" height="26" rx="2" fill={`url(#rb-hatch-${s.id})`} stroke="var(--warn)" stroke-width="1.2"></rect>
+                    <text x="141" y="33" text-anchor="middle" class="rb-lbl-warn">aisle A</text>
+                    <rect x="206" y="66" width="60" height="26" rx="2" fill={`url(#rb-hatch-${s.id})`} stroke="var(--warn)" stroke-width="1.2"></rect>
+                    <text x="236" y="83" text-anchor="middle" class="rb-lbl-warn">aisle B</text>
+                    <rect x="18" y="70" width="44" height="26" rx="2" class="rb-box-ok"></rect>
+                    <text x="40" y="87" text-anchor="middle" class="rb-lbl-fg">start</text>
+                    <rect x="318" y="16" width="46" height="24" rx="2" class="rb-box"></rect>
+                    <text x="341" y="32" text-anchor="middle" class="rb-lbl-fg">bay</text>
+                    <use href="#rb-route-27" class="rb-wire-c3" stroke-dasharray="4 3"></use>
+                    <g class="rb-packet">
+                      <circle r="6" fill="var(--accent-3)" opacity="0.28"></circle>
+                      <polygon points="-5,-3.6 6,0 -5,3.6 -2.4,0" fill="var(--fg)"></polygon>
+                      <animateMotion dur="3.6s" begin="-0.6s" repeatCount="indefinite" rotate="auto">
+                        <mpath href="#rb-route-27"></mpath>
+                      </animateMotion>
+                    </g>
+                    <text x="16" y="18" class="rb-lbl">Three.js · Rapier3D</text>
+                  </g>
+                )}
+              </svg>
+              <figcaption>Illustrative figure</figcaption>
+            </figure>
+          </Frame>
+        </li>
+      ))}
+    </ol>
+  </main>
+</Workspace>
+<StatusBar>
+  <span>4 seasons · 3 national qualifications · next: WRO 2027</span>
+</StatusBar>
 
 <style>
   .robotics {
-    max-width: 72ch;
+    max-width: calc(var(--shell) + 2 * var(--gutter));
     margin: 0 auto;
-    padding: var(--s-6) var(--s-4);
+    padding: var(--s-5) var(--gutter) var(--s-7);
     display: grid;
-    gap: var(--s-5);
+    gap: var(--s-6);
+  }
+  .rb-head {
+    display: grid;
+    gap: var(--s-3);
+  }
+  h1 {
+    font: var(--fw-bold) clamp(1.85rem, 3.6vw, 2.75rem) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
   }
   .lede {
+    max-width: 66ch;
+    color: var(--fg-muted);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+  }
+  .rb-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3);
+    margin-top: var(--s-2);
+  }
+  .stat {
+    display: grid;
+    gap: var(--s-half);
+    min-width: 170px;
+    padding: var(--s-3) var(--s-4);
+    background: var(--bg-elev);
+    border: var(--hairline);
+    border-left: 2px solid var(--accent);
+  }
+  .stat strong {
+    font: var(--fw-bold) var(--fs-h3) / var(--lh-none) var(--font-mono);
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+  }
+  .stat span {
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
     color: var(--fg-muted);
   }
   .timeline {
+    position: relative;
     list-style: none;
-    margin: 0;
-    padding: 0;
     display: grid;
-    gap: var(--s-4);
+    gap: var(--s-5);
   }
-  .card {
-    border: 1px solid var(--border);
-    background: var(--bg-elev);
-    padding: var(--s-4);
+  .entry {
+    position: relative;
     display: grid;
-    gap: var(--s-2);
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: var(--s-4);
+    align-items: start;
+  }
+  .timeline::before {
+    content: "";
+    position: absolute;
+    left: 17px;
+    top: 18px;
+    bottom: 18px;
+    width: 1px;
+    background: linear-gradient(180deg, var(--accent), var(--border) 82%, transparent);
+  }
+  .rail-node {
+    position: relative;
+    z-index: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: var(--bg-elev);
+    border: 1px solid var(--control-border);
+    color: var(--accent);
+    font: var(--fw-semibold) var(--fs-micro) / var(--lh-none) var(--font-mono);
+  }
+  .entry.is-next .rail-node {
+    border-color: var(--success);
+    color: var(--success);
+  }
+  .entry :global(.card) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(260px, 380px);
+    gap: var(--s-5);
+    align-items: center;
+    padding: var(--s-5);
+  }
+  .card-copy {
+    display: grid;
+    gap: var(--s-3);
+    min-width: 0;
   }
   .meta {
     display: flex;
-    justify-content: space-between;
-    gap: var(--s-2);
-    font-family: var(--font-mono);
-    font-size: var(--fs-meta);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+  }
+  .event {
+    font: var(--fw-semibold) var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--accent-3);
+  }
+  h2 {
+    font: var(--fw-bold) var(--fs-h3) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-tight);
+    color: var(--fg);
+  }
+  .summary {
     color: var(--fg-muted);
+    font-size: var(--fs-meta);
+    line-height: var(--lh-body);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-3);
+  }
+  .rb-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--control-border);
+    background: var(--bg);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .rb-link:hover,
+  .rb-link:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
   }
   .fig {
-    margin: var(--s-2) 0 0;
-    color: var(--fg-muted);
-    font-family: var(--font-mono);
-    font-size: var(--fs-micro);
+    display: grid;
+    gap: var(--s-1h);
+    margin: 0;
   }
-  .is-next {
-    border-style: dashed;
+  .rb-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 380 / 112;
+    background: var(--bg);
+    border: var(--hairline);
+    font-family: var(--font-mono);
+  }
+  .fig figcaption {
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .rb-ring {
+    fill: none;
+    stroke: color-mix(in srgb, var(--accent-3) 38%, var(--border));
+    stroke-width: 1;
+    stroke-dasharray: 3 3;
+  }
+  .rb-chip-a {
+    fill: color-mix(in srgb, var(--accent) 16%, var(--bg-elev));
+    stroke: var(--accent);
+    stroke-width: 1.2;
+  }
+  .rb-box {
+    fill: color-mix(in srgb, var(--accent-3) 10%, var(--bg-elev));
+    stroke: var(--accent-3);
+    stroke-width: 1.2;
+  }
+  .rb-box-c2 {
+    fill: color-mix(in srgb, var(--accent-2) 12%, var(--bg-elev));
+    stroke: var(--accent-2);
+    stroke-width: 1.2;
+  }
+  .rb-box-ok {
+    fill: color-mix(in srgb, var(--success) 12%, var(--bg-elev));
+    stroke: var(--success);
+    stroke-width: 1.2;
+  }
+  .rb-wire-a {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 1.4;
+  }
+  .rb-wire-c2 {
+    fill: none;
+    stroke: var(--accent-2);
+    stroke-width: 1.4;
+  }
+  .rb-wire-c3 {
+    fill: none;
+    stroke: var(--accent-3);
+    stroke-width: 1.4;
+  }
+  .rb-wire-ok {
+    fill: none;
+    stroke: var(--success);
+    stroke-width: 1.4;
+  }
+  .rb-node-t {
+    fill: var(--fg);
+    font-size: 11px;
+    font-weight: 700;
+  }
+  .rb-lbl {
+    fill: var(--fg-muted);
+    font-size: 9.5px;
+  }
+  .rb-lbl-fg {
+    fill: var(--fg);
+    font-size: 9.5px;
+    font-weight: 600;
+  }
+  .rb-lbl-warn {
+    fill: var(--warn);
+    font-size: 9px;
+    font-weight: 700;
+  }
+  @media (pointer: coarse) {
+    .rb-link {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 860px) {
+    .entry :global(.card) {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (max-width: 640px) {
+    .timeline::before,
+    .rail-node {
+      display: none;
+    }
+    .entry {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .robotics {
+      padding-inline: var(--s-4);
+    }
+    .entry :global(.card) {
+      padding: var(--s-4);
+    }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .rb-packet {
+      display: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .rb-packet {
+    display: none;
   }
 </style>

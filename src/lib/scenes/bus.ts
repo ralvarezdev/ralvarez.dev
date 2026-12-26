@@ -212,6 +212,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       b.classList.toggle("on", b.dataset.node === id);
       b.setAttribute("aria-pressed", String(b.dataset.node === pinId));
     }
+    root.dispatchEvent(new CustomEvent("bus:state", { detail: { active: id, pinned: pinId } }));
     const node = id ? nodes.get(id) : undefined;
     if (tip && node) {
       const name = tip.querySelector("[data-tip-name]");
@@ -271,6 +272,39 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       applyActive();
     });
   }
+
+  // External controls (e.g. ArchitectureStage protocol chips) drive hover, pin, and burst over custom events.
+  const externalId = (e: Event): string | null => {
+    const raw = (e as CustomEvent<{ id?: unknown }>).detail?.id;
+    return typeof raw === "string" && nodes.has(raw) ? raw : null;
+  };
+  root.addEventListener(
+    "bus:hover",
+    (e) => {
+      hoverId = externalId(e);
+      applyActive();
+    },
+    { signal: ac.signal },
+  );
+  root.addEventListener(
+    "bus:pin",
+    (e) => {
+      const id = externalId(e);
+      pinId = id && pinId !== id ? id : null;
+      applyActive();
+    },
+    { signal: ac.signal },
+  );
+  root.addEventListener(
+    "bus:pulse",
+    (e) => {
+      const id = externalId(e);
+      if (!id || motion.reduced() || stage.still) return;
+      sim.burst(id);
+      wake();
+    },
+    { signal: ac.signal },
+  );
 
   /* controls */
 

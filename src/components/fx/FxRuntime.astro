@@ -82,32 +82,72 @@ const navRoutes = await getNavRoutes();
   }
   void firstVisit();
 
-  // Pointer-tracking spotlight coordinates for live HUD frames (hover devices only).
+  // Pointer-tracking spotlight, 1px specular rims, and magnetic CTA pull (hover devices only).
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let activeCard: HTMLElement | null = null;
+    let activeMag: HTMLElement | null = null;
+    const clearCard = (): void => {
+      activeCard?.removeAttribute('data-specular');
+      activeCard = null;
+    };
+    const clearMag = (): void => {
+      if (!activeMag) return;
+      activeMag.removeAttribute('data-mag');
+      activeMag.style.setProperty('--mag-x', '0px');
+      activeMag.style.setProperty('--mag-y', '0px');
+      activeMag = null;
+    };
     document.addEventListener(
       'pointermove',
       (e) => {
-        if (motion.reduced()) return;
-        const card = e.target instanceof Element ? e.target.closest<HTMLElement>('.fx-frame.fx-live') : null;
-        if (!card) {
-          activeCard = null;
+        if (motion.reduced()) {
+          clearCard();
+          clearMag();
           return;
         }
-        activeCard = card;
-        const r = card.getBoundingClientRect();
-        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
-        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+        const target = e.target instanceof Element ? e.target : null;
+        const card = target ? target.closest<HTMLElement>('.fx-frame.fx-live, .fx-specular') : null;
+        if (card !== activeCard) {
+          clearCard();
+          activeCard = card;
+        }
+        if (card) {
+          const r = card.getBoundingClientRect();
+          card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+          card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+          if (card.classList.contains('fx-specular') && !card.classList.contains('fx-live')) {
+            card.setAttribute('data-specular', 'on');
+          }
+        }
+        const mag = target ? target.closest<HTMLElement>('[data-fx-magnet]') : null;
+        if (mag !== activeMag) {
+          clearMag();
+          activeMag = mag;
+        }
+        if (mag) {
+          const r = mag.getBoundingClientRect();
+          const cx = r.left + r.width / 2;
+          const cy = r.top + r.height / 2;
+          const dx = Math.max(-4, Math.min(4, ((e.clientX - cx) / Math.max(1, r.width / 2)) * 4));
+          const dy = Math.max(-4, Math.min(4, ((e.clientY - cy) / Math.max(1, r.height / 2)) * 4));
+          mag.style.setProperty('--mag-x', `${dx.toFixed(2)}px`);
+          mag.style.setProperty('--mag-y', `${dy.toFixed(2)}px`);
+          mag.setAttribute('data-mag', 'on');
+        }
       },
       { passive: true },
     );
     document.addEventListener(
       'pointerleave',
       () => {
-        activeCard = null;
+        clearCard();
+        clearMag();
       },
       { passive: true },
     );
-    void activeCard;
+    window.addEventListener('blur', () => {
+      clearCard();
+      clearMag();
+    });
   }
 </script>

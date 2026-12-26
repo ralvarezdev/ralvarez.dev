@@ -55,7 +55,9 @@ const { compact = false, up = false } = Astro.props;
 
 <div class:list={['picker', compact && 'is-compact', up && 'is-up']} data-picker>
   <button type="button" class="trigger" data-trigger aria-expanded="false" aria-haspopup="true">
-    <span data-current-theme>Tokyo Night</span>
+    <span class="sr">Theme: </span>
+    <span class="trigger-swatch" aria-hidden="true"></span>
+    <span class="trigger-label" data-current-theme>Tokyo Night</span>
     <span class="chev" aria-hidden="true">▾</span>
   </button>
 
@@ -84,7 +86,7 @@ const { compact = false, up = false } = Astro.props;
 
     <div class="panel-col panel-fonts">
       <div class="group" role="group" aria-label="Type pairing">
-        <p class="label" id="font-label">Type pairing</p>
+        <p class="label">Type pairing</p>
         {fonts.map((f) => (
           <button
             type="button"
@@ -92,7 +94,6 @@ const { compact = false, up = false } = Astro.props;
             role="menuitemradio"
             data-set-font={f.id}
             aria-checked="false"
-            aria-labelledby="font-label"
           >
             <span>{f.label}</span>
           </button>
@@ -150,6 +151,25 @@ const { compact = false, up = false } = Astro.props;
   .chev {
     color: var(--fg-faint);
     font-size: var(--fs-micro);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .trigger-swatch {
+    width: 11px;
+    height: 11px;
+    flex: none;
+    background: var(--bg);
+    box-shadow: inset 0 0 0 2.5px var(--accent);
+    border: var(--hairline);
+  }
+  .picker.is-compact .trigger-swatch {
+    display: none;
   }
 
   .panel {
@@ -215,9 +235,15 @@ const { compact = false, up = false } = Astro.props;
     .panel {
       grid-template-columns: 1fr;
       min-width: 244px;
+      gap: var(--s-3);
+    }
+    .picker.is-up .panel {
       left: 0;
       right: auto;
-      gap: var(--s-3);
+    }
+    .picker:not(.is-up) .panel {
+      right: 0;
+      left: auto;
     }
     .panel-fonts {
       border-left: 0;

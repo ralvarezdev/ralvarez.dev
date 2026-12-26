@@ -1,0 +1,208 @@
+---
+/**
+ * Full-bleed landing hero built around the live NameSignal particle canvas.
+ * Adds the focus pillars, primary actions, click-pulse cue, and WCAG 2.2.2
+ * pause/replay controls anchored cleanly inside the first viewport.
+ */
+import type { SceneIdentity } from "../../lib/scenes/types";
+import { cares, sceneIdentity } from "../../lib/site";
+import NameSignal from "../scenes/NameSignal.astro";
+
+interface Props {
+  identity?: SceneIdentity;
+}
+
+const { identity = sceneIdentity } = Astro.props;
+---
+
+<section id="hero" class="hero-wrap">
+  <NameSignal identity={identity} hero>
+    <div class="hero-dock">
+      <div class="hero-left">
+        <ul class="pillars" aria-label="Focus areas">
+          {cares.map((item) => (
+            <li><i aria-hidden="true"></i>{item}</li>
+          ))}
+        </ul>
+        <div class="actions">
+          <span class="fx-magnet" data-fx-magnet>
+            <a class="btn-primary fx-press" href="#systems">Explore systems</a>
+          </span>
+          <a class="btn-ghost fx-press" href="/projects">Open workspace</a>
+          <button type="button" class="btn-ghost btn-console fx-press" data-fxc-launch aria-keyshortcuts="Control+K">
+            Console <kbd aria-hidden="true">Ctrl+K</kbd>
+          </button>
+        </div>
+      </div>
+
+      <div class="hero-ctls">
+        <button type="button" class="hud-ctl fx-press" data-sig-pause>Pause motion</button>
+        <button type="button" class="hud-ctl sig-js-only fx-press" data-sig-replay>Replay scan</button>
+        <span class="hud-hint sig-js-only" aria-hidden="true">click field to pulse</span>
+      </div>
+    </div>
+  </NameSignal>
+</section>
+
+<style>
+  .hero-wrap {
+    position: relative;
+    border-bottom: var(--hairline);
+    background: var(--bg);
+  }
+  .hero-dock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-6);
+    padding-top: var(--s-4);
+    border-top: var(--hairline);
+  }
+  .hero-left {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3h);
+    min-width: 0;
+  }
+  .pillars {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    list-style: none;
+    font: var(--fs-micro) / var(--lh-ui) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--fg-muted);
+  }
+  .pillars li {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .pillars i {
+    width: 7px;
+    height: 6px;
+    flex: none;
+    clip-path: var(--hex-clip);
+    background: var(--accent-3);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2h);
+    align-items: center;
+  }
+  .btn-primary,
+  .btn-ghost {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--s-2);
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    font: var(--fw-semibold) var(--fs-small) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    cursor: pointer;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--bg);
+    border: 1px solid var(--accent);
+  }
+  .btn-primary:hover,
+  .btn-primary:focus-visible {
+    text-decoration: none;
+    box-shadow: 0 0 24px color-mix(in srgb, var(--accent) 42%, transparent);
+    background: color-mix(in srgb, var(--accent) 88%, var(--fg));
+  }
+  .btn-ghost {
+    background: color-mix(in srgb, var(--bg-elev) 86%, transparent);
+    color: var(--fg);
+    border: 1px solid var(--control-border);
+  }
+  .btn-ghost:hover,
+  .btn-ghost:focus-visible {
+    text-decoration: none;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .btn-ghost kbd {
+    padding: 2px var(--s-1h);
+    font-size: var(--fs-micro);
+    color: var(--fg-muted);
+    border: var(--hairline);
+    background: var(--bg);
+  }
+  .hero-ctls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .hud-ctl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
+    border: 1px solid var(--control-border);
+    color: var(--fg-muted);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .hud-ctl:hover,
+  .hud-ctl:focus-visible {
+    border-color: var(--accent);
+    color: var(--fg);
+  }
+  .hud-hint {
+    padding-inline: var(--s-1);
+    color: var(--fg-muted);
+    letter-spacing: var(--track-snug);
+  }
+
+  :global(html:not(.fx-js)) .hero-ctls,
+  :global(html:not(.fx-js)) .btn-console {
+    display: none;
+  }
+  :global(html[data-fx-reduce]) .sig-js-only {
+    display: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sig-js-only {
+      display: none;
+    }
+  }
+  @media (pointer: coarse) {
+    .hud-ctl {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 640px) {
+    .actions {
+      width: 100%;
+    }
+    .btn-primary,
+    .btn-ghost {
+      flex: 1 1 auto;
+      padding-inline: var(--s-4);
+    }
+    .btn-console kbd,
+    .hud-hint {
+      display: none;
+    }
+    .hero-ctls {
+      width: 100%;
+    }
+    .hud-ctl {
+      min-height: 40px;
+      flex: 1 1 0;
+    }
+  }
+</style>

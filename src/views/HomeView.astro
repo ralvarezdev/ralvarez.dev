@@ -1,7 +1,13 @@
 ---
 import StatusBar from "../components/hud/StatusBar.astro";
-import TmuxSession from "../components/scenes/TmuxSession.astro";
-import Workspace from "../components/Workspace.astro";
+import ArchitectureStage from "../components/landing/ArchitectureStage.astro";
+import BuildsShowcase from "../components/landing/BuildsShowcase.astro";
+import EngineeringDossier from "../components/landing/EngineeringDossier.astro";
+import LandingFooter from "../components/landing/LandingFooter.astro";
+import LandingHero from "../components/landing/LandingHero.astro";
+import SystemsShowcase from "../components/landing/SystemsShowcase.astro";
+import WaypointRail from "../components/landing/WaypointRail.astro";
+import Masthead from "../components/Masthead.astro";
 import type { SceneProject } from "../lib/scenes/types";
 import { sceneIdentity } from "../lib/site";
 
@@ -13,11 +19,47 @@ interface Props {
 const { projects, summary } = Astro.props;
 ---
 
-<Workspace>
-  <main id="main">
-    <TmuxSession identity={sceneIdentity} projects={projects} embedded />
-  </main>
-</Workspace>
+<Masthead landing />
+<WaypointRail />
+<main id="main" class="landing">
+  <LandingHero identity={sceneIdentity} />
+  <SystemsShowcase projects={projects} summary={summary} />
+  <BuildsShowcase projects={projects} />
+  <ArchitectureStage projects={projects} />
+  <EngineeringDossier projects={projects} />
+  <LandingFooter />
+</main>
 <StatusBar>
   <span>{summary}</span>
 </StatusBar>
+
+<style is:global>
+  .landing {
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+    min-width: 0;
+  }
+  .landing .band {
+    width: min(1240px, 100%);
+    margin-inline: auto;
+    padding: clamp(var(--s-7), 8vw, 104px) clamp(var(--s-4), 4vw, var(--s-7));
+  }
+  .landing .band--defer {
+    min-width: 0;
+  }
+  .landing .band + .band {
+    border-top: var(--hairline);
+  }
+  .landing .band--defer#profile {
+    border-top: 0;
+  }
+  .landing #hero,
+  .landing #systems,
+  .landing #builds,
+  .landing #architecture,
+  .landing #dossier,
+  .landing #profile {
+    scroll-margin-top: calc(var(--mast-h, 50px) + var(--s-3));
+  }
+</style>

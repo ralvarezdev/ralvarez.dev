@@ -9,26 +9,30 @@
  */
 import { getNavRoutes } from "../lib/nav";
 import HexMark from "./hud/HexMark.astro";
+import ThemePicker from "./ThemePicker.astro";
 
 interface Props {
   /** On a workspace page the explorer is the way around, so the page links give way to its toggle. */
   workspace?: boolean;
+  /** On the landing page, show the console trigger and a scroll-driven progress hairline. */
+  landing?: boolean;
 }
-const { workspace = false } = Astro.props;
+const { workspace = false, landing = false } = Astro.props;
 
 const path = Astro.url.pathname;
 const nav = (await getNavRoutes()).filter((r) => r.href !== "/");
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class:list={['masthead', 'fx-chrome-top', workspace && 'is-workspace']}>
+<header class:list={['masthead', 'fx-chrome-top', workspace && 'is-workspace', landing && 'is-landing']}>
   <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
     <HexMark />ralvarez<span class="dot">.</span>dev
   </a>
   {
     workspace ? (
       <div class="mast-actions">
-        <button type="button" class="files mast-cmd" data-fxc-launch aria-label="Open console" aria-keyshortcuts="Control+K">
+        <button type="button" class="files mast-cmd" data-fxc-launch aria-keyshortcuts="Control+K">
+          <span class="sr">Open console</span>
           <span aria-hidden="true">&gt;_</span>
         </button>
         <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
@@ -36,11 +40,29 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
         </button>
       </div>
     ) : (
-      <nav class="mast-nav" aria-label="Site">
-        {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
-      </nav>
+      <div class="mast-right">
+        <nav class="mast-nav" aria-label="Site">
+          {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
+        </nav>
+        {landing && (
+          <div class="mast-tools">
+            <ThemePicker />
+            <button
+              type="button"
+              class="mast-cmd mast-cmd-landing"
+              data-fxc-launch
+              aria-keyshortcuts="Control+K"
+            >
+              <span class="sr">Open console</span>
+              <span aria-hidden="true">&gt;_</span>
+              <span class="cmd-k" aria-hidden="true">⌘K</span>
+            </button>
+          </div>
+        )}
+      </div>
     )
   }
+  {landing && <span class="mast-progress" aria-hidden="true"></span>}
 </header>
 
 <style>
@@ -84,12 +106,22 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .dot {
     color: var(--accent);
   }
-  .mast-nav {
+  .mast-right {
     display: flex;
+    align-items: center;
     gap: var(--s-4);
     margin-left: auto;
   }
+  .mast-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-4);
+  }
   .mast-nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 2px 4px;
     color: var(--fg-muted);
     font-size: var(--fs-meta);
   }
@@ -97,6 +129,79 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .mast-nav a[aria-current='page'] {
     color: var(--fg);
     text-decoration: none;
+  }
+  .mast-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .masthead.is-landing :global(.picker .trigger) {
+    min-height: 32px;
+    padding: 0 var(--s-2h);
+    font-size: var(--fs-micro);
+    line-height: var(--lh-none);
+    white-space: nowrap;
+  }
+  .mast-cmd-landing {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1h);
+    min-width: 44px;
+    min-height: 32px;
+    padding: 0 var(--s-2h);
+    background: var(--bg-elev2);
+    border: 1px solid var(--control-border);
+    color: var(--fg-muted);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mast-cmd-landing:hover,
+  .mast-cmd-landing:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .cmd-k {
+    opacity: 0.85;
+  }
+  .mast-progress {
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    pointer-events: none;
+    background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--accent-3));
+    transform-origin: 0 50%;
+    transform: scaleX(0);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: scroll()) and (animation-range: 0% 100%)) {
+      :global(html:not([data-fx-reduce])) .mast-progress {
+        animation: mast-scroll-progress auto linear;
+        animation-timeline: scroll(root block);
+      }
+    }
+  }
+  @keyframes mast-scroll-progress {
+    from {
+      transform: scaleX(0);
+    }
+    to {
+      transform: scaleX(1);
+    }
+  }
+  @media (pointer: coarse) {
+    .mast-cmd-landing,
+    .masthead.is-landing :global(.picker .trigger) {
+      min-height: 44px;
+    }
   }
 
   /* The workspace masthead is the wordmark alone on a wide screen, over the
@@ -156,12 +261,43 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       gap: var(--s-2) var(--s-4);
       padding-block: var(--s-3);
     }
+    .mast-right {
+      display: contents;
+    }
+    .mast-tools {
+      margin-left: auto;
+    }
+    .mast-cmd-landing,
+    .masthead.is-landing :global(.picker .trigger) {
+      min-height: 44px;
+    }
+    .masthead.is-landing :global(.trigger-label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .cmd-k {
+      display: none;
+    }
     .mast-nav {
       order: 3;
       width: 100%;
       margin-left: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      gap: var(--s-1) var(--s-2h);
       padding-top: var(--s-2);
       border-top: var(--hairline);
+    }
+    .mast-nav a {
+      flex: none;
+      white-space: nowrap;
+      padding-inline: 2px;
     }
   }
 </style>

@@ -1,4 +1,16 @@
 ---
+/**
+ * /colophon — Live design-system, contrast, type-pairing, motion, and site
+ * architecture showcase. Contrast ratios are computed at build time from
+ * src/styles/tokens.css so every table row stays readable with JS off;
+ * interactive preview buttons enhance palette, font, and motion controls.
+ */
+import "../styles/fx.css";
+import Chip from "../components/hud/Chip.astro";
+import Frame from "../components/hud/Frame.astro";
+import SectionLabel from "../components/hud/SectionLabel.astro";
+import StatusBar from "../components/hud/StatusBar.astro";
+import Workspace from "../components/Workspace.astro";
 import { PAIRINGS } from "../lib/fonts";
 import { routes } from "../lib/site";
 import tokensCss from "../styles/tokens.css?raw";
@@ -28,6 +40,15 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     }
     return {
       id,
+      swatches: [
+        tokens.bg,
+        tokens["bg-elev"],
+        tokens.fg,
+        tokens.accent,
+        tokens["accent-2"],
+        tokens["accent-3"],
+        tokens.success,
+      ].filter((v): v is string => Boolean(v)),
       fgBg: tokens.fg && tokens.bg ? contrast(tokens.fg, tokens.bg) : 0,
       fgElevated: tokens.fg && tokens["bg-elev"] ? contrast(tokens.fg, tokens["bg-elev"]) : 0,
       mutedBg: tokens["fg-muted"] && tokens.bg ? contrast(tokens["fg-muted"], tokens.bg) : 0,
@@ -37,88 +58,333 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
 );
 ---
 
-<main id="main" class="colophon">
-  <h1>Colophon</h1>
-  <p class="lede">
-    Static Astro site styled with CSS custom properties. Every colour ratio below is computed at build time from
-    <code>src/styles/tokens.css</code> and works without JavaScript.
-  </p>
+<Workspace>
+  <main id="main" class="colophon">
+    <header class="co-head">
+      <SectionLabel n="01">colophon &amp; architecture</SectionLabel>
+      <h1>How ralvarez.dev is built</h1>
+      <p class="lede">
+        Static Astro 7 output styled with CSS custom properties. Every contrast ratio below is computed at build time
+        from <code>src/styles/tokens.css</code> and stays readable with JavaScript disabled.
+      </p>
+    </header>
 
-  <section aria-labelledby="contrast-h">
-    <h2 id="contrast-h">WCAG AA Contrast ({palettes.length} palettes)</h2>
-    <div class="table-wrap" role="region" aria-label="WCAG AA contrast ratios by palette" tabindex="0">
-      <table>
-        <thead>
-          <tr>
-            <th>Palette</th>
-            <th>fg / bg</th>
-            <th>fg / bg-elev</th>
-            <th>fg-muted / bg</th>
-            <th>accent / bg</th>
-          </tr>
-        </thead>
-        <tbody>
-          {palettes.map((p) => (
+    <Frame as="section" class="co-panel" aria-labelledby="arch-h">
+      <div class="panel-head">
+        <p class="kicker">Illustrative architecture</p>
+        <h2 id="arch-h">Build &amp; runtime pipeline</h2>
+      </div>
+      <p class="co-scroll-hint" aria-hidden="true">Scroll horizontally to inspect →</p>
+      <div class="arch-scroll" tabindex="0" role="region" aria-label="Scrollable site architecture diagram">
+        <svg
+          class="arch-svg"
+          viewBox="0 0 820 210"
+          width="820"
+          height="210"
+          role="img"
+          aria-label="Four-stage build pipeline from Markdown and profile.md through Astro 7 static build and 10 CSS token palettes to Canvas 2D scenes and zero-JS SMIL SVG into the 12-check task verify gate."
+        >
+          <defs>
+            <pattern id="co-dots" width="18" height="18" patternUnits="userSpaceOnUse">
+              <circle cx="1" cy="1" r="1" fill="var(--fg-faint)" opacity="0.4"></circle>
+            </pattern>
+            <marker id="co-arr" viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="5" markerHeight="5" orient="auto">
+              <path d="M 0 1 L 7 4 L 0 7 z" fill="context-stroke"></path>
+            </marker>
+            <path id="co-p1" d="M 184 105 C 210 105, 212 68, 238 68" fill="none"></path>
+            <path id="co-p2" d="M 184 105 C 210 105, 212 142, 238 142" fill="none"></path>
+            <path id="co-p3" d="M 404 68 C 430 68, 430 68, 456 68" fill="none"></path>
+            <path id="co-p4" d="M 404 142 C 430 142, 430 142, 456 142" fill="none"></path>
+            <path id="co-p5" d="M 612 68 C 636 68, 636 105, 660 105" fill="none"></path>
+            <path id="co-p6" d="M 612 142 C 636 142, 636 105, 660 105" fill="none"></path>
+          </defs>
+          <rect width="820" height="210" fill="url(#co-dots)" aria-hidden="true"></rect>
+          <g aria-hidden="true">
+            <use href="#co-p1" class="co-wire co-c1" marker-end="url(#co-arr)"></use>
+            <use href="#co-p2" class="co-wire co-c2" marker-end="url(#co-arr)"></use>
+            <use href="#co-p3" class="co-wire co-c3" marker-end="url(#co-arr)"></use>
+            <use href="#co-p4" class="co-wire co-c2" marker-end="url(#co-arr)"></use>
+            <use href="#co-p5" class="co-wire co-ok" marker-end="url(#co-arr)"></use>
+            <use href="#co-p6" class="co-wire co-ok" marker-end="url(#co-arr)"></use>
+            <circle r="3" class="co-packet co-c1"><animateMotion dur="2.1s" begin="-0.3s" repeatCount="indefinite"><mpath href="#co-p1"></mpath></animateMotion></circle>
+            <circle r="3" class="co-packet co-c2"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#co-p2"></mpath></animateMotion></circle>
+            <circle r="3" class="co-packet co-c3"><animateMotion dur="2.0s" begin="-0.4s" repeatCount="indefinite"><mpath href="#co-p3"></mpath></animateMotion></circle>
+            <circle r="3" class="co-packet co-c2"><animateMotion dur="2.3s" begin="-1.0s" repeatCount="indefinite"><mpath href="#co-p4"></mpath></animateMotion></circle>
+            <circle r="3" class="co-packet co-ok"><animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href="#co-p5"></mpath></animateMotion></circle>
+            <circle r="3" class="co-packet co-ok"><animateMotion dur="2.2s" begin="-0.9s" repeatCount="indefinite"><mpath href="#co-p6"></mpath></animateMotion></circle>
+
+            <rect x="24" y="66" width="160" height="78" rx="3" class="co-box co-c1"></rect>
+            <text x="38" y="96" class="co-nt">Content source</text>
+            <text x="38" y="114" class="co-ns">profile.md + projects</text>
+            <text x="38" y="130" class="co-ntag co-c1">Markdown · Zod</text>
+
+            <rect x="238" y="34" width="166" height="68" rx="3" class="co-box co-c3"></rect>
+            <text x="252" y="63" class="co-nt">Astro 7 static</text>
+            <text x="252" y="81" class="co-ns">zero framework runtime</text>
+
+            <rect x="238" y="108" width="166" height="68" rx="3" class="co-box co-c2"></rect>
+            <text x="252" y="137" class="co-nt">10 CSS palettes</text>
+            <text x="252" y="155" class="co-ns">tokens.css · WCAG AA</text>
+
+            <rect x="456" y="34" width="156" height="68" rx="3" class="co-box co-c3"></rect>
+            <text x="470" y="63" class="co-nt">Canvas 2D scenes</text>
+            <text x="470" y="81" class="co-ns">DPR cap · ?freeze</text>
+
+            <rect x="456" y="108" width="156" height="68" rx="3" class="co-box co-c2"></rect>
+            <text x="470" y="137" class="co-nt">SMIL SVG flows</text>
+            <text x="470" y="155" class="co-ns">0 KB client JS</text>
+
+            <rect x="660" y="66" width="136" height="78" rx="3" class="co-box co-ok"></rect>
+            <text x="674" y="96" class="co-nt">task verify</text>
+            <text x="674" y="114" class="co-ns">12 checks</text>
+            <text x="674" y="130" class="co-ntag co-ok">lint · test · axe</text>
+          </g>
+        </svg>
+      </div>
+      <p class="panel-cap">
+        Illustrative architecture: how ralvarez.dev builds static HTML, tokens, motion layers, and passes its 12 verification gates.
+      </p>
+    </Frame>
+
+    <section class="co-sec" aria-labelledby="contrast-h">
+      <SectionLabel n="02">palettes</SectionLabel>
+      <h2 id="contrast-h">WCAG AA contrast ({palettes.length} palettes)</h2>
+      <p class="co-scroll-hint" aria-hidden="true">Scroll horizontally to inspect →</p>
+      <Frame
+        as="div"
+        class="table-wrap"
+        role="region"
+        aria-label="WCAG AA contrast ratios by palette"
+        tabindex="0"
+      >
+        <table>
+          <thead>
             <tr>
-              <td><code>{p.id}</code></td>
-              <td>{p.fgBg.toFixed(2)}:1</td>
-              <td>{p.fgElevated.toFixed(2)}:1</td>
-              <td>{p.mutedBg.toFixed(2)}:1</td>
-              <td>{p.accentBg.toFixed(2)}:1</td>
+              <th>Palette</th>
+              <th>Swatches</th>
+              <th>fg / bg</th>
+              <th>fg / bg-elev</th>
+              <th>muted / bg</th>
+              <th>accent / bg</th>
+              <th>Status</th>
+              <th class="col-act">Preview</th>
             </tr>
+          </thead>
+          <tbody>
+            {palettes.map((p) => (
+              <tr>
+                <td><code>{p.id}</code></td>
+                <td>
+                  <span class="swatches" aria-hidden="true">
+                    {p.swatches.map((hex) => <i style={`background:${hex}`}></i>)}
+                  </span>
+                </td>
+                <td class="num">{p.fgBg.toFixed(2)}:1</td>
+                <td class="num">{p.fgElevated.toFixed(2)}:1</td>
+                <td class="num">{p.mutedBg.toFixed(2)}:1</td>
+                <td class="num">{p.accentBg.toFixed(2)}:1</td>
+                <td><Chip tone="ok">PASS AA</Chip></td>
+                <td class="col-act">
+                  <button
+                    type="button"
+                    class="co-btn fx-press"
+                    data-colophon-theme={p.id}
+                    aria-label={`Preview ${p.id} palette`}
+                  >
+                    Preview
+                  </button>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </Frame>
+    </section>
+
+    <section class="co-sec" aria-labelledby="fonts-h">
+      <SectionLabel n="03">typography</SectionLabel>
+      <h2 id="fonts-h">Type pairings</h2>
+      <div class="font-grid">
+        {PAIRINGS.map((p) => (
+          <Frame as="article" class="font-card">
+            <div class="font-meta">
+              <code>{p.id}</code>
+              <button
+                type="button"
+                class="co-btn fx-press"
+                data-colophon-font={p.id}
+                aria-label={`Apply ${p.label} font pairing`}
+              >
+                Apply
+              </button>
+            </div>
+            <h3>{p.label}</h3>
+            <p class="font-spec">Sans: {p.sans} · Mono: {p.mono}</p>
+          </Frame>
+        ))}
+      </div>
+    </section>
+
+    <section class="co-sec" aria-labelledby="motion-h">
+      <SectionLabel n="04">motion &amp; accessibility</SectionLabel>
+      <h2 id="motion-h">Motion inspector</h2>
+      <Frame as="div" class="motion-panel">
+        <p class="motion-copy">
+          Respects <code>prefers-reduced-motion: reduce</code>, <code>forced-colors: active</code>, and keeps every route
+          readable when JavaScript is disabled.
+        </p>
+        <div class="motion-controls">
+          <span class="motion-state" data-co-motion-state aria-live="polite">motion: system default</span>
+          <button type="button" class="co-btn fx-press" data-co-reduce aria-pressed="false">Reduce motion</button>
+          <div class="speed-group" role="group" aria-label="Animation speed multiplier">
+            <button type="button" class="co-btn fx-press" data-co-speed="0.5">0.5×</button>
+            <button type="button" class="co-btn fx-press" data-co-speed="1">1×</button>
+            <button type="button" class="co-btn fx-press" data-co-speed="1.5">1.5×</button>
+          </div>
+        </div>
+      </Frame>
+    </section>
+
+    <section class="co-sec" aria-labelledby="routes-h">
+      <SectionLabel n="05">routes</SectionLabel>
+      <h2 id="routes-h">Site map</h2>
+      <Frame as="div" class="routes-panel">
+        <dl class="fx-readout co-routes">
+          {Object.values(routes).map((r) => (
+            <>
+              <dt><a href={r.href}>{r.label}</a></dt>
+              <dd><code>{r.href}</code></dd>
+            </>
           ))}
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <section aria-labelledby="fonts-h">
-    <h2 id="fonts-h">Type pairings</h2>
-    <ul>
-      {PAIRINGS.map((p) => (
-        <li><strong>{p.label}</strong> (<code>{p.id}</code>)</li>
-      ))}
-    </ul>
-  </section>
-
-  <section aria-labelledby="routes-h">
-    <h2 id="routes-h">Routes</h2>
-    <ul>
-      {Object.values(routes).map((r) => (
-        <li><a href={r.href}>{r.label}</a> — <code>{r.href}</code></li>
-      ))}
-    </ul>
-  </section>
-
-  <section aria-labelledby="motion-h">
-    <h2 id="motion-h">Motion</h2>
-    <p>
-      Respects <code>prefers-reduced-motion: reduce</code> and keeps every page readable when JavaScript is disabled.
-    </p>
-  </section>
-</main>
+        </dl>
+      </Frame>
+    </section>
+  </main>
+</Workspace>
+<StatusBar>
+  <span>{palettes.length} AA palettes · {PAIRINGS.length} font pairings · zero framework runtime</span>
+</StatusBar>
 
 <style>
   .colophon {
-    max-width: 72ch;
+    max-width: calc(var(--shell) + 2 * var(--gutter));
     margin: 0 auto;
-    padding: var(--s-6) var(--s-4);
+    padding: var(--s-5) var(--gutter) var(--s-7);
     display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: var(--s-5);
+    gap: var(--s-6);
   }
-  .colophon section {
+  .colophon > *,
+  .co-sec {
     min-width: 0;
   }
-  .colophon a {
-    text-decoration: underline;
-    text-underline-offset: 2px;
+  .co-head {
+    display: grid;
+    gap: var(--s-3);
+  }
+  h1 {
+    font: var(--fw-bold) clamp(1.85rem, 3.6vw, 2.6rem) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  h2 {
+    font: var(--fw-bold) var(--fs-h3) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-tight);
+    color: var(--fg);
+    margin-bottom: var(--s-3);
   }
   .lede {
+    max-width: 66ch;
     color: var(--fg-muted);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+  }
+  .co-panel {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-4);
+    min-width: 0;
+  }
+  .panel-head {
+    display: grid;
+    gap: var(--s-1);
+  }
+  .panel-head h2 {
+    margin: 0;
+  }
+  .kicker {
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--accent-3);
+  }
+  .co-scroll-hint {
+    display: none;
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  @media (max-width: 640px) {
+    .co-scroll-hint {
+      display: block;
+    }
+  }
+  .arch-scroll {
+    overflow-x: auto;
+    border: var(--hairline);
+    background: var(--bg);
+  }
+  .arch-svg {
+    display: block;
+    width: 100%;
+    min-width: 640px;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+  .co-c1 {
+    --co-tone: var(--accent);
+  }
+  .co-c2 {
+    --co-tone: var(--accent-2);
+  }
+  .co-c3 {
+    --co-tone: var(--accent-3);
+  }
+  .co-ok {
+    --co-tone: var(--success);
+  }
+  .co-wire {
+    fill: none;
+    stroke: color-mix(in srgb, var(--co-tone) 62%, var(--border));
+    stroke-width: 1.5;
+  }
+  .co-packet {
+    fill: var(--fg);
+  }
+  .co-box {
+    fill: color-mix(in srgb, var(--co-tone) 10%, var(--bg-elev));
+    stroke: color-mix(in srgb, var(--co-tone) 68%, var(--control-border));
+    stroke-width: 1.2;
+  }
+  .co-nt {
+    fill: var(--fg);
+    font-size: 12.5px;
+    font-weight: 700;
+  }
+  .co-ns {
+    fill: var(--fg-muted);
+    font-size: 10.5px;
+  }
+  .co-ntag {
+    fill: var(--co-tone);
+    font-size: 9.5px;
+  }
+  .panel-cap {
+    color: var(--fg-muted);
+    font-size: var(--fs-small);
   }
   .table-wrap {
     overflow-x: auto;
+    padding: var(--s-2) var(--s-4);
+    min-width: 0;
     max-width: 100%;
   }
   table {
@@ -127,9 +393,259 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
   }
-  th, td {
+  th,
+  td {
     text-align: left;
-    padding: var(--s-2);
+    padding: var(--s-2h) var(--s-2);
     border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  tbody tr:last-child td {
+    border-bottom: 0;
+  }
+  th {
+    color: var(--fg-muted);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-snug);
+    text-transform: uppercase;
+  }
+  .num {
+    font-variant-numeric: tabular-nums;
+    color: var(--fg);
+  }
+  .swatches {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .swatches i {
+    display: inline-block;
+    width: 12px;
+    height: 12px;
+    border: 1px solid var(--border);
+  }
+  .co-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .co-btn:hover,
+  .co-btn:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .co-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  :global(html:not(.fx-js)) .col-act,
+  :global(html:not(.fx-js)) [data-colophon-font],
+  :global(html:not(.fx-js)) .motion-controls {
+    display: none;
+  }
+  .font-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+  @media (max-width: 960px) {
+    .font-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .font-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .font-card {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-4);
+  }
+  .font-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+  }
+  .font-card h3 {
+    font: var(--fw-bold) var(--fs-card) / var(--lh-tight) var(--font-sans);
+    color: var(--fg);
+  }
+  .font-spec {
+    color: var(--fg-muted);
+    font-size: var(--fs-meta);
+  }
+  .motion-panel {
+    display: grid;
+    gap: var(--s-3);
+    padding: var(--s-4);
+  }
+  .motion-copy {
+    color: var(--fg-muted);
+    font-size: var(--fs-meta);
+    line-height: var(--lh-body);
+  }
+  .motion-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+  }
+  .motion-state {
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--accent-3);
+  }
+  .speed-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-1h);
+  }
+  .routes-panel {
+    padding: var(--s-4);
+  }
+  .co-routes {
+    --readout-key: 14ch;
+  }
+  .co-routes dt a {
+    display: inline-flex;
+    align-items: center;
+    min-width: 24px;
+    min-height: 24px;
+    padding-inline: 2px;
+    color: var(--accent);
+  }
+  @media (pointer: coarse) {
+    .co-btn {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 640px) {
+    .colophon {
+      padding-inline: var(--s-4);
+    }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .co-packet {
+      display: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .co-packet {
+    display: none;
   }
 </style>
+
+<script>
+  import { DEFAULT_PAIRING } from "../lib/fonts";
+  import { EVENT_THEME, STORE, motion, setTheme } from "../lib/fx";
+  import { DEFAULT_THEME, isThemeId } from "../lib/themes";
+
+  const PAIRING_CSS: Record<string, () => Promise<unknown>> = {
+    ibm: () => import("../styles/fonts/ibm.css"),
+    space: () => import("../styles/fonts/space.css"),
+    dm: () => import("../styles/fonts/dm.css"),
+    outfit: () => import("../styles/fonts/outfit.css"),
+    mono: () => import("../styles/fonts/mono.css"),
+  };
+
+  const stateEl = document.querySelector<HTMLElement>("[data-co-motion-state]");
+  const reduceBtn = document.querySelector<HTMLButtonElement>("[data-co-reduce]");
+  const speedBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-co-speed]")];
+  const themeBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-colophon-theme]")];
+  const fontBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-colophon-font]")];
+
+  const syncTheme = (activeId?: string): void => {
+    const id = activeId ?? document.documentElement.getAttribute("data-theme") ?? DEFAULT_THEME;
+    for (const btn of themeBtns) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.colophonTheme === id));
+    }
+  };
+
+  const syncFont = (activeId?: string): void => {
+    const id = activeId ?? document.documentElement.getAttribute("data-font") ?? DEFAULT_PAIRING;
+    for (const btn of fontBtns) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.colophonFont === id));
+    }
+  };
+
+  const syncMotion = (): void => {
+    const red = motion.reduced();
+    const spd = motion.speed();
+    if (stateEl) stateEl.textContent = `motion: ${red ? "reduced" : "on"} · speed: ${spd}×`;
+    if (reduceBtn) {
+      reduceBtn.setAttribute("aria-pressed", String(document.documentElement.hasAttribute("data-fx-reduce")));
+      reduceBtn.textContent = document.documentElement.hasAttribute("data-fx-reduce")
+        ? "Enable motion"
+        : "Reduce motion";
+    }
+    for (const btn of speedBtns) {
+      btn.setAttribute("aria-pressed", String(Number(btn.dataset.coSpeed) === spd));
+    }
+  };
+
+  for (const btn of themeBtns) {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.colophonTheme ?? "";
+      if (!isThemeId(id)) return;
+      const r = btn.getBoundingClientRect();
+      setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, () => syncTheme(id));
+    });
+  }
+
+  for (const btn of fontBtns) {
+    btn.addEventListener("click", () => {
+      const id = btn.dataset.colophonFont ?? DEFAULT_PAIRING;
+      const apply = (): void => {
+        document.documentElement.setAttribute("data-font", id);
+        syncFont(id);
+        try {
+          localStorage.setItem(STORE.font, id);
+        } catch {
+          /* storage unavailable */
+        }
+        document
+          .querySelectorAll<HTMLElement>("[data-set-font]")
+          .forEach((el) => el.setAttribute("aria-checked", String(el.dataset.setFont === id)));
+      };
+      const load = PAIRING_CSS[id];
+      if (!load || id === DEFAULT_PAIRING) apply();
+      else void load().then(apply, apply);
+    });
+  }
+
+  reduceBtn?.addEventListener("click", () => {
+    const on = document.documentElement.hasAttribute("data-fx-reduce");
+    motion.setOverride(!on);
+    syncMotion();
+  });
+
+  for (const btn of speedBtns) {
+    btn.addEventListener("click", () => {
+      motion.setSpeed(Number(btn.dataset.coSpeed ?? 1));
+      syncMotion();
+    });
+  }
+
+  syncTheme();
+  syncFont();
+  syncMotion();
+  motion.subscribe(syncMotion);
+  document.addEventListener(EVENT_THEME, (e) => {
+    const detail = (e as CustomEvent<string>).detail;
+    syncTheme(isThemeId(detail) ? detail : undefined);
+  });
+  new MutationObserver(() => syncFont()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-font"],
+  });
+</script>

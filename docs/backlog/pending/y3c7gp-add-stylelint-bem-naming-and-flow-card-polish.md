@@ -17,3 +17,5 @@ From the 2026-12-26 cross-site upgrade audit (keep Astro zero-JS-first; do not a
 - Pair with `4mxngf` to add reduced-motion/forced-colors-gated SVG `<animateMotion>` packet pulses in `FlowDiagram.astro` and fine-pointer `mask-composite: exclude` specular borders on `ProjectGrid.astro` cards.
 
 Done when `pnpm lint` (Biome + Stylelint), `astro check`, `build`, and browser axe/visual checks pass.
+
+Progress (2026-12-26, feat/landing-showcase): reduced-motion/forced-colors-gated SVG `<animateMotion>` Bezier packet pulses shipped in `FlowDiagram.astro` (0 KB JS) across all case studies (including 7 newly populated project diagrams), and fine-pointer `mask-composite: exclude` specular borders shipped on `ProjectGrid.astro` cards. Remaining: rename `t-label` to BEM and add Stylelint alongside Biome.

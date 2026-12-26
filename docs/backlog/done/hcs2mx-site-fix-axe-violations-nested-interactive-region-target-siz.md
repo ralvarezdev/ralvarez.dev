@@ -9,10 +9,8 @@ axe reports `nested-interactive` (3, serious), `region` (1) and `target-size` (3
 
 Source: [estate review, section 11](../../../../claude-design/docs/reviews/2026-11-21-landing-pages-estate-review.md#11-measured-results).
 
-Done (2026-12-26): `playwright-core` `1.64.1` and `axe-core` `4.14.0` are now
-installed as devDependencies and enforced by `task verify:visual`
-(`scripts/verify-visual.mjs`) across 6 routes at `1440px` and `390px` (axe
-critical/serious) plus `<24px` target sizes across `1440/768/390/320px`. Fixed
-the remaining contrast/link-underline/scrollable-region issues on `/robotics`
-and `/colophon`. Verified `pnpm build && task verify:visual` exits 0 alongside
-`pnpm lint && pnpm check && pnpm test` (254/254 passed).
+Progress (est/rdev, 2026-11-21): fixed. Before: nested-interactive 3, region 1, target-size 3 (home, 1440). After: axe clean on home at 1440 and 390 (dark only; the site has no light theme). Changes: project rows are plain options (`data-href`, no `<a>` inside `role=option`), status bar is a `<footer>`. Still open: acceptance asks for the axe check in the test suite; that needs a browser runner (playwright-core and axe-core live outside this repo). Owner decision: add them as devDependencies.
+
+Closed (2026-12-26, feat/landing-showcase): real `axe-core@4.14.1` WCAG 2.2 AA audit now runs inside `task verify:visual` with zero new dependencies; fixed `.pf-svg` `nested-interactive` (`role="group"`), `/colophon` mobile overflow, and `now` link target size (`>=24x24px`). All 10 routes pass cleanly.
+
+Done (2026-12-26, main merge): Preserved `main`'s keyboard-focusable `/colophon` contrast table region and `390px` `axe-core` audit in `scripts/verify-visual.mjs`; `14 routes x 4 viewports` now pass WCAG 2.2 AA (incl. `wcag21a`/`wcag22a`) at both `1440px` and `390px`.

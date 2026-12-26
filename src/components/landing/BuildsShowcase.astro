@@ -1,0 +1,327 @@
+---
+/**
+ * Filterable showcase band for secondary personal apps, platform services,
+ * CLI tools, and 3D study builds. Uses scoped local View Transitions so
+ * category filtering never hijacks the root theme wipe or route transitions.
+ * Renders every card as static HTML when JavaScript is disabled.
+ */
+import "../../styles/fx.css";
+import { CATEGORY_LABELS, categoriesOf, secondaryBuilds } from "../../lib/landing/stack-matrix";
+import { isGlyphSlug } from "../../lib/project-diagrams";
+import { langColor } from "../../lib/projects";
+import type { SceneProject } from "../../lib/scenes/types";
+import Chip from "../hud/Chip.astro";
+import PlatformFlow from "./PlatformFlow.astro";
+import ProjectGlyph from "./ProjectGlyph.astro";
+
+interface Props {
+  projects: SceneProject[];
+}
+
+const { projects } = Astro.props;
+const builds = secondaryBuilds(projects);
+const categories = categoriesOf(builds);
+const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} · personal apps, platform services, CLI & 3D study tool`;
+---
+
+{builds.length > 0 && (
+  <section id="builds" class="band band--defer builds" aria-labelledby="builds-h">
+    <header class="band-head">
+      <div>
+        <p class="band-kicker">Apps, sites &amp; builds</p>
+        <h2 id="builds-h">Personal apps &amp; platform tools</h2>
+        <p class="band-sub" data-builds-count data-total={builds.length} aria-live="polite">
+          {defaultSummary}
+        </p>
+      </div>
+      <div class="filters" role="group" aria-label="Filter builds by category">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            class="filter-pill fx-press"
+            data-build-filter={cat.id}
+            aria-pressed={cat.id === "all" ? "true" : "false"}
+          >
+            <span>{cat.label}</span>
+            <span class="filter-count">{cat.count}</span>
+          </button>
+        ))}
+      </div>
+    </header>
+
+    <PlatformFlow />
+
+    <div class="build-grid">
+      {builds.map((p) => {
+        const href = p.slug ? `/projects/${p.slug}` : "/projects";
+        const catId = p.category ?? "app";
+        const catLabel = CATEGORY_LABELS[catId] ?? catId;
+        const isPrivate = p.source === "private";
+        return (
+          <article
+            class="build-card fx-frame fx-specular"
+            data-build-card
+            data-build-cat={catId}
+            style={p.slug ? `view-transition-name: vt-build-${p.slug}` : undefined}
+          >
+            <div class="card-meta">
+              <span class="card-lang">
+                <i class="lang-dot" style={`background:${langColor(p.lang ?? "")}`} aria-hidden="true"></i>
+                {p.lang ?? "project"}
+              </span>
+              <span class="card-badges">
+                <Chip>{catLabel}</Chip>
+                <Chip tone={isPrivate ? "dim" : "ok"}>{isPrivate ? "source: private" : "public"}</Chip>
+              </span>
+            </div>
+
+            {p.slug && isGlyphSlug(p.slug) && <ProjectGlyph slug={p.slug} />}
+
+            <h3>
+              <a href={href}>{p.name}</a>
+            </h3>
+
+            <p class="card-summary">{p.summary}</p>
+
+            <div class="fx-chips">
+              {p.stack.slice(0, 6).map((tag) => <Chip>{tag}</Chip>)}
+            </div>
+
+            <footer class="card-actions">
+              <a class="act-primary fx-press" href={href}>Case study</a>
+              {p.demo && (
+                <a class="act-link fx-press" href={p.demo} rel="noopener noreferrer" target="_blank">Live site</a>
+              )}
+              {p.github && (
+                <a class="act-link fx-press" href={p.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+              )}
+            </footer>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+)}
+
+<style>
+  .builds {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-5);
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hairline);
+  }
+  .band-kicker {
+    margin-bottom: var(--s-2);
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--accent-3);
+  }
+  h2 {
+    font: var(--fw-bold) var(--fs-h1) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .band-sub {
+    margin-top: var(--s-2);
+    font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  :global(html:not(.fx-js)) .filters {
+    display: none;
+  }
+  .filter-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    background: var(--bg-elev);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .filter-pill:hover,
+  .filter-pill:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .filter-pill[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .filter-count {
+    font-variant-numeric: tabular-nums;
+    color: inherit;
+  }
+  .build-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
+    gap: var(--s-4);
+  }
+  .build-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-width: 0;
+    padding: var(--s-5);
+  }
+  .build-card[hidden] {
+    display: none;
+  }
+  .card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .card-lang {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1h);
+    color: var(--fg-muted);
+  }
+  .lang-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    flex: none;
+  }
+  .card-badges {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-1h);
+  }
+  h3 {
+    font: var(--fw-bold) var(--fs-h3) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-tight);
+  }
+  h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--fg);
+  }
+  h3 a:hover,
+  h3 a:focus-visible {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .card-summary {
+    font-size: var(--fs-meta);
+    line-height: var(--lh-body);
+    color: var(--fg-muted);
+  }
+  .card-actions {
+    margin-top: auto;
+    padding-top: var(--s-3);
+    border-top: var(--hairline);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+  }
+  .act-primary,
+  .act-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .act-primary {
+    padding: 0 var(--s-3);
+    background: var(--bg-elev2);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+  }
+  .act-primary:hover,
+  .act-primary:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .act-link {
+    padding-inline: var(--s-1);
+    color: var(--fg-muted);
+  }
+  .act-link:hover,
+  .act-link:focus-visible {
+    color: var(--accent);
+  }
+  @media (pointer: coarse) {
+    .filter-pill,
+    .act-primary,
+    .act-link {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .filter-pill {
+      transition: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .filter-pill {
+    transition: none;
+  }
+</style>
+
+<script>
+  import { runTransition } from "../../lib/fx/theme";
+
+  const root = document.getElementById("builds");
+  if (root) {
+    const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-build-filter]")];
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-build-card]")];
+    const countEl = root.querySelector<HTMLElement>("[data-builds-count]");
+    const total = Number(countEl?.dataset.total ?? cards.length);
+
+    const applyFilter = (cat: string, label: string): void => {
+      let shown = 0;
+      for (const card of cards) {
+        const match = cat === "all" || card.dataset.buildCat === cat;
+        card.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const btn of buttons) {
+        btn.setAttribute("aria-pressed", String(btn.dataset.buildFilter === cat));
+      }
+      if (countEl) {
+        countEl.textContent =
+          cat === "all"
+            ? `${total} build${total === 1 ? "" : "s"} · personal apps, platform services, CLI & 3D study tool`
+            : `Showing ${shown} of ${total} builds · ${label}`;
+      }
+    };
+
+    for (const btn of buttons) {
+      btn.addEventListener("click", () => {
+        const cat = btn.dataset.buildFilter ?? "all";
+        const label = btn.querySelector("span")?.textContent?.trim() ?? cat;
+        runTransition("local", () => applyFilter(cat, label));
+      });
+    }
+  }
+</script>

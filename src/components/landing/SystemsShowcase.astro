@@ -1,0 +1,347 @@
+---
+/**
+ * Alternating asymmetric showcases pairing each featured public project with
+ * its live interactive instrument (FlowDiagram, embedded LidarScene, VtitanScene).
+ * Falls back cleanly when Storybook passes generic fixture projects.
+ */
+import "../../styles/fx.css";
+import { PROJECT_DIAGRAMS } from "../../lib/project-diagrams";
+import type { SceneProject } from "../../lib/scenes/types";
+import { sceneIdentity } from "../../lib/site";
+import Chip from "../hud/Chip.astro";
+import StatusChip from "../hud/StatusChip.astro";
+import ProjectDiagram from "../ProjectDiagram.astro";
+import LidarScene from "../scenes/LidarScene.astro";
+import VtitanScene from "../scenes/VtitanScene.astro";
+
+interface Props {
+  projects: SceneProject[];
+  summary: string;
+}
+
+const { projects, summary } = Astro.props;
+
+const pick = (slug: string, fallbackIndex: number): SceneProject | undefined =>
+  projects.find((p) => p.slug === slug) ?? projects[fallbackIndex];
+
+const items = [
+  { key: "ralvaskills" as const, index: "01", project: pick("ralvaskills", 0), flip: false, wide: true },
+  { key: "klevor" as const, index: "02", project: pick("klevor", 1), flip: true, wide: false },
+  { key: "vtitan" as const, index: "03", project: pick("vtitan", 2), flip: false, wide: false },
+].filter((entry): entry is typeof entry & { project: SceneProject } => Boolean(entry.project));
+---
+
+<section id="systems" class="band band--defer systems" aria-labelledby="systems-h">
+  <header class="band-head">
+    <div>
+      <p class="band-kicker">Featured engineering</p>
+      <h2 id="systems-h">Selected systems</h2>
+      <p class="band-sub">{summary}</p>
+    </div>
+    <a class="band-all" href="/projects">All projects</a>
+  </header>
+
+  <div class="showcase-list">
+    {items.map(({ key, index, project, flip, wide }) => {
+      const slug = project.slug;
+      const href = slug ? `/projects/${slug}` : "/projects";
+      return (
+        <article class:list={["showcase", "showcase-reveal", flip && "showcase--flip", wide && "showcase--wide"]}>
+          <div class="editorial">
+            <div class="meta-row">
+              <span class="seq">{index}</span>
+              {project.lang && <span class="lang">{project.lang}</span>}
+              {project.status && (
+                <span style={slug ? `view-transition-name: vt-project-status-${slug}` : undefined}>
+                  <StatusChip status={project.status} />
+                </span>
+              )}
+            </div>
+
+            <h3 style={slug ? `view-transition-name: vt-project-title-${slug}` : undefined}>
+              <a href={href}>{project.name}</a>
+            </h3>
+
+            <p class="summary">{project.summary}</p>
+
+            {project.focus && (
+              <p class="focus">
+                <span>Current focus</span>
+                {project.focus}
+              </p>
+            )}
+
+            <div class="fx-chips">
+              {project.stack.map((s) => <Chip>{s}</Chip>)}
+            </div>
+
+            <div class="row-actions">
+              <a class="act-primary" href={href}>Read case study</a>
+              {project.demo && (
+                <a class="act-link" href={project.demo} rel="noopener noreferrer" target="_blank">Live site</a>
+              )}
+              {project.github && (
+                <a class="act-link" href={project.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+              )}
+            </div>
+          </div>
+
+          <div class:list={["stage-wrap", "fx-frame", "fx-live", (key === "klevor" || key === "vtitan") && "stage-wrap--canvas"]}>
+            {key === "ralvaskills" && PROJECT_DIAGRAMS.ralvaskills && (
+              <ProjectDiagram id="landing-ralvaskills" spec={PROJECT_DIAGRAMS.ralvaskills} />
+            )}
+            {key === "klevor" && (
+              <>
+                <LidarScene identity={sceneIdentity} projects={projects} embedded />
+                <p class="nojs-note">Interactive lidar canvas — enable JavaScript to run the sweep, or read the case study.</p>
+              </>
+            )}
+            {key === "vtitan" && (
+              <>
+                <VtitanScene />
+                <p class="nojs-note">Interactive camera-detector canvas — enable JavaScript to run the scene, or read the case study.</p>
+              </>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </div>
+</section>
+
+<style>
+  .systems {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .band-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-4);
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hairline);
+  }
+  .band-kicker {
+    margin-bottom: var(--s-2);
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--accent-3);
+  }
+  h2 {
+    font: var(--fw-bold) var(--fs-h1) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .band-sub {
+    margin-top: var(--s-2);
+    font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .band-all {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-4);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .band-all:hover,
+  .band-all:focus-visible {
+    text-decoration: none;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .showcase-list {
+    display: grid;
+    gap: clamp(var(--s-7), 7vw, 96px);
+  }
+  .showcase {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: clamp(var(--s-5), 4vw, var(--s-7));
+    align-items: start;
+  }
+  .showcase--wide {
+    grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+  }
+  .showcase--flip {
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @supports ((animation-timeline: view()) and (animation-range: entry)) {
+      :global(html:not([data-fx-reduce])) .showcase-reveal {
+        animation: showcase-lift auto var(--fx-ease) both;
+        animation-timeline: view();
+        animation-range: entry 0% entry 24%;
+      }
+      @keyframes showcase-lift {
+        from {
+          translate: 0 20px;
+        }
+        to {
+          translate: 0 0;
+        }
+      }
+    }
+  }
+  .showcase--flip .editorial {
+    order: 2;
+  }
+  .showcase--flip .stage-wrap {
+    order: 1;
+  }
+
+  .editorial {
+    position: sticky;
+    top: calc(var(--mast-h, 50px) + var(--s-6));
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  .meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-3);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .seq {
+    color: var(--accent);
+    font-weight: var(--fw-semibold);
+  }
+  .lang {
+    color: var(--fg-muted);
+  }
+  h3 {
+    font: var(--fw-bold) clamp(1.75rem, 3vw, 2.25rem) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+  }
+  h3 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--fg);
+  }
+  h3 a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .summary {
+    max-width: 56ch;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--fg);
+  }
+  .focus {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-1);
+    padding: var(--s-3) var(--s-4);
+    border-left: 2px solid var(--accent-2);
+    background: var(--bg-elev);
+    font-size: var(--fs-meta);
+    line-height: var(--lh-normal);
+    color: var(--fg-muted);
+  }
+  .focus span {
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--accent-2);
+  }
+  .row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2) var(--s-4);
+    margin-top: var(--s-1);
+  }
+  .act-primary,
+  .act-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .act-primary {
+    padding: 0 var(--s-4);
+    background: var(--bg-elev2);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+  }
+  .act-primary:hover,
+  .act-primary:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .act-link {
+    padding-inline: var(--s-1);
+    color: var(--fg-muted);
+  }
+  .act-link:hover {
+    color: var(--accent);
+  }
+
+  .stage-wrap {
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    padding: var(--s-3);
+    cursor: default;
+  }
+  .stage-wrap :global(.flow),
+  .stage-wrap :global(.pdiag),
+  .stage-wrap :global(.vt),
+  .stage-wrap :global(.lidar--embedded) {
+    margin: 0;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .stage-wrap :global(.flow),
+  .stage-wrap :global(.pdiag) {
+    padding: var(--s-3);
+  }
+  .stage-wrap :global(.flow .title) {
+    font-size: var(--fs-micro);
+  }
+  .stage-wrap :global(.vt .view) {
+    aspect-ratio: 16 / 8;
+    min-height: 0;
+  }
+  .nojs-note {
+    display: none;
+    margin-top: var(--s-2);
+    font: var(--fs-micro) / var(--lh-normal) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  :global(html:not(.fx-js)) .stage-wrap--canvas .nojs-note {
+    display: block;
+  }
+
+  @media (max-width: 920px) {
+    .showcase,
+    .showcase--wide,
+    .showcase--flip {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .showcase--flip .editorial,
+    .showcase--flip .stage-wrap {
+      order: 0;
+    }
+    .editorial {
+      position: static;
+    }
+  }
+  @media (max-width: 540px) {
+    .stage-wrap :global(.vt .view) {
+      aspect-ratio: 4 / 3;
+    }
+  }
+</style>

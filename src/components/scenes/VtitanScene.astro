@@ -9,7 +9,15 @@
 <figure class="vt" data-fx-scene="vtitan">
   <div class="view">
     <canvas data-vtitan-canvas aria-hidden="true"></canvas>
-    <p class="tag" aria-hidden="true">camera · illustrative</p>
+    <p class="tag" data-vtitan-tag aria-hidden="true">camera · illustrative</p>
+    <button
+      type="button"
+      class="mode-btn"
+      data-vtitan-mode
+      aria-pressed="false"
+    >
+      Arena + FOV
+    </button>
   </div>
   <figcaption>
     <span class="layer" data-vtitan-layer="perception">perception: YOLO on a Raspberry Pi</span>
@@ -48,6 +56,37 @@
     letter-spacing: var(--track-label);
     text-transform: uppercase;
     color: var(--fg-muted);
+  }
+  .mode-btn {
+    position: absolute;
+    left: var(--s-2);
+    bottom: var(--s-2);
+    z-index: 2;
+    min-height: 28px;
+    padding: 0 var(--s-2h);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+  }
+  .mode-btn:hover,
+  .mode-btn:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .mode-btn[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  :global(html:not(.fx-js)) .mode-btn {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .mode-btn {
+      min-height: 44px;
+    }
   }
   figcaption {
     display: flex;

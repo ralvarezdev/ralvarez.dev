@@ -1,0 +1,743 @@
+---
+/**
+ * Engineering dossier band: national robotics competition schematic track,
+ * live 10-palette Theme Deck (each swatch inherits its own tokens via
+ * data-theme and triggers radial View Transition recoloring), interactive
+ * 7-group Tech-to-Work stack matrix, daily setup/hardware readout, and
+ * switcher into the other site interface environments.
+ */
+import "../../styles/fx.css";
+import { buildStackMatrix } from "../../lib/landing/stack-matrix";
+import type { SceneProject } from "../../lib/scenes/types";
+import { competitions, education, facts, routes, skillGroups, skills } from "../../lib/site";
+import { THEME_GROUPS } from "../../lib/themes";
+import Frame from "../hud/Frame.astro";
+import Readout from "../hud/Readout.astro";
+
+interface Props {
+  projects?: SceneProject[];
+}
+
+const { projects = [] } = Astro.props;
+const matrix = buildStackMatrix(skillGroups, projects);
+const linkedProjects = projects.filter((p): p is SceneProject & { slug: string } => Boolean(p.slug));
+
+const compLink = (event: string): string | undefined => {
+  if (event === "WRO 2025") return "/projects/klevor";
+  if (event === "WRO 2026") return "/projects/vtitan";
+  return undefined;
+};
+
+const hardwareItems =
+  skillGroups.find((g) => g.id === "mobile-hardware")?.items.filter((i) => i !== "Android (Kotlin)") ?? [];
+
+const setupItems = [
+  { key: "education", value: `${education.degree}, ${education.honours} · ${education.school} (${education.years})` },
+  { key: "setup", value: skills.setup.join(" · ") },
+  { key: "hardware", value: hardwareItems.join(" · ") },
+  ...facts.slice(0, 2),
+];
+
+const environments = [
+  { href: "/play/tmux", title: "tmux workspace", note: "classic three-pane terminal home" },
+  { href: routes.projects.href, title: "VS Code IDE", note: "file tabs and project case studies" },
+  { href: routes.robotics.href, title: "Robotics", note: "national competition timeline" },
+  { href: routes.now.href, title: "TUI dashboard", note: "current focus across public work" },
+  { href: routes.about.href, title: "Terminal session", note: "bio, robotics, facts, and setup" },
+  { href: routes.colophon.href, title: "Colophon", note: "build-time WCAG contrast and routes" },
+  { href: routes.memorial.href, title: "In memoriam", note: "quiet page for Javier and Luna" },
+];
+---
+
+<section id="dossier" class="band band--defer dossier" aria-labelledby="dossier-h">
+  <header class="band-head">
+    <p class="band-kicker">Track record &amp; instruments</p>
+    <h2 id="dossier-h">Competitions, palettes &amp; stack</h2>
+  </header>
+
+  <div class="block">
+    <div class="block-head">
+      <div>
+        <h3>National robotics track</h3>
+        <p class="block-note">Team leader and main programmer — qualified for nationals in all three.</p>
+      </div>
+      <a class="block-link fx-press" href={routes.robotics.href}>Full robotics timeline →</a>
+    </div>
+    <ol class="track">
+      {competitions.map((c) => {
+        const href = compLink(c.event);
+        return (
+          <li class="stop fx-frame fx-specular">
+            <span class="node-hex" aria-hidden="true"></span>
+            <p class="ev">{c.event}</p>
+            <p class="team">{c.team}</p>
+            <p class="entry">
+              {href ? <a href={href}>{c.entry}</a> : c.entry}
+            </p>
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+
+  <div class="block">
+    <div class="block-head">
+      <h3>Ten palettes, live across every scene</h3>
+      <p class="block-note">Click any palette to ripple the entire page and all live canvases.</p>
+    </div>
+    <div class="deck-groups">
+      {THEME_GROUPS.map((group) => (
+        <div class="deck-group">
+          <p class="group-cap">{group.caption}</p>
+          <div
+            class:list={["deck", group.caption === "Editor" ? "deck--editor" : "deck--cinematic"]}
+            role="group"
+            aria-label={`${group.caption} palettes`}
+          >
+            {group.items.map((t) => (
+              <button
+                type="button"
+                class="pal-btn fx-press"
+                data-theme={t.id}
+                data-deck-theme={t.id}
+                aria-pressed="false"
+              >
+                <span class="swatches" aria-hidden="true">
+                  <i class="sw-1"></i>
+                  <i class="sw-2"></i>
+                  <i class="sw-3"></i>
+                </span>
+                <span class="pal-label">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="block" data-stack-matrix>
+    <div class="block-head">
+      <div>
+        <h3>Tech stack &amp; shipped proof</h3>
+        <p class="block-note">Hover or click a technology to highlight matching projects; press Escape to clear.</p>
+      </div>
+      <div class="matrix-meta">
+        <span class="matrix-status" data-matrix-status aria-live="polite">
+          {linkedProjects.length > 0 ? `${linkedProjects.length} projects linked` : "Verified stack"}
+        </span>
+        <button type="button" class="matrix-clear fx-press" data-matrix-clear hidden>Clear</button>
+      </div>
+    </div>
+
+    {linkedProjects.length > 0 && (
+      <ul class="proj-strip" aria-label="Projects linked to the stack">
+        {linkedProjects.map((p) => (
+          <li>
+            <a
+              class="proj-pill fx-press"
+              href={`/projects/${p.slug}`}
+              data-matrix-proj={p.slug}
+              data-matrix-skills={JSON.stringify(matrix.projectSkills[p.slug] ?? [])}
+            >
+              <strong>{p.name}</strong>
+              {p.category && <span>{p.category}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="matrix-grid">
+      {matrix.groups.map((group) => (
+        <div class="matrix-group fx-frame">
+          <h4 class="group-cap">{group.label}</h4>
+          <ul class="tech-list">
+            {group.items.map((item) => (
+              <li>
+                <button
+                  type="button"
+                  class="tech-chip fx-press"
+                  data-matrix-skill={item.skill}
+                  data-matrix-slugs={JSON.stringify(item.slugs)}
+                  aria-pressed="false"
+                >
+                  <span>{item.skill}</span>
+                  {item.count > 0 && <span class="tech-count">{item.count}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <div class="split">
+    <Frame as="section" class="panel" aria-labelledby="setup-h">
+      <h3 id="setup-h" class="panel-h">Education, setup &amp; hardware</h3>
+      <Readout items={setupItems} />
+    </Frame>
+
+    <Frame as="section" class="panel" aria-labelledby="env-h">
+      <h3 id="env-h" class="panel-h">Interface environments</h3>
+      <ul class="envs">
+        {environments.map((env) => (
+          <li>
+            <a class="fx-press" href={env.href}>
+              <strong>{env.title}</strong>
+              <span>{env.note}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </Frame>
+  </div>
+</section>
+
+<style>
+  .dossier {
+    display: grid;
+    gap: var(--s-7);
+  }
+  .band-head {
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hairline);
+  }
+  .band-kicker {
+    margin-bottom: var(--s-2);
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--accent-3);
+  }
+  h2 {
+    font: var(--fw-bold) var(--fs-h1) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .block {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .block-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-2) var(--s-5);
+  }
+  h3 {
+    font: var(--fw-semibold) var(--fs-h3) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-tight);
+    color: var(--fg);
+  }
+  .block-note {
+    margin-top: var(--s-1);
+    font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .block-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .block-link:hover,
+  .block-link:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+
+  /* Competition rail */
+  .track {
+    list-style: none;
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-4);
+  }
+  .stop {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    padding: var(--s-5);
+  }
+  .node-hex {
+    width: 12px;
+    height: 10px;
+    clip-path: var(--hex-clip);
+    background: var(--accent);
+    box-shadow: 0 0 12px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .ev {
+    margin-top: var(--s-1);
+    font: var(--fw-semibold) var(--fs-lead) / var(--lh-tight) var(--font-mono);
+    color: var(--fg);
+  }
+  .team {
+    font: var(--fw-medium) var(--fs-body) / var(--lh-snug) var(--font-sans);
+    color: var(--accent-3);
+  }
+  .entry {
+    font: var(--fs-meta) / var(--lh-ui) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .entry a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    color: var(--fg);
+  }
+  .entry a:hover {
+    color: var(--accent);
+  }
+
+  /* Live 10-palette theme deck: each button sets data-theme to inherit tokens directly */
+  .deck-groups {
+    display: grid;
+    gap: var(--s-5);
+  }
+  .deck-group {
+    display: grid;
+    gap: var(--s-2h);
+  }
+  .group-cap {
+    font: var(--fw-semibold) var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--fg-muted);
+  }
+  .deck {
+    display: grid;
+    gap: var(--s-2h);
+  }
+  .deck--editor {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+  .deck--cinematic {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (max-width: 1120px) {
+    .deck--editor {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 640px) {
+    .deck--editor {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .deck--cinematic {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  .pal-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--s-2h);
+    min-height: 64px;
+    padding: var(--s-3);
+    background: var(--bg-elev);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fw-medium) var(--fs-small) / var(--lh-tight) var(--font-mono);
+    text-align: left;
+    cursor: pointer;
+    transition:
+      transform calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      box-shadow calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pal-btn:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 26%, transparent);
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-2px);
+    }
+  }
+  .pal-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    box-shadow:
+      0 0 0 2px var(--accent),
+      0 0 24px color-mix(in srgb, var(--accent) 30%, transparent);
+  }
+  .swatches {
+    display: flex;
+    width: 100%;
+    height: 10px;
+    gap: 2px;
+  }
+  .swatches i {
+    flex: 1;
+    display: block;
+  }
+  .sw-1 {
+    background: var(--accent);
+  }
+  .sw-2 {
+    background: var(--accent-2);
+  }
+  .sw-3 {
+    background: var(--accent-3);
+  }
+  .pal-label {
+    color: var(--fg);
+  }
+
+  /* Tech-to-Work stack matrix: never dims unmatched text below opacity 1 */
+  .matrix-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .matrix-status {
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--accent-3);
+  }
+  .matrix-clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 var(--s-2h);
+    background: var(--bg-elev);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+  }
+  .matrix-clear[hidden] {
+    display: none;
+  }
+  .matrix-clear:hover,
+  .matrix-clear:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  :global(html:not(.fx-js)) .matrix-clear {
+    display: none;
+  }
+  .proj-strip {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .proj-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .proj-pill strong {
+    font-weight: var(--fw-semibold);
+    color: var(--fg);
+  }
+  .proj-pill span {
+    color: var(--fg-muted);
+  }
+  .proj-pill:hover,
+  .proj-pill:focus-visible,
+  .proj-pill:global(.is-match) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev));
+    text-decoration: none;
+  }
+  .proj-pill:global(.is-match) strong {
+    color: var(--accent);
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: var(--s-4);
+  }
+  .matrix-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-4);
+  }
+  .tech-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .tech-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1h);
+    min-height: 28px;
+    padding: 0 var(--s-2h);
+    border: 1px solid var(--control-border);
+    background: var(--bg);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .tech-count {
+    padding: 1px var(--s-1);
+    background: var(--bg-elev2);
+    color: var(--accent-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tech-chip:hover,
+  .tech-chip:focus-visible,
+  .tech-chip:global(.is-match) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+    color: var(--fg);
+  }
+  .tech-chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .tech-chip[aria-pressed="true"] .tech-count {
+    background: var(--bg);
+    color: var(--accent);
+  }
+
+  /* Setup & environments split */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-5);
+    align-items: start;
+  }
+  .panel {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+  }
+  .panel-h {
+    font-size: var(--fs-card);
+  }
+  .envs {
+    list-style: none;
+    display: grid;
+    gap: var(--s-1);
+  }
+  .envs a {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: var(--s-1) var(--s-3);
+    min-height: 44px;
+    padding: var(--s-2) var(--s-3);
+    border: var(--hairline);
+    background: var(--bg);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-ui) var(--font-mono);
+  }
+  .envs a:hover,
+  .envs a:focus-visible {
+    border-color: var(--accent);
+    text-decoration: none;
+  }
+  .envs strong {
+    font-weight: var(--fw-semibold);
+    color: var(--accent);
+  }
+  .envs span {
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+  }
+
+  @media (pointer: coarse) {
+    .block-link,
+    .proj-pill,
+    .tech-chip,
+    .matrix-clear {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 860px) {
+    .track {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pal-btn,
+    .proj-pill,
+    .tech-chip {
+      transition: none;
+      transform: none !important;
+    }
+  }
+  :global(html[data-fx-reduce]) .pal-btn,
+  :global(html[data-fx-reduce]) .proj-pill,
+  :global(html[data-fx-reduce]) .tech-chip {
+    transition: none;
+    transform: none !important;
+  }
+</style>
+
+<script>
+  import { EVENT_THEME } from "../../lib/fx/constants";
+  import { setTheme } from "../../lib/fx/theme";
+  import { DEFAULT_THEME, isThemeId } from "../../lib/themes";
+
+  const buttons = [...document.querySelectorAll<HTMLButtonElement>("[data-deck-theme]")];
+
+  const sync = (activeId?: string): void => {
+    const id = activeId ?? document.documentElement.getAttribute("data-theme") ?? DEFAULT_THEME;
+    for (const btn of buttons) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.deckTheme === id));
+    }
+  };
+
+  for (const btn of buttons) {
+    btn.addEventListener("click", (e) => {
+      const id = btn.dataset.deckTheme;
+      if (!isThemeId(id)) return;
+      const rect = btn.getBoundingClientRect();
+      const x = e.clientX || rect.left + rect.width / 2;
+      const y = e.clientY || rect.top + rect.height / 2;
+      setTheme(id, { x, y }, () => sync(id));
+    });
+  }
+
+  sync();
+  document.addEventListener(EVENT_THEME, (e) => {
+    const detail = (e as CustomEvent<string>).detail;
+    sync(isThemeId(detail) ? detail : undefined);
+  });
+
+  /* Interactive Tech-to-Work stack matrix (hovered ?? selected, no opacity dimming). */
+  const matrixRoot = document.querySelector<HTMLElement>("[data-stack-matrix]");
+  if (matrixRoot) {
+    const skillBtns = [...matrixRoot.querySelectorAll<HTMLButtonElement>("[data-matrix-skill]")];
+    const projLinks = [...matrixRoot.querySelectorAll<HTMLAnchorElement>("[data-matrix-proj]")];
+    const statusEl = matrixRoot.querySelector<HTMLElement>("[data-matrix-status]");
+    const clearBtn = matrixRoot.querySelector<HTMLButtonElement>("[data-matrix-clear]");
+    const totalProjects = projLinks.length;
+
+    const parseList = (raw: string | undefined): string[] => {
+      if (!raw) return [];
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const skillToSlugs = new Map(skillBtns.map((b) => [b.dataset.matrixSkill ?? "", parseList(b.dataset.matrixSlugs)]));
+    const projToSkills = new Map(projLinks.map((a) => [a.dataset.matrixProj ?? "", parseList(a.dataset.matrixSkills)]));
+
+    let hoveredSkill: string | null = null;
+    let selectedSkill: string | null = null;
+    let hoveredProj: string | null = null;
+
+    const renderMatrix = (): void => {
+      const activeSkill = hoveredSkill ?? selectedSkill;
+      const activeProj = hoveredSkill ? null : hoveredProj;
+      const matchedSlugs = activeSkill ? new Set(skillToSlugs.get(activeSkill) ?? []) : new Set<string>();
+      const matchedSkills = activeProj ? new Set(projToSkills.get(activeProj) ?? []) : new Set<string>();
+
+      for (const b of skillBtns) {
+        const name = b.dataset.matrixSkill ?? "";
+        b.setAttribute("aria-pressed", String(name === selectedSkill));
+        b.classList.toggle("is-match", Boolean(activeProj && matchedSkills.has(name)));
+      }
+      for (const a of projLinks) {
+        const slug = a.dataset.matrixProj ?? "";
+        a.classList.toggle("is-match", Boolean((activeSkill && matchedSlugs.has(slug)) || slug === activeProj));
+      }
+      if (clearBtn) clearBtn.hidden = selectedSkill === null;
+      if (statusEl) {
+        if (activeProj) {
+          statusEl.textContent = `${activeProj}: ${matchedSkills.size} matched skill${matchedSkills.size === 1 ? "" : "s"}`;
+        } else if (activeSkill) {
+          statusEl.textContent =
+            matchedSlugs.size > 0
+              ? `${activeSkill}: ${matchedSlugs.size} project${matchedSlugs.size === 1 ? "" : "s"}`
+              : `${activeSkill}: listed in verified stack`;
+        } else {
+          statusEl.textContent = totalProjects > 0 ? `${totalProjects} projects linked` : "Verified stack";
+        }
+      }
+    };
+
+    for (const b of skillBtns) {
+      const name = b.dataset.matrixSkill ?? "";
+      b.addEventListener("pointerenter", () => {
+        hoveredSkill = name;
+        renderMatrix();
+      });
+      b.addEventListener("pointerleave", () => {
+        hoveredSkill = null;
+        renderMatrix();
+      });
+      b.addEventListener("focus", () => {
+        hoveredSkill = name;
+        renderMatrix();
+      });
+      b.addEventListener("blur", () => {
+        hoveredSkill = null;
+        renderMatrix();
+      });
+      b.addEventListener("click", () => {
+        selectedSkill = selectedSkill === name ? null : name;
+        renderMatrix();
+      });
+    }
+
+    for (const a of projLinks) {
+      const slug = a.dataset.matrixProj ?? "";
+      a.addEventListener("pointerenter", () => {
+        hoveredProj = slug;
+        renderMatrix();
+      });
+      a.addEventListener("pointerleave", () => {
+        hoveredProj = null;
+        renderMatrix();
+      });
+      a.addEventListener("focus", () => {
+        hoveredProj = slug;
+        renderMatrix();
+      });
+      a.addEventListener("blur", () => {
+        hoveredProj = null;
+        renderMatrix();
+      });
+    }
+
+    clearBtn?.addEventListener("click", () => {
+      selectedSkill = null;
+      hoveredSkill = null;
+      renderMatrix();
+    });
+
+    matrixRoot.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (selectedSkill || hoveredSkill || hoveredProj)) {
+        selectedSkill = null;
+        hoveredSkill = null;
+        hoveredProj = null;
+        renderMatrix();
+      }
+    });
+  }
+</script>

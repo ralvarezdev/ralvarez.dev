@@ -14,12 +14,13 @@
  * reduced motion are the site-wide controls, not repeated in this scene.
  */
 import "../../styles/fx.css";
+import { getNavRoutes } from "../../lib/nav";
 import { projectTag } from "../../lib/scenes/tmux/commands";
 import { nameArt } from "../../lib/scenes/tmux/glyphs";
 import { introScript } from "../../lib/scenes/tmux/profile";
 import { createFigure, createGrid, gridToHtml } from "../../lib/scenes/tmux/solid3d";
 import type { SceneProps } from "../../lib/scenes/types";
-import { links, routes } from "../../lib/site";
+import { links } from "../../lib/site";
 
 interface Props extends SceneProps {
   /**
@@ -46,7 +47,7 @@ const staticGrid = createGrid(46, 20, 6, 11);
 createFigure().draw(staticGrid, { yaw: 1.7, pitch: 0.4, coreYaw: -2.26, t: 3.4 });
 const staticFig = gridToHtml(staticGrid);
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
-const windows = Object.values(routes).map((r, i) => ({ ...r, n: i, current: r.href === here }));
+const windows = (await getNavRoutes()).map((r, i) => ({ ...r, n: i, current: r.href === here }));
 const place = identity.location.replace(/,\s*/, " · ").replace("Venezuela", "VE");
 const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const props = JSON.stringify({ identity, projects });
@@ -72,7 +73,7 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
           <pre class="artpre" data-tmux-art set:html={artHtml} />
           <pre class="artpre hi" data-tmux-sweep></pre>
         </div>
-        <div class="term" data-tmux-term>
+        <div class="term" data-tmux-term tabindex="0" aria-label="Terminal output">
           <div data-tmux-script>
             {staticScript.map((block) => (
               <>
@@ -238,7 +239,7 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
 
   .pane {
     --c: var(--fg-faint); --l: 12px; --t: 1px;
-    position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0;
+    position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden;
     background:
       radial-gradient(circle, color-mix(in srgb, var(--fg-faint) 42%, transparent) 1px, transparent 1.3px) 0 0 / 20px 20px,
       var(--bg-elev);
@@ -369,7 +370,10 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
   @container (min-width: 440px) { .legend { display: block; } }
 
   /* pane 2: projects */
-  .plist { list-style: none; margin: 8px 8px 0; padding: 0; border: 1px solid transparent; border-radius: 2px; }
+  .plist {
+    list-style: none; margin: 8px 8px 0; padding: 0; border: 1px solid transparent; border-radius: 2px;
+    flex: 0 1 48%; min-height: 0; overflow-y: auto; scrollbar-width: thin; scrollbar-color: var(--fg-faint) transparent;
+  }
   .plist li {
     display: grid; grid-template-columns: 2ch 1fr auto 3ch; gap: 10px; align-items: center;
     padding: 3px 10px; min-height: 28px; cursor: pointer; color: var(--fg-muted);
@@ -383,7 +387,7 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
   .plist li[aria-selected='true'] { background: color-mix(in srgb, var(--accent) 15%, transparent); border-left-color: var(--accent); }
   .plist li[aria-selected='true'] .cu, .plist li[aria-selected='true'] .ky { color: var(--accent); opacity: 1; }
   .plist li.open .nm { color: var(--accent); }
-  .details { flex: 1; min-height: 0; display: flex; margin: 6px 8px 8px; }
+  .details { flex: 1 1 52%; min-height: 110px; display: flex; margin: 6px 8px 8px; }
   .detail {
     flex: 1; min-height: 0; overflow: auto; padding: 8px 12px; border: 1px solid var(--border);
     background: color-mix(in srgb, var(--bg) 55%, transparent); scrollbar-width: thin;
@@ -393,6 +397,7 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
   .detail h2::before { content: '// '; color: var(--fg-muted); }
   .detail p { margin: 0; font-family: var(--font-sans); font-size: var(--fs-meta); line-height: var(--lh-normal); color: var(--fg); max-width: 64ch; }
   .detail dl { display: grid; grid-template-columns: 7ch 1fr; gap: 5px 8px; margin: 8px 0 0; font-size: var(--fs-small); align-items: baseline; }
+  .detail a { display: inline-flex; align-items: center; min-height: 24px; }
   .detail dt { color: var(--fg-muted); }
   .detail dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   .chips { display: flex; flex-wrap: wrap; gap: 5px; }
@@ -409,8 +414,8 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
   }
   .pfx { display: flex; align-items: center; padding: 0 10px; background: var(--warn); color: var(--bg); font-weight: var(--fw-bold); }
   .pfx[hidden] { display: none; }
-  .wins { display: flex; overflow-x: auto; scrollbar-width: none; }
-  .wins a { display: flex; align-items: center; padding: 0 11px; color: var(--fg-muted); text-decoration: none; white-space: nowrap; }
+  .wins { display: flex; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .wins a { display: flex; align-items: center; min-height: 28px; padding: 0 11px; color: var(--fg-muted); text-decoration: none; white-space: nowrap; }
   .wins a:hover { color: var(--fg); background: color-mix(in srgb, var(--accent) 12%, transparent); }
   .wins a[aria-current='page'] { background: var(--accent-2); color: var(--bg); font-weight: var(--fw-bold); }
   .wins a:focus-visible { outline-offset: -3px; }
@@ -434,6 +439,10 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
   .embedded .p2 { flex: 1; }
   .embedded .plist { flex: 1; }
 
+  @media (max-width: 1220px) {
+    .hints { display: none; }
+  }
+
   @media (max-width: 860px) {
     .tmux { height: auto; }
     .tmux.embedded { height: auto; }
@@ -451,7 +460,9 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
     .wins a { padding: 0 8px; }
     .grow { display: none; }
     .loc { margin-left: auto; }
+    .plist { flex: none; overflow-y: visible; }
     .plist li { min-height: 48px; }
+    .details { flex: none; min-height: 0; }
     .detail { overflow: visible; }
     .msg { max-width: 40%; }
     .body0 { padding: 12px 12px 6px; }
