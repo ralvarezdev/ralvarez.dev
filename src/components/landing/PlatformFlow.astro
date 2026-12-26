@@ -36,6 +36,29 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
   if (!from || !to) return [];
   return [{ ...edge, d: edgePath(from, to) }];
 });
+
+const laneGroups = PLATFORM_LANES.map((lane) => ({
+  ...lane,
+  nodes: PLATFORM_NODES.filter((n) => n.lane === lane.lane),
+}));
+
+const anchorX = (index: number, count: number): number =>
+  count <= 1 ? 130 : Math.round(34 + (index / (count - 1)) * 192);
+
+const laneBridge = (targetLane: 2 | 3 | 4) => {
+  const prevNodes = laneGroups.find((g) => g.lane === targetLane - 1)?.nodes ?? [];
+  const nextNodes = laneGroups.find((g) => g.lane === targetLane)?.nodes ?? [];
+  const prevIdx = new Map(prevNodes.map((n, i) => [n.id, i]));
+  const nextIdx = new Map(nextNodes.map((n, i) => [n.id, i]));
+  return PLATFORM_EDGES.flatMap((edge) => {
+    const fi = prevIdx.get(edge.from);
+    const ti = nextIdx.get(edge.to);
+    if (fi === undefined || ti === undefined) return [];
+    const x1 = anchorX(fi, prevNodes.length);
+    const x2 = anchorX(ti, nextNodes.length);
+    return [{ ...edge, d: `M ${x1} 2 C ${x1} 22, ${x2} 22, ${x2} 41` }];
+  });
+};
 ---
 
 <figure class="pflow fx-frame" data-pflow data-pf-data={clientData} aria-labelledby="pflow-cap">
@@ -68,7 +91,6 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
     ))}
   </div>
 
-  <p class="pf-scroll-hint" aria-hidden="true">Scroll horizontally →</p>
   <div
     class="pf-scroll"
     tabindex="0"
@@ -178,6 +200,75 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
     </svg>
   </div>
 
+  <div class="pf-mobile" aria-label="Platform architecture topology">
+    {laneGroups.map((lane) => {
+      const bridge = lane.lane > 1 ? laneBridge(lane.lane as 2 | 3 | 4) : [];
+      return (
+        <>
+          {bridge.length > 0 && (
+            <div class="pf-mbridge" aria-hidden="true">
+              <svg class="pf-mbridge-svg" viewBox="0 0 260 44" data-pf-svg>
+                <defs>
+                  <marker
+                    id={`pf-marr-${lane.lane}`}
+                    viewBox="0 0 8 8"
+                    refX="6.5"
+                    refY="4"
+                    markerWidth="5"
+                    markerHeight="5"
+                    orient="auto"
+                  >
+                    <path d="M 0 1 L 7 4 L 0 7 z" fill="context-stroke"></path>
+                  </marker>
+                  {bridge.map((edge) => (
+                    <path id={`pf-mp-${edge.id}`} d={edge.d} fill="none"></path>
+                  ))}
+                </defs>
+                {bridge.map((edge) => (
+                  <g class={`pf-edge is-on pf-tone-${edge.tone}`} data-pf-edge={edge.id}>
+                    <use href={`#pf-mp-${edge.id}`} class="pf-wire" marker-end={`url(#pf-marr-${lane.lane})`}></use>
+                    <use
+                      href={`#pf-mp-${edge.id}`}
+                      class="pf-energy"
+                      style={`--pf-dur:${edge.dur}s;--pf-delay:-${edge.delay}s`}
+                    ></use>
+                    <g class="pf-packet">
+                      <circle r="4.5" class="pf-pkt-halo"></circle>
+                      <circle r="2.2" class="pf-pkt-core"></circle>
+                      <animateMotion dur={`${edge.dur}s`} begin={`-${edge.delay}s`} repeatCount="indefinite">
+                        <mpath href={`#pf-mp-${edge.id}`}></mpath>
+                      </animateMotion>
+                    </g>
+                  </g>
+                ))}
+              </svg>
+            </div>
+          )}
+          <div class="pf-mlane">
+            <p class="pf-mlane-head">
+              <span>{lane.index}</span>
+              {lane.label}
+            </p>
+            <div class="pf-mgrid">
+              {lane.nodes.map((node) => (
+                <button
+                  type="button"
+                  class={`pf-mnode is-on pf-tone-${node.tone} fx-press`}
+                  data-pf-node={node.id}
+                  aria-pressed="false"
+                >
+                  <strong class="pf-mtitle">{node.title}</strong>
+                  <span class="pf-msub">{node.sub}</span>
+                  <span class="pf-mtag">{node.tag}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        </>
+      );
+    })}
+  </div>
+
   <figcaption class="pf-ledger" aria-live="polite">
     <div class="pf-ledger-copy">
       <strong class="pf-ledger-title" data-pf-ltitle>{initial.label}</strong>
@@ -258,14 +349,103 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
   :global(html:not(.fx-js)) .pf-btn {
     display: none;
   }
-  .pf-scroll-hint {
+  .pf-mobile {
     display: none;
-    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+  }
+  .pf-mbridge {
+    display: flex;
+    justify-content: center;
+    padding-block: 2px;
+  }
+  .pf-mbridge-svg {
+    display: block;
+    width: min(260px, 92%);
+    height: auto;
+    aspect-ratio: 260 / 44;
+    overflow: visible;
+  }
+  .pf-mlane {
+    display: grid;
+    gap: var(--s-2);
+    padding: var(--s-3);
+    background: color-mix(in srgb, var(--bg-elev) 72%, var(--bg));
+    border: var(--hairline);
+  }
+  .pf-mlane-head {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    font: var(--fw-semibold) var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
     color: var(--fg-muted);
   }
-  @media (max-width: 640px) {
-    .pf-scroll-hint {
-      display: block;
+  .pf-mlane-head span {
+    color: var(--accent);
+  }
+  .pf-mgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-2);
+  }
+  .pf-mnode {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--s-2h) var(--s-3);
+    text-align: left;
+    background: color-mix(in srgb, var(--pf-tone) 8%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--pf-tone) 56%, var(--control-border));
+    border-left: 3px solid var(--pf-tone);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    cursor: pointer;
+    transition:
+      opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pf-mnode:not(.is-on) {
+    opacity: 0.36;
+  }
+  .pf-mnode:hover,
+  .pf-mnode:focus-visible,
+  .pf-mnode[aria-pressed="true"] {
+    border-color: var(--fg);
+    background: color-mix(in srgb, var(--pf-tone) 16%, var(--bg));
+  }
+  .pf-mtitle {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  .pf-msub {
+    font-size: var(--fs-micro);
+    line-height: var(--lh-snug);
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .pf-mtag {
+    font-size: var(--fs-micro);
+    color: var(--pf-tone);
+    margin-top: 2px;
+  }
+  @media (max-width: 720px) {
+    .pf-scroll {
+      display: none;
+    }
+    .pf-mobile {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+  @media (max-width: 350px) {
+    .pf-mgrid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .pf-scroll {
@@ -512,11 +692,11 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
       n: Record<string, [string, string, string, string[], string[]]>;
     };
     const { s, n } = JSON.parse(root.dataset.pfData) as D;
-    const svg = root.querySelector<SVGSVGElement>("[data-pf-svg]");
+    const svgs = [...root.querySelectorAll<SVGSVGElement>("[data-pf-svg]")];
     const pBtn = root.querySelector<HTMLButtonElement>("[data-pf-pause]");
     const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-pf-scene]")];
-    const nodes = [...root.querySelectorAll<SVGGElement>("[data-pf-node]")];
-    const edges = [...root.querySelectorAll<SVGGElement>("[data-pf-edge]")];
+    const nodes = [...root.querySelectorAll<Element>("[data-pf-node]")];
+    const edges = [...root.querySelectorAll<Element>("[data-pf-edge]")];
     const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
     const titleEl = q("[data-pf-ltitle]");
     const sumEl = q("[data-pf-summary]");
@@ -546,10 +726,14 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
       const nSet = new Set(ns);
       const eSet = new Set(es);
       for (const el of nodes) {
-        el.classList.toggle("is-on", nSet.has(el.dataset.pfNode ?? ""));
-        el.setAttribute("aria-pressed", String(el.dataset.pfNode === pin));
+        const nid = el.getAttribute("data-pf-node") ?? "";
+        el.classList.toggle("is-on", nSet.has(nid));
+        el.setAttribute("aria-pressed", String(nid === pin));
       }
-      for (const el of edges) el.classList.toggle("is-on", eSet.has(el.dataset.pfEdge ?? ""));
+      for (const el of edges) {
+        const eid = el.getAttribute("data-pf-edge") ?? "";
+        el.classList.toggle("is-on", eSet.has(eid));
+      }
       for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.pfScene === scene));
       if (titleEl) titleEl.textContent = title;
       if (sumEl) sumEl.textContent = sum;
@@ -567,14 +751,16 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
       root.classList.toggle("is-paused", v);
       pBtn?.setAttribute("aria-pressed", String(v));
       if (pBtn) pBtn.textContent = v ? "Resume flow" : "Pause flow";
-      if (svg && typeof svg.pauseAnimations === "function") {
-        if (v) svg.pauseAnimations();
-        else svg.unpauseAnimations();
+      for (const svg of svgs) {
+        if (typeof svg.pauseAnimations === "function") {
+          if (v) svg.pauseAnimations();
+          else svg.unpauseAnimations();
+        }
       }
     };
 
     const nodeOf = (ev: Event) =>
-      (ev.target as Element | null)?.closest?.<SVGGElement>("[data-pf-node]")?.dataset.pfNode ?? "";
+      (ev.target as Element | null)?.closest?.("[data-pf-node]")?.getAttribute("data-pf-node") ?? "";
     const clearHov = () => {
       if (hov) {
         hov = "";
@@ -602,22 +788,24 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
         render();
       }
     });
-    svg?.addEventListener("pointerover", (ev) => {
-      const id = nodeOf(ev);
-      if (id !== hov) {
-        hov = id;
-        render();
-      }
-    });
-    svg?.addEventListener("pointerleave", clearHov);
-    svg?.addEventListener("focusin", (ev) => {
-      const id = nodeOf(ev);
-      if (id !== hov) {
-        hov = id;
-        render();
-      }
-    });
-    svg?.addEventListener("focusout", clearHov);
+    for (const svg of svgs) {
+      svg.addEventListener("pointerover", (ev) => {
+        const id = nodeOf(ev);
+        if (id !== hov) {
+          hov = id;
+          render();
+        }
+      });
+      svg.addEventListener("pointerleave", clearHov);
+      svg.addEventListener("focusin", (ev) => {
+        const id = nodeOf(ev);
+        if (id !== hov) {
+          hov = id;
+          render();
+        }
+      });
+      svg.addEventListener("focusout", clearHov);
+    }
     root.addEventListener("keydown", (ev) => {
       const id = nodeOf(ev);
       if (id && (ev.key === "Enter" || ev.key === " ")) {

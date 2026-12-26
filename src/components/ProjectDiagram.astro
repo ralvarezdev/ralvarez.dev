@@ -6,7 +6,7 @@
  * grid, and animated progressive-overload sparkline) with negative-phase SMIL
  * packet motion. Gated for reduced motion and forced colors.
  */
-import { buildDiagramAdjacency, DIAG_H, DIAG_W, type ProjectDiagramSpec } from "../lib/project-diagrams";
+import { buildDiagramAdjacency, DIAG_H, DIAG_W, type DiagNode, type ProjectDiagramSpec } from "../lib/project-diagrams";
 
 interface Props {
   id: string;
@@ -34,6 +34,25 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
   const bottom = y + h - 26;
   return `${path} L ${x + w - 16} ${bottom} L ${x + 18} ${bottom} Z`;
 };
+
+const groupStages = (nodes: readonly DiagNode[]): DiagNode[][] => {
+  const sorted = [...nodes].sort((a, b) => a.x - b.x || a.y - b.y);
+  const stages: DiagNode[][] = [];
+  let anchorX = -Infinity;
+  for (const node of sorted) {
+    if (stages.length === 0 || node.x - anchorX > 110) {
+      stages.push([node]);
+      anchorX = node.x;
+    } else {
+      stages[stages.length - 1].push(node);
+    }
+  }
+  return stages;
+};
+
+const mAnchor = (idx: number, count: number): number => (count <= 1 ? 120 : Math.round(48 + (idx / (count - 1)) * 144));
+
+const mobileStages = groupStages(spec.nodes);
 ---
 
 <figure
@@ -54,7 +73,6 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
     )}
   </div>
 
-  <p class="pd-scroll-hint" aria-hidden="true">Scroll horizontally →</p>
   <div class="pd-scroll" tabindex="0" role="region" aria-label={spec.title}>
     <svg
       class="pd-svg"
@@ -366,6 +384,138 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
     </svg>
   </div>
 
+  <div class="pd-mobile">
+    {mobileStages.map((stageNodes, si) => {
+      const prevStage = si > 0 ? mobileStages[si - 1] : [];
+      const bridgeCurves =
+        si > 0
+          ? prevStage.flatMap((_, pi) =>
+              stageNodes.map((tn, ni) => {
+                const x1 = mAnchor(pi, prevStage.length);
+                const x2 = mAnchor(ni, stageNodes.length);
+                return {
+                  key: `${si}-${pi}-${ni}`,
+                  d: `M ${x1} 2 C ${x1} 19, ${x2} 19, ${x2} 37`,
+                  tone: tn.tone,
+                  dur: `${(1.8 + ((pi + ni) % 3) * 0.35).toFixed(2)}s`,
+                  delay: `${((pi * 0.25 + ni * 0.35) % 1.2).toFixed(2)}s`,
+                };
+              }),
+            )
+          : [];
+      return (
+        <>
+          {bridgeCurves.length > 0 && (
+            <div class="pd-mbridge" aria-hidden="true">
+              <svg class="pd-mbridge-svg" viewBox="0 0 240 40" data-pd-svg={interactive ? "" : undefined}>
+                <defs>
+                  <marker
+                    id={`${id}-marr-${si}`}
+                    viewBox="0 0 8 8"
+                    refX="6.5"
+                    refY="4"
+                    markerWidth="5"
+                    markerHeight="5"
+                    orient="auto"
+                  >
+                    <path d="M 0 1 L 7 4 L 0 7 z" fill="context-stroke"></path>
+                  </marker>
+                  {bridgeCurves.map((c) => (
+                    <path id={`${id}-mp-${c.key}`} d={c.d} fill="none"></path>
+                  ))}
+                </defs>
+                {bridgeCurves.map((c) => (
+                  <g class={`pd-tone-${c.tone}`}>
+                    <use href={`#${id}-mp-${c.key}`} class="pd-wire" marker-end={`url(#${id}-marr-${si})`}></use>
+                    <use
+                      href={`#${id}-mp-${c.key}`}
+                      class="pd-energy"
+                      style={`--pd-dur:${c.dur};--pd-delay:-${c.delay}`}
+                    ></use>
+                    <g class="pd-packet">
+                      <circle r="4.2" class="pd-pkt-halo"></circle>
+                      <circle r="2" class="pd-pkt-core"></circle>
+                      <animateMotion dur={c.dur} begin={`-${c.delay}`} repeatCount="indefinite">
+                        <mpath href={`#${id}-mp-${c.key}`}></mpath>
+                      </animateMotion>
+                    </g>
+                  </g>
+                ))}
+              </svg>
+            </div>
+          )}
+          <div class="pd-mgrid" data-cols={stageNodes.length > 1 ? "2" : "1"}>
+            {stageNodes.map((n) =>
+              interactive ? (
+                <button
+                  type="button"
+                  class={`pd-mnode pd-tone-${n.tone} pd-kind-${n.kind} fx-press`}
+                  data-pd-node={n.id}
+                  aria-pressed="false"
+                >
+                  <span class="pd-mhead">
+                    {n.kind === "hex" && <i class="pd-mkind-hex" aria-hidden="true"></i>}
+                    {n.kind === "db" && <span class="pd-mkind-badge" aria-hidden="true">DB</span>}
+                    {n.kind === "bus" && <i class="pd-mkind-bus" aria-hidden="true"></i>}
+                    <strong class="pd-mtitle">{n.title}</strong>
+                  </span>
+                  {n.sub && <span class="pd-msub">{n.sub}</span>}
+                  {n.tag && <span class="pd-mtag">{n.tag}</span>}
+                </button>
+              ) : (
+                <div class={`pd-mnode pd-tone-${n.tone} pd-kind-${n.kind}`}>
+                  <span class="pd-mhead">
+                    {n.kind === "hex" && <i class="pd-mkind-hex" aria-hidden="true"></i>}
+                    {n.kind === "db" && <span class="pd-mkind-badge" aria-hidden="true">DB</span>}
+                    {n.kind === "bus" && <i class="pd-mkind-bus" aria-hidden="true"></i>}
+                    <strong class="pd-mtitle">{n.title}</strong>
+                  </span>
+                  {n.sub && <span class="pd-msub">{n.sub}</span>}
+                  {n.tag && <span class="pd-mtag">{n.tag}</span>}
+                </div>
+              ),
+            )}
+          </div>
+        </>
+      );
+    })}
+    {spec.sparkline && (() => {
+      const sp = spec.sparkline;
+      const gridYs = [sp.y + 42, sp.y + 68, sp.y + 94, sp.y + 120];
+      return (
+        <svg
+          class={`pd-mspark-svg pd-tone-${sp.tone}`}
+          viewBox={`${sp.x} ${sp.y} ${sp.w} ${sp.h}`}
+          data-pd-svg={interactive ? "" : undefined}
+          aria-hidden="true"
+        >
+          <defs>
+            <path id={`${id}-mspark`} d={sp.path} fill="none"></path>
+          </defs>
+          <rect x={sp.x} y={sp.y} width={sp.w} height={sp.h} rx="3" class="pd-spark-box"></rect>
+          {gridYs.map((gy) => (
+            <line x1={sp.x + 14} y1={gy} x2={sp.x + sp.w - 14} y2={gy} class="pd-spark-grid"></line>
+          ))}
+          <text x={sp.x + 14} y={sp.y + 22} class="pd-spark-title">{sp.title}</text>
+          <path d={sparkFillPath(sp.path, sp.x, sp.y, sp.w, sp.h)} class="pd-spark-fill"></path>
+          <use href={`#${id}-mspark`} class="pd-spark-line"></use>
+          <use href={`#${id}-mspark`} class="pd-energy" style={`--pd-dur:${sp.dur}s;--pd-delay:-0.8s`}></use>
+          <g class="pd-packet">
+            <circle r="6" class="pd-pkt-halo"></circle>
+            <circle r="2.6" class="pd-pkt-core"></circle>
+            <animateMotion dur={`${sp.dur}s`} begin="-0.6s" repeatCount="indefinite">
+              <mpath href={`#${id}-mspark`}></mpath>
+            </animateMotion>
+          </g>
+          <text x={sp.x + 14} y={sp.y + sp.h - 10} class="pd-spark-foot">{sp.footerLeft}</text>
+          <text x={sp.x + sp.w - 14} y={sp.y + sp.h - 10} text-anchor="end" class="pd-spark-foot">
+            {sp.footerRight}
+          </text>
+        </svg>
+      );
+    })()}
+  </div>
+
   {interactive && (
     <div class="pd-inspect" aria-live="polite" data-pd-inspect>
       <span class="pd-inspect-title" data-pd-ititle>Inspector</span>
@@ -401,14 +551,147 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
     font: var(--fw-semibold) var(--fs-small) / var(--lh-tight) var(--font-mono);
     color: var(--fg);
   }
-  .pd-scroll-hint {
+  .pd-mobile {
     display: none;
-    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
-    color: var(--fg-muted);
   }
-  @media (max-width: 640px) {
-    .pd-scroll-hint {
-      display: block;
+  .pd-mbridge {
+    display: flex;
+    justify-content: center;
+    padding-block: 2px;
+  }
+  .pd-mbridge-svg {
+    display: block;
+    width: min(240px, 90%);
+    height: auto;
+    aspect-ratio: 240 / 40;
+    overflow: visible;
+  }
+  .pd-mgrid {
+    display: grid;
+    gap: var(--s-2);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pd-mgrid[data-cols="1"] {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pd-mgrid > :last-child:nth-child(odd):not(:first-child) {
+    grid-column: 1 / -1;
+  }
+  .pd-mnode {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 2px;
+    min-width: 0;
+    min-height: 44px;
+    padding: var(--s-2h) var(--s-3);
+    text-align: left;
+    background: color-mix(in srgb, var(--pd-tone) 8%, var(--bg));
+    border: 1px solid color-mix(in srgb, var(--pd-tone) 58%, var(--control-border));
+    border-left: 3px solid var(--pd-tone);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    transition:
+      opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  button.pd-mnode {
+    cursor: pointer;
+  }
+  .pd-mnode:hover,
+  .pd-mnode:focus-visible,
+  .pd-mnode[aria-pressed="true"] {
+    border-color: var(--fg);
+    background: color-mix(in srgb, var(--pd-tone) 16%, var(--bg));
+  }
+  .pd-kind-hex {
+    border-left-width: 1px;
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pd-tone) 40%, transparent);
+  }
+  .pd-kind-folder {
+    border-top-width: 3px;
+    border-top-color: var(--pd-tone);
+  }
+  .pd-kind-obstacle {
+    border-color: var(--warn);
+    border-left-color: var(--warn);
+    background: repeating-linear-gradient(
+      -45deg,
+      color-mix(in srgb, var(--warn) 10%, var(--bg)),
+      color-mix(in srgb, var(--warn) 10%, var(--bg)) 6px,
+      var(--bg) 6px,
+      var(--bg) 12px
+    );
+  }
+  .pd-kind-bus {
+    border-radius: 10px;
+    border-left-width: 1px;
+  }
+  .pd-mhead {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1h);
+    min-width: 0;
+  }
+  .pd-mkind-hex {
+    width: 9px;
+    height: 8px;
+    flex: none;
+    clip-path: var(--hex-clip);
+    background: var(--pd-tone);
+  }
+  .pd-mkind-bus {
+    width: 6px;
+    height: 6px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--pd-tone);
+  }
+  .pd-mkind-badge {
+    flex: none;
+    padding: 0 4px;
+    font-size: 9px;
+    line-height: 1.3;
+    border: 1px solid var(--pd-tone);
+    color: var(--pd-tone);
+  }
+  .pd-mtitle {
+    font-size: var(--fs-small);
+    font-weight: var(--fw-bold);
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+  .pd-msub {
+    font-size: var(--fs-micro);
+    line-height: var(--lh-snug);
+    color: var(--fg-muted);
+    overflow-wrap: anywhere;
+  }
+  .pd-mtag {
+    font-size: var(--fs-micro);
+    color: var(--pd-tone);
+    margin-top: 2px;
+  }
+  .pd-mspark-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-top: var(--s-3);
+    font-family: var(--font-mono);
+  }
+  @media (max-width: 680px) {
+    .pd-scroll {
+      display: none;
+    }
+    .pd-mobile {
+      display: flex;
+      flex-direction: column;
+    }
+  }
+  @media (max-width: 360px) {
+    .pd-mgrid {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .pd-scroll {
@@ -631,7 +914,8 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
   .pdiag.is-filtered .pd-edge:not(.is-on) {
     opacity: 0.16;
   }
-  .pdiag.is-filtered .pd-node:not(.is-on) {
+  .pdiag.is-filtered .pd-node:not(.is-on),
+  .pdiag.is-filtered .pd-mnode:not(.is-on) {
     opacity: 0.42;
   }
   .pdiag.is-paused .pd-energy {

@@ -56,9 +56,9 @@ const diagram = diagrams[project.id];
     const raw = fig.dataset.pdAdj;
     if (!raw) continue;
     const adj = JSON.parse(raw) as Adj;
-    const svg = fig.querySelector<SVGSVGElement>("[data-pd-svg]");
+    const svgs = [...fig.querySelectorAll<SVGSVGElement>("[data-pd-svg]")];
     const pauseBtn = fig.querySelector<HTMLButtonElement>("[data-pd-pause]");
-    const nodes = [...fig.querySelectorAll<SVGGElement>("[data-pd-node]")];
+    const nodes = [...fig.querySelectorAll<Element>("[data-pd-node]")];
     const edges = [...fig.querySelectorAll<SVGGElement>("[data-pd-edge]")];
     const titleEl = fig.querySelector<HTMLElement>("[data-pd-ititle]");
     const detailEl = fig.querySelector<HTMLElement>("[data-pd-idetail]");
@@ -75,8 +75,9 @@ const diagram = diagrams[project.id];
         const nSet = new Set(ns);
         const eSet = new Set(es);
         for (const n of nodes) {
-          n.classList.toggle("is-on", nSet.has(n.dataset.pdNode ?? ""));
-          n.setAttribute("aria-pressed", String(n.dataset.pdNode === pinned));
+          const nid = n.getAttribute("data-pd-node") ?? "";
+          n.classList.toggle("is-on", nSet.has(nid));
+          n.setAttribute("aria-pressed", String(nid === pinned));
         }
         for (const e of edges) e.classList.toggle("is-on", eSet.has(e.dataset.pdEdge ?? ""));
         if (titleEl) titleEl.textContent = title;
@@ -102,14 +103,16 @@ const diagram = diagrams[project.id];
         pauseBtn.setAttribute("aria-pressed", String(next));
         pauseBtn.textContent = next ? "Resume flow" : "Pause flow";
       }
-      if (svg && typeof svg.pauseAnimations === "function") {
-        if (next) svg.pauseAnimations();
-        else svg.unpauseAnimations();
+      for (const svg of svgs) {
+        if (typeof svg.pauseAnimations === "function") {
+          if (next) svg.pauseAnimations();
+          else svg.unpauseAnimations();
+        }
       }
     };
 
     const nodeOf = (ev: Event): string =>
-      (ev.target as Element | null)?.closest?.<SVGGElement>("[data-pd-node]")?.dataset.pdNode ?? "";
+      (ev.target as Element | null)?.closest?.("[data-pd-node]")?.getAttribute("data-pd-node") ?? "";
 
     fig.addEventListener("click", (ev) => {
       const target = ev.target as Element | null;
@@ -123,32 +126,34 @@ const diagram = diagrams[project.id];
         render();
       }
     });
-    svg?.addEventListener("pointerover", (ev) => {
-      const id = nodeOf(ev);
-      if (id !== hovered) {
-        hovered = id;
-        render();
-      }
-    });
-    svg?.addEventListener("pointerleave", () => {
-      if (hovered) {
-        hovered = "";
-        render();
-      }
-    });
-    svg?.addEventListener("focusin", (ev) => {
-      const id = nodeOf(ev);
-      if (id !== hovered) {
-        hovered = id;
-        render();
-      }
-    });
-    svg?.addEventListener("focusout", () => {
-      if (hovered) {
-        hovered = "";
-        render();
-      }
-    });
+    for (const svg of svgs) {
+      svg.addEventListener("pointerover", (ev) => {
+        const id = nodeOf(ev);
+        if (id !== hovered) {
+          hovered = id;
+          render();
+        }
+      });
+      svg.addEventListener("pointerleave", () => {
+        if (hovered) {
+          hovered = "";
+          render();
+        }
+      });
+      svg.addEventListener("focusin", (ev) => {
+        const id = nodeOf(ev);
+        if (id !== hovered) {
+          hovered = id;
+          render();
+        }
+      });
+      svg.addEventListener("focusout", () => {
+        if (hovered) {
+          hovered = "";
+          render();
+        }
+      });
+    }
     fig.addEventListener("keydown", (ev) => {
       const id = nodeOf(ev);
       if (id && (ev.key === "Enter" || ev.key === " ")) {
