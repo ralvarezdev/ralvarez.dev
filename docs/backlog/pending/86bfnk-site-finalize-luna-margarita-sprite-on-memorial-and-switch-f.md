@@ -16,3 +16,5 @@ Acceptance:
 - `task assets:build` and `task verify` pass.
 
 Source: [2026-12-26 visual and a11y review](../../reviews/2026-12-26-site-visual-and-a11y-review.md).
+
+Progress (2026-12-26, feat/landing-showcase): item 2 (Q16) shipped — `public/favicon.svg` switched to the flat-top hexagon mark and `favicon.ico`, `apple-touch-icon.png`, `og.png`, plus 11 per-project `public/og/*.png` cards regenerated via `scripts/build-assets.mjs`. Remaining: item 1 (Q5 owner review of the `lunaMark` sketch on `/memorial`).

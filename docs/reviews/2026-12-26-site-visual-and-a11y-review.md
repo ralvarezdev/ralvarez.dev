@@ -11,14 +11,14 @@ related:
   - backlog/done/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md
   - backlog/done/ag97ex-site-skip-link-and-24-px-targets.md
   - backlog/pending/q3qbk5-update-the-profile-the-degree-was-issued-on-2026-12-05.md
-  - backlog/pending/hcs2mx-site-fix-axe-violations-nested-interactive-region-target-siz.md
+  - backlog/done/hcs2mx-site-fix-axe-violations-nested-interactive-region-target-siz.md
   - backlog/done/6fnvcx-site-move-thesis-into-projects-uns-platform-case-study-with.md
   - backlog/pending/2bz15x-site-author-full-case-study-prose-via-site-authoring-intervi.md
   - backlog/done/zns09w-site-build-colophon-page-with-live-wcag-contrast-table.md
   - backlog/done/j2h2z3-site-build-robotics-page-with-competition-timeline-and-robot.md
   - backlog/pending/86bfnk-site-finalize-luna-margarita-sprite-on-memorial-and-switch-f.md
   - backlog/done/5ecwx8-site-add-agent-and-discoverability-surfaces-llms-txt-and-cre.md
-  - backlog/pending/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md
+  - backlog/done/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md
   - backlog/pending/94pstx-site-build-spanish-edition-es-after-english-content-stabiliz.md
 ---
 
@@ -47,7 +47,7 @@ Result: `task verify` exits `0` across all 12 sub-tasks (`23` Vitest files / `24
 | High | Responsive / Mobile | Tablet/mobile panes reorder `// 0 → // 2 → // 1`; `320px` Home clips `: press : and type a command, try hel`; `40×40px` `>_` FAB overlaps resting prose at `390px`/`320px`; `j k Enter` hint shows on touch; `--illustrative` and LinkedIn URL wrap awkwardly | [q62p2m](../backlog/done/q62p2m-site-fix-mobile-layout-issues-pane-order-320px-cmd-bar-fab-o.md) |
 | High | Layout | `BusScene` `NODES` legend puts 6 items in column 2 vs 3 each in columns 1 and 3, creating a large empty gap at `768px` | [fhsb1j](../backlog/done/fhsb1j-site-balance-busscene-nodes-grid-across-desktop-and-tablet-b.md) |
 | High | Content | `/about` bio still says "completed my computer engineering studies" after the degree was issued on `2026-12-05` | [q3qbk5](../backlog/pending/q3qbk5-update-the-profile-the-degree-was-issued-on-2026-12-05.md) |
-| Medium | Testing | Automated visual, overflow, JS-off, target-size, and `axe-core` checks are not yet wired into a repeatable repo gate | [094yhs](../backlog/pending/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md), [hcs2mx](../backlog/pending/hcs2mx-site-fix-axe-violations-nested-interactive-region-target-siz.md) |
+| Medium | Testing | Automated visual, overflow, JS-off, target-size, and `axe-core` checks are not yet wired into a repeatable repo gate | [094yhs](../backlog/done/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md), [hcs2mx](../backlog/done/hcs2mx-site-fix-axe-violations-nested-interactive-region-target-siz.md) |
 | Low | Polish | `/404` wraps 6 route buttons as 5+1 (`memorial` orphan); Explorer left rail stops at `100dvh` on tall pages; compact `ThemePicker` trigger keeps `StatusBar` above the canvas `28px` height | [napsas](../backlog/done/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md) |
 
 ## Measured bundle and target-size telemetry
@@ -103,5 +103,5 @@ New pages, content, brand, testing, and i18n:
 - [j2h2z3](../backlog/done/j2h2z3-site-build-robotics-page-with-competition-timeline-and-robot.md) — Build `/robotics` timeline & figures (p2)
 - [86bfnk](../backlog/pending/86bfnk-site-finalize-luna-margarita-sprite-on-memorial-and-switch-f.md) — Luna sprite & hexagon favicon/OG assets (p2)
 - [5ecwx8](../backlog/done/5ecwx8-site-add-agent-and-discoverability-surfaces-llms-txt-and-cre.md) — `llms.txt` & `CreativeWork` JSON-LD (p2)
-- [094yhs](../backlog/pending/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md) — Automated Playwright + `axe-core` gate (p2)
+- [094yhs](../backlog/done/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md) — Automated Playwright + `axe-core` gate (p2)
 - [94pstx](../backlog/pending/94pstx-site-build-spanish-edition-es-after-english-content-stabiliz.md) — Spanish edition `/es/*` (p3)

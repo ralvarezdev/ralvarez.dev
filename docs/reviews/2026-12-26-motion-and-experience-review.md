@@ -9,7 +9,7 @@ related:
   - backlog/done/krbrg8-motion-add-shared-element-view-transition-morphs-across-rout.md
   - backlog/done/2tg1yj-motion-couple-home-tmuxsession-project-selection-with-live-s.md
   - backlog/done/bgqp4m-motion-add-tactile-hud-micro-interactions-and-progressive-sc.md
-  - backlog/pending/4mxngf-motion-upgrade-interactive-scenes-flowdiagram-packets-bussce.md
+  - backlog/done/4mxngf-motion-upgrade-interactive-scenes-flowdiagram-packets-bussce.md
 ---
 
 # Motion and experience review, 2026-12-26
@@ -66,7 +66,7 @@ Premise correction: `g6q1jv` previously referenced Three.js and `@ralvarez-ts/ui
 2. **Cross-route shared-element morphs** ([krbrg8](../backlog/done/krbrg8-motion-add-shared-element-view-transition-morphs-across-rout.md)) — assign `view-transition-name` continuity to project titles, status chips, and cards from `/` and `/projects` into `/projects/[slug]`, while `Masthead`, `Explorer`, and `StatusBar` stay anchored. Refine radial palette-switch origin across all 10 themes.
 3. **Coupled Home `TmuxSession` ↔ `HEX.CORE` previews** ([2tg1yj](../backlog/done/2tg1yj-motion-couple-home-tmuxsession-project-selection-with-live-s.md)) — selecting or hovering `ralvaskills`, `vtitan`, or `klevor` in `// 2 PROJECTS` morphs `// 1 HEX.CORE` into a live ASCII/schematic preview (registry flow, YOLO pillars, RPLidar sweep), returning to the hex core at rest.
 4. **Tactile HUD micro-interactions & scroll-driven depth** ([bgqp4m](../backlog/done/bgqp4m-motion-add-tactile-hud-micro-interactions-and-progressive-sc.md)) — pointer-reactive corner-bracket lock-on, `@starting-style` entrance choreography for `ThemePicker`, `Console`, and mobile `Explorer`, plus progressive CSS `animation-timeline: view()` reveals on case studies and `/about`.
-5. **Interactive scene upgrades** ([4mxngf](../backlog/pending/4mxngf-motion-upgrade-interactive-scenes-flowdiagram-packets-bussce.md)) — packet flow along `FlowDiagram` connectors on hover/focus, full end-to-end signal-path tracing on `BusScene` hover/focus, tuned `NameSignal` cursor physics, and optional `VtitanScene` WRO arena/camera-cone mode.
+5. **Interactive scene upgrades** ([4mxngf](../backlog/done/4mxngf-motion-upgrade-interactive-scenes-flowdiagram-packets-bussce.md)) — packet flow along `FlowDiagram` connectors on hover/focus, full end-to-end signal-path tracing on `BusScene` hover/focus, tuned `NameSignal` cursor physics, and optional `VtitanScene` WRO arena/camera-cone mode.
 
 ## Findings
 
@@ -82,5 +82,5 @@ Premise correction: `g6q1jv` previously referenced Three.js and `@ralvarez-ts/ui
 - [krbrg8](../backlog/done/krbrg8-motion-add-shared-element-view-transition-morphs-across-rout.md) — Shared-element View Transition morphs (p1)
 - [2tg1yj](../backlog/done/2tg1yj-motion-couple-home-tmuxsession-project-selection-with-live-s.md) — Couple Home `TmuxSession` with live `HEX.CORE` previews (p1)
 - [bgqp4m](../backlog/done/bgqp4m-motion-add-tactile-hud-micro-interactions-and-progressive-sc.md) — Tactile HUD micro-interactions & scroll-driven depth (p2)
-- [4mxngf](../backlog/pending/4mxngf-motion-upgrade-interactive-scenes-flowdiagram-packets-bussce.md) — Upgrade `FlowDiagram`, `BusScene`, and `NameSignal` scenes (p2)
+- [4mxngf](../backlog/done/4mxngf-motion-upgrade-interactive-scenes-flowdiagram-packets-bussce.md) — Upgrade `FlowDiagram`, `BusScene`, and `NameSignal` scenes (p2)
 - [g6q1jv](../backlog/done/g6q1jv-review-the-site-for-adopting-a-motion-library-motion-gsap-or.md) — Motion library adoption decision (p3, updated with 2026-12-26 findings)

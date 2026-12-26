@@ -21,3 +21,5 @@ Source: [2026-12-26 motion and experience review](../../reviews/2026-12-26-motio
 Progress (2026-12-26): items 1 (`FlowDiagram` hover lock-on and packet beads) and 2 (`BusScene` end-to-end upstream/downstream route highlighting and packet bursts, tested in `tests/scenes/bus-geometry.test.ts`) shipped. Remaining: item 3 (`NameSignal` cursor-field tuning and optional `VtitanScene` WRO arena/camera-cone evaluation).
 
 Progress (2026-12-26, feat/landing-showcase): tuned `NameSignal` cursor-field radius and added click shockwave ripple `pulse(x, y)` (tested in `tests/scenes/signal-pulse.test.ts`). Remaining: optional `VtitanScene` WRO arena/camera-cone evaluation.
+
+Closed (2026-12-26, feat/landing-showcase): added toggleable top-down `Arena + FOV` corridor mode (camera FOV cone, target lock rings, steering deflection vector) in `VtitanScene.astro` and `src/lib/scenes/vtitan.ts`. All items complete and verified via `task verify` and `task verify:visual`.
