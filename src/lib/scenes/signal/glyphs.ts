@@ -76,6 +76,7 @@ export function buildSprites(size: number, colours: readonly string[], mono: str
         x.font = `700 ${size * 0.95}px ${mono}`;
         x.textAlign = "center";
         x.textBaseline = "middle";
+        // Canvas mask fallback when palette colour is unavailable (white alpha stamp).
         x.fillStyle = colours[c] ?? "#fff";
         x.fillText(CHARS[k] ?? "·", size / 2, size / 2 + size * 0.04);
       }

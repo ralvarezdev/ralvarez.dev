@@ -141,6 +141,7 @@ export function buildParticles(l: Layout, W: number, H: number, left0: number, y
   rx.letterSpacing = `${fs * 0.07}px`;
   rx.textAlign = "center";
   rx.textBaseline = "alphabetic";
+  // Alpha-sampling raster mask: opaque white fill and stroke guarantee a heavy silhouette.
   rx.fillStyle = "#fff";
   // Fill AND stroke: a font without a real 900 weight renders thin, which would
   // starve the interior of particles. The stroke guarantees a heavy silhouette.

@@ -16,3 +16,5 @@ Acceptance:
 - Generated outputs pass `confidential:check` (no employer details beyond approved phrases, no private repos) and stay in sync with `profile.md`.
 
 Source: [2026-12-26 visual and a11y review](../../reviews/2026-12-26-site-visual-and-a11y-review.md).
+
+Done (2026-12-26): Verified via task content:lint, task check, task build, task links:check (480 links/18 pages), task confidential:check (48 files), and task tokens:audit (10 palettes pass AA).

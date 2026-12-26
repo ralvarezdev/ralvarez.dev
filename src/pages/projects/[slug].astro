@@ -4,6 +4,7 @@ import Base from "../../layouts/Base.astro";
 import { getPublicProjects } from "../../lib/content";
 import { documentTitle } from "../../lib/meta";
 import { type ProjectEntry, sortProjects } from "../../lib/projects";
+import { projectJsonLd } from "../../lib/structured-data";
 import ProjectView from "../../views/ProjectView.astro";
 
 /**
@@ -32,4 +33,12 @@ const { Content } = await render(project);
   <ProjectView project={project as unknown as ProjectEntry} projects={projects}>
     <Content />
   </ProjectView>
+  <script type="application/ld+json" set:html={projectJsonLd({
+    id: project.id,
+    name: project.data.name,
+    summary: project.data.summary,
+    lang: project.data.lang,
+    source: project.data.source,
+    github: project.data.github,
+  })} />
 </Base>

@@ -57,3 +57,40 @@ export function personSchema(): PersonSchema {
 export function personJsonLd(): string {
   return JSON.stringify(personSchema());
 }
+
+export interface ProjectSchema {
+  "@context": "https://schema.org";
+  "@type": "CreativeWork" | "SoftwareSourceCode";
+  name: string;
+  description: string;
+  url: string;
+  author: {
+    "@type": "Person";
+    name: string;
+    url: string;
+  };
+  programmingLanguage?: string;
+  codeRepository?: string;
+}
+
+/** Structured data for a project case study; omits codeRepository for private sources. */
+export function projectJsonLd(project: {
+  id: string;
+  name: string;
+  summary: string;
+  lang: string;
+  source: "public" | "private";
+  github?: string | undefined;
+}): string {
+  const isPublic = project.source === "public" && Boolean(project.github);
+  const schema: ProjectSchema = {
+    "@context": "https://schema.org",
+    "@type": isPublic ? "SoftwareSourceCode" : "CreativeWork",
+    name: project.name,
+    description: project.summary.replace(/\s+/g, " ").trim(),
+    url: `${SITE_ORIGIN}/projects/${project.id}`,
+    author: { "@type": "Person", name: identity.name, url: `${SITE_ORIGIN}/` },
+    ...(isPublic ? { programmingLanguage: project.lang, codeRepository: project.github } : {}),
+  };
+  return JSON.stringify(schema);
+}

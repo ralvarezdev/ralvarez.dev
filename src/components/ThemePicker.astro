@@ -124,6 +124,20 @@ const { compact = false, up = false } = Astro.props;
     cursor: pointer;
     transition: border-color var(--dur-instant) var(--ease), color var(--dur-instant) var(--ease);
   }
+  .picker.is-compact .trigger {
+    background: transparent;
+    border: 0;
+    border-bottom: 1px solid transparent;
+    border-radius: 0;
+    padding: 0 var(--s-1h);
+    min-height: 24px;
+  }
+  .picker.is-compact .trigger:hover,
+  .picker.is-compact .trigger[aria-expanded='true'],
+  .picker.is-compact .trigger:focus-visible {
+    border-bottom-color: var(--accent);
+    color: var(--fg);
+  }
   .trigger:hover {
     border-color: var(--accent);
     color: var(--fg);

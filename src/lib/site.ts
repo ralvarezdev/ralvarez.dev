@@ -116,9 +116,11 @@ export const links = {
 export const routes = {
   home: { href: "/", label: "home" },
   projects: { href: "/projects", label: "projects" },
+  robotics: { href: "/robotics", label: "robotics" },
   now: { href: "/now", label: "now" },
   about: { href: "/about", label: "about" },
-  thesis: { href: "/thesis", label: "thesis" },
+  colophon: { href: "/colophon", label: "colophon" },
+  thesis: { href: "/projects/uns-platform", label: "thesis" },
   /** Below the projects in the explorer: a page of its own, not a block on /about. */
   memorial: { href: "/memorial", label: "memorial" },
   /**

@@ -1,14 +1,18 @@
 ---
-import Base from "../layouts/Base.astro";
-import { documentTitle } from "../lib/meta";
-import { thesis } from "../lib/site";
-import ThesisView from "../views/ThesisView.astro";
+/**
+ * /thesis now lives inside /projects/uns-platform as a private case study.
+ */
 ---
-
-<Base
-  title={documentTitle('thesis')}
-  description={`${thesis.summary} ${thesis.style}.`}
-  mono
->
-  <ThesisView />
-</Base>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting to /projects/uns-platform</title>
+    <link rel="canonical" href="/projects/uns-platform" />
+    <meta http-equiv="refresh" content="0;url=/projects/uns-platform" />
+    <script>location.replace('/projects/uns-platform');</script>
+  </head>
+  <body>
+    <p>Moved to <a href="/projects/uns-platform">/projects/uns-platform</a>.</p>
+  </body>
+</html>

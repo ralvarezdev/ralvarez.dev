@@ -83,6 +83,7 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
       radial-gradient(55% 45% at 50% 42%, color-mix(in srgb, var(--accent) 10%, transparent), transparent 72%),
       linear-gradient(var(--g) 1px, transparent 1px) 0 0 / 44px 44px,
       linear-gradient(90deg, var(--g) 1px, transparent 1px) 0 0 / 44px 44px;
+    /* Alpha mask uses pure black for full opacity, not a visible theme colour. */
     mask-image: radial-gradient(ellipse 80% 75% at 50% 45%, #000 30%, transparent 100%);
   }
   canvas {

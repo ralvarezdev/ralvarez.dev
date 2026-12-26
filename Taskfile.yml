@@ -125,6 +125,11 @@ tasks:
     cmds:
       - node scripts/audit-contrast.mjs
 
+  verify:visual:
+    desc: Run Playwright visual, overflow, JS-off, console, and axe checks across 1440/768/390/320px
+    cmds:
+      - node scripts/verify-visual.mjs
+
   fonts:build:
     desc: Regenerate src/styles/fonts/*.css from the @fontsource packages
     cmds:

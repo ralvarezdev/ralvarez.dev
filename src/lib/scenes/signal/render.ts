@@ -18,6 +18,7 @@ export interface SignalRenderer {
 }
 
 export function createSignalRenderer(): SignalRenderer {
+  // Initial white mask defaults overwritten by CSS token colours on first theme read.
   let colours: readonly string[] = ["#fff", "#fff", "#fff", "#fff"];
   let mono = "monospace";
   let sprites: HTMLCanvasElement[] = [];
