@@ -39,10 +39,21 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
   const canvas = requireEl<HTMLCanvasElement>(root, "canvas[data-vtitan-canvas]", "vtitan");
   const perceptionChip = root.querySelector<HTMLElement>('[data-vtitan-layer="perception"]');
   const autonomyChip = root.querySelector<HTMLElement>('[data-vtitan-layer="autonomy"]');
+  const modeBtn = root.querySelector<HTMLButtonElement>("[data-vtitan-mode]");
+  const tagEl = root.querySelector<HTMLElement>("[data-vtitan-tag]");
   const pillars = course();
   const period = PILLARS * SPACING;
   let pal: Palette = readPalette();
   let font = fontMono();
+  let arenaMode = false;
+
+  modeBtn?.addEventListener("click", () => {
+    arenaMode = !arenaMode;
+    modeBtn.setAttribute("aria-pressed", String(arenaMode));
+    modeBtn.textContent = arenaMode ? "Camera view" : "Arena + FOV";
+    if (tagEl) tagEl.textContent = arenaMode ? "arena + fov · illustrative" : "camera · illustrative";
+    stage.redraw?.();
+  });
 
   /** Depth of pillar i at time t: travels from the horizon (1) to the camera (0), then wraps. */
   const depthOf = (i: number, t: number): number => {
@@ -71,6 +82,85 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
       // sky and floor
       ctx.fillStyle = col("bg");
       ctx.fillRect(0, 0, w, h);
+
+      if (arenaMode) {
+        const lw = Math.min(w * 0.86, 620);
+        const lx = (w - lw) / 2;
+        const top = h * 0.08;
+        const lh = h * 0.84;
+        const ry = h * 0.78;
+        const fl = h * 0.62;
+        const fh = lw * 0.34;
+        const c3 = col("accent-3", 0.6);
+        ctx.fillStyle = col("bg-elev");
+        ctx.fillRect(lx, top, lw, lh);
+        ctx.strokeStyle = c3;
+        ctx.lineWidth = 2;
+        ctx.strokeRect(lx, top, lw, lh);
+        ctx.strokeStyle = col("border");
+        ctx.lineWidth = 1;
+        for (let g = 1; g < 6; g++) {
+          const gy = top + ((g + ((t * SPEED * 3) % 1)) / 6) * lh;
+          ctx.beginPath();
+          ctx.moveTo(lx, gy);
+          ctx.lineTo(lx + lw, gy);
+          ctx.stroke();
+        }
+        ctx.fillStyle = col("accent-3", 0.12);
+        ctx.strokeStyle = c3;
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(mid, ry - 10);
+        ctx.lineTo(mid - fh, ry - fl);
+        ctx.lineTo(mid + fh, ry - fl);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        let hit = false;
+        let steer = 0;
+        for (let i = 0; i < PILLARS; i++) {
+          const d = depthOf(i, t);
+          if (d > 0.96 || d < 0.04) continue;
+          const p = pillars[i]!;
+          const px = mid + p.lane * lw * 0.24;
+          const py = ry - d * h * 0.66;
+          const inside = py <= ry - 10 && py >= ry - fl && Math.abs(px - mid) <= ((ry - py) / fl) * fh;
+          if (inside && d < DETECT_FROM) {
+            hit = true;
+            steer += p.red ? -1 : 1;
+          }
+          ctx.fillStyle = rgbaOf(parseColor(p.red ? pal.danger : pal.success), 0.9);
+          ctx.beginPath();
+          ctx.arc(px, py, inside ? 8 : 6, 0, Math.PI * 2);
+          ctx.fill();
+          if (inside) {
+            ctx.strokeStyle = c3;
+            ctx.beginPath();
+            ctx.arc(px, py, 13, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+        const tx = mid + Math.max(-1, Math.min(1, steer)) * 54;
+        ctx.strokeStyle = col("accent");
+        ctx.lineWidth = 2;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.moveTo(mid, ry - 10);
+        ctx.quadraticCurveTo(mid, ry - 48, tx, ry - 86);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = col("accent");
+        ctx.fillRect(mid - 14, ry - 14, 28, 22);
+        ctx.fillStyle = col("bg");
+        ctx.fillRect(mid - 10, ry - 10, 20, 14);
+        ctx.font = `${Math.max(10, Math.min(12, w / 72))}px ${font}`;
+        ctx.fillStyle = col("fg-muted");
+        ctx.fillText("top-down corridor · FOV cone", lx + 10, top + 18);
+        perceptionChip?.toggleAttribute("data-on", hit);
+        autonomyChip?.toggleAttribute("data-on", hit);
+        return;
+      }
+
       const floor = ctx.createLinearGradient(0, horizon, 0, h);
       floor.addColorStop(0, col("bg-elev", 1));
       floor.addColorStop(1, col("bg-elev2", 1));
