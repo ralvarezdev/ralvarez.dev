@@ -1,0 +1,144 @@
+---
+/**
+ * Quiet closing identity band for the landing page. Uses verbatim EN/ES bio
+ * paragraphs from src/lib/site.ts and only the three approved public links.
+ */
+import { identity, links } from "../../lib/site";
+import HexFigure from "../hud/HexFigure.astro";
+---
+
+<section id="profile" class="band band--defer profile" aria-labelledby="profile-h">
+  <div class="mark">
+    <HexFigure size="180px" label="ralvarez.dev" />
+  </div>
+
+  <div class="bio-col">
+    <header class="bio-head">
+      <h2 id="profile-h">{identity.name}</h2>
+      <p class="role">{identity.role} · {identity.location}</p>
+    </header>
+
+    <div class="bio-en">
+      {identity.bio.en.map((p) => <p>{p}</p>)}
+    </div>
+
+    <details class="es-bio">
+      <summary>Leer en español</summary>
+      <div lang="es">
+        {identity.bio.es.map((p) => <p>{p}</p>)}
+      </div>
+    </details>
+
+    <nav class="profile-links" aria-label="Contact and links">
+      <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+      <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+      <a href={`mailto:${links.email}`}>{links.email}</a>
+      <button type="button" class="profile-cmd" data-fxc-launch aria-keyshortcuts="Control+K">
+        Open console
+      </button>
+    </nav>
+  </div>
+</section>
+
+<style>
+  .profile {
+    display: grid;
+    grid-template-columns: minmax(180px, 240px) minmax(0, 1fr);
+    gap: clamp(var(--s-5), 5vw, var(--s-8));
+    align-items: start;
+    padding-top: var(--s-7);
+    border-top: var(--hairline);
+  }
+  .mark {
+    display: flex;
+    justify-content: center;
+  }
+  .bio-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-4);
+    min-width: 0;
+  }
+  h2 {
+    font: var(--fw-bold) var(--fs-h1) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .role {
+    margin-top: var(--s-1h);
+    font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .bio-en,
+  .es-bio div {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    max-width: var(--measure);
+    font-size: var(--fs-body);
+    line-height: var(--lh-prose);
+    color: var(--fg);
+  }
+  .es-bio {
+    max-width: var(--measure);
+    border-top: var(--hairline);
+    padding-top: var(--s-3);
+  }
+  .es-bio summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding-inline: var(--s-1);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    color: var(--accent);
+    cursor: pointer;
+    list-style-position: inside;
+  }
+  .es-bio summary:hover {
+    color: var(--fg);
+  }
+  .es-bio div {
+    margin-top: var(--s-3);
+    color: var(--fg-muted);
+  }
+  .profile-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2h) var(--s-4);
+    margin-top: var(--s-2);
+  }
+  .profile-links a,
+  .profile-cmd {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    overflow-wrap: anywhere;
+  }
+  .profile-links a:hover,
+  .profile-cmd:hover,
+  .profile-links a:focus-visible,
+  .profile-cmd:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  :global(html:not(.fx-js)) .profile-cmd {
+    display: none;
+  }
+
+  @media (max-width: 760px) {
+    .profile {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .mark {
+      justify-content: flex-start;
+    }
+  }
+</style>

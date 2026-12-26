@@ -1,0 +1,133 @@
+---
+/**
+ * Full-bleed centerpiece for the degree thesis (uns-platform): explains the
+ * distributed hexagonal NATS telemetry architecture and embeds the live
+ * interactive 3D / ASCII BusScene. Source code is private; idea is public.
+ */
+import type { SceneProject } from "../../lib/scenes/types";
+import { education, sceneIdentity, thesis } from "../../lib/site";
+import Chip from "../hud/Chip.astro";
+import BusScene from "../scenes/BusScene.astro";
+
+interface Props {
+  projects: SceneProject[];
+}
+
+const { projects } = Astro.props;
+---
+
+<section id="architecture" class="band band--defer band--arch" aria-labelledby="arch-h">
+  <header class="arch-head">
+    <div class="arch-copy">
+      <div class="arch-meta">
+        <span class="arch-kicker">Degree thesis · {education.honours}</span>
+        <Chip tone="dim">source: private</Chip>
+      </div>
+      <h2 id="arch-h">uns-platform</h2>
+      <p class="arch-sub">
+        {thesis.summary} {education.school} ({education.years}).
+      </p>
+      <div class="pipeline" aria-label="Architecture data flow">
+        <span class="pipe-group">
+          {thesis.inputs.map((n) => <Chip>{n}</Chip>)}
+        </span>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <span class="pipe-core">NATS · {thesis.style}</span>
+        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <span class="pipe-group">
+          {thesis.outputs.map((n) => <Chip>{n}</Chip>)}
+        </span>
+      </div>
+    </div>
+    <a class="arch-cta" href="/thesis">Read thesis architecture</a>
+  </header>
+
+  <div class="arch-stage">
+    <BusScene identity={sceneIdentity} projects={projects} about={false} />
+  </div>
+</section>
+
+<style>
+  .band--arch {
+    display: grid;
+    gap: var(--s-6);
+  }
+  .arch-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: var(--s-5);
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hairline);
+  }
+  .arch-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    min-width: 0;
+  }
+  .arch-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-3);
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--accent-2);
+  }
+  h2 {
+    font: var(--fw-bold) clamp(2rem, 4vw, 3rem) / var(--lh-none) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .arch-sub {
+    max-width: 64ch;
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    color: var(--fg-muted);
+  }
+  .pipeline {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-2);
+    margin-top: var(--s-1);
+  }
+  .pipe-group {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: var(--s-1h);
+  }
+  .pipe-core {
+    padding: var(--s-1) var(--s-2h);
+    border: 1px solid var(--accent-2);
+    background: color-mix(in srgb, var(--accent-2) 12%, transparent);
+    color: var(--fg);
+    font: var(--fw-semibold) var(--fs-micro) / var(--lh-tight) var(--font-mono);
+  }
+  .pipe-arrow {
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+  .arch-cta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 var(--s-5);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev2);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .arch-cta:hover,
+  .arch-cta:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .arch-stage {
+    min-width: 0;
+  }
+</style>

@@ -1,0 +1,126 @@
+---
+/**
+ * Desktop-only chapter jump rail along the right viewport edge. Works as pure
+ * anchor links with JavaScript off; IntersectionObserver marks the active band.
+ */
+const chapters = [
+  { id: "hero", label: "signal" },
+  { id: "systems", label: "systems" },
+  { id: "architecture", label: "bus" },
+  { id: "dossier", label: "dossier" },
+  { id: "profile", label: "profile" },
+];
+---
+
+<nav class="waypoints" aria-label="Landing sections">
+  <ul>
+    {chapters.map((c, idx) => (
+      <li>
+        <a href={`#${c.id}`} data-wp={c.id} aria-current={idx === 0 ? "location" : undefined}>
+          <span class="wp-label">{c.label}</span>
+          <i class="wp-hex" aria-hidden="true"></i>
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>
+
+<style>
+  .waypoints {
+    position: fixed;
+    top: 50%;
+    right: var(--s-4);
+    z-index: var(--z-controls);
+    transform: translateY(-50%);
+    display: none;
+  }
+  @media (min-width: 1360px) {
+    .waypoints {
+      display: block;
+    }
+  }
+  ul {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: var(--s-1);
+  }
+  a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--s-2);
+    min-width: 28px;
+    min-height: 28px;
+    padding-inline: var(--s-1);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--fg-muted);
+    text-decoration: none;
+  }
+  .wp-label {
+    opacity: 0;
+    transform: translateX(4px);
+    transition:
+      opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      transform calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .wp-hex {
+    width: 9px;
+    height: 8px;
+    clip-path: var(--hex-clip);
+    background: var(--fg-faint);
+    transition:
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      transform calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  a:hover .wp-label,
+  a:focus-visible .wp-label,
+  a[aria-current="location"] .wp-label {
+    opacity: 1;
+    transform: none;
+  }
+  a:hover .wp-hex,
+  a:focus-visible .wp-hex {
+    background: var(--accent-3);
+    text-decoration: none;
+  }
+  a[aria-current="location"] {
+    color: var(--accent);
+  }
+  a[aria-current="location"] .wp-hex {
+    background: var(--accent);
+    transform: scale(1.25);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wp-label,
+    .wp-hex {
+      transition: none;
+    }
+  }
+</style>
+
+<script>
+  const links = [...document.querySelectorAll<HTMLAnchorElement>("[data-wp]")];
+  const sections = links
+    .map((a) => document.getElementById(a.dataset.wp ?? ""))
+    .filter((el): el is HTMLElement => Boolean(el));
+
+  if (sections.length > 0 && "IntersectionObserver" in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((entry) => entry.isIntersecting)
+          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+        if (!visible) return;
+        for (const a of links) {
+          if (a.dataset.wp === visible.target.id) a.setAttribute("aria-current", "location");
+          else a.removeAttribute("aria-current");
+        }
+      },
+      { rootMargin: "-25% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] },
+    );
+    sections.forEach((s) => observer.observe(s));
+  }
+</script>
