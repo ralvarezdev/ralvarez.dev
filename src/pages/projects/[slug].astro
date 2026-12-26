@@ -29,6 +29,8 @@ const { Content } = await render(project);
 <Base
   title={documentTitle(project.data.name, 'projects')}
   description={project.data.summary.replace(/\s+/g, ' ').trim()}
+  ogImage={`/og/${project.id}.png`}
+  ogImageAlt={`${project.data.name} — ${project.data.summary.replace(/\s+/g, ' ').trim()}`}
 >
   <ProjectView project={project as unknown as ProjectEntry} projects={projects}>
     <Content />
