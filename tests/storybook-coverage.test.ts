@@ -28,6 +28,8 @@ const PAGE_VIEWS: Record<string, string> = {
   'src/pages/now.astro': 'NowView',
   'src/pages/thesis.astro': 'ThesisView',
   'src/pages/memorial.astro': 'MemorialView',
+  'src/pages/colophon.astro': 'ColophonView',
+  'src/pages/robotics.astro': 'RoboticsView',
   'src/pages/404.astro': 'NotFoundView',
   'src/pages/projects/index.astro': 'ProjectsIndexView',
   'src/pages/projects/[slug].astro': 'ProjectView',

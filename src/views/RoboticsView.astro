@@ -1,0 +1,85 @@
+---
+import { competitions } from "../lib/site";
+---
+
+<main id="main" class="robotics">
+  <h1>Robotics</h1>
+  <p class="lede">
+    Team Leader and main programmer across three national robotics qualifications (designed the architecture, built the
+    robots, trained the models). None of the three won. Next up: WRO 2027 Future Engineers.
+  </p>
+
+  <ol class="timeline">
+    {competitions.map((entry) => (
+      <li class="card">
+        <div class="meta">
+          <span class="event">{entry.event}</span>
+          <span class="badge">Qualified for nationals</span>
+        </div>
+        <h2>{entry.team}</h2>
+        <p>{entry.entry}</p>
+        <figure class="fig" aria-label={`Illustrative diagram for ${entry.team}`}>
+          <svg viewBox="0 0 240 72" width="240" height="72" aria-hidden="true">
+            <rect x="16" y="18" width="208" height="36" rx="4" fill="none" stroke="var(--accent)" stroke-width="1.5" />
+            <circle cx="52" cy="54" r="9" fill="var(--bg-elev2)" stroke="var(--fg-muted)" stroke-width="1.5" />
+            <circle cx="188" cy="54" r="9" fill="var(--bg-elev2)" stroke="var(--fg-muted)" stroke-width="1.5" />
+            <line x1="88" y1="36" x2="152" y2="36" stroke="var(--fg-faint)" stroke-dasharray="4 3" />
+          </svg>
+          <figcaption>Illustrative figure</figcaption>
+        </figure>
+      </li>
+    ))}
+    <li class="card is-next">
+      <div class="meta">
+        <span class="event">WRO 2027</span>
+        <span class="badge">Next</span>
+      </div>
+      <h2>Future Engineers</h2>
+      <p>Upcoming season.</p>
+    </li>
+  </ol>
+</main>
+
+<style>
+  .robotics {
+    max-width: 72ch;
+    margin: 0 auto;
+    padding: var(--s-6) var(--s-4);
+    display: grid;
+    gap: var(--s-5);
+  }
+  .lede {
+    color: var(--fg-muted);
+  }
+  .timeline {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--s-4);
+  }
+  .card {
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    padding: var(--s-4);
+    display: grid;
+    gap: var(--s-2);
+  }
+  .meta {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-meta);
+    color: var(--fg-muted);
+  }
+  .fig {
+    margin: var(--s-2) 0 0;
+    color: var(--fg-faint);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+  }
+  .is-next {
+    border-style: dashed;
+  }
+</style>
