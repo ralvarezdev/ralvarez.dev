@@ -30,6 +30,7 @@ export interface SignalSim {
   readonly split: Float32Array;
   /** Where the specular sweep is, as a fraction of the name's width (-9: off). */
   swp: number;
+  pulse(x: number, y: number): void;
   update(t: number, dt: number): void;
 }
 
@@ -54,16 +55,33 @@ export function createSignalSim(p: Particles, o: SimOptions): SignalSim {
     vis: new Uint8Array(n),
     split: new Float32Array(n),
     swp: -9,
+    pulse,
     update,
   };
   const ox = new Float32Array(n);
   const oy = new Float32Array(n);
+  const pulses: Array<{ x: number; y: number; t0: number }> = [];
+  let lastT = 0;
   let yaw = 0;
   let pitch = 0;
 
+  function pulse(x: number, y: number): void {
+    if (o.still()) return;
+    pulses.push({ x, y, t0: lastT });
+    if (pulses.length > 3) pulses.shift();
+  }
+
   function update(t: number, dt: number): void {
+    lastT = t;
     const { W, H, pointer: ptr } = o;
     const still = o.still();
+    if (still) {
+      pulses.length = 0;
+    } else {
+      for (let pi = pulses.length - 1; pi >= 0; pi--) {
+        if (t - pulses[pi]!.t0 > 0.95) pulses.splice(pi, 1);
+      }
+    }
     const { fs, left0, rw, y0, rh, cx, cy, hx, hy, hz, ph, tApp, tLock, kind, col0, ch0, ba } = p;
     const { sx, sy, ss, al, oc, och, vis, split } = sim;
 
@@ -79,7 +97,7 @@ export function createSignalSim(p: Particles, o: SimOptions): SignalSim {
     const cX = Math.cos(pitch);
     const sX = Math.sin(pitch);
     const F = fs * 8;
-    const R = clamp(fs * 1.05, 80, 160);
+    const R = clamp(fs * 1.18, 92, 180);
     const R2 = R * R;
     const decay = Math.exp(-dt * 1.8);
     const rIn = 1 - Math.exp(-dt * 14);
@@ -186,6 +204,27 @@ export function createSignalSim(p: Particles, o: SimOptions): SignalSim {
           tx = (dx / dd) * f * R * 0.3 - (dy / dd) * f * R * 0.08;
           ty = (dy / dd) * f * R * 0.3 + (dx / dd) * f * R * 0.08;
           rate = rIn;
+        }
+      }
+      if (!still && pulses.length > 0) {
+        for (let pi = 0; pi < pulses.length; pi++) {
+          const pl = pulses[pi]!;
+          const age = t - pl.t0;
+          if (age < 0 || age > 0.95) continue;
+          const waveR = age * 460;
+          const dx = px - pl.x;
+          const dy = py - pl.y;
+          const dd = Math.hypot(dx, dy) || 1;
+          const dist = Math.abs(dd - waveR);
+          if (dist < 56) {
+            const fade = 1 - age / 0.95;
+            const ring = (1 - dist / 56) * fade;
+            const push = ring * fs * 0.24;
+            tx += (dx / dd) * push;
+            ty += (dy / dd) * push;
+            if (ring > f) f = ring;
+            rate = rIn;
+          }
         }
       }
       ox[i] = ox[i]! + (tx - ox[i]!) * rate;

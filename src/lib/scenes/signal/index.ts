@@ -16,7 +16,7 @@
  *   [data-sig-phase] [data-sig-ptr] [data-sig-clock]   optional HUD readouts
  */
 
-import { createStage, fontMono, readPalette, type Stage } from "../../fx";
+import { createStage, fontMono, motion, readPalette, type Stage } from "../../fx";
 import { requireEl, type SceneHandle } from "../mount";
 import { buildParticles, type Layout, layoutName, SCAN_END, TIMELINE } from "./build";
 import { createSignalRenderer } from "./render";
@@ -170,8 +170,33 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
   const onLeave = (): void => {
     pointer.on = false;
   };
+  const onDown = (e: PointerEvent): void => {
+    if ((e.target as Element | null)?.closest("a, button, input, summary, details")) return;
+    const r = root.getBoundingClientRect();
+    sim?.pulse(e.clientX - r.left, e.clientY - r.top);
+  };
+  const replayBtn = opt<HTMLButtonElement>("[data-sig-replay]");
+  const pauseBtn = opt<HTMLButtonElement>("[data-sig-pause]");
+  const onReplay = (): void => {
+    if (motion.reduced()) return;
+    stage.seek(0);
+    stage.redraw();
+  };
+  const syncPause = (): void => {
+    if (pauseBtn) pauseBtn.textContent = motion.reduced() ? "Resume motion" : "Pause motion";
+  };
+  const onPause = (): void => {
+    motion.setOverride(!motion.reduced());
+    syncPause();
+  };
+  const unsubMotion = pauseBtn ? motion.subscribe(syncPause) : () => {};
+  syncPause();
+
   root.addEventListener("pointermove", onMove);
   root.addEventListener("pointerleave", onLeave);
+  root.addEventListener("pointerdown", onDown);
+  replayBtn?.addEventListener("click", onReplay);
+  pauseBtn?.addEventListener("click", onPause);
 
   stage.start();
   return {
@@ -179,6 +204,10 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
       stage.destroy();
       root.removeEventListener("pointermove", onMove);
       root.removeEventListener("pointerleave", onLeave);
+      root.removeEventListener("pointerdown", onDown);
+      replayBtn?.removeEventListener("click", onReplay);
+      pauseBtn?.removeEventListener("click", onPause);
+      unsubMotion();
       if (clockTimer) clearInterval(clockTimer);
     },
   };

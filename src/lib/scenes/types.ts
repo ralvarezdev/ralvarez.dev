@@ -24,6 +24,9 @@ export interface SceneProject {
   github?: string;
   demo?: string;
   cli?: string;
+  lang?: string;
+  status?: string;
+  focus?: string;
 }
 
 export interface SceneProps {
