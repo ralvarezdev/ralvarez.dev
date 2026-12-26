@@ -26,6 +26,7 @@ export const LANG_COLOR: Record<string, string> = {
   python: "var(--warn)",
   "c++": "var(--danger)",
   rust: "var(--accent-2)",
+  kotlin: "var(--accent-2)",
   typescript: "var(--accent)",
   astro: "var(--danger)",
 };

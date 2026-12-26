@@ -21,7 +21,12 @@ export const GET: APIRoute = async () => {
     "",
     ...projects.map((p) => {
       const summary = p.data.summary.replace(/\s+/g, " ").trim();
-      const repo = p.data.source === "public" && p.data.github ? ` (${p.data.github})` : " (source private)";
+      const repo =
+        p.data.source === "public" && p.data.github
+          ? ` (${p.data.github})`
+          : p.data.demo
+            ? ` (${p.data.demo}, source private)`
+            : " (source private)";
       return `- [${p.data.name}](${SITE_ORIGIN}/projects/${p.id}): ${summary}${repo}`;
     }),
     "",

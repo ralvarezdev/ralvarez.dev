@@ -41,7 +41,7 @@ describe('data/repos.json', () => {
   it('lists no repository without a case study, so nothing is allowed that is not on the site', () => {
     for (const r of repos) expect(projects.some((p) => p.id === r.id), `${r.id} has no src/content/projects/${r.id}.md`).toBe(true);
   });
-  it('lets a project omit its repository only with source: private, and then links nothing', () => {
+  it('lets a project omit its repository only with source: private, and then omits github', () => {
     for (const p of projects.filter((p) => !p.github)) {
       expect(p.source, `${p.id} has no github and is not source: private`).toBe('private');
     }

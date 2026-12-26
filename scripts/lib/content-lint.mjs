@@ -65,8 +65,8 @@ export function lintProject(file, ctx) {
   if (!data.name && !Object.keys(data).length) return findings;
 
   if (data.source === 'private') {
-    // The one way to list a project with no repository: the idea is explained and the source is not public.
-    if (data.github || data.demo) error('a project with source: private links nothing: remove github and demo');
+    // Private-source entries omit github; any public demo URL is still checked against profile.md above.
+    if (data.github) error('a project with source: private omits github: remove github');
   } else {
     const entry = ctx.repos.find((r) => r.id === file.id);
     if (!entry) error(`"${file.id}" is not in data/repos.json: a project's repository must be allowed first`);

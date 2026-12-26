@@ -66,7 +66,18 @@ describe('lintProject: a project whose source is not public', () => {
   });
   it('may not link a repository', () => {
     const f = lintProject(project({ source: 'private', draft: 'true' }, body, 'uns-platform'), ctx);
-    expect(errors(f).join()).toMatch(/links nothing/);
+    expect(errors(f).join()).toMatch(/omits github/);
+  });
+  it('may include an approved demo URL from profile.md', () => {
+    const okCtx = { ...ctx, allowedUrls: [...ctx.allowedUrls, 'https://fi.ralva.dev'] };
+    const p = project({ source: 'private', draft: 'true', demo: 'https://fi.ralva.dev' }, body, 'ralvafi');
+    const noGithub = { ...p, source: p.source.replace(/^github:.*\n/m, '') };
+    expect(errors(lintProject(noGithub, okCtx))).toEqual([]);
+  });
+  it('rejects a demo URL not listed in profile.md', () => {
+    const p = project({ source: 'private', draft: 'true', demo: 'https://unlisted.example.com' }, body, 'ralvafi');
+    const noGithub = { ...p, source: p.source.replace(/^github:.*\n/m, '') };
+    expect(errors(lintProject(noGithub, ctx)).join()).toMatch(/link not listed in docs\/profile\.md/);
   });
 });
 

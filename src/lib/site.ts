@@ -17,7 +17,7 @@ export const identity = {
   // Employment is remote and current. Never describe the work itself: see docs/profile.md
   // and `task confidential:check`, which fails on a mention that is not approved.
   languages: ["Spanish", "English"],
-  coding: ["Go", "Python", "JavaScript", "C++"],
+  coding: ["Go", "Python", "TypeScript", "JavaScript", "Kotlin", "C++"],
   /** Rust is limited per profile.md — excluded from language listings. */
   bio: {
     en: [
@@ -76,6 +76,77 @@ export const skills = {
   tooling: ["Taskfile", "Mise", "Docker", "UV", "GitHub CI/CD"],
   setup: ["Fedora", "Zed", "zsh"],
 } as const;
+
+export const skillGroups = [
+  {
+    id: "languages",
+    label: "Languages",
+    items: ["Go", "Python", "TypeScript", "JavaScript", "Kotlin", "C++"],
+  },
+  {
+    id: "backend",
+    label: "Backend & protocols",
+    items: [
+      "Gin",
+      "SQLc",
+      "Goose",
+      "gRPC",
+      "ConnectRPC",
+      "Protobuf",
+      "REST APIs",
+      "Cobra",
+      "BubbleTea",
+      "Passkeys / WebAuthn",
+      "Web Push",
+    ],
+  },
+  {
+    id: "data",
+    label: "Messaging & data",
+    items: ["NATS", "PostgreSQL", "Redis", "SQLite"],
+  },
+  {
+    id: "ai",
+    label: "AI & agents",
+    items: ["MCP SDKs", "Google ADK", "DeepSeek model integrations", "RAG", "AI agents", "AI skills", "YOLO"],
+  },
+  {
+    id: "frontend",
+    label: "Frontend & 3D",
+    items: [
+      "React",
+      "Astro",
+      "Vite",
+      "Tailwind CSS",
+      "TanStack Query",
+      "Zustand",
+      "Radix UI",
+      "Three.js",
+      "React Three Fiber",
+    ],
+  },
+  {
+    id: "mobile-hardware",
+    label: "Mobile & hardware",
+    items: ["Android (Kotlin)", "Raspberry Pi 5", "Pi Zero 2 W", "Pi Pico 2 W", "Hailo NPU (26 TOPS)"],
+  },
+  {
+    id: "tooling",
+    label: "Tooling & DevOps",
+    items: [
+      "Taskfile",
+      "Mise",
+      "Docker",
+      "Docker Compose",
+      "UV",
+      "Pixi",
+      "GitHub CI/CD",
+      "Cloudflare Tunnels",
+      "Cloudflare R2",
+      "Cloudflare Workers",
+    ],
+  },
+] as const;
 
 /** Light-hearted facts for the about page. Mirrors docs/profile.md § Facts. */
 export const facts = [

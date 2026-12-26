@@ -9,6 +9,7 @@ import {
   identity,
   links,
   memoriam,
+  skillGroups,
   skills,
   thesis,
 } from '../src/lib/site';
@@ -77,6 +78,9 @@ describe('competitions', () => {
 describe('skills, facts and the daily setup', () => {
   it('only lists skills the profile lists', () => {
     for (const s of [...skills.backend, ...skills.tooling, ...skills.setup]) expect(has(s), s).toBe(true);
+    for (const g of skillGroups) {
+      for (const item of g.items) expect(has(item), `${g.id}:${item}`).toBe(true);
+    }
   });
   it('only states facts the profile has', () => {
     for (const word of ['Minecraft', 'Docker', 'Heroic', 'Fallout', 'The Last of Us', 'Uncharted', 'GNOME', 'Fedora', 'Zed', 'zsh']) {

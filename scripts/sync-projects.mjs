@@ -5,7 +5,7 @@
  *
  *   task projects:sync                     report what differs; changes nothing
  *   task projects:sync -- --write          also apply the mechanical fixes
- *   task projects:sync -- --scaffold owner/repo --category tooling|robotics
+ *   task projects:sync -- --scaffold owner/repo --category tooling|robotics|platform|app
  *                                          write a draft file for an allowed repo that has none
  *   ... --report FILE                      also write the report as Markdown
  *
@@ -47,7 +47,7 @@ if (target) {
   const entry = repos.find((r) => r.repo.toLowerCase() === target.toLowerCase());
   const category = option('--category');
   if (!entry) fail(`${target} is not in data/repos.json: add it there first (and its URL to docs/profile.md)`);
-  if (!['tooling', 'robotics'].includes(category ?? '')) fail('--category tooling|robotics is required: it is a decision, not inferred');
+  if (!['tooling', 'robotics', 'platform', 'app'].includes(category ?? '')) fail('--category tooling|robotics|platform|app is required: it is a decision, not inferred');
   if (existsSync(fileOf(entry.id))) fail(`src/content/projects/${entry.id}.md already exists`);
   const info = await fetchRepo(entry.repo);
   if (info.missing) fail(`${entry.repo} was not found on GitHub`);

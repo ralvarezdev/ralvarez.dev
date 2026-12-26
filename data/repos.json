@@ -3,6 +3,7 @@
   "repos": [
     { "id": "ralvaskills", "repo": "ralvarezdev/ralvaskills" },
     { "id": "vtitan", "repo": "teamvoltimor/vtitan" },
-    { "id": "klevor", "repo": "teamsteelbot/klevor" }
+    { "id": "klevor", "repo": "teamsteelbot/klevor" },
+    { "id": "wro-fe-2027", "repo": "ralvarez-apps/wro-fe-2027" }
   ]
 }
