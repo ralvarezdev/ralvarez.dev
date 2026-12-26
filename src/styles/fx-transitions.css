@@ -21,14 +21,13 @@
   classes below.
 */
 
-@view-transition {
-  navigation: auto;
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
 }
 ::view-transition {
   background: var(--bg);
-}
-::view-transition-group(root) {
-  animation-duration: 0s;
 }
 
 /* Scan lines: invisible at rest. They exist only so the browser creates a
@@ -61,6 +60,19 @@
 }
 .fx-chrome-bottom {
   view-transition-name: fx-bottom;
+}
+@media (min-width: 761px) {
+  .fx-chrome-side {
+    view-transition-name: fx-side;
+  }
+}
+/* Smooth shared-element morphing for project titles & status chips across routes. */
+::view-transition-group(*) {
+  animation-duration: calc(var(--fx-dur-route) * var(--fx-speed));
+  animation-timing-function: var(--fx-ease);
+}
+::view-transition-group(root) {
+  animation-duration: 0s;
 }
 
 /* none */
@@ -212,13 +224,15 @@ html:is([data-fx-vt="tear"], [data-fx-vt="auto"][data-fx-dir="back"])::view-tran
 /* palette switch: a circular reveal from the control that triggered it */
 html[data-fx-run="theme"]::view-transition-old(root),
 html[data-fx-run="theme"]::view-transition-old(fx-top),
-html[data-fx-run="theme"]::view-transition-old(fx-bottom) {
+html[data-fx-run="theme"]::view-transition-old(fx-bottom),
+html[data-fx-run="theme"]::view-transition-old(fx-side) {
   animation: none;
   mix-blend-mode: normal;
 }
 html[data-fx-run="theme"]::view-transition-new(root),
 html[data-fx-run="theme"]::view-transition-new(fx-top),
-html[data-fx-run="theme"]::view-transition-new(fx-bottom) {
+html[data-fx-run="theme"]::view-transition-new(fx-bottom),
+html[data-fx-run="theme"]::view-transition-new(fx-side) {
   animation: fx-vt-circle calc(var(--fx-dur-theme) * var(--fx-speed)) var(--fx-ease-scan) both;
   mix-blend-mode: normal;
 }

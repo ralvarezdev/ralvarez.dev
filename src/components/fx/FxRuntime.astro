@@ -11,10 +11,12 @@
  */
 import "../../styles/fx.css";
 import "../../styles/fx-transitions.css";
-import { routes } from "../../lib/site";
+import { getNavRoutes } from "../../lib/nav";
+
+const navRoutes = await getNavRoutes();
 ---
 
-<div class="fx-counter" data-fx-counter data-fx-routes={JSON.stringify(Object.values(routes))} aria-hidden="true"></div>
+<div class="fx-counter" data-fx-counter data-fx-routes={JSON.stringify(navRoutes)} aria-hidden="true"></div>
 <i class="fx-vt-scan" aria-hidden="true"></i>
 <i class="fx-vt-tear" aria-hidden="true"></i>
 
@@ -79,4 +81,33 @@ import { routes } from "../../lib/site";
     }
   }
   void firstVisit();
+
+  // Pointer-tracking spotlight coordinates for live HUD frames (hover devices only).
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    let activeCard: HTMLElement | null = null;
+    document.addEventListener(
+      'pointermove',
+      (e) => {
+        if (motion.reduced()) return;
+        const card = e.target instanceof Element ? e.target.closest<HTMLElement>('.fx-frame.fx-live') : null;
+        if (!card) {
+          activeCard = null;
+          return;
+        }
+        activeCard = card;
+        const r = card.getBoundingClientRect();
+        card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
+        card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
+      },
+      { passive: true },
+    );
+    document.addEventListener(
+      'pointerleave',
+      () => {
+        activeCard = null;
+      },
+      { passive: true },
+    );
+    void activeCard;
+  }
 </script>

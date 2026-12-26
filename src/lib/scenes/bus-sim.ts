@@ -25,6 +25,8 @@ export interface BusSim {
   readonly packets: readonly Packet[];
   /** Advance by `dt` seconds. `rate` scales how often new packets are sent (0 stops sending). */
   step(dt: number, rate: number): void;
+  /** Launch a small interactive burst along routes touching `nodeId`. */
+  burst(nodeId: string): void;
 }
 
 /** How far past the end a packet lives, so its trail can drain into the block. */
@@ -53,6 +55,16 @@ export function createBusSim(routes: readonly (readonly (readonly Route[])[])[],
         const p = packets[k]!;
         p.s += p.v * dt;
         if (p.s > p.route.length + DRAIN) packets.splice(k, 1);
+      }
+    },
+    burst(nodeId): void {
+      const matching = routes
+        .flatMap((bySource) => bySource.flatMap((list) => list))
+        .filter((r) => r.nodeIds.includes(nodeId));
+      if (!matching.length) return;
+      for (let k = 0; k < Math.min(2, matching.length); k++) {
+        const r = matching[Math.floor(Math.random() * matching.length)]!;
+        packets.push({ route: r, s: 0, v: 6.2 });
       }
     },
   };

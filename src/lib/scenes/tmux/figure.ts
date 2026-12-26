@@ -11,7 +11,8 @@
  * dragging spins it directly. Both are toys that show the geometry is live.
  */
 
-import { clamp, damp } from "../../fx";
+import { clamp, damp, hash } from "../../fx";
+import { drawProjectPreview, FIGURE_META, type FigureMode } from "./previews";
 import { createFigure, createGrid, type Grid, gridSize, gridToHtml } from "./solid3d";
 
 export interface FigureViewOptions {
@@ -20,13 +21,22 @@ export interface FigureViewOptions {
   pre: HTMLElement;
   /** Hidden span of ten wide characters, used to measure a cell. */
   probe: HTMLElement;
-  /** Receives "yaw 123°". */
+  /** Receives "yaw 123°" or preview readout. */
   readout?: HTMLElement;
+  /** Pane 1 metadata targets updated when preview mode changes. */
+  titleEl?: HTMLElement;
+  badgeEl?: HTMLElement;
+  captionEl?: HTMLElement;
+  legendEl?: HTMLElement;
+  resetEl?: HTMLElement;
 }
 
 export interface FigureControl {
+  readonly mode: FigureMode;
   /** Re-measure and re-allocate for the stage's current size. */
   build(width: number, height: number): void;
+  /** Switch between the default hex core and a project preview. */
+  setMode(mode: FigureMode, opts?: { redrawNow?: boolean; burst?: boolean }): void;
   /** Advance the impulse by `dt` seconds. */
   update(dt: number): void;
   /** Draw the frame at time `t` (seconds). */
@@ -40,14 +50,52 @@ export interface FigureControl {
 const SHELL_SPIN = 0.5;
 const CORE_SPIN = -0.9;
 const CORE_PHASE = 0.8;
+const NOISE = "░▒▓▚▞";
 
 export function createFigureControl(opts: FigureViewOptions): FigureControl {
-  const { stage, pre, probe, readout } = opts;
+  const { stage, pre, probe, readout, titleEl, badgeEl, captionEl, legendEl, resetEl } = opts;
   const figure = createFigure();
   let grid: Grid | null = null;
   let extraYaw = 0;
   let impulse = 0;
   let lastT = 0;
+  let mode: FigureMode = "hex";
+  let burstUntil = 0;
+
+  function syncMeta(): void {
+    const meta = FIGURE_META[mode];
+    if (titleEl) titleEl.textContent = meta.title;
+    if (badgeEl) badgeEl.textContent = meta.badge;
+    if (captionEl) captionEl.textContent = meta.caption;
+    if (resetEl) resetEl.hidden = mode === "hex";
+    if (legendEl) {
+      legendEl.replaceChildren(
+        ...meta.legend.flatMap((item) => {
+          const dt = document.createElement("dt");
+          const mk = document.createElement("span");
+          mk.className = `mk ${item.cls}`;
+          mk.textContent = item.mark;
+          dt.append(mk, ` ${item.name}`);
+          const dd = document.createElement("dd");
+          dd.textContent = item.desc;
+          return [dt, dd];
+        }),
+      );
+    }
+  }
+
+  function applyNoiseBurst(g: Grid, t: number): void {
+    const frame = Math.floor(t * 28);
+    for (let j = 0; j < g.rows; j++) {
+      for (let i = 0; i < g.cols; i++) {
+        const idx = j * g.cols + i;
+        if (hash(i * 31 + j * 131, frame) > 0.78) {
+          g.ch[idx] = NOISE.charCodeAt(Math.floor(hash(i + j * 17, frame + 7) * NOISE.length));
+          g.cls[idx] = 10;
+        }
+      }
+    }
+  }
 
   function build(width: number, height: number): void {
     // More rows means a finer picture: aim for ~50 rows, within legible limits
@@ -65,27 +113,41 @@ export function createFigureControl(opts: FigureViewOptions): FigureControl {
   function render(t: number): void {
     if (!grid) return;
     lastT = t;
-    const yaw = t * SHELL_SPIN + extraYaw;
-    figure.draw(grid, {
-      yaw,
-      pitch: 0.4 + 0.1 * Math.sin(t * 0.37),
-      coreYaw: t * CORE_SPIN + CORE_PHASE,
-      t,
-    });
-    pre.innerHTML = gridToHtml(grid);
-    if (readout) {
+    let status = "";
+    if (mode === "hex") {
+      const yaw = t * SHELL_SPIN + extraYaw;
+      figure.draw(grid, {
+        yaw,
+        pitch: 0.4 + 0.1 * Math.sin(t * 0.37),
+        coreYaw: t * CORE_SPIN + CORE_PHASE,
+        t,
+      });
       const deg = ((((yaw * 180) / Math.PI) % 360) + 360) % 360;
-      readout.textContent = `yaw ${String(Math.round(deg)).padStart(3, "0")}°`;
+      status = `yaw ${String(Math.round(deg)).padStart(3, "0")}°`;
+    } else {
+      status = drawProjectPreview(grid, mode, t);
     }
+    if (t < burstUntil) applyNoiseBurst(grid, t);
+    pre.innerHTML = gridToHtml(grid);
+    if (readout) readout.textContent = status;
+  }
+
+  function setMode(next: FigureMode, modeOpts: { redrawNow?: boolean; burst?: boolean } = {}): void {
+    if (next === mode) return;
+    mode = next;
+    if (modeOpts.burst) burstUntil = lastT + 0.16;
+    syncMeta();
+    if (modeOpts.redrawNow) render(lastT);
   }
 
   function update(dt: number): void {
-    if (Math.abs(impulse) < 0.01) return;
+    if (mode !== "hex" || Math.abs(impulse) < 0.01) return;
     extraYaw += impulse * dt;
     impulse = damp(impulse, 0, 1.6, dt);
   }
 
   function nudge(direction: -1 | 1, redrawNow: boolean): void {
+    if (mode !== "hex") return;
     if (redrawNow) {
       // no loop is running (reduced motion or frozen): turn by a fixed step and draw
       extraYaw += direction * 0.28;
@@ -98,11 +160,12 @@ export function createFigureControl(opts: FigureViewOptions): FigureControl {
   // dragging the stage spins the figure; vertical drags are left to the page
   let dragX: number | null = null;
   const onDown = (e: PointerEvent): void => {
+    if (mode !== "hex") return;
     dragX = e.clientX;
     stage.setPointerCapture(e.pointerId);
   };
   const onMove = (e: PointerEvent): void => {
-    if (dragX === null) return;
+    if (dragX === null || mode !== "hex") return;
     extraYaw += (e.clientX - dragX) * 0.012;
     dragX = e.clientX;
     render(lastT);
@@ -116,7 +179,11 @@ export function createFigureControl(opts: FigureViewOptions): FigureControl {
   stage.addEventListener("pointercancel", onUp);
 
   return {
+    get mode() {
+      return mode;
+    },
     build,
+    setMode,
     update,
     render,
     nudge,

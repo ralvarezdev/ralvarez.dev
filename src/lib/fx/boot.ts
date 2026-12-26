@@ -46,7 +46,7 @@ export function runBoot(lines: readonly string[]): Promise<void> {
       setTimeout(() => {
         el.remove();
         resolve();
-      }, scaled(260));
+      }, scaled(200));
     };
   });
   addEventListener("keydown", leave);
@@ -55,7 +55,7 @@ export function runBoot(lines: readonly string[]): Promise<void> {
   void (async () => {
     if (motion.reduced()) {
       pre.textContent = lines.join("\n");
-      await wait(1200);
+      await wait(scaled(350));
       leave();
       return;
     }
@@ -63,11 +63,11 @@ export function runBoot(lines: readonly string[]): Promise<void> {
       const line = lines[li]!;
       for (let ci = 1; ci <= line.length && !done; ci++) {
         pre.textContent = `${lines.slice(0, li).join("\n")}${li ? "\n" : ""}${line.slice(0, ci)}`;
-        await wait(scaled(9));
+        await wait(scaled(5));
       }
-      await wait(scaled(80));
+      await wait(scaled(45));
     }
-    await wait(scaled(180));
+    await wait(scaled(120));
     leave();
   })();
 

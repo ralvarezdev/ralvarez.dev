@@ -17,7 +17,7 @@
  */
 
 import { createTerminal } from "../../console/terminal";
-import { createLoop, freezeParam, setTheme } from "../../fx";
+import { createLoop, freezeParam, motion, setTheme } from "../../fx";
 import { isThemeId, themes } from "../../themes";
 import { requireEl, type SceneHandle } from "../mount";
 import type { SceneProps } from "../types";
@@ -26,6 +26,7 @@ import { createFigureControl } from "./figure";
 import { nameArt } from "./glyphs";
 import { createIntro } from "./intro";
 import { createPanes } from "./panes";
+import { isFigureMode } from "./previews";
 import { aboutParagraphs, introScript } from "./profile";
 import { createProjectList } from "./projects";
 
@@ -60,14 +61,26 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   // the pieces
   const term = q("[data-tmux-term]");
   const terminal = createTerminal(q("[data-tmux-log]"), term);
-  const list = createProjectList(root);
   const stage = q("[data-tmux-stage]");
+  const figReset = root.querySelector<HTMLButtonElement>("[data-tmux-fig-reset]") ?? undefined;
   const figure = createFigureControl({
     stage,
     pre: q("[data-tmux-fig]"),
     probe: q("[data-tmux-probe]"),
     readout: q("[data-tmux-readout]"),
+    titleEl: root.querySelector<HTMLElement>("[data-tmux-fig-title]") ?? undefined,
+    badgeEl: root.querySelector<HTMLElement>("[data-tmux-fig-badge]") ?? undefined,
+    captionEl: root.querySelector<HTMLElement>("[data-tmux-fig-cap]") ?? undefined,
+    legendEl: root.querySelector<HTMLElement>("[data-tmux-legend]") ?? undefined,
+    resetEl: figReset,
   });
+  const setPreview = (slug: string | null): void => {
+    const next = isFigureMode(slug) ? slug : "hex";
+    figure.setMode(next, { redrawNow: !loop.running, burst: !motion.reduced() && freezeParam() === null });
+  };
+  const list = createProjectList(root, { onPreview: setPreview });
+  const onResetClick = (): void => setPreview("hex");
+  figReset?.addEventListener("click", onResetClick);
   const intro = createIntro({
     art: nameArt(identity.name),
     artEl: q("[data-tmux-art]"),
@@ -192,8 +205,10 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
     },
     update: (_t, dt) => figure.update(dt),
     render: (t, info) => {
-      const resting = info.still && freezeParam() === null;
-      intro.apply(t, resting);
+      const frozen = freezeParam() !== null;
+      const resting = info.still && !frozen;
+      // Show the settled shell intro on deterministic captures (?freeze >= 1.5) while keeping ?freeze < 1.5 mid-decode.
+      intro.apply(frozen && t >= 1.5 ? Math.max(t, intro.doneAt + 1) : t, resting);
       figure.render(resting ? STATIC_FIGURE_TIME : t);
     },
   });
@@ -205,6 +220,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
       panes.destroy();
       list.destroy();
       figure.destroy();
+      figReset?.removeEventListener("click", onResetClick);
       form.removeEventListener("submit", onSubmit);
       clearTimeout(statusTimer);
     },

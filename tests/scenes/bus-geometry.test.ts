@@ -38,6 +38,7 @@ describe('routePosition', () => {
     cum: [0, 4, 7],
     length: 7,
     viaBus: false,
+    nodeIds: [],
   };
   const at = (s: number) => routePosition(route, s, [0, 0, 0]);
 

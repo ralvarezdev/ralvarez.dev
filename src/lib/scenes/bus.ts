@@ -202,9 +202,12 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
 
   const legend = [...root.querySelectorAll<HTMLElement>("[data-node]")];
 
+  let lastBurstId: string | null = null;
   function applyActive(): void {
     const id = hoverId ?? focusId ?? pinId;
     renderer.setActive(id);
+    if (id && id !== lastBurstId && !motion.reduced() && !stage.still) sim.burst(id);
+    lastBurstId = id;
     for (const b of legend) {
       b.classList.toggle("on", b.dataset.node === id);
       b.setAttribute("aria-pressed", String(b.dataset.node === pinId));

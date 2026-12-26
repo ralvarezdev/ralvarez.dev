@@ -125,6 +125,8 @@ export interface Route {
   length: number;
   /** True when the path runs along the bus rather than through the core. */
   viaBus: boolean;
+  /** Node IDs along this route (for end-to-end signal-path highlighting). */
+  readonly nodeIds: readonly string[];
 }
 
 /** Position `s` units along a route (clamped), written into `out`. */
@@ -452,7 +454,13 @@ export function buildGeometry(arch: Architecture, layout: Layout = DEFAULT_LAYOU
       const b = pts[k]!;
       cum.push(cum[k - 1]! + Math.hypot(b[0] - a[0], b[1] - a[1], b[2] - a[2]));
     }
-    return { points: pts, cum, length: cum[cum.length - 1]!, viaBus: path.some(isBus) };
+    return {
+      points: pts,
+      cum,
+      length: cum[cum.length - 1]!,
+      viaBus: path.some(isBus),
+      nodeIds: path.map((p) => p.node.id),
+    };
   };
 
   const routes = sources.map((s) => sinks.map((k) => pathsFrom(s.node.id, k.node.id).map(buildRoute)));

@@ -134,6 +134,8 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
   let pal!: Palette;
   let font = "ui-monospace, monospace";
   let active = false;
+  let activeId: string | null = null;
+  let pathNodes = new Set<string>();
   let drawn = false;
   const proj: Projected = newProjected();
   const camPos: [number, number, number] = [0, 0, 0];
@@ -294,7 +296,8 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     const [hx, hy, hz] = tmp;
     let gate = 0;
     for (const gx of geo.portXs) gate = Math.max(gate, Math.exp(-(((hx - gx) / 0.8) ** 2)));
-    const dim = active ? 0.55 : 1;
+    const onPath = activeId !== null && r.nodeIds.includes(activeId);
+    const dim = !active ? 1 : onPath ? 1.25 : 0.25;
     const col = mixHex(packetColor(hx, r.viaBus), pal.fg, gate * 0.6);
     project(cam, [hx, hy, hz], proj);
     const headX = proj.x;
@@ -398,10 +401,21 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     },
     setActive(id): void {
       active = id !== null;
+      activeId = id;
+      pathNodes = new Set<string>();
+      if (id !== null) {
+        const allRoutes = geo.routes.flatMap((bySrc) => bySrc.flatMap((list) => list));
+        for (const r of allRoutes) {
+          if (r.nodeIds.includes(id)) for (const nid of r.nodeIds) pathNodes.add(nid);
+        }
+        pathNodes.add(id);
+      }
       for (const item of items) {
-        const on = id !== null && item.obj.nodeId === id;
-        item.visT = id === null || on ? 1 : item.obj.nodeId ? 0.2 : 0.35;
-        item.hlT = on ? 1 : 0;
+        const nid = item.obj.nodeId;
+        const on = id !== null && nid === id;
+        const inPath = id !== null && nid !== null && pathNodes.has(nid);
+        item.visT = id === null || on ? 1 : inPath ? 0.85 : nid ? 0.18 : 0.3;
+        item.hlT = on ? 1 : inPath ? 0.42 : 0;
       }
     },
     stepVisuals(dt, decayPulses = true): void {

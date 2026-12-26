@@ -66,8 +66,8 @@ interface TypedLine {
 }
 
 // decode: columns per second, width of the scramble band, first column time
-const DECODE_START = 0.25;
-const DECODE_SPEED = 32;
+const DECODE_START = 0.15;
+const DECODE_SPEED = 48;
 const BAND = 7;
 // block-element noise rather than ASCII, so a cell keeps the advance width of
 // the final glyph and the row never shifts while decoding
@@ -80,7 +80,7 @@ const SWEEP_PERIOD = 7.5;
 const SWEEP_OFFSCREEN = -60;
 const SWEEP_REST = 42;
 
-const CPS = { command: 14, tagline: 34, row: 90, hint: 80 } as const;
+const CPS = { command: 24, tagline: 56, row: 110, hint: 95 } as const;
 
 export function createIntro(opts: IntroOptions): Intro {
   const { art, artEl, sweepEl, scriptEl } = opts;
@@ -177,7 +177,8 @@ export function createIntro(opts: IntroOptions): Intro {
     sweepEl.style.setProperty("--sx", v);
   }
 
-  // the typed shell
+  // the typed shell: replace any SSR fallback lines so JS hydration does not duplicate them
+  scriptEl.replaceChildren();
   const lines: TypedLine[] = [];
   let at = decodedAt;
   const cursor = document.createElement("span");

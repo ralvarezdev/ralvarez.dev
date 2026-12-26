@@ -101,6 +101,29 @@
 }
 .fx-frame.fx-live {
   cursor: pointer;
+  transition:
+    --fx-o calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+    --fx-c calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+    transform calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+    border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+    box-shadow calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+}
+.fx-frame.fx-live::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(
+    260px circle at var(--mx, 50%) var(--my, 50%),
+    color-mix(in srgb, var(--accent) 11%, transparent),
+    transparent 65%
+  );
+  transition: opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+}
+.fx-frame.fx-live:hover::before,
+.fx-frame.fx-live:focus-within::before {
+  opacity: 1;
 }
 /* notched: two opposite corners cut, the other two keep their brackets. The cut
    would clip the focus ring, so it is dropped while the card has focus. */
@@ -114,6 +137,11 @@
 .fx-frame.fx-live:focus-within {
   --fx-c: var(--accent);
   --fx-o: 8px;
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--border));
+  box-shadow: 0 8px 24px -16px color-mix(in srgb, var(--accent) 55%, transparent);
+  @media (prefers-reduced-motion: no-preference) {
+    transform: translateY(-2px);
+  }
 }
 
 /* section label: `| 01 NAME` plus a hairline */
@@ -497,6 +525,28 @@
 .fxb.out {
   opacity: 0;
   transition: opacity calc(var(--fx-dur-fade) * var(--fx-speed));
+}
+
+/* progressive scroll-driven depth: final state lives in HTML, starts at 0.2
+   so fast scrolling never exposes blank regions. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports ((animation-timeline: view()) and (animation-range: entry)) {
+    html:not([data-fx-reduce]) .fx-scroll-in {
+      animation: fx-scroll-reveal auto var(--fx-ease) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 32%;
+    }
+    @keyframes fx-scroll-reveal {
+      from {
+        opacity: 0.2;
+        translate: 0 18px;
+      }
+      to {
+        opacity: 1;
+        translate: 0 0;
+      }
+    }
+  }
 }
 
 /* headline decode (lib/fx/decode.ts) */

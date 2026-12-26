@@ -21,7 +21,11 @@ export interface ProjectList {
   destroy(): void;
 }
 
-export function createProjectList(root: HTMLElement): ProjectList {
+export interface ProjectListOptions {
+  onPreview?: (slug: string | null) => void;
+}
+
+export function createProjectList(root: HTMLElement, opts: ProjectListOptions = {}): ProjectList {
   const list = root.querySelector<HTMLElement>("[data-tmux-list]");
   const options = [...root.querySelectorAll<HTMLElement>("[data-tmux-option]")];
   const panels = [...root.querySelectorAll<HTMLElement>("[data-tmux-panel]")];
@@ -29,6 +33,9 @@ export function createProjectList(root: HTMLElement): ProjectList {
   const last = Math.max(0, options.length - 1);
   let selected = 0;
   let open = 0;
+
+  const slugOf = (i: number): string | null =>
+    options[i]?.dataset.slug ?? options[i]?.dataset.href?.split("/").filter(Boolean).pop() ?? null;
 
   options.forEach((li, i) => {
     li.id ||= `tmux-opt-${i}`;
@@ -67,8 +74,19 @@ export function createProjectList(root: HTMLElement): ProjectList {
     if (follow(i)) return;
     open = i;
     paint(true);
+    opts.onPreview?.(slugOf(i));
   });
-  options.forEach((li, i) => li.addEventListener("click", clickHandlers[i]!));
+  const enterHandlers = options.map((_, i) => (): void => {
+    opts.onPreview?.(slugOf(i));
+  });
+  const onLeave = (): void => {
+    opts.onPreview?.(null);
+  };
+  options.forEach((li, i) => {
+    li.addEventListener("click", clickHandlers[i]!);
+    li.addEventListener("pointerenter", enterHandlers[i]!);
+  });
+  list?.addEventListener("pointerleave", onLeave);
   paint(false);
 
   return {
@@ -81,18 +99,25 @@ export function createProjectList(root: HTMLElement): ProjectList {
     move(delta): void {
       selected = Math.min(last, Math.max(0, selected + delta));
       paint(false);
+      opts.onPreview?.(slugOf(selected));
     },
     jump(to): void {
       selected = to === "first" ? 0 : last;
       paint(false);
+      opts.onPreview?.(slugOf(selected));
     },
     openSelected(): void {
       if (follow(selected)) return;
       open = selected;
       paint(true);
+      opts.onPreview?.(slugOf(selected));
     },
     destroy(): void {
-      options.forEach((li, i) => li.removeEventListener("click", clickHandlers[i]!));
+      options.forEach((li, i) => {
+        li.removeEventListener("click", clickHandlers[i]!);
+        li.removeEventListener("pointerenter", enterHandlers[i]!);
+      });
+      list?.removeEventListener("pointerleave", onLeave);
     },
   };
 }
