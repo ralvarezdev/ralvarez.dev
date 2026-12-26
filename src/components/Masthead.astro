@@ -9,6 +9,7 @@
  */
 import { getNavRoutes } from "../lib/nav";
 import HexMark from "./hud/HexMark.astro";
+import ThemePicker from "./ThemePicker.astro";
 
 interface Props {
   /** On a workspace page the explorer is the way around, so the page links give way to its toggle. */
@@ -30,7 +31,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   {
     workspace ? (
       <div class="mast-actions">
-        <button type="button" class="files mast-cmd" data-fxc-launch aria-label="Open console" aria-keyshortcuts="Control+K">
+        <button type="button" class="files mast-cmd" data-fxc-launch aria-keyshortcuts="Control+K">
+          <span class="sr">Open console</span>
           <span aria-hidden="true">&gt;_</span>
         </button>
         <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
@@ -43,16 +45,19 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
           {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
         </nav>
         {landing && (
-          <button
-            type="button"
-            class="mast-cmd mast-cmd-landing"
-            data-fxc-launch
-            aria-label="Open console"
-            aria-keyshortcuts="Control+K"
-          >
-            <span aria-hidden="true">&gt;_</span>
-            <span class="cmd-k" aria-hidden="true">⌘K</span>
-          </button>
+          <div class="mast-tools">
+            <ThemePicker />
+            <button
+              type="button"
+              class="mast-cmd mast-cmd-landing"
+              data-fxc-launch
+              aria-keyshortcuts="Control+K"
+            >
+              <span class="sr">Open console</span>
+              <span aria-hidden="true">&gt;_</span>
+              <span class="cmd-k" aria-hidden="true">⌘K</span>
+            </button>
+          </div>
         )}
       </div>
     )
@@ -125,6 +130,26 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     color: var(--fg);
     text-decoration: none;
   }
+  .mast-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .masthead.is-landing :global(.picker .trigger) {
+    min-height: 32px;
+    padding: 0 var(--s-2h);
+    font-size: var(--fs-micro);
+    line-height: var(--lh-none);
+    white-space: nowrap;
+  }
   .mast-cmd-landing {
     display: inline-flex;
     align-items: center;
@@ -173,7 +198,8 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     }
   }
   @media (pointer: coarse) {
-    .mast-cmd-landing {
+    .mast-cmd-landing,
+    .masthead.is-landing :global(.picker .trigger) {
       min-height: 44px;
     }
   }
@@ -238,9 +264,20 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     .mast-right {
       display: contents;
     }
-    .mast-cmd-landing {
+    .mast-tools {
       margin-left: auto;
+    }
+    .mast-cmd-landing,
+    .masthead.is-landing :global(.picker .trigger) {
       min-height: 44px;
+    }
+    .masthead.is-landing :global(.trigger-label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
     }
     .cmd-k {
       display: none;
@@ -249,11 +286,17 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       order: 3;
       width: 100%;
       margin-left: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
       gap: var(--s-1) var(--s-2h);
       padding-top: var(--s-2);
       border-top: var(--hairline);
     }
     .mast-nav a {
+      flex: none;
+      white-space: nowrap;
       padding-inline: 2px;
     }
   }

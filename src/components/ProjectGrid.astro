@@ -283,7 +283,10 @@ const categories = showFilters
     const countEl = root.querySelector<HTMLElement>("[data-pg-count]");
     const total = Number(countEl?.dataset.total ?? cards.length);
 
-    const apply = (cat: string, label: string): void => {
+    const labelOf = (pill: HTMLButtonElement): string =>
+      pill.querySelector("span")?.textContent?.trim() ?? pill.dataset.pgFilter ?? "all";
+
+    const apply = (cat: string, label: string, syncUrl = true): void => {
       let shown = 0;
       for (const card of cards) {
         const match = cat === "all" || card.dataset.pgCat === cat;
@@ -297,14 +300,40 @@ const categories = showFilters
         countEl.textContent =
           cat === "all" ? `Showing all ${total} projects` : `Showing ${shown} of ${total} projects · ${label}`;
       }
+      if (syncUrl) {
+        const url = new URL(location.href);
+        if (cat === "all") url.searchParams.delete("category");
+        else url.searchParams.set("category", cat);
+        history.replaceState(null, "", url.pathname + url.search + url.hash);
+      }
     };
+
+    const initialCat = new URLSearchParams(location.search).get("category");
+    const initialPill = initialCat ? pills.find((p) => p.dataset.pgFilter === initialCat) : undefined;
+    if (initialPill && initialCat) {
+      apply(initialCat, labelOf(initialPill), false);
+    }
 
     for (const pill of pills) {
       pill.addEventListener("click", () => {
         const cat = pill.dataset.pgFilter ?? "all";
-        const label = pill.querySelector("span")?.textContent?.trim() ?? cat;
-        runTransition("local", () => apply(cat, label));
+        runTransition("local", () => apply(cat, labelOf(pill)));
       });
     }
+
+    const filterGroup = root.querySelector<HTMLElement>(".pg-filters");
+    filterGroup?.addEventListener("keydown", (ev) => {
+      const idx = pills.indexOf(document.activeElement as HTMLButtonElement);
+      if (idx === -1) return;
+      let next = -1;
+      if (ev.key === "ArrowRight") next = (idx + 1) % pills.length;
+      else if (ev.key === "ArrowLeft") next = (idx - 1 + pills.length) % pills.length;
+      else if (ev.key === "Home") next = 0;
+      else if (ev.key === "End") next = pills.length - 1;
+      if (next !== -1) {
+        ev.preventDefault();
+        pills[next]?.focus();
+      }
+    });
   }
 </script>

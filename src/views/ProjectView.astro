@@ -22,12 +22,19 @@ interface Props {
  * renders the markdown entry into the default slot.
  */
 const { project, projects } = Astro.props;
+const idx = projects.findIndex((p) => p.id === project.id);
+const prevEntry = idx > 0 ? projects[idx - 1] : undefined;
+const nextEntry = idx >= 0 && idx < projects.length - 1 ? projects[idx + 1] : undefined;
+const adjacent = {
+  prev: prevEntry ? { id: prevEntry.id, name: prevEntry.data.name, category: prevEntry.data.category } : undefined,
+  next: nextEntry ? { id: nextEntry.id, name: nextEntry.data.name, category: nextEntry.data.category } : undefined,
+};
 const bespoke = PROJECT_DIAGRAMS[project.id];
 const diagram = diagrams[project.id];
 ---
 
 <IdeLayout projects={projects} title={project.id}>
-  <CaseStudy project={project}>
+  <CaseStudy project={project} adjacent={adjacent}>
     <slot />
     <Fragment slot="figure">
       {project.id === 'uns-platform' && <BusScene identity={sceneIdentity} projects={[]} about={false} />}
