@@ -44,6 +44,10 @@ const ROUTES = [
   "/colophon",
   "/now",
   "/about",
+  "/play/tmux",
+  "/memorial",
+  "/writing",
+  "/404.html",
 ];
 const NOJS_ROUTES = ["/", "/colophon", "/robotics", "/now", "/projects", "/projects/uns-platform", "/projects/ralvafi"];
 const VIEWPORTS = [
@@ -220,7 +224,7 @@ try {
         await evalJs(`${axeSource}\ntrue;`);
         const violations = await evalJs(`(async () => {
           const res = await globalThis.axe.run(document, {
-            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] }
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"] }
           });
           return res.violations.map((v) => ({
             id: v.id,
@@ -236,6 +240,42 @@ try {
       for (const e of errors) failures.push(`${route} @ ${width}px ${e}`);
       for (const n of badNet) failures.push(`${route} @ ${width}px HTTP ${n}`);
     }
+  }
+
+  // Scrolled Console dialog visibility regression check on /.
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: `${base}/` });
+  await new Promise((r) => setTimeout(r, 350));
+  const consoleCheck = await evalJs(`(async () => {
+    window.scrollTo({ top: 1800, behavior: "instant" });
+    await new Promise((r) => setTimeout(r, 150));
+    const btn = document.querySelector("[data-fxc-launch]");
+    if (!btn) return { error: "missing [data-fxc-launch]" };
+    btn.click();
+    await new Promise((r) => setTimeout(r, 350));
+    const d = document.querySelector("dialog[data-fxc]");
+    if (!d) return { error: "missing dialog[data-fxc]" };
+    const cs = getComputedStyle(d);
+    const rect = d.getBoundingClientRect();
+    const res = {
+      open: d.open,
+      position: cs.position,
+      top: rect.top,
+      bottom: rect.bottom,
+      vh: window.innerHeight,
+    };
+    d.close();
+    return res;
+  })()`);
+  if (consoleCheck.error) {
+    failures.push(`/ console dialog: ${consoleCheck.error}`);
+  } else if (
+    !consoleCheck.open ||
+    consoleCheck.position !== "fixed" ||
+    consoleCheck.top < 0 ||
+    consoleCheck.bottom > consoleCheck.vh
+  ) {
+    failures.push(`/ console dialog off-screen or mispositioned: ${JSON.stringify(consoleCheck)}`);
   }
 
   // JS-off readability smoke check.

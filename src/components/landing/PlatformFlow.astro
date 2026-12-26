@@ -68,6 +68,7 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
     ))}
   </div>
 
+  <p class="pf-scroll-hint" aria-hidden="true">Scroll horizontally →</p>
   <div
     class="pf-scroll"
     tabindex="0"
@@ -162,7 +163,6 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
             role="button"
             tabindex="0"
             aria-pressed="false"
-            aria-label={`${node.title}: ${node.sub}`}
             data-pf-node={node.id}
             transform={`translate(${node.x}, ${node.y})`}
           >
@@ -257,6 +257,16 @@ const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
   :global(html:not(.fx-js)) .pf-tabs,
   :global(html:not(.fx-js)) .pf-btn {
     display: none;
+  }
+  .pf-scroll-hint {
+    display: none;
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  @media (max-width: 640px) {
+    .pf-scroll-hint {
+      display: block;
+    }
   }
   .pf-scroll {
     overflow-x: auto;

@@ -30,8 +30,10 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
   </header>
   <ul class="tree">
     <li><a href={routes.home.href} aria-current={is('/') ? 'page' : undefined}><span class="ic" aria-hidden="true">⌂</span>home</a></li>
+    <li><a href={routes.robotics.href} aria-current={is('/robotics') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>robotics</a></li>
     <li><a href={routes.now.href} aria-current={is('/now') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>now</a></li>
     <li><a href={routes.about.href} aria-current={is('/about') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>about</a></li>
+    <li><a href={routes.colophon.href} aria-current={is('/colophon') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>colophon</a></li>
     <li><a href={routes.thesis.href} aria-current={is('/thesis') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>thesis</a></li>
     {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>writing</a></li>}
     <li>
@@ -156,6 +158,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
       /* Above the sticky masthead, which would otherwise cover the panel's own header. */
       z-index: calc(var(--z-sticky) + 2);
       width: min(78%, 320px);
+      height: 100dvh;
       max-height: none;
       transform: translateX(-100%);
       visibility: hidden;

@@ -3,7 +3,7 @@ name: ralvabacklog
 cli: rbg
 lang: Go
 summary: >-
-  CLI (`rbg`) and local stdio MCP server for managing per-item Markdown
+  CLI (rbg) and local stdio MCP server for managing per-item Markdown
   backlogs stored directly in git.
 status: active
 category: tooling

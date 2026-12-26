@@ -5,7 +5,7 @@ cli: rsk
 lang: Go
 summary: >-
   Ever-growing collection of AI skills for OpenCode and Claude Code, enforcing
-  strict clean architecture and professional standards. The `rsk` CLI caches,
+  strict clean architecture and professional standards. The rsk CLI caches,
   versions, and shares them across machines.
 status: active
 category: tooling
