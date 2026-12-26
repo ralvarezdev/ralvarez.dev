@@ -1,10 +1,15 @@
 #!/usr/bin/env node
 /**
- * Repeatable browser verification gate for built dist/ across 1440/768/390/320px.
- * Checks horizontal overflow, console/page errors, JS-off readability, and axe when installed.
+ * Repeatable browser verification gate for built dist/ using Node 22 native
+ * WebSocket + headless Chromium CDP (zero Playwright package dependency).
+ * Checks horizontal overflow, console/page/network errors, >=24px interactive
+ * targets, JS-off readability, and real axe-core WCAG 2.2 AA rules at 1440px.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { spawn } from "node:child_process";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync } from "node:fs";
 import http from "node:http";
+import { createRequire } from "node:module";
+import { homedir, tmpdir } from "node:os";
 import { extname, join, resolve } from "node:path";
 
 const DIST = resolve("dist");
@@ -13,6 +18,8 @@ if (!existsSync(DIST)) {
   process.exit(1);
 }
 
+const SKIP_AXE = process.argv.includes("--no-axe");
+
 const MIME = {
   ".html": "text/html; charset=utf-8",
   ".css": "text/css; charset=utf-8",
@@ -20,12 +27,25 @@ const MIME = {
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".png": "image/png",
+  ".ico": "image/x-icon",
   ".woff2": "font/woff2",
   ".txt": "text/plain; charset=utf-8",
   ".xml": "application/xml; charset=utf-8",
 };
 
-const ROUTES = ["/", "/projects", "/projects/uns-platform", "/robotics", "/colophon", "/about"];
+const ROUTES = [
+  "/",
+  "/projects",
+  "/projects/uns-platform",
+  "/projects/ralvafi",
+  "/projects/vtitan",
+  "/projects/wro-fe-2027",
+  "/robotics",
+  "/colophon",
+  "/now",
+  "/about",
+];
+const NOJS_ROUTES = ["/", "/colophon", "/robotics", "/now", "/projects", "/projects/uns-platform", "/projects/ralvafi"];
 const VIEWPORTS = [
   [1440, 900],
   [768, 1024],
@@ -33,20 +53,78 @@ const VIEWPORTS = [
   [320, 740],
 ];
 
-const { chromium } = await import("playwright-core").catch(() => ({ chromium: null }));
-if (!chromium) {
-  console.error("playwright-core not installed — skipping browser run");
-  process.exit(1);
+function findChrome() {
+  const candidates = [process.env.CHROME].filter(Boolean);
+  const pwDir = join(homedir(), ".cache/ms-playwright");
+  if (existsSync(pwDir)) {
+    for (const dir of readdirSync(pwDir).sort().reverse()) {
+      const bin = join(pwDir, dir, "chrome-linux64/chrome");
+      if (existsSync(bin)) candidates.push(bin);
+    }
+  }
+  for (const bin of ["chromium", "chromium-browser", "google-chrome", "chrome-headless-shell"]) {
+    candidates.push(bin);
+  }
+  for (const bin of candidates) {
+    if (bin.startsWith("/") && existsSync(bin)) return bin;
+  }
+  throw new Error("No Chromium binary found. Set CHROME=/path/to/chrome.");
 }
 
-let axeSource = "";
-try {
-  const { createRequire } = await import("node:module");
-  const require = createRequire(import.meta.url);
-  axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-} catch {
-  // Optional: axe-core may not be installed in devDependencies yet.
+function resolveAxe() {
+  if (SKIP_AXE) return "";
+  try {
+    const require = createRequire(import.meta.url);
+    return readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
+  } catch {
+    /* Fall through to pnpm store lookup under strict hoisting. */
+  }
+  const pnpmDir = resolve("node_modules/.pnpm");
+  if (existsSync(pnpmDir)) {
+    const match = readdirSync(pnpmDir).find((d) => d.startsWith("axe-core@"));
+    if (match) {
+      const candidate = join(pnpmDir, match, "node_modules/axe-core/axe.min.js");
+      if (existsSync(candidate)) return readFileSync(candidate, "utf8");
+    }
+  }
+  throw new Error("axe-core not found (pass --no-axe to skip explicitly).");
 }
+
+function waitForHttp(url, tries = 40) {
+  return new Promise((res, rej) => {
+    const attempt = (n) => {
+      http
+        .get(url, (r) => {
+          r.resume();
+          if ((r.statusCode ?? 500) < 400) res();
+          else if (n > 0) setTimeout(() => attempt(n - 1), 150);
+          else rej(new Error(`HTTP ${r.statusCode} for ${url}`));
+        })
+        .on("error", () => (n > 0 ? setTimeout(() => attempt(n - 1), 150) : rej(new Error(`Timeout for ${url}`))));
+    };
+    attempt(tries);
+  });
+}
+
+function cdpSend(ws, id, method, params = {}) {
+  return new Promise((res, rej) => {
+    const onMsg = (ev) => {
+      const msg = JSON.parse(ev.data);
+      if (msg.id === id) {
+        ws.removeEventListener("message", onMsg);
+        if (msg.error) rej(new Error(JSON.stringify(msg.error)));
+        else res(msg.result);
+      }
+    };
+    ws.addEventListener("message", onMsg);
+    ws.send(JSON.stringify({ id, method, params }));
+  });
+}
+
+const chrome = findChrome();
+const axeSource = resolveAxe();
+const tmpDir = mkdtempSync(join(tmpdir(), "rd-visual-"));
+const portDebug = 9220 + Math.floor(Math.random() * 200);
 
 const server = http.createServer((req, res) => {
   const reqPath = (req.url ?? "/").split("?")[0];
@@ -62,47 +140,123 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const { port } = server.address();
 const base = `http://127.0.0.1:${port}`;
-const browser = await chromium.launch();
-const failures = [];
+const browser = spawn(
+  chrome,
+  [
+    "--headless=new",
+    "--no-sandbox",
+    "--disable-gpu",
+    `--remote-debugging-port=${portDebug}`,
+    `--user-data-dir=${tmpDir}`,
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
 
+const failures = [];
 try {
+  await waitForHttp(`http://127.0.0.1:${portDebug}/json/version`);
+  const target = await (await fetch(`http://127.0.0.1:${portDebug}/json/new?about:blank`, { method: "PUT" })).json();
+  const ws = new WebSocket(target.webSocketDebuggerUrl);
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = rej;
+  });
+
+  let nextId = 1;
+  const send = (method, params) => cdpSend(ws, nextId++, method, params);
+  const errors = [];
+  const badNet = [];
+  ws.addEventListener("message", (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.method === "Runtime.exceptionThrown") errors.push(`pageerror: ${msg.params.exceptionDetails.text}`);
+    if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") {
+      errors.push(`console.error: ${msg.params.entry.text}`);
+    }
+    if (msg.method === "Network.responseReceived" && msg.params.response.status >= 400) {
+      badNet.push(`${msg.params.response.status} ${msg.params.response.url}`);
+    }
+  });
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Log.enable");
+  await send("Network.enable");
+  await send("Emulation.setEmulatedMedia", {
+    features: [{ name: "prefers-reduced-motion", value: "reduce" }],
+  });
+
+  const evalJs = async (expression) => {
+    const res = await send("Runtime.evaluate", { expression, returnByValue: true, awaitPromise: true });
+    if (res.exceptionDetails) throw new Error(res.exceptionDetails.text);
+    return res.result.value;
+  };
+
   for (const [width, height] of VIEWPORTS) {
-    const context = await browser.newContext({ viewport: { width, height }, reducedMotion: "reduce" });
-    const page = await context.newPage();
-    const errors = [];
-    page.on("pageerror", (e) => errors.push(`pageerror: ${e.message}`));
-    page.on("console", (m) => {
-      if (m.type() === "error") errors.push(`console.error: ${m.text()}`);
+    await send("Emulation.setDeviceMetricsOverride", {
+      width,
+      height,
+      deviceScaleFactor: 1,
+      mobile: width < 640,
     });
     for (const route of ROUTES) {
-      await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth + 1,
-      );
-      if (overflow) failures.push(`${route} @ ${width}px: horizontal overflow`);
+      errors.length = 0;
+      badNet.length = 0;
+      await send("Page.navigate", { url: `${base}${route}` });
+      await new Promise((r) => setTimeout(r, 350));
+      const check = await evalJs(`(() => {
+        const overflow = document.documentElement.scrollWidth > document.documentElement.clientWidth + 1;
+        const small = [...document.querySelectorAll("a,button,[role=button],[role=tab]")].filter((el) => {
+          const r = el.getBoundingClientRect();
+          const cs = getComputedStyle(el);
+          return r.width > 0 && r.height > 0 && cs.visibility !== "hidden" && cs.display !== "none" && (r.width < 24 || r.height < 24);
+        }).map((el) => ({ tag: el.tagName, text: (el.textContent || "").trim().slice(0, 28), w: Math.round(el.getBoundingClientRect().width), h: Math.round(el.getBoundingClientRect().height) }));
+        return { overflow, small };
+      })()`);
+      if (check.overflow) failures.push(`${route} @ ${width}px: horizontal overflow`);
+      for (const s of check.small) {
+        failures.push(`${route} @ ${width}px: small target ${s.tag} "${s.text}" (${s.w}x${s.h})`);
+      }
       if (axeSource && width === 1440) {
-        await page.addScriptTag({ content: axeSource });
-        const results = await page.evaluate(() => globalThis.axe.run());
-        for (const v of results.violations) {
-          failures.push(`${route} @ ${width}px axe [${v.id}]: ${v.help}`);
+        await evalJs(`${axeSource}\ntrue;`);
+        const violations = await evalJs(`(async () => {
+          const res = await globalThis.axe.run(document, {
+            runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"] }
+          });
+          return res.violations.map((v) => ({
+            id: v.id,
+            impact: v.impact,
+            help: v.help,
+            nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" "))
+          }));
+        })()`);
+        for (const v of violations) {
+          failures.push(`${route} @ ${width}px axe [${v.id}] (${v.impact}): ${v.help} -> ${v.nodes.join(" | ")}`);
         }
       }
+      for (const e of errors) failures.push(`${route} @ ${width}px ${e}`);
+      for (const n of badNet) failures.push(`${route} @ ${width}px HTTP ${n}`);
     }
-    for (const e of errors) failures.push(`${width}px ${e}`);
-    await context.close();
   }
 
   // JS-off readability smoke check.
-  const noJs = await browser.newContext({ viewport: { width: 1280, height: 800 }, javaScriptEnabled: false });
-  const noJsPage = await noJs.newPage();
-  for (const route of ["/", "/colophon", "/robotics", "/projects/uns-platform"]) {
-    await noJsPage.goto(`${base}${route}`, { waitUntil: "domcontentloaded" });
-    const len = await noJsPage.evaluate(() => document.body.innerText.trim().length);
+  await send("Emulation.setScriptExecutionDisabled", { value: true });
+  await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  for (const route of NOJS_ROUTES) {
+    await send("Page.navigate", { url: `${base}${route}` });
+    await new Promise((r) => setTimeout(r, 200));
+    const len = await evalJs("document.body.innerText.trim().length");
     if (len < 40) failures.push(`${route} (JS off): insufficient body text (${len})`);
   }
-  await noJs.close();
+
+  ws.close();
 } finally {
-  await browser.close();
+  try {
+    browser.kill("SIGTERM");
+  } catch {
+    /* ignore */
+  }
+  await new Promise((r) => setTimeout(r, 350));
+  rmSync(tmpDir, { recursive: true, force: true });
   server.close();
 }
 
@@ -110,4 +264,6 @@ if (failures.length > 0) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log(`verify-visual: ${ROUTES.length} routes x ${VIEWPORTS.length} viewports + JS-off passed`);
+console.log(
+  `verify-visual: ${ROUTES.length} routes x ${VIEWPORTS.length} viewports + ${NOJS_ROUTES.length} JS-off + ${axeSource ? "axe-core WCAG 2.2 AA" : "no-axe"} passed`,
+);
