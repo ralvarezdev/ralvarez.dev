@@ -10,7 +10,9 @@ import Masthead from "./Masthead.astro";
 
 <Masthead workspace />
 <div class="workspace">
-  <Explorer />
+  <div class="ws-rail">
+    <Explorer />
+  </div>
   <div class="ws-body">
     <slot />
   </div>
@@ -26,11 +28,24 @@ import Masthead from "./Masthead.astro";
 <style>
   .workspace {
     display: flex;
-    align-items: flex-start;
+    align-items: stretch;
     min-height: calc(100dvh - var(--mast-h) - var(--status-h));
+  }
+  .ws-rail {
+    flex: none;
+    width: var(--explorer-w);
+    background: var(--bg-elev);
+    border-right: var(--hairline);
   }
   .ws-body {
     flex: 1;
     min-width: 0;
+  }
+  @media (max-width: 760px) {
+    .ws-rail {
+      width: 0;
+      border-right: 0;
+      background: none;
+    }
   }
 </style>

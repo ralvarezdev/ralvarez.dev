@@ -30,8 +30,8 @@ import tokensCss from "../styles/tokens.css?raw";
  */
 const swatchCss = (() => {
   const rules: string[] = [];
-  for (const [, selector, body] of tokensCss.matchAll(/(\[data-theme='[\w-]+'\])\s*\{([^}]*)\}/g)) {
-    const id = selector.match(/data-theme='([\w-]+)'/)?.[1];
+  for (const [, selector, body] of tokensCss.matchAll(/(\[data-theme=['"][\w-]+['"]\])\s*\{([^}]*)\}/g)) {
+    const id = selector.match(/data-theme=['"]([\w-]+)['"]/)?.[1];
     if (!id) continue;
     const token = (name: string) => body.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
     const bg = token("bg");
@@ -60,40 +60,44 @@ const { compact = false, up = false } = Astro.props;
   </button>
 
   <div class="panel" data-panel hidden>
-    {
-      THEME_GROUPS.map((g) => (
-        <div class="group" role="group" aria-label={`${g.caption} palettes`}>
-          <p class="label">{g.caption}</p>
-          {g.items.map((t) => (
-            <button
-              type="button"
-              class="opt"
-              role="menuitemradio"
-              data-set-theme={t.id}
-              aria-checked="false"
-            >
-              <span class="swatch" data-preview={t.id} aria-hidden="true" />
-              <span>{t.label}</span>
-            </button>
-          ))}
-        </div>
-      ))
-    }
+    <div class="panel-col panel-palettes">
+      {
+        THEME_GROUPS.map((g) => (
+          <div class="group" role="group" aria-label={`${g.caption} palettes`}>
+            <p class="label">{g.caption}</p>
+            {g.items.map((t) => (
+              <button
+                type="button"
+                class="opt"
+                role="menuitemradio"
+                data-set-theme={t.id}
+                aria-checked="false"
+              >
+                <span class="swatch" data-preview={t.id} aria-hidden="true" />
+                <span>{t.label}</span>
+              </button>
+            ))}
+          </div>
+        ))
+      }
+    </div>
 
-    <div class="group" role="group" aria-label="Type pairing">
-      <p class="label" id="font-label">Type pairing</p>
-      {fonts.map((f) => (
-        <button
-          type="button"
-          class="opt"
-          role="menuitemradio"
-          data-set-font={f.id}
-          aria-checked="false"
-          aria-labelledby="font-label"
-        >
-          <span>{f.label}</span>
-        </button>
-      ))}
+    <div class="panel-col panel-fonts">
+      <div class="group" role="group" aria-label="Type pairing">
+        <p class="label" id="font-label">Type pairing</p>
+        {fonts.map((f) => (
+          <button
+            type="button"
+            class="opt"
+            role="menuitemradio"
+            data-set-font={f.id}
+            aria-checked="false"
+            aria-labelledby="font-label"
+          >
+            <span>{f.label}</span>
+          </button>
+        ))}
+      </div>
     </div>
   </div>
 </div>
@@ -139,27 +143,83 @@ const { compact = false, up = false } = Astro.props;
     top: calc(100% + 6px);
     right: 0;
     z-index: var(--z-overlay);
-    min-width: 232px;
-    max-height: 70vh;
+    display: grid;
+    grid-template-columns: minmax(196px, 1fr) minmax(210px, 1fr);
+    gap: var(--s-4);
+    min-width: 444px;
+    max-width: calc(100vw - 24px);
+    max-height: min(76vh, 520px);
     overflow-y: auto;
     background: var(--bg-elev);
-    border: var(--hairline);
+    border: 1px solid var(--control-border);
     border-radius: var(--r-control);
-    padding: var(--s-2h);
+    padding: var(--s-3);
     box-shadow: var(--shadow-pop);
+    opacity: 1;
+    transition-property: opacity, transform, display;
+    transition-duration: calc(var(--fx-dur-lock) * var(--fx-speed));
+    transition-timing-function: var(--fx-ease);
+    transition-behavior: allow-discrete;
+  }
+  .panel:not([hidden]) {
+    @starting-style {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0);
+      @starting-style {
+        transform: translateY(6px);
+      }
+    }
+  }
+  .picker.is-up .panel:not([hidden]) {
+    @media (prefers-reduced-motion: no-preference) {
+      @starting-style {
+        transform: translateY(8px);
+      }
+    }
   }
   .panel[hidden] {
     display: none;
+    opacity: 0;
   }
   .picker.is-up .panel {
     top: auto;
     bottom: calc(100% + 6px);
+  }
+  .panel-fonts {
+    border-left: var(--hairline);
+    padding-left: var(--s-4);
   }
 
   .group + .group {
     margin-top: var(--s-3);
     padding-top: var(--s-3);
     border-top: var(--hairline);
+  }
+  @media (max-width: 560px) {
+    .panel {
+      grid-template-columns: 1fr;
+      min-width: 244px;
+      left: 0;
+      right: auto;
+      gap: var(--s-3);
+    }
+    .panel-fonts {
+      border-left: 0;
+      padding-left: 0;
+      border-top: var(--hairline);
+      padding-top: var(--s-3);
+    }
+  }
+  :global(html[data-fx-reduce]) .panel {
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .panel {
+      transition-duration: 0.08s;
+      transform: none !important;
+    }
   }
 
   /* Not an uppercase tracked eyebrow: this is a control inside a dropdown, so
@@ -176,10 +236,11 @@ const { compact = false, up = false } = Astro.props;
     align-items: center;
     gap: var(--s-2);
     width: 100%;
+    min-height: 28px;
     background: none;
     border: 0;
     border-radius: var(--r-inline);
-    padding: var(--s-1h) var(--s-2);
+    padding: var(--s-1) var(--s-2);
     color: var(--fg-muted);
     font-family: inherit;
     font-size: var(--fs-meta);

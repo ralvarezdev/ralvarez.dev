@@ -21,15 +21,20 @@ const nav = (await getNavRoutes()).filter((r) => r.href !== "/");
 const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class:list={['masthead', workspace && 'is-workspace']}>
+<header class:list={['masthead', 'fx-chrome-top', workspace && 'is-workspace']}>
   <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
     <HexMark />ralvarez<span class="dot">.</span>dev
   </a>
   {
     workspace ? (
-      <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
-        files
-      </button>
+      <div class="mast-actions">
+        <button type="button" class="files mast-cmd" data-fxc-launch aria-label="Open console" aria-keyshortcuts="Control+K">
+          <span aria-hidden="true">&gt;_</span>
+        </button>
+        <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
+          files
+        </button>
+      </div>
     ) : (
       <nav class="mast-nav" aria-label="Site">
         {nav.map((r) => <a href={r.href} aria-current={isCurrent(r.href) ? 'page' : undefined}>{r.label}</a>)}
@@ -99,9 +104,15 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .masthead.is-workspace {
     padding-inline: var(--s-4);
   }
+  .mast-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2);
+    margin-left: auto;
+  }
   .files {
     display: none;
-    margin-left: auto;
+    min-width: 44px;
     min-height: 44px;
     padding: 0 var(--s-3);
     background: var(--bg-elev2);
@@ -109,11 +120,18 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     color: var(--fg);
     font: var(--fs-meta) var(--font-mono);
     cursor: pointer;
+    justify-content: center;
   }
   .files:hover,
   .files[aria-expanded='true'] {
     border-color: var(--accent);
     color: var(--accent);
+  }
+  @media (pointer: coarse), (max-width: 760px) {
+    .mast-cmd {
+      display: inline-flex;
+      align-items: center;
+    }
   }
   @media (max-width: 760px) {
     .files {

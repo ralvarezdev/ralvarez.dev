@@ -54,7 +54,7 @@ const { id, caption, stages } = Astro.props;
     gap: 0;
   }
   .stage {
-    flex: 1 1 0;
+    flex: 1 1 auto;
     min-width: 0;
     display: flex;
     flex-direction: column;
@@ -78,15 +78,31 @@ const { id, caption, stages } = Astro.props;
     display: flex;
     flex-direction: column;
     gap: var(--s-half);
-    padding: var(--s-2h) var(--s-3);
+    padding: var(--s-2h) var(--s-2h);
     background: var(--bg);
     border: 1px solid var(--control-border);
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      box-shadow calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      transform calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .node:hover {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 28%, transparent);
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(-1px);
+    }
   }
   .title {
     color: var(--accent);
-    font-size: var(--fs-meta);
+    font-size: var(--fs-small);
     font-weight: var(--fw-semibold);
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 641px) {
+    .title {
+      white-space: nowrap;
+    }
   }
   .note {
     color: var(--fg-muted);
@@ -95,26 +111,63 @@ const { id, caption, stages } = Astro.props;
     line-height: var(--lh-ui);
   }
 
-  /* the trail between two columns: a dashed line that moves toward the next one */
+  /* the trail between two columns: a dashed line that moves toward the next one, plus a traveling packet bead */
   .link {
     flex: none;
-    width: clamp(28px, 6vw, 56px);
+    width: clamp(20px, 4vw, 38px);
     display: flex;
     align-items: center;
     justify-content: center;
     padding-top: var(--s-5);
   }
   .link span {
+    position: relative;
     display: block;
     width: 100%;
     height: 2px;
     background: repeating-linear-gradient(90deg, var(--accent-3) 0 6px, transparent 6px 12px);
     background-size: 12px 2px;
-    animation: trail 0.9s linear infinite;
+    animation: trail calc(0.9s * var(--fx-speed, 1)) linear infinite;
+  }
+  .link span::after {
+    content: "";
+    position: absolute;
+    top: -2px;
+    left: 0;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+    animation: packet-x calc(1.4s * var(--fx-speed, 1)) var(--fx-ease) infinite;
+  }
+  .flow:hover .link span,
+  .flow:focus-within .link span {
+    animation-duration: calc(0.5s * var(--fx-speed, 1));
+  }
+  .flow:hover .link span::after,
+  .flow:focus-within .link span::after {
+    animation-duration: calc(0.85s * var(--fx-speed, 1));
+    background: var(--accent-3);
+    box-shadow: 0 0 10px var(--accent-3);
   }
   @keyframes trail {
     to {
       background-position: 12px 0;
+    }
+  }
+  @keyframes packet-x {
+    from {
+      transform: translateX(0);
+      opacity: 0;
+    }
+    18%,
+    82% {
+      opacity: 1;
+    }
+    to {
+      transform: translateX(calc(100% + 14px));
+      opacity: 0;
     }
   }
   figcaption {
@@ -139,18 +192,53 @@ const { id, caption, stages } = Astro.props;
       background-size: 2px 12px;
       animation-name: trail-down;
     }
+    .link span::after {
+      top: 0;
+      left: -2px;
+      animation-name: packet-y;
+    }
   }
   @keyframes trail-down {
     to {
       background-position: 0 12px;
     }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .link span {
-      animation: none;
+  @keyframes packet-y {
+    from {
+      transform: translateY(0);
+      opacity: 0;
+    }
+    18%,
+    82% {
+      opacity: 1;
+    }
+    to {
+      transform: translateY(30px);
+      opacity: 0;
     }
   }
-  :global([data-fx-reduce]) .link span {
+  @media (prefers-reduced-motion: reduce) {
+    .node {
+      transition: none;
+      transform: none !important;
+    }
+    .link span,
+    .link span::after {
+      animation: none;
+    }
+    .link span::after {
+      opacity: 0;
+    }
+  }
+  :global([data-fx-reduce]) .node {
+    transition: none;
+    transform: none !important;
+  }
+  :global([data-fx-reduce]) .link span,
+  :global([data-fx-reduce]) .link span::after {
     animation: none;
+  }
+  :global([data-fx-reduce]) .link span::after {
+    opacity: 0;
   }
 </style>

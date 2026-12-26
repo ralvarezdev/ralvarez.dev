@@ -22,14 +22,14 @@ const { projects } = Astro.props as Props;
         <Frame as="article" live notch class="proj">
           <div class="proj-row">
             <span class="proj-idx">{String(i + 1).padStart(2, '0')}</span>
-            <h2><a href={`/projects/${p.id}`}>{p.id}</a></h2>
+            <h2><a href={`/projects/${p.id}`}><span class="proj-name" style={`view-transition-name: proj-title-${p.id}`}>{p.id}</span></a></h2>
             {p.data.cli && <code class="proj-cli">{p.data.cli}</code>}
           </div>
           <p class="proj-desc">{p.data.summary}</p>
           <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
           <p class="proj-meta">
             <span>{p.data.lang}</span>
-            <StatusChip status={p.data.status} />
+            <span class="proj-status-vt" style={`view-transition-name: proj-status-${p.id}`}><StatusChip status={p.data.status} /></span>
             <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
           </p>
         </Frame>
@@ -76,8 +76,16 @@ const { projects } = Astro.props as Props;
   }
   /* Stretched link: the whole card is the target, one tab stop per card. */
   .proj-row h2 a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 24px;
     color: var(--fg);
     text-decoration: none;
+  }
+  .proj-name,
+  .proj-status-vt {
+    display: inline-flex;
+    align-items: center;
   }
   .proj-row h2 a::after {
     content: '';

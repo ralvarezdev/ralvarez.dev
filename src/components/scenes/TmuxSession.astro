@@ -16,6 +16,8 @@
 import "../../styles/fx.css";
 import { projectTag } from "../../lib/scenes/tmux/commands";
 import { nameArt } from "../../lib/scenes/tmux/glyphs";
+import { introScript } from "../../lib/scenes/tmux/profile";
+import { createFigure, createGrid, gridToHtml } from "../../lib/scenes/tmux/solid3d";
 import type { SceneProps } from "../../lib/scenes/types";
 import { links, routes } from "../../lib/site";
 
@@ -30,6 +32,19 @@ interface Props extends SceneProps {
 const { identity, projects, embedded = false } = Astro.props as Props;
 
 const art = nameArt(identity.name);
+const artHtml = art.rows
+  .map((row, r) => {
+    const f = (r / Math.max(1, art.rows.length - 1)).toFixed(3);
+    const cells = [...row]
+      .map((ch) => (ch === " " ? " " : `<span class="${ch === "█" ? "b" : "s"}">${ch}</span>`))
+      .join("");
+    return `<span style="--f:${f}">${cells}</span>`;
+  })
+  .join("\n");
+const staticScript = introScript(identity, projects, embedded);
+const staticGrid = createGrid(46, 20, 6, 11);
+createFigure().draw(staticGrid, { yaw: 1.7, pitch: 0.4, coreYaw: -2.26, t: 3.4 });
+const staticFig = gridToHtml(staticGrid);
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const windows = Object.values(routes).map((r, i) => ({ ...r, n: i, current: r.href === here }));
 const place = identity.location.replace(/,\s*/, " · ").replace("Venezuela", "VE");
@@ -54,11 +69,21 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
       <header class="ph"><span><b>//</b> 0 <em>whoami</em></span><span class="ph-r">zsh</span></header>
       <div class="body0">
         <div class="art" aria-hidden="true" style={`--cols:${art.cols};--rows:${art.rows.length}`}>
-          <pre class="artpre" data-tmux-art>{' \n'.repeat(art.rows.length)}</pre>
+          <pre class="artpre" data-tmux-art set:html={artHtml} />
           <pre class="artpre hi" data-tmux-sweep></pre>
         </div>
         <div class="term" data-tmux-term>
-          <div data-tmux-script aria-hidden="true"></div>
+          <div data-tmux-script>
+            {staticScript.map((block) => (
+              <>
+                <div class="line"><span class="ps">$ </span>{block.command}</div>
+                {block.tagline && <div class="line tag">{block.tagline}</div>}
+                {(block.rows ?? []).map((row) => (
+                  <div class="line kv"><span class="k">{row.key}</span><span>{row.value}</span></div>
+                ))}
+              </>
+            ))}
+          </div>
           <div data-tmux-log role="log" aria-live="polite" aria-label="Command output"></div>
         </div>
       </div>
@@ -77,9 +102,15 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
       tabindex="0"
       aria-label="Illustration: a rotating hexagonal-architecture figure (schematic). Left and right arrows spin it."
     >
-      <header class="ph"><span><b>//</b> 1 <em>hex.core</em></span><span class="ph-r">schematic</span></header>
+      <header class="ph">
+        <span><b>//</b> <span class="pnum" data-wide="1" data-narrow="2"></span> <em data-tmux-fig-title>hex.core</em></span>
+        <span class="ph-right">
+          <button type="button" class="fig-reset" data-tmux-fig-reset hidden>[hex]</button>
+          <span class="ph-r" data-tmux-fig-badge>schematic</span>
+        </span>
+      </header>
       <div class="stage3d">
-        <dl class="legend" aria-label="Legend. Illustrative only.">
+        <dl class="legend" data-tmux-legend aria-label="Legend. Illustrative only.">
           <dt><span class="mk mk-adapters">:::</span> adapters</dt>
           <dd>the outer hexagon: protocols and I/O</dd>
           <dt><span class="mk mk-ports">·O·</span> ports</dt>
@@ -90,20 +121,20 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
           <dd>packets crossing a port (schematic)</dd>
         </dl>
         <div class="figbox" data-tmux-stage>
-          <pre class="fig" data-tmux-fig aria-hidden="true"></pre>
+          <pre class="fig" data-tmux-fig aria-hidden="true" set:html={staticFig} />
           <span class="probe" data-tmux-probe aria-hidden="true">MMMMMMMMMM</span>
         </div>
       </div>
-      <footer class="pf"><span>core · ports · adapters — illustrative</span><span data-tmux-readout aria-hidden="true"></span></footer>
+      <footer class="pf"><span data-tmux-fig-cap>core · ports · adapters — illustrative</span><span data-tmux-readout aria-hidden="true"></span></footer>
     </section>
 
     <!-- pane 2: projects -->
     <section class="pane p2" data-tmux-pane="2" aria-label="Projects">
-      <header class="ph"><span><b>//</b> 2 <em>projects</em></span><span class="ph-r">{projects.length} public</span></header>
+      <header class="ph"><span><b>//</b> <span class="pnum" data-wide="2" data-narrow="1"></span> <em>projects</em></span><span class="ph-r">{projects.length} public</span></header>
       <ul class="plist" role="listbox" tabindex="0" aria-label="Public projects" data-tmux-list>
         {
           projects.map((p, i) => (
-            <li role="option" data-tmux-option data-href={embedded && p.slug ? `/projects/${p.slug}` : undefined} aria-selected={i === 0 ? 'true' : 'false'} class:list={[i === 0 && 'open']}>
+            <li role="option" data-tmux-option data-slug={p.slug} data-href={embedded && p.slug ? `/projects/${p.slug}` : undefined} aria-selected={i === 0 ? 'true' : 'false'} class:list={[i === 0 && 'open']}>
               <span class="cu" data-tmux-caret aria-hidden="true">{i === 0 ? '▾' : '▸'}</span>
               <span class="nm">{p.name}</span>
               <span class="tg">{projectTag(p)}</span>
@@ -130,7 +161,8 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
         }
       </div>
       <footer class="pf">
-        <span><kbd>j</kbd><kbd>k</kbd> move · <kbd>Enter</kbd> open · click works too</span>
+        <span class="hint-kbd"><kbd>j</kbd><kbd>k</kbd> move · <kbd>Enter</kbd> open · click works too</span>
+        <span class="hint-touch">tap a project to inspect or open</span>
         <span>selected <span data-tmux-count>1/{projects.length}</span></span>
       </footer>
     </section>
@@ -163,7 +195,7 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
         spellcheck="false"
         autocapitalize="off"
         autocomplete="off"
-        placeholder="press : and type a command, try help"
+        placeholder=":help · :theme nord · :about"
       />
       <output class="msg" data-tmux-msg></output>
     </form>
@@ -237,9 +269,23 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
   .pane:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; }
 
   .ph {
-    display: flex; justify-content: space-between; gap: 12px; padding: 5px 12px;
+    display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 5px 12px;
     border-bottom: 1px solid var(--border); background: var(--bg-elev);
     font-size: var(--fs-micro); letter-spacing: var(--track-wide); text-transform: uppercase; color: var(--fg-muted);
+  }
+  .pnum::before { content: attr(data-wide); }
+  .ph-right { display: inline-flex; align-items: center; gap: 8px; }
+  .fig-reset {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-height: 24px; padding: 0 6px; border: 1px solid var(--control-border);
+    background: var(--bg-elev2); color: var(--accent-3); font: inherit; text-transform: lowercase; cursor: pointer;
+  }
+  .fig-reset[hidden] { display: none; }
+  .fig-reset:hover { color: var(--fg); border-color: var(--accent); }
+  .hint-touch { display: none; }
+  @media (hover: none), (max-width: 640px) {
+    .hint-kbd { display: none; }
+    .hint-touch { display: inline; }
   }
   .ph b { color: var(--accent-2); font-weight: var(--fw-bold); }
   .ph em { font-style: normal; color: var(--fg); }
@@ -393,6 +439,7 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
     .tmux.embedded { height: auto; }
     /* the projects are the point of the page; the figure goes last on a phone */
     .embedded .p1 { order: 3; }
+    .embedded .pnum::before { content: attr(data-narrow); }
     .session { display: flex; flex-direction: column; container-type: normal; }
     .p1 { height: 320px; flex: none; }
     .p2 { flex: none; }

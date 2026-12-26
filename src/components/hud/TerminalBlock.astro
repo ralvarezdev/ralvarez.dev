@@ -16,10 +16,14 @@ const { cmd, divider = false, flush = false, figure = false } = Astro.props;
 ---
 
 {divider && <hr class="div" />}
-<Prompt flush={flush}>{cmd}</Prompt>
-<div class:list={['out', { figure }]}><slot /></div>
+<Prompt flush={flush}>{cmd.split(' ').map((tok, i) => <>{i > 0 && ' '}<span class="tok">{tok}</span></>)}</Prompt>
+<div class:list={['out', { figure, 'fx-scroll-in': divider }]}><slot /></div>
 
 <style>
+  .tok {
+    display: inline-block;
+    white-space: nowrap;
+  }
   .out {
     margin-top: var(--s-2h);
   }

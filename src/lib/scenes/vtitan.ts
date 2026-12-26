@@ -104,8 +104,9 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
         ctx.stroke();
       }
 
-      // pillars, far to near
+      // pillars, far to near; collect label candidates so overlapping horizon labels are culled
       const order = pillars.map((_, i) => i).sort((a, b) => depthOf(b, t) - depthOf(a, t));
+      const labelCandidates: Array<{ bx: number; by: number; scale: number; label: string; conf: string }> = [];
       let detecting = false;
       for (const i of order) {
         const d = depthOf(i, t);
@@ -132,19 +133,66 @@ export function mountVtitan(root: HTMLElement): SceneHandle {
           const by = base - ph - 5 - grow;
           const bw = pw + 10 + grow * 2;
           const bh = ph + 10 + grow * 2;
-          ctx.strokeStyle = col("accent", 0.35 + lock * 0.65);
-          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = col("accent", 0.3 + lock * 0.45);
+          ctx.lineWidth = 1.25;
           ctx.strokeRect(bx, by, bw, bh);
-          if (lock >= 1 && scale > 0.22) {
-            const label = `pillar · ${p.red ? "red" : "green"}`;
-            ctx.font = `${Math.max(10, Math.min(13, w / 70))}px ${font}`;
-            const tw = ctx.measureText(label).width + 10;
-            ctx.fillStyle = col("bg", 0.85);
-            ctx.fillRect(bx, by - 18, tw, 17);
-            ctx.fillStyle = col("fg");
-            ctx.fillText(label, bx + 5, by - 5);
+
+          // corner-bracket reticles on locked targets
+          if (lock >= 0.85) {
+            const k = Math.max(6, Math.min(14, bw * 0.22));
+            ctx.strokeStyle = col("accent-3", lock);
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(bx, by + k);
+            ctx.lineTo(bx, by);
+            ctx.lineTo(bx + k, by);
+            ctx.moveTo(bx + bw - k, by);
+            ctx.lineTo(bx + bw, by);
+            ctx.lineTo(bx + bw, by + k);
+            ctx.moveTo(bx, by + bh - k);
+            ctx.lineTo(bx, by + bh);
+            ctx.lineTo(bx + k, by + bh);
+            ctx.moveTo(bx + bw - k, by + bh);
+            ctx.lineTo(bx + bw, by + bh);
+            ctx.lineTo(bx + bw, by + bh - k);
+            ctx.stroke();
+          }
+
+          if (lock >= 1 && scale > 0.34) {
+            const conf = (0.94 + ((i * 7) % 5) * 0.01).toFixed(2);
+            labelCandidates.push({
+              bx,
+              by,
+              scale,
+              label: `pillar · ${p.red ? "red" : "green"}`,
+              conf,
+            });
           }
         }
+      }
+
+      // Greedy near-to-far label placement so distant horizon labels never collide.
+      labelCandidates.sort((a, b) => b.scale - a.scale);
+      const placed: Array<{ x0: number; y0: number; x1: number; y1: number }> = [];
+      const pad = 4;
+      const fs = Math.max(10, Math.min(13, w / 70));
+      ctx.font = `${fs}px ${font}`;
+      for (const c of labelCandidates) {
+        const text = `${c.label} ${c.conf}`;
+        const tw = ctx.measureText(text).width + 10;
+        const lh = 18;
+        const lx = Math.max(4, Math.min(w - tw - 4, c.bx));
+        const ly = Math.max(4, c.by - lh - 2);
+        const box = { x0: lx - pad, y0: ly - pad, x1: lx + tw + pad, y1: ly + lh + pad };
+        if (placed.some((o) => box.x0 < o.x1 && box.x1 > o.x0 && box.y0 < o.y1 && box.y1 > o.y0)) continue;
+        placed.push(box);
+        ctx.fillStyle = col("bg", 0.88);
+        ctx.fillRect(lx, ly, tw, lh);
+        ctx.strokeStyle = col("accent-3", 0.55);
+        ctx.lineWidth = 1;
+        ctx.strokeRect(lx, ly, tw, lh);
+        ctx.fillStyle = col("fg");
+        ctx.fillText(text, lx + 5, ly + lh - 5);
       }
 
       // the layers light in turn: detecting, then handing the result to the code that acts on it

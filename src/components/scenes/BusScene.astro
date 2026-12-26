@@ -170,7 +170,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .cam + .mode { margin-left: 12px; }
   .mode button {
     font: var(--fs-micro) / var(--lh-none) var(--font-mono); letter-spacing: var(--track-wide); text-transform: uppercase;
-    padding: 5px 10px; color: var(--fg-muted); background: none; border: 1px solid var(--control-border); cursor: pointer;
+    min-height: 28px; min-width: 40px; padding: 6px 12px; color: var(--fg-muted); background: none; border: 1px solid var(--control-border); cursor: pointer;
   }
   .mode button + button { border-left: 0; }
   .mode button[aria-pressed='true'] { color: var(--bg); background: var(--accent); border-color: var(--accent); }
@@ -235,7 +235,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .hint { margin: 0; color: var(--fg-muted); max-width: 62ch; }
   .ctl { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; color: var(--fg-muted); }
   .ctl label { display: flex; align-items: center; gap: 6px; }
-  .ctl input[type='range'] { width: 110px; accent-color: var(--accent); }
+  .ctl input[type='range'] { width: 110px; height: 28px; cursor: pointer; accent-color: var(--accent); }
   .ctl output { min-width: 3ch; color: var(--fg); font-variant-numeric: tabular-nums; }
   .ctl button {
     padding: 6px 10px; font: inherit; color: var(--fg-muted); cursor: pointer;
@@ -249,6 +249,7 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   /* below the stage: about and nodes, never over the canvas */
   .lower { display: grid; gap: var(--s-4, 16px); grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
   .about, .nodes { padding: clamp(16px, 2.4vw, 24px); }
+  .nodes { container-type: inline-size; }
   h1 {
     margin: 0; font-size: clamp(2.125rem, 3.6vw, 3rem); font-weight: var(--fw-semibold); line-height: var(--lh-none); letter-spacing: var(--track-display);
     text-shadow: 0 0 28px color-mix(in srgb, var(--accent) 30%, transparent);
@@ -283,13 +284,15 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
     .ctl input[type='range'] { width: 84px; }
     .bio { font-size: var(--fs-ui); }
   }
-  /* Two columns of node groups: the long middle group takes both rows of one column. */
+  /* Two columns of node groups (tablet or narrow desktop): the long middle group spans both rows. */
+  @container (min-width: 310px) and (max-width: 560px) {
+    .groups ul:nth-child(2) { grid-row: span 2; }
+  }
   @media (max-width: 540px) {
     .ctl { width: 100%; }
     .ctl label { flex: 1 1 100%; }
     .ctl input[type='range'] { flex: 1; width: auto; }
     .ctl button { flex: 1 1 0; }
-    .groups ul:nth-child(2) { grid-row: span 2; }
   }
 </style>
 

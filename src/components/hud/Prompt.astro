@@ -24,5 +24,9 @@ const hasCommand = Astro.slots.has("default");
   .ps { color: var(--accent-2); }
   .git { color: var(--success); }
   .dollar { color: var(--fg-faint); }
-  .cmd { color: var(--fg); }
+  .cmd {
+    color: var(--fg);
+    overflow-wrap: break-word;
+    word-break: keep-all;
+  }
 </style>

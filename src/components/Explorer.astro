@@ -23,7 +23,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
 ---
 
 <div class="scrim" data-explorer-scrim></div>
-<aside class="explorer" id="explorer" data-explorer aria-label="Files" tabindex="-1">
+<aside class="explorer fx-chrome-side" id="explorer" data-explorer aria-label="Files" tabindex="-1">
   <header class="ex-head">
     <span class="ex-title">explorer</span>
     <button type="button" class="ex-close" data-explorer-close aria-label="Close files">✕</button>
@@ -63,9 +63,13 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     display: flex;
     flex-direction: column;
     background: var(--bg-elev);
-    border-right: var(--hairline);
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
+  }
+  @media (max-width: 760px) {
+    .explorer {
+      border-right: var(--hairline);
+    }
   }
   .ex-head {
     display: flex;

@@ -31,7 +31,7 @@ const here = label
     ) ?? routes.home);
 ---
 
-<footer class="fx-status" aria-label="Site status">
+<footer class="fx-status fx-chrome-bottom" aria-label="Site status">
   <span class="st-route"><span aria-hidden="true">~/</span>{label ?? here?.label}</span>
   <slot />
   <span class="st-right">
@@ -99,7 +99,10 @@ const here = label
   .st-nav a {
     display: inline-flex;
     align-items: center;
+    justify-content: center;
+    min-width: 24px;
     min-height: 24px;
+    padding-inline: 2px;
     color: inherit;
   }
   .st-nav a[aria-current='page'] {
@@ -114,16 +117,8 @@ const here = label
   }
 
 
-  /* The console button floats at the bottom right of the screen (Console.astro,
-     40px and 14px from the edge); leave it room so it never covers a link. */
-  @media (pointer: coarse), (max-width: 640px) {
-    .fx-status {
-      padding-right: calc(clamp(12px, 3vw, 24px) + 54px);
-    }
-  }
-
-  /* Whenever the floating button is there (the same condition as above), it is
-     the way in; the hint beside it would be a second launcher. */
+  /* On touch and narrow screens the console trigger lives in the workspace
+     masthead; pages without a masthead still show the floating button. */
   @media (pointer: coarse), (max-width: 640px) {
     .st-console {
       display: none;

@@ -46,8 +46,8 @@ import "../styles/fx.css";
     display: none;
     align-items: center;
     justify-content: center;
-    width: 40px;
-    height: 40px;
+    width: 44px;
+    height: 44px;
     font: var(--fw-semibold) var(--fs-meta) / var(--lh-none) var(--font-mono);
     color: var(--fg-muted);
     background: var(--bg-elev);
@@ -69,10 +69,14 @@ import "../styles/fx.css";
     color: var(--accent);
     border-color: var(--accent);
   }
-  /* No keyboard to press ` on: show the button. */
+  /* No keyboard to press ` on: show the floating button only when the page has
+     no docked console trigger in its masthead (e.g., bare /play/* routes). */
   @media (pointer: coarse), (max-width: 640px) {
     .fxc-launch {
       display: inline-flex;
+    }
+    body:has(.mast-cmd) .fxc-launch {
+      display: none;
     }
   }
 
@@ -86,29 +90,54 @@ import "../styles/fx.css";
     flex-direction: column;
     color: var(--fg);
     font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: calc(var(--fx-dur-dialog) * var(--fx-speed));
+    transition-timing-function: var(--fx-ease);
+    transition-behavior: allow-discrete;
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(10px) scale(0.985);
+    }
   }
-  dialog.fxc[open] {
+  dialog.fxc[open]:where(:not([data-closing])) {
     display: flex;
-    animation: fxc-in calc(var(--fx-dur-dialog) * var(--fx-speed)) var(--fx-ease-scan) both;
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transform: translateY(0) scale(1);
+      @starting-style {
+        transform: translateY(12px) scale(0.98);
+      }
+    }
   }
   dialog.fxc::backdrop {
+    background: transparent;
+    backdrop-filter: blur(0px);
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: calc(var(--fx-dur-dialog) * var(--fx-speed));
+    transition-timing-function: var(--fx-ease);
+    transition-behavior: allow-discrete;
+  }
+  dialog.fxc[open]:where(:not([data-closing]))::backdrop {
     background: color-mix(in srgb, var(--bg) 72%, transparent);
     backdrop-filter: blur(3px);
-  }
-  @keyframes fxc-in {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
+    @starting-style {
+      background: transparent;
+      backdrop-filter: blur(0px);
     }
   }
-  html[data-fx-reduce] dialog.fxc[open] {
-    animation: none;
+  html[data-fx-reduce] dialog.fxc,
+  html[data-fx-reduce] dialog.fxc::backdrop {
+    transition: none !important;
+    transform: none !important;
   }
   @media (prefers-reduced-motion: reduce) {
-    dialog.fxc[open] {
-      animation: none;
+    dialog.fxc,
+    dialog.fxc::backdrop {
+      transition-duration: 0.08s;
+      transform: none !important;
     }
   }
   @media (max-width: 640px) {
@@ -331,6 +360,39 @@ import "../styles/fx.css";
     void load().then((c) => c.open());
   };
 
+  let supportsDisplayTransition: boolean | undefined;
+  const canTransitionDisplay = (): boolean => {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (!window.CSS?.supports?.('transition-behavior', 'allow-discrete') || !document.body) return false;
+    const probe = document.createElement('div');
+    probe.style.cssText = 'transition: display 1s allow-discrete !important; display: block;';
+    document.body.append(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  };
+  const supportsTopLayerExit = (): boolean =>
+    Boolean(window.CSS?.supports?.('overlay', 'auto')) && canTransitionDisplay();
+
+  const closeDialog = async (): Promise<void> => {
+    if (!dialog.open) return;
+    if (!supportsTopLayerExit() && !document.documentElement.hasAttribute('data-fx-reduce')) {
+      dialog.setAttribute('data-closing', '');
+      const anims = dialog.getAnimations({ subtree: true });
+      if (anims.length > 0) {
+        await Promise.race([
+          Promise.allSettled(anims.map((a) => a.finished)),
+          new Promise((r) => setTimeout(r, 400)),
+        ]);
+      }
+      if (!dialog.hasAttribute('data-closing')) return;
+      dialog.removeAttribute('data-closing');
+    }
+    dialog.close();
+  };
+
   /** True when a key press is meant for a field, not for the page. */
   const typing = (t: EventTarget | null): boolean =>
     t instanceof HTMLElement && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName));
@@ -341,37 +403,46 @@ import "../styles/fx.css";
     const backtick = e.key === '`' && !e.ctrlKey && !e.metaKey && !typing(e.target);
     if (!shortcut && !backtick) return;
     e.preventDefault();
-    if (dialog.open) dialog.close();
+    if (dialog.open) void closeDialog();
     else open();
   });
 
-  const launch = document.querySelector<HTMLElement>('[data-fxc-launch]')!;
-  launch.addEventListener('click', open);
-  // Warm the chunk before the click lands.
-  launch.addEventListener('pointerenter', () => void load(), { once: true });
-  launch.addEventListener('focus', () => void load(), { once: true });
+  dialog.addEventListener('cancel', (e) => {
+    e.preventDefault();
+    void closeDialog();
+  });
 
-  // Hide the button while the page scrolls down; show it again on any scroll
-  // up, when focus lands on it, or once the scrolling stops. Near the top it
-  // stays put.
-  const AWAY_AFTER = 80;
-  const REST_MS = 700;
-  let lastY = scrollY;
-  let rest: number | undefined;
-  const show = (): void => launch.removeAttribute('data-away');
-  addEventListener(
-    'scroll',
-    () => {
-      const dy = scrollY - lastY;
-      lastY = scrollY;
-      if (dy < 0 || scrollY < AWAY_AFTER) show();
-      else if (dy > 0) launch.setAttribute('data-away', '');
-      clearTimeout(rest);
-      rest = window.setTimeout(show, REST_MS);
-    },
-    { passive: true },
-  );
-  launch.addEventListener('focus', show);
+  const launchers = document.querySelectorAll<HTMLElement>('[data-fxc-launch]');
+  for (const btn of launchers) {
+    btn.addEventListener('click', open);
+    // Warm the chunk before the click lands.
+    btn.addEventListener('pointerenter', () => void load(), { once: true });
+    btn.addEventListener('focus', () => void load(), { once: true });
+  }
 
-  document.querySelector('[data-fxc-close]')!.addEventListener('click', () => dialog.close());
+  // Hide the floating fallback button while the page scrolls down; show it
+  // again on scroll up, focus, or once scrolling stops.
+  const fab = document.querySelector<HTMLElement>('.fxc-launch[data-fxc-launch]');
+  if (fab) {
+    const AWAY_AFTER = 80;
+    const REST_MS = 700;
+    let lastY = scrollY;
+    let rest: number | undefined;
+    const show = (): void => fab.removeAttribute('data-away');
+    addEventListener(
+      'scroll',
+      () => {
+        const dy = scrollY - lastY;
+        lastY = scrollY;
+        if (dy < 0 || scrollY < AWAY_AFTER) show();
+        else if (dy > 0) fab.setAttribute('data-away', '');
+        clearTimeout(rest);
+        rest = window.setTimeout(show, REST_MS);
+      },
+      { passive: true },
+    );
+    fab.addEventListener('focus', show);
+  }
+
+  document.querySelector('[data-fxc-close]')!.addEventListener('click', () => void closeDialog());
 </script>
