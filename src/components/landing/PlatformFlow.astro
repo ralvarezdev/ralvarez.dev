@@ -1,0 +1,629 @@
+---
+/**
+ * Interactive 4-lane SVG topology diagram showcasing how personal apps,
+ * shared platform services, MCP clients, and backing stores connect.
+ * Precomputes all geometry and adjacency at build time so the client script
+ * stays minimal; renders the full static topology when JavaScript is off.
+ */
+import "../../styles/fx.css";
+import {
+  connectedTo,
+  edgePath,
+  FLOW_H,
+  FLOW_W,
+  nodeById,
+  PLATFORM_EDGES,
+  PLATFORM_LANES,
+  PLATFORM_NODES,
+  PLATFORM_SCENARIOS,
+} from "../../lib/landing/platform-flow";
+
+const initial = PLATFORM_SCENARIOS[0];
+
+const clientData = JSON.stringify({
+  s: Object.fromEntries(PLATFORM_SCENARIOS.map((sc) => [sc.id, [sc.summary, sc.steps, sc.nodes, sc.edges]])),
+  n: Object.fromEntries(
+    PLATFORM_NODES.map((n) => {
+      const rel = connectedTo(n.id);
+      return [n.id, [n.title, n.desc, n.href ?? "", rel.nodes, rel.edges]];
+    }),
+  ),
+});
+
+const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
+  const from = nodeById(edge.from);
+  const to = nodeById(edge.to);
+  if (!from || !to) return [];
+  return [{ ...edge, d: edgePath(from, to) }];
+});
+---
+
+<figure class="pflow fx-frame" data-pflow data-pf-data={clientData} aria-labelledby="pflow-cap">
+  <div class="pf-head">
+    <div>
+      <p class="pf-kicker">Illustrative architecture</p>
+      <p id="pflow-cap" class="pf-title">How the personal apps &amp; platform connect</p>
+    </div>
+    <button
+      type="button"
+      class="pf-btn fx-press"
+      data-pf-pause
+      aria-pressed="false"
+    >
+      Pause flow
+    </button>
+  </div>
+
+  <div class="pf-tabs" role="tablist" aria-label="Platform flow scenarios">
+    {PLATFORM_SCENARIOS.map((sc, i) => (
+      <button
+        type="button"
+        role="tab"
+        class="pf-tab fx-press"
+        data-pf-scene={sc.id}
+        aria-selected={i === 0 ? "true" : "false"}
+      >
+        {sc.label}
+      </button>
+    ))}
+  </div>
+
+  <div
+    class="pf-scroll"
+    tabindex="0"
+    role="region"
+    aria-label="Scrollable platform architecture diagram"
+  >
+    <svg
+      class="pf-svg"
+      viewBox={`0 0 ${FLOW_W} ${FLOW_H}`}
+      width={FLOW_W}
+      height={FLOW_H}
+      data-pf-svg
+      role="img"
+      aria-label="Four-lane topology connecting Web UIs, Android, AI Agents, and Git repos through ralvafi, ralvagym, ralvadocket, and ralvabacklog into ralvapass and ralvasend, backed by PostgreSQL, NATS, and SMTP or Web Push delivery."
+    >
+      <defs>
+        <pattern id="pf-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+          <circle cx="1" cy="1" r="1" fill="var(--fg-faint)" opacity="0.45"></circle>
+        </pattern>
+        <marker
+          id="pf-arrow"
+          viewBox="0 0 8 8"
+          refX="7"
+          refY="4"
+          markerWidth="6"
+          markerHeight="6"
+          orient="auto"
+        >
+          <path d="M 0 1 L 7 4 L 0 7 z" fill="context-stroke"></path>
+        </marker>
+        {renderedEdges.map((edge) => (
+          <path id={`pf-path-${edge.id}`} d={edge.d} fill="none"></path>
+        ))}
+      </defs>
+
+      <rect width={FLOW_W} height={FLOW_H} fill="url(#pf-grid)" aria-hidden="true"></rect>
+
+      {PLATFORM_LANES.map((lane) => (
+        <g class="pf-lane" aria-hidden="true">
+          <rect
+            x={lane.x - 10}
+            y="18"
+            width={lane.w + 20}
+            height={FLOW_H - 36}
+            rx="4"
+            class="pf-lane-bg"
+          ></rect>
+          <text x={lane.x} y="42" class="pf-lane-idx">{lane.index}</text>
+          <text x={lane.x + 24} y="42" class="pf-lane-label">{lane.label}</text>
+        </g>
+      ))}
+
+      <g class="pf-edges" aria-hidden="true">
+        {renderedEdges.map((edge) => (
+          <g class={`pf-edge is-on pf-tone-${edge.tone}`} data-pf-edge={edge.id}>
+            <use href={`#pf-path-${edge.id}`} class="pf-wire" marker-end="url(#pf-arrow)"></use>
+            <use
+              href={`#pf-path-${edge.id}`}
+              class="pf-energy"
+              style={`--pf-dur:${edge.dur}s;--pf-delay:-${edge.delay}s`}
+            ></use>
+            <g class="pf-packet">
+              <circle r="5.5" class="pf-pkt-halo"></circle>
+              <circle r="2.6" class="pf-pkt-core"></circle>
+              <animateMotion
+                dur={`${edge.dur}s`}
+                begin={`-${edge.delay}s`}
+                repeatCount="indefinite"
+              >
+                <mpath href={`#pf-path-${edge.id}`}></mpath>
+              </animateMotion>
+            </g>
+            <g class="pf-packet">
+              <circle r="4.5" class="pf-pkt-halo"></circle>
+              <circle r="2.1" class="pf-pkt-core"></circle>
+              <animateMotion
+                dur={`${edge.dur}s`}
+                begin={`-${(edge.delay + edge.dur / 2).toFixed(2)}s`}
+                repeatCount="indefinite"
+              >
+                <mpath href={`#pf-path-${edge.id}`}></mpath>
+              </animateMotion>
+            </g>
+          </g>
+        ))}
+      </g>
+
+      <g class="pf-nodes">
+        {PLATFORM_NODES.map((node) => (
+          <g
+            class={`pf-node is-on pf-tone-${node.tone}`}
+            role="button"
+            tabindex="0"
+            aria-pressed="false"
+            aria-label={`${node.title}: ${node.sub}`}
+            data-pf-node={node.id}
+            transform={`translate(${node.x}, ${node.y})`}
+          >
+            <rect width={node.w} height={node.h} rx="3" class="pf-node-box"></rect>
+            <rect width="3" height={node.h} rx="1" class="pf-node-bar"></rect>
+            <circle cx={node.w - 14} cy="16" r="3.5" class="pf-node-dot"></circle>
+            <text x="14" y="24" class="pf-node-title">{node.title}</text>
+            <text x="14" y="42" class="pf-node-sub">{node.sub}</text>
+            <text x="14" y={node.h - 10} class="pf-node-tag">{node.tag}</text>
+          </g>
+        ))}
+      </g>
+    </svg>
+  </div>
+
+  <figcaption class="pf-ledger" aria-live="polite">
+    <div class="pf-ledger-copy">
+      <strong class="pf-ledger-title" data-pf-ltitle>{initial.label}</strong>
+      <p class="pf-ledger-summary" data-pf-summary>{initial.summary}</p>
+      <ol class="pf-steps" data-pf-steps>
+        {initial.steps.map((step) => <li>{step}</li>)}
+      </ol>
+    </div>
+    <a class="pf-case-link fx-press" data-pf-link href="/projects" hidden>
+      Open case study →
+    </a>
+  </figcaption>
+</figure>
+
+<style>
+  .pflow {
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-4);
+    min-width: 0;
+  }
+  .pf-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  .pf-kicker {
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--accent-3);
+  }
+  .pf-title {
+    margin-top: var(--s-1);
+    font: var(--fw-bold) var(--fs-card) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-tight);
+    color: var(--fg);
+  }
+  .pf-btn,
+  .pf-tab {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    background: var(--bg);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    cursor: pointer;
+    white-space: nowrap;
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pf-btn:hover,
+  .pf-btn:focus-visible,
+  .pf-tab:hover,
+  .pf-tab:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pf-btn[aria-pressed="true"],
+  .pf-tab[aria-selected="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .pf-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  :global(html:not(.fx-js)) .pf-tabs,
+  :global(html:not(.fx-js)) .pf-btn {
+    display: none;
+  }
+  .pf-scroll {
+    overflow-x: auto;
+    border: var(--hairline);
+    background: var(--bg);
+  }
+  .pf-svg {
+    display: block;
+    width: 100%;
+    min-width: 780px;
+    height: auto;
+    font-family: var(--font-mono);
+  }
+  .pf-tone-accent {
+    --pf-tone: var(--accent);
+  }
+  .pf-tone-accent-2 {
+    --pf-tone: var(--accent-2);
+  }
+  .pf-tone-accent-3 {
+    --pf-tone: var(--accent-3);
+  }
+  .pf-tone-success {
+    --pf-tone: var(--success);
+  }
+  .pf-tone-warn {
+    --pf-tone: var(--warn);
+  }
+  .pf-lane-bg {
+    fill: color-mix(in srgb, var(--bg-elev) 72%, transparent);
+    stroke: var(--border);
+    stroke-width: 1;
+  }
+  .pf-lane-idx {
+    fill: var(--accent);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+  }
+  .pf-lane-label {
+    fill: var(--fg-muted);
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .pf-edge {
+    transition: opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pf-edge:not(.is-on) {
+    opacity: 0.18;
+  }
+  .pf-wire {
+    stroke: color-mix(in srgb, var(--pf-tone) 34%, var(--border));
+    stroke-width: 1.5;
+  }
+  .pf-energy {
+    stroke: var(--pf-tone);
+    stroke-width: 1.75;
+    stroke-dasharray: 5 10;
+    stroke-linecap: round;
+    animation: pf-dash var(--pf-dur, 2.8s) linear var(--pf-delay, 0s) infinite;
+  }
+  .pf-edge.is-on .pf-energy {
+    opacity: 0.9;
+  }
+  .pf-edge:not(.is-on) .pf-energy,
+  .pf-edge:not(.is-on) .pf-packet {
+    display: none;
+  }
+  .pf-pkt-halo {
+    fill: var(--pf-tone);
+    opacity: 0.28;
+  }
+  .pf-pkt-core {
+    fill: var(--fg);
+  }
+  .pf-node {
+    cursor: pointer;
+    outline: none;
+    transition: opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pf-node-box {
+    fill: var(--bg-elev);
+    stroke: var(--control-border);
+    stroke-width: 1;
+    transition:
+      stroke calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      fill calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .pf-node.is-on .pf-node-box {
+    fill: color-mix(in srgb, var(--pf-tone) 9%, var(--bg-elev));
+    stroke: color-mix(in srgb, var(--pf-tone) 65%, var(--control-border));
+  }
+  .pf-node[aria-pressed="true"] .pf-node-box,
+  .pf-node:hover .pf-node-box,
+  .pf-node:focus-visible .pf-node-box {
+    stroke: var(--pf-tone);
+    stroke-width: 2;
+  }
+  .pf-node-bar {
+    fill: var(--pf-tone);
+    opacity: 0.5;
+  }
+  .pf-node.is-on .pf-node-bar {
+    opacity: 1;
+  }
+  .pf-node-dot {
+    fill: var(--pf-tone);
+    opacity: 0.45;
+  }
+  .pf-node.is-on .pf-node-dot {
+    opacity: 1;
+  }
+  .pf-node-title {
+    fill: var(--fg-muted);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .pf-node.is-on .pf-node-title {
+    fill: var(--fg);
+  }
+  .pf-node-sub {
+    fill: var(--fg-muted);
+    font-size: 10.5px;
+  }
+  .pf-node-tag {
+    fill: var(--pf-tone);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+  }
+  .pf-node:not(.is-on) .pf-node-tag {
+    fill: var(--fg-muted);
+  }
+  .pf-node:not(.is-on) .pf-node-box {
+    stroke: var(--border);
+  }
+  .pflow.is-paused .pf-energy {
+    animation-play-state: paused;
+  }
+  .pflow.is-paused .pf-packet {
+    opacity: 0;
+  }
+  .pf-ledger {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3) var(--s-4);
+    padding-top: var(--s-3);
+    border-top: var(--hairline);
+  }
+  .pf-ledger-copy {
+    display: grid;
+    gap: var(--s-1h);
+    min-width: 0;
+    flex: 1 1 320px;
+  }
+  .pf-ledger-title {
+    font: var(--fw-semibold) var(--fs-small) / var(--lh-tight) var(--font-mono);
+    color: var(--accent);
+    letter-spacing: var(--track-snug);
+  }
+  .pf-ledger-summary {
+    font-size: var(--fs-meta);
+    line-height: var(--lh-normal);
+    color: var(--fg-muted);
+  }
+  .pf-steps {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1h);
+    margin-top: var(--s-1);
+  }
+  .pf-steps :global(li) {
+    padding: var(--s-1) var(--s-2);
+    border: 1px solid color-mix(in srgb, var(--fg-muted) 35%, var(--border));
+    background: var(--bg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .pf-case-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-3);
+    background: var(--bg-elev2);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .pf-case-link:hover,
+  .pf-case-link:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .pf-case-link[hidden] {
+    display: none;
+  }
+  @keyframes pf-dash {
+    to {
+      stroke-dashoffset: -30;
+    }
+  }
+  @media (pointer: coarse) {
+    .pf-btn,
+    .pf-tab,
+    .pf-case-link {
+      min-height: 44px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .pf-btn,
+    .pf-tab,
+    .pf-edge,
+    .pf-node,
+    .pf-node-box {
+      transition: none;
+    }
+    .pf-energy {
+      animation: none;
+    }
+    .pf-packet {
+      display: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .pf-energy {
+    animation: none;
+  }
+  :global(html[data-fx-reduce]) .pf-packet {
+    display: none;
+  }
+</style>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-pflow]");
+  if (root?.dataset.pfData) {
+    type D = {
+      s: Record<string, [string, string[], string[], string[]]>;
+      n: Record<string, [string, string, string, string[], string[]]>;
+    };
+    const { s, n } = JSON.parse(root.dataset.pfData) as D;
+    const svg = root.querySelector<SVGSVGElement>("[data-pf-svg]");
+    const pBtn = root.querySelector<HTMLButtonElement>("[data-pf-pause]");
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>("[data-pf-scene]")];
+    const nodes = [...root.querySelectorAll<SVGGElement>("[data-pf-node]")];
+    const edges = [...root.querySelectorAll<SVGGElement>("[data-pf-edge]")];
+    const q = <T extends HTMLElement>(sel: string) => root.querySelector<T>(sel);
+    const titleEl = q("[data-pf-ltitle]");
+    const sumEl = q("[data-pf-summary]");
+    const stepsEl = q("[data-pf-steps]");
+    const linkEl = q<HTMLAnchorElement>("[data-pf-link]");
+    let scene = "all";
+    let pin = "";
+    let hov = "";
+    let paused = false;
+
+    const render = () => {
+      const act = hov || pin;
+      const nd = act ? n[act] : undefined;
+      const sc = s[scene];
+      const [title, sum, steps, ns, es, href] = nd
+        ? [nd[0], nd[1], [`${nd[4].length} connected edge${nd[4].length === 1 ? "" : "s"}`], nd[3], nd[4], nd[2]]
+        : sc
+          ? [
+              tabs.find((t) => t.dataset.pfScene === scene)?.textContent?.trim() ?? scene,
+              sc[0],
+              sc[1],
+              sc[2],
+              sc[3],
+              "",
+            ]
+          : ["", "", [], [], [], ""];
+      const nSet = new Set(ns);
+      const eSet = new Set(es);
+      for (const el of nodes) {
+        el.classList.toggle("is-on", nSet.has(el.dataset.pfNode ?? ""));
+        el.setAttribute("aria-pressed", String(el.dataset.pfNode === pin));
+      }
+      for (const el of edges) el.classList.toggle("is-on", eSet.has(el.dataset.pfEdge ?? ""));
+      for (const t of tabs) t.setAttribute("aria-selected", String(t.dataset.pfScene === scene));
+      if (titleEl) titleEl.textContent = title;
+      if (sumEl) sumEl.textContent = sum;
+      stepsEl?.replaceChildren(
+        ...steps.map((txt) => Object.assign(document.createElement("li"), { textContent: txt })),
+      );
+      if (linkEl) {
+        linkEl.hidden = !href;
+        if (href) linkEl.href = href;
+      }
+    };
+
+    const setPaused = (v: boolean) => {
+      paused = v;
+      root.classList.toggle("is-paused", v);
+      pBtn?.setAttribute("aria-pressed", String(v));
+      if (pBtn) pBtn.textContent = v ? "Resume flow" : "Pause flow";
+      if (svg && typeof svg.pauseAnimations === "function") {
+        if (v) svg.pauseAnimations();
+        else svg.unpauseAnimations();
+      }
+    };
+
+    const nodeOf = (ev: Event) =>
+      (ev.target as Element | null)?.closest?.<SVGGElement>("[data-pf-node]")?.dataset.pfNode ?? "";
+    const clearHov = () => {
+      if (hov) {
+        hov = "";
+        render();
+      }
+    };
+
+    root.addEventListener("click", (ev) => {
+      const target = ev.target as Element | null;
+      const tab = target?.closest?.<HTMLButtonElement>("[data-pf-scene]");
+      if (tab) {
+        scene = tab.dataset.pfScene ?? "all";
+        pin = "";
+        hov = "";
+        render();
+        return;
+      }
+      if (target?.closest?.("[data-pf-pause]")) {
+        setPaused(!paused);
+        return;
+      }
+      const id = nodeOf(ev);
+      if (id) {
+        pin = pin === id ? "" : id;
+        render();
+      }
+    });
+    svg?.addEventListener("pointerover", (ev) => {
+      const id = nodeOf(ev);
+      if (id !== hov) {
+        hov = id;
+        render();
+      }
+    });
+    svg?.addEventListener("pointerleave", clearHov);
+    svg?.addEventListener("focusin", (ev) => {
+      const id = nodeOf(ev);
+      if (id !== hov) {
+        hov = id;
+        render();
+      }
+    });
+    svg?.addEventListener("focusout", clearHov);
+    root.addEventListener("keydown", (ev) => {
+      const id = nodeOf(ev);
+      if (id && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        pin = pin === id ? "" : id;
+        render();
+      } else if (ev.key === "Escape" && (pin || hov)) {
+        pin = "";
+        hov = "";
+        render();
+      }
+    });
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.hasAttribute("data-fx-reduce")
+    )
+      setPaused(true);
+  }
+</script>

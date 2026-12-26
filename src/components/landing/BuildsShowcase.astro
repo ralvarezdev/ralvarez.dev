@@ -10,6 +10,7 @@ import { CATEGORY_LABELS, categoriesOf, secondaryBuilds } from "../../lib/landin
 import { langColor } from "../../lib/projects";
 import type { SceneProject } from "../../lib/scenes/types";
 import Chip from "../hud/Chip.astro";
+import PlatformFlow from "./PlatformFlow.astro";
 
 interface Props {
   projects: SceneProject[];
@@ -45,6 +46,8 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
         ))}
       </div>
     </header>
+
+    <PlatformFlow />
 
     <div class="build-grid">
       {builds.map((p) => {
