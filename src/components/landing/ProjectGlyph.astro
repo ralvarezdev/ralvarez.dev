@@ -1,0 +1,301 @@
+---
+/**
+ * Compact decorative miniature architecture blueprint rendered at the top of
+ * each secondary build card. Zero client JS; aria-hidden because the card
+ * carries full semantic text and links.
+ */
+import type { GlyphSlug } from "../../lib/project-diagrams";
+
+interface Props {
+  slug: GlyphSlug;
+}
+
+const { slug } = Astro.props;
+const p = `pg-${slug}`;
+---
+
+<div class="pglyph" aria-hidden="true">
+  <svg
+    class="pg-svg"
+    viewBox="0 0 320 68"
+    width="320"
+    height="68"
+    focusable="false"
+  >
+    <defs>
+      <pattern id={`${p}-grid`} width="16" height="16" patternUnits="userSpaceOnUse">
+        <path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="0.7"></path>
+      </pattern>
+      {slug === "ralvafi" && (
+        <>
+          <path id={`${p}-a`} d="M 28 18 C 72 18, 92 34, 132 34" fill="none"></path>
+          <path id={`${p}-b`} d="M 28 50 C 72 50, 92 34, 132 34" fill="none"></path>
+          <path id={`${p}-c`} d="M 188 34 C 228 34, 240 20, 274 20" fill="none"></path>
+          <path id={`${p}-d`} d="M 188 34 C 228 34, 240 48, 274 48" fill="none"></path>
+        </>
+      )}
+      {slug === "ralvagym" && (
+        <path id={`${p}-curve`} d="M 32 54 C 76 48, 108 38, 148 40 C 188 42, 224 22, 286 14" fill="none"></path>
+      )}
+      {slug === "ralvapass" && (
+        <>
+          <path id={`${p}-in`} d="M 62 40 C 98 40, 104 34, 136 34" fill="none"></path>
+          <path id={`${p}-arc`} d="M 160 12 C 160 2, 46 2, 46 28" fill="none"></path>
+          <path id={`${p}-out`} d="M 184 34 C 218 34, 232 22, 266 22" fill="none"></path>
+          <path id={`${p}-out2`} d="M 184 34 C 218 34, 232 48, 266 48" fill="none"></path>
+        </>
+      )}
+      {slug === "ralvasend" && (
+        <>
+          <path id={`${p}-in`} d="M 62 34 L 116 34" fill="none"></path>
+          <path id={`${p}-e1`} d="M 166 26 C 204 26, 214 22, 250 22" fill="none"></path>
+          <path id={`${p}-e2`} d="M 166 42 C 204 42, 214 48, 250 48" fill="none"></path>
+          <path id={`${p}-rt`} d="M 290 16 C 290 4, 258 4, 258 16" fill="none"></path>
+        </>
+      )}
+      {slug === "ralvadocket" && (
+        <>
+          <path id={`${p}-l1`} d="M 66 20 C 98 20, 104 22, 134 22" fill="none"></path>
+          <path id={`${p}-l2`} d="M 66 48 C 98 48, 104 46, 134 46" fill="none"></path>
+          <path id={`${p}-r1`} d="M 186 22 C 218 22, 224 22, 256 22" fill="none"></path>
+          <path id={`${p}-r2`} d="M 186 46 C 218 46, 224 46, 256 46" fill="none"></path>
+          <path id={`${p}-rx`} d="M 186 26 C 222 26, 220 44, 256 44" fill="none"></path>
+        </>
+      )}
+      {slug === "ralvabacklog" && (
+        <>
+          <path id={`${p}-w`} d="M 52 34 L 104 34" fill="none"></path>
+          <path id={`${p}-f1`} d="M 140 28 C 166 28, 166 16, 190 16" fill="none"></path>
+          <path id={`${p}-f2`} d="M 140 34 L 190 34" fill="none"></path>
+          <path id={`${p}-f3`} d="M 140 40 C 166 40, 166 52, 190 52" fill="none"></path>
+          <path id={`${p}-s`} d="M 244 34 L 278 34" fill="none"></path>
+        </>
+      )}
+      {slug === "wro-fe-2027" && (
+        <path id={`${p}-rv`} d="M 46 52 C 74 34, 118 52, 152 32 C 186 12, 224 28, 272 16" fill="none"></path>
+      )}
+    </defs>
+
+    <rect width="320" height="68" fill={`url(#${p}-grid)`} opacity="0.65"></rect>
+
+    {slug === "ralvafi" && (
+      <g>
+        <rect x="8" y="10" width="20" height="16" rx="2" class="pg-node pg-c3"></rect>
+        <rect x="8" y="42" width="20" height="16" rx="2" class="pg-node pg-c2"></rect>
+        <polygon points="142,10 178,10 188,34 178,58 142,58 132,34" class="pg-hex pg-c1"></polygon>
+        <rect x="274" y="10" width="38" height="20" rx="3" class="pg-node pg-c1"></rect>
+        <rect x="274" y="38" width="38" height="20" rx="9" class="pg-node pg-c2"></rect>
+        <use href={`#${p}-a`} class="pg-wire pg-c3"></use>
+        <use href={`#${p}-b`} class="pg-wire pg-c2"></use>
+        <use href={`#${p}-c`} class="pg-wire pg-c1"></use>
+        <use href={`#${p}-d`} class="pg-wire pg-c2"></use>
+        <circle r="2.6" class="pg-packet pg-c3">
+          <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-a`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.6" class="pg-packet pg-c2">
+          <animateMotion dur="2.6s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-b`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.6" class="pg-packet pg-c1">
+          <animateMotion dur="2.1s" begin="-0.5s" repeatCount="indefinite"><mpath href={`#${p}-c`}></mpath></animateMotion>
+        </circle>
+      </g>
+    )}
+
+    {slug === "ralvagym" && (
+      <g>
+        <line x1="24" y1="56" x2="296" y2="56" class="pg-wire pg-muted"></line>
+        <path d="M 32 54 C 76 48, 108 38, 148 40 C 188 42, 224 22, 286 14 L 286 56 L 32 56 Z" class="pg-area pg-ok"></path>
+        <use href={`#${p}-curve`} class="pg-line pg-ok"></use>
+        <circle r="4.5" class="pg-halo pg-ok">
+          <animateMotion dur="3.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-curve`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.3" class="pg-packet pg-ok">
+          <animateMotion dur="3.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-curve`}></mpath></animateMotion>
+        </circle>
+        <rect x="24" y="10" width="44" height="12" rx="2" class="pg-node pg-w"></rect>
+      </g>
+    )}
+
+    {slug === "ralvapass" && (
+      <g>
+        <rect x="16" y="28" width="46" height="24" rx="2" class="pg-node pg-c3"></rect>
+        <polygon points="146,12 174,12 184,34 174,56 146,56 136,34" class="pg-hex pg-c1"></polygon>
+        <rect x="266" y="12" width="38" height="20" rx="3" class="pg-node pg-c1"></rect>
+        <rect x="266" y="38" width="38" height="20" rx="8" class="pg-node pg-c2"></rect>
+        <use href={`#${p}-in`} class="pg-wire pg-c3"></use>
+        <use href={`#${p}-arc`} class="pg-wire pg-ok" stroke-dasharray="3 3"></use>
+        <use href={`#${p}-out`} class="pg-wire pg-c1"></use>
+        <use href={`#${p}-out2`} class="pg-wire pg-c2"></use>
+        <circle r="2.6" class="pg-packet pg-ok">
+          <animateMotion dur="2.8s" begin="-0.4s" repeatCount="indefinite"><mpath href={`#${p}-arc`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.4" class="pg-packet pg-c3">
+          <animateMotion dur="2.0s" begin="-0.8s" repeatCount="indefinite"><mpath href={`#${p}-in`}></mpath></animateMotion>
+        </circle>
+      </g>
+    )}
+
+    {slug === "ralvasend" && (
+      <g>
+        <rect x="92" y="6" width="218" height="56" rx="3" class="pg-zone pg-ok" stroke-dasharray="4 3"></rect>
+        <rect x="14" y="22" width="48" height="24" rx="2" class="pg-node pg-c3"></rect>
+        <rect x="116" y="18" width="50" height="32" rx="3" class="pg-node pg-ok"></rect>
+        <rect x="250" y="14" width="48" height="16" rx="2" class="pg-node pg-ok"></rect>
+        <rect x="250" y="40" width="48" height="16" rx="2" class="pg-node pg-c3"></rect>
+        <use href={`#${p}-in`} class="pg-wire pg-c3"></use>
+        <use href={`#${p}-e1`} class="pg-wire pg-ok"></use>
+        <use href={`#${p}-e2`} class="pg-wire pg-c3"></use>
+        <use href={`#${p}-rt`} class="pg-wire pg-w" stroke-dasharray="2 2"></use>
+        <circle r="2.4" class="pg-packet pg-c3">
+          <animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-in`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.4" class="pg-packet pg-w">
+          <animateMotion dur="2.2s" begin="-0.6s" repeatCount="indefinite"><mpath href={`#${p}-rt`}></mpath></animateMotion>
+        </circle>
+      </g>
+    )}
+
+    {slug === "ralvadocket" && (
+      <g>
+        <rect x="16" y="10" width="50" height="20" rx="2" class="pg-node pg-w"></rect>
+        <rect x="16" y="38" width="50" height="20" rx="2" class="pg-node pg-c2"></rect>
+        <rect x="122" y="6" width="76" height="56" rx="3" class="pg-zone pg-c3" stroke-dasharray="4 3"></rect>
+        <rect x="134" y="12" width="52" height="18" rx="4" class="pg-node pg-w"></rect>
+        <rect x="134" y="38" width="52" height="18" rx="4" class="pg-node pg-c2"></rect>
+        <rect x="256" y="12" width="48" height="18" rx="2" class="pg-node pg-c3"></rect>
+        <rect x="256" y="38" width="48" height="18" rx="2" class="pg-node pg-c1"></rect>
+        <use href={`#${p}-l1`} class="pg-wire pg-w"></use>
+        <use href={`#${p}-l2`} class="pg-wire pg-c2"></use>
+        <use href={`#${p}-r1`} class="pg-wire pg-c3"></use>
+        <use href={`#${p}-r2`} class="pg-wire pg-c1"></use>
+        <use href={`#${p}-rx`} class="pg-wire pg-c1" stroke-dasharray="2 3"></use>
+        <circle r="2.4" class="pg-packet pg-w">
+          <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-l1`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.4" class="pg-packet pg-c2">
+          <animateMotion dur="2.4s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-l2`}></mpath></animateMotion>
+        </circle>
+      </g>
+    )}
+
+    {slug === "ralvabacklog" && (
+      <g>
+        <rect x="14" y="22" width="38" height="24" rx="2" class="pg-node pg-c1"></rect>
+        <polygon points="112,18 132,18 140,34 132,50 112,50 104,34" class="pg-hex pg-c1"></polygon>
+        <rect x="190" y="9" width="54" height="14" rx="2" class="pg-node pg-w"></rect>
+        <rect x="190" y="27" width="54" height="14" rx="2" class="pg-node pg-c3"></rect>
+        <rect x="190" y="45" width="54" height="14" rx="2" class="pg-node pg-ok"></rect>
+        <rect x="278" y="22" width="30" height="24" rx="3" class="pg-node pg-c3"></rect>
+        <use href={`#${p}-w`} class="pg-wire pg-c1"></use>
+        <use href={`#${p}-f1`} class="pg-wire pg-w"></use>
+        <use href={`#${p}-f2`} class="pg-wire pg-c3"></use>
+        <use href={`#${p}-f3`} class="pg-wire pg-ok"></use>
+        <use href={`#${p}-s`} class="pg-wire pg-c3"></use>
+        <circle r="2.3" class="pg-packet pg-c1">
+          <animateMotion dur="2.0s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-w`}></mpath></animateMotion>
+        </circle>
+        <circle r="2.3" class="pg-packet pg-ok">
+          <animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-f3`}></mpath></animateMotion>
+        </circle>
+      </g>
+    )}
+
+    {slug === "wro-fe-2027" && (
+      <g>
+        <rect x="108" y="14" width="44" height="18" rx="2" class="pg-obs"></rect>
+        <rect x="184" y="36" width="48" height="18" rx="2" class="pg-obs"></rect>
+        <rect x="24" y="44" width="26" height="14" rx="2" class="pg-node pg-ok"></rect>
+        <rect x="268" y="8" width="28" height="14" rx="2" class="pg-node pg-c3"></rect>
+        <use href={`#${p}-rv`} class="pg-wire pg-c3" stroke-dasharray="3 3"></use>
+        <g class="pg-packet">
+          <circle r="5.5" class="pg-halo pg-c3"></circle>
+          <polygon points="-4.5,-3 5.5,0 -4.5,3 -2,0" class="pg-rover"></polygon>
+          <animateMotion dur="3.4s" begin="-0.5s" repeatCount="indefinite" rotate="auto">
+            <mpath href={`#${p}-rv`}></mpath>
+          </animateMotion>
+        </g>
+      </g>
+    )}
+  </svg>
+</div>
+
+<style>
+  .pglyph {
+    border: var(--hairline);
+    background: var(--bg);
+    overflow: hidden;
+  }
+  .pg-svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 320 / 68;
+  }
+  .pg-c1 {
+    --pg-tone: var(--accent);
+  }
+  .pg-c2 {
+    --pg-tone: var(--accent-2);
+  }
+  .pg-c3 {
+    --pg-tone: var(--accent-3);
+  }
+  .pg-ok {
+    --pg-tone: var(--success);
+  }
+  .pg-w {
+    --pg-tone: var(--warn);
+  }
+  .pg-muted {
+    --pg-tone: var(--border);
+  }
+  .pg-zone {
+    fill: color-mix(in srgb, var(--pg-tone) 5%, transparent);
+    stroke: color-mix(in srgb, var(--pg-tone) 45%, var(--border));
+    stroke-width: 1;
+  }
+  .pg-node,
+  .pg-hex {
+    fill: color-mix(in srgb, var(--pg-tone) 12%, var(--bg-elev));
+    stroke: color-mix(in srgb, var(--pg-tone) 70%, var(--control-border));
+    stroke-width: 1;
+  }
+  .pg-obs {
+    fill: color-mix(in srgb, var(--warn) 18%, var(--bg-elev));
+    stroke: var(--warn);
+    stroke-width: 1;
+  }
+  .pg-wire {
+    fill: none;
+    stroke: color-mix(in srgb, var(--pg-tone) 55%, var(--border));
+    stroke-width: 1.25;
+  }
+  .pg-line {
+    fill: none;
+    stroke: var(--pg-tone);
+    stroke-width: 1.8;
+    stroke-linecap: round;
+  }
+  .pg-area {
+    fill: color-mix(in srgb, var(--pg-tone) 14%, transparent);
+    stroke: none;
+  }
+  .pg-halo {
+    fill: var(--pg-tone);
+    opacity: 0.34;
+  }
+  .pg-packet {
+    fill: var(--fg);
+  }
+  .pg-rover {
+    fill: var(--fg);
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
+    .pg-packet {
+      display: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .pg-packet {
+    display: none;
+  }
+</style>

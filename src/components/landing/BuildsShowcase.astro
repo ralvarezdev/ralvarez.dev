@@ -7,10 +7,12 @@
  */
 import "../../styles/fx.css";
 import { CATEGORY_LABELS, categoriesOf, secondaryBuilds } from "../../lib/landing/stack-matrix";
+import { isGlyphSlug } from "../../lib/project-diagrams";
 import { langColor } from "../../lib/projects";
 import type { SceneProject } from "../../lib/scenes/types";
 import Chip from "../hud/Chip.astro";
 import PlatformFlow from "./PlatformFlow.astro";
+import ProjectGlyph from "./ProjectGlyph.astro";
 
 interface Props {
   projects: SceneProject[];
@@ -72,6 +74,8 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
                 <Chip tone={isPrivate ? "dim" : "ok"}>{isPrivate ? "source: private" : "public"}</Chip>
               </span>
             </div>
+
+            {p.slug && isGlyphSlug(p.slug) && <ProjectGlyph slug={p.slug} />}
 
             <h3>
               <a href={href}>{p.name}</a>
