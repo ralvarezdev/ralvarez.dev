@@ -22,7 +22,7 @@
   token here".
 
   Change a value here and it changes everywhere. Components compose these
-  tokens themselves; the one pattern repeated verbatim is .t-label at the
+  tokens themselves; the one pattern repeated verbatim is .type-label at the
   bottom. Add a class there only once a second place needs the exact same
   declarations.
 */
@@ -67,7 +67,7 @@
 /* Shared pattern */
 
 /* An uppercase mono label: section headings, panel titles, explorer heads. */
-.t-label {
+.type-label {
   font-family: var(--font-mono);
   font-size: var(--fs-micro);
   font-weight: var(--fw-semibold);

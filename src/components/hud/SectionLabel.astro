@@ -16,6 +16,6 @@ interface Props {
 const { n, reveal = false, section = false, as: Tag = "div", id, class: cls } = Astro.props;
 ---
 
-<Tag id={id} class:list={['fx-label t-label', cls]} data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
+<Tag id={id} class:list={['fx-label type-label', cls]} data-fx-reveal={reveal ? '' : undefined} data-fx-section={section ? '' : undefined}>
   {n && <b>{n}</b>}<slot />
 </Tag>

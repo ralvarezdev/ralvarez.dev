@@ -195,7 +195,7 @@
 }
 
 /* section label: `| 01 NAME` plus a hairline */
-/* The type comes from .t-label (type.css); SectionLabel puts both classes on it. */
+/* The type comes from .type-label (type.css); SectionLabel puts both classes on it. */
 .fx-label {
   display: flex;
   align-items: center;
