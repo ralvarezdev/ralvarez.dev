@@ -39,7 +39,7 @@ describe('the case study header', () => {
 });
 
 describe('the about page', () => {
-  const about = read('pages/about.astro');
+  const about = read('views/AboutView.astro');
 
   it('offers the Spanish bio and marks it as Spanish', () => {
     // `lib/site` carries both languages and profile parity tests hold them equal; only the

@@ -1,0 +1,81 @@
+---
+import Frame from "../components/hud/Frame.astro";
+import SectionLabel from "../components/hud/SectionLabel.astro";
+import StatusBar from "../components/hud/StatusBar.astro";
+import Workspace from "../components/Workspace.astro";
+
+interface Props {
+  pages: { href: string; label: string }[];
+}
+
+const { pages } = Astro.props;
+
+/**
+ * /404 body — served for any address that does not exist. The shared masthead
+ * is the way back; the card lists the pages as well, because it is what you
+ * read first.
+ */
+---
+
+<Workspace>
+  <main id="main" class="nf">
+    <Frame class="card">
+      <SectionLabel n="404">not found</SectionLabel>
+      <p class="prompt"><span class="ps">~/ralvarez.dev</span> <span class="dollar">$</span> cd ./there</p>
+      <h1>No such route.</h1>
+      <p class="lead">Nothing is published at this address. These are:</p>
+      <nav class="routes" aria-label="Pages">
+        {pages.map((r) => <a class="fx-action" href={r.href}>{r.label}</a>)}
+      </nav>
+    </Frame>
+  </main>
+</Workspace>
+<StatusBar label="404" />
+
+<style>
+  .nf {
+    min-height: 60vh;
+    display: grid;
+    place-items: center;
+    padding: var(--s-5);
+  }
+  .card {
+    width: min(100%, 560px);
+  }
+  .prompt {
+    margin-top: var(--s-4);
+    color: var(--fg-muted);
+    font-size: var(--fs-meta);
+  }
+  .ps {
+    color: var(--accent-2);
+  }
+  .dollar {
+    color: var(--fg-faint);
+  }
+  h1 {
+    margin-top: var(--s-4);
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-bold);
+    letter-spacing: var(--track-display);
+    line-height: var(--lh-tight);
+  }
+  .lead {
+    margin-top: var(--s-3);
+    color: var(--fg-muted);
+  }
+  .routes {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--s-2);
+    margin-top: var(--s-5);
+  }
+  .routes .fx-action {
+    justify-content: center;
+  }
+  @media (max-width: 460px) {
+    .routes {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

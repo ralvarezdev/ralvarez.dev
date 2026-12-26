@@ -1,0 +1,246 @@
+---
+import WritingLayout from "../components/WritingLayout.astro";
+import { links } from "../lib/site";
+import { isoDate, monthYear, readingTime } from "../lib/writing";
+
+interface Post {
+  id: string;
+  data: {
+    title: string;
+    description: string;
+    date: Date;
+    minutes: number;
+    tags: string[];
+  };
+}
+
+interface Props {
+  posts: Post[];
+}
+
+/**
+ * /writing body — article index (x3).
+ *
+ * x3.html ships four posts with titles, excerpts and reading times; all of it
+ * is invented, and inventing writing in someone's voice is the one thing this
+ * site must not do. So with no posts the index renders its empty state and says
+ * where posts come from.
+ */
+const { posts } = Astro.props;
+---
+
+<WritingLayout title="Writing" rail={posts.length > 0}>
+  <div class="sb-list" data-kind="list" slot="sidebar">
+    {
+      posts.length > 0 && (
+        <>
+          <p class="sb-cap">Posts</p>
+          <ul class="sb-posts">
+            {posts.map((p) => (
+              <li>
+                <a href={`/writing/${p.id}`}>{p.data.title}</a>
+              </li>
+            ))}
+          </ul>
+        </>
+      )
+    }
+  </div>
+
+  <header class="head">
+    <p class="kicker t-label">Writing</p>
+    <h2>Notes</h2>
+  </header>
+
+  {
+    posts.length === 0 ? (
+      <div class="empty fx-frame">
+        <p class="empty-lead">Nothing published yet.</p>
+        <p>
+          Posts will appear here once they exist. There is no archive of old
+          writing and no placeholder entries.
+        </p>
+        <p class="empty-foot">
+          In the meantime: <a href="/projects">projects</a> have case studies,{' '}
+          <a href="/now">now</a> tracks what is in flight, and{' '}
+          <a href="/about">about</a> covers the rest. Or write to{' '}
+          <a href={`mailto:${links.email}`}>{links.email}</a>.
+        </p>
+      </div>
+    ) : (
+      <ol class="posts">
+        {posts.map((p) => (
+          <li class="post">
+            <p class="meta">
+              <time datetime={isoDate(p.data.date)}>{monthYear(p.data.date)}</time>
+              <span class="sep" aria-hidden="true">·</span>
+              <span>{readingTime(p.data.minutes)}</span>
+            </p>
+            <h3 class="title">
+              <a href={`/writing/${p.id}`}>{p.data.title}</a>
+            </h3>
+            <p class="desc">{p.data.description}</p>
+            {p.data.tags.length > 0 && (
+              <p class="tags">
+                {p.data.tags.map((t) => (
+                  <span class="tag">{t}</span>
+                ))}
+              </p>
+            )}
+          </li>
+        ))}
+      </ol>
+    )
+  }
+</WritingLayout>
+
+<style>
+  .head {
+    margin-bottom: var(--s-6);
+    padding-bottom: var(--s-5);
+    border-bottom: var(--hairline);
+  }
+  /* The numbered section label used across the site. */
+  .kicker {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2h);
+    margin-bottom: var(--s-4);
+  }
+  .kicker::before {
+    content: '';
+    width: 2px;
+    height: 11px;
+    background: var(--accent);
+  }
+  .kicker::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, var(--border), transparent);
+  }
+  .head h2 {
+    font-size: var(--fs-h2);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--track-tight);
+    line-height: var(--lh-tight);
+    max-width: 22ch;
+  }
+
+  /* post list */
+  .posts {
+    list-style: none;
+  }
+  .post {
+    padding: var(--s-5) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .post:last-child {
+    border-bottom: 0;
+  }
+  .meta {
+    display: flex;
+    gap: var(--s-2);
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    color: var(--fg-muted);
+    margin-bottom: var(--s-2);
+  }
+  .sep {
+    opacity: 0.6;
+  }
+  .title {
+    font-size: var(--fs-lead);
+    font-weight: var(--fw-semibold);
+    letter-spacing: var(--track-tight);
+    margin-bottom: var(--s-1h);
+  }
+  .title a {
+    color: var(--fg);
+  }
+  .title a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .desc {
+    color: var(--fg-muted);
+    font-size: var(--fs-body);
+    line-height: var(--lh-body);
+    max-width: 62ch;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-1h);
+    margin-top: var(--s-2h);
+  }
+  .tag {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    padding: var(--s-1) var(--s-2);
+    letter-spacing: var(--track-snug);
+    color: var(--fg-muted);
+    background: color-mix(in srgb, var(--accent) 4%, transparent);
+    border: 1px solid var(--border);
+  }
+
+  /* empty state */
+  .empty {
+    max-width: 62ch;
+    color: var(--fg-muted);
+    font-size: var(--fs-body);
+    line-height: var(--lh-prose);
+  }
+  .empty p + p {
+    margin-top: var(--s-3h);
+  }
+  .empty-lead {
+    font-size: var(--fs-lead);
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+  }
+  .empty-foot {
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--border);
+  }
+  .empty-foot a {
+    display: inline-block;
+    padding-block: 2px;
+    min-height: 24px;
+  }
+
+  /* sidebar slot
+     Styles live here, not in the layout, because this is the index's content;
+     the layout only supplies the box. Astro scopes both to this file, so the
+     rules reach the slotted markup. */
+  .sb-list {
+    padding: 0 var(--s-4);
+  }
+  .sb-cap {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-snug);
+    color: var(--fg-muted);
+    margin-bottom: var(--s-2);
+    padding-left: var(--s-3);
+  }
+  .sb-posts {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+  }
+  .sb-posts a {
+    display: block;
+    padding: var(--s-1h) var(--s-3);
+    border-radius: var(--r-control);
+    font-size: var(--fs-meta);
+    color: var(--fg-muted);
+    line-height: var(--lh-ui);
+  }
+  .sb-posts a:hover {
+    color: var(--fg-muted);
+    background: var(--bg-elev);
+    text-decoration: none;
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+import StatusBar from "../components/hud/StatusBar.astro";
+import TmuxSession from "../components/scenes/TmuxSession.astro";
+import Workspace from "../components/Workspace.astro";
+import type { SceneProject } from "../lib/scenes/types";
+import { sceneIdentity } from "../lib/site";
+
+interface Props {
+  projects: SceneProject[];
+  summary: string;
+}
+
+const { projects, summary } = Astro.props;
+---
+
+<Workspace>
+  <main id="main">
+    <TmuxSession identity={sceneIdentity} projects={projects} embedded />
+  </main>
+</Workspace>
+<StatusBar>
+  <span>{summary}</span>
+</StatusBar>

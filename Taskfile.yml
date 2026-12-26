@@ -56,6 +56,23 @@ tasks:
     cmds:
       - pnpm preview
 
+  storybook:
+    desc: Serve the component workshop (all components, views, layouts and mockups)
+    cmds:
+      - task: storybook:mockups
+      - pnpm storybook
+
+  storybook:build:
+    desc: Build the static component workshop to storybook-static/
+    cmds:
+      - task: storybook:mockups
+      - pnpm storybook:build
+
+  storybook:mockups:
+    desc: Regenerate the Storybook mockup gallery from the tracked mockup HTML (pass -- --check to verify)
+    cmds:
+      - node scripts/gen-mockup-stories.mjs {{.CLI_ARGS}}
+
   test:
     desc: Run the unit tests (math, palette, orbit)
     cmds:
@@ -81,6 +98,7 @@ tasks:
       - task: content:lint
       - task: test
       - task: build
+      - task: storybook:build
       - task: links:check
       - task: confidential:check
       - task: tokens:audit

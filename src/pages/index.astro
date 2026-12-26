@@ -1,14 +1,12 @@
 ---
-import StatusBar from "../components/hud/StatusBar.astro";
-import TmuxSession from "../components/scenes/TmuxSession.astro";
-import Workspace from "../components/Workspace.astro";
 import Base from "../layouts/Base.astro";
 import { getPublicProjects } from "../lib/content";
 import { documentTitle } from "../lib/meta";
 import { type ProjectEntry, summarizeProjects } from "../lib/projects";
 import { loadSceneProjects } from "../lib/scene-projects";
-import { identity, sceneIdentity } from "../lib/site";
+import { identity } from "../lib/site";
 import { personJsonLd } from "../lib/structured-data";
+import HomeView from "../views/HomeView.astro";
 
 /**
  * / — the workspace root: the tmux session fills the page. It says who this is
@@ -27,12 +25,5 @@ const summary = summarizeProjects((await getPublicProjects()) as unknown as Proj
   description={`${identity.name}, ${identity.role} at ${identity.company}. ${identity.location}. Developer tooling, distributed systems, and robotics.`}
 >
   <script slot="head" type="application/ld+json" set:html={personJsonLd()} />
-  <Workspace>
-    <main id="main">
-      <TmuxSession identity={sceneIdentity} projects={projects} embedded />
-    </main>
-  </Workspace>
-  <StatusBar>
-    <span>{summary}</span>
-  </StatusBar>
+  <HomeView projects={projects} summary={summary} />
 </Base>

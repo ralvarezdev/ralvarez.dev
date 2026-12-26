@@ -1,0 +1,34 @@
+---
+import CaseStudy from "../components/CaseStudy.astro";
+import FlowDiagram from "../components/FlowDiagram.astro";
+import IdeLayout from "../components/IdeLayout.astro";
+import BusScene from "../components/scenes/BusScene.astro";
+import LidarScene from "../components/scenes/LidarScene.astro";
+import VtitanScene from "../components/scenes/VtitanScene.astro";
+import { diagrams } from "../lib/diagrams";
+import type { ProjectEntry } from "../lib/projects";
+import { sceneIdentity } from "../lib/site";
+
+interface Props {
+  project: ProjectEntry;
+  projects: ProjectEntry[];
+}
+
+/**
+ * /projects/[slug] body — the case study for one project, in the VS Code editor
+ * pane. Shares the layout with /projects; only the open file differs. The page
+ * renders the markdown entry into the default slot.
+ */
+const { project, projects } = Astro.props;
+const diagram = diagrams[project.id];
+---
+
+<IdeLayout projects={projects} title={project.id}>
+  <CaseStudy project={project}>
+    <slot />
+    {project.id === 'uns-platform' && <BusScene slot="figure" identity={sceneIdentity} projects={[]} about={false} />}
+    {project.id === 'klevor' && <LidarScene slot="figure" identity={sceneIdentity} projects={[]} cards={false} embedded />}
+    {project.id === 'vtitan' && <VtitanScene slot="figure" />}
+    {diagram && <FlowDiagram slot="figure" id={`flow-${project.id}`} {...diagram} />}
+  </CaseStudy>
+</IdeLayout>

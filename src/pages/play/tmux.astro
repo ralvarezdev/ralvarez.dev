@@ -1,22 +1,16 @@
 ---
-import TmuxSession from "../../components/scenes/TmuxSession.astro";
 import Base from "../../layouts/Base.astro";
 import { documentTitle } from "../../lib/meta";
 import { loadSceneProjects } from "../../lib/scene-projects";
-import { sceneIdentity } from "../../lib/site";
+import PlayView from "../../views/PlayView.astro";
 
 /**
- * /play/tmux: the tmux session on its own, chrome-free.
- *
- * Shown by the console's `play` command in a full-screen <iframe>, so the
- * scene runs exactly as it does on its page and is torn down by removing the
- * frame. One file per scene, so each frame loads only its own scene's CSS.
- * Not linked from anywhere and not indexed.
+ * /play/tmux: the tmux session on its own, chrome-free. Shown by the console's
+ * `play` command in a full-screen <iframe>. Not linked and not indexed.
  */
-
 const projects = await loadSceneProjects();
 ---
 
 <Base title={documentTitle('tmux')} bare>
-  <TmuxSession identity={sceneIdentity} projects={projects} />
+  <PlayView scene="tmux" projects={projects} />
 </Base>

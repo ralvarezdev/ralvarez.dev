@@ -1,18 +1,9 @@
 ---
-import SectionLabel from "../../components/hud/SectionLabel.astro";
-import IdeLayout from "../../components/IdeLayout.astro";
-import ProjectGrid from "../../components/ProjectGrid.astro";
 import Base from "../../layouts/Base.astro";
 import { getPublicProjects } from "../../lib/content";
 import { documentTitle } from "../../lib/meta";
 import { type ProjectEntry, sortProjects } from "../../lib/projects";
-
-/**
- * /projects — no slug. The index: every project as a card, in the same editor
- * pane a case study opens in, with no file open in the explorer. It used to open
- * the newest case study under a "pick a project" line, which showed a visitor an
- * empty state instead of the work.
- */
+import ProjectsIndexView from "../../views/ProjectsIndexView.astro";
 
 const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 ---
@@ -21,46 +12,5 @@ const projects = sortProjects((await getPublicProjects()) as unknown as ProjectE
   title={documentTitle('projects')}
   description="Open-source projects: developer tooling and robotics."
 >
-  <IdeLayout projects={projects} title="projects">
-    <article class="index">
-      <nav class="crumb" aria-label="Breadcrumb">
-        <span class="here">projects</span>
-      </nav>
-      <div class="body">
-        <SectionLabel n="01" reveal><span>all projects</span></SectionLabel>
-        <ProjectGrid projects={projects} />
-      </div>
-    </article>
-  </IdeLayout>
+  <ProjectsIndexView projects={projects} />
 </Base>
-
-<style>
-  .index {
-    --col-start: max(0px, calc((100% - var(--shell)) / 2));
-    flex: 1;
-    min-width: 0;
-    background: var(--bg);
-  }
-  /* The same bar a case study opens with, so moving between the two does not
-     move the editor's top edge. */
-  .crumb {
-    padding: 6px 16px 6px calc(var(--col-start) + 16px);
-    font-size: var(--fs-meta);
-    color: var(--fg-muted);
-    border-bottom: 1px solid var(--border);
-    background: var(--bg-elev);
-  }
-  .here {
-    color: var(--fg);
-  }
-  .body {
-    max-width: var(--shell);
-    margin-inline: auto;
-    padding: var(--s-5) var(--s-5) var(--s-6);
-  }
-  @media (max-width: 640px) {
-    .body {
-      padding: var(--s-4) var(--s-4) var(--s-5);
-    }
-  }
-</style>

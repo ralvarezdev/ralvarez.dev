@@ -1,17 +1,10 @@
 ---
 import { render } from "astro:content";
-import CaseStudy from "../../components/CaseStudy.astro";
-import FlowDiagram from "../../components/FlowDiagram.astro";
-import IdeLayout from "../../components/IdeLayout.astro";
-import BusScene from "../../components/scenes/BusScene.astro";
-import LidarScene from "../../components/scenes/LidarScene.astro";
-import VtitanScene from "../../components/scenes/VtitanScene.astro";
 import Base from "../../layouts/Base.astro";
 import { getPublicProjects } from "../../lib/content";
-import { diagrams } from "../../lib/diagrams";
 import { documentTitle } from "../../lib/meta";
 import { type ProjectEntry, sortProjects } from "../../lib/projects";
-import { sceneIdentity } from "../../lib/site";
+import ProjectView from "../../views/ProjectView.astro";
 
 /**
  * /projects/[slug] — the case study for one project, in the VS Code editor pane.
@@ -30,20 +23,13 @@ const { project } = Astro.props;
 const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 
 const { Content } = await render(project);
-const diagram = diagrams[project.id];
 ---
 
 <Base
   title={documentTitle(project.data.name, 'projects')}
   description={project.data.summary.replace(/\s+/g, ' ').trim()}
 >
-  <IdeLayout projects={projects} title={project.id}>
-    <CaseStudy project={project as unknown as ProjectEntry}>
-      <Content />
-      {project.id === 'uns-platform' && <BusScene slot="figure" identity={sceneIdentity} projects={[]} about={false} />}
-      {project.id === 'klevor' && <LidarScene slot="figure" identity={sceneIdentity} projects={[]} cards={false} embedded />}
-      {project.id === 'vtitan' && <VtitanScene slot="figure" />}
-      {diagram && <FlowDiagram slot="figure" id={`flow-${project.id}`} {...diagram} />}
-    </CaseStudy>
-  </IdeLayout>
+  <ProjectView project={project as unknown as ProjectEntry} projects={projects}>
+    <Content />
+  </ProjectView>
 </Base>

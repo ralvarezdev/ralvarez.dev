@@ -1,19 +1,9 @@
 ---
-import Panel from "../components/hud/Panel.astro";
-import StatusBar from "../components/hud/StatusBar.astro";
-import StatusChip from "../components/hud/StatusChip.astro";
-import Workspace from "../components/Workspace.astro";
 import Base from "../layouts/Base.astro";
 import { getPublicProjects } from "../lib/content";
 import { documentTitle } from "../lib/meta";
-import { isoDate, langColor, type ProjectEntry, sortProjects, summarizeProjects } from "../lib/projects";
-
-/**
- * /now — what is in flight, one row per project: the focus line, when it was
- * last worth writing about, and the way to the project. The full record
- * (description, tags, links, case study) lives under /projects and is not
- * repeated here. The count appears once, in the status bar.
- */
+import { type ProjectEntry, sortProjects } from "../lib/projects";
+import NowView from "../views/NowView.astro";
 
 const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
 ---
@@ -23,88 +13,5 @@ const projects = sortProjects((await getPublicProjects()) as unknown as ProjectE
   description={`What Ramón Álvarez is working on right now: active projects and current focus.`}
   mono
 >
-  <Workspace>
-    <main id="main" class="now">
-      <h1 class="sr-only">now</h1>
-      <Panel labelId="now-h" title="In flight">
-        <ul class="rows">
-          {
-            projects.map((p) => (
-              <li class="row">
-                <a class="name" href={`/projects/${p.id}`}>{p.id}</a>
-                <span class="lang" style={`color:${langColor(p.data.lang)}`}>{p.data.lang}</span>
-                <span class="status"><StatusChip status={p.data.status} variant="text" /></span>
-                <span class="focus">{p.data.focus ?? p.data.summary}</span>
-                <time class="when" datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
-              </li>
-            ))
-          }
-        </ul>
-      </Panel>
-    </main>
-  </Workspace>
-  <StatusBar>
-    <span>{summarizeProjects(projects)}</span>
-  </StatusBar>
+  <NowView projects={projects} />
 </Base>
-
-<style>
-  .now {
-    padding: var(--s-5) var(--gutter) var(--s-6);
-    font-size: var(--fs-meta);
-  }
-  .sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-  }
-  .rows {
-    list-style: none;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 11ch auto auto 1fr auto;
-    gap: var(--s-1) var(--s-4);
-    align-items: baseline;
-    padding: var(--s-3) 0;
-    border-bottom: var(--hairline);
-  }
-  .row:last-child {
-    border-bottom: 0;
-  }
-  .name {
-    display: inline-flex;
-    align-items: center;
-    min-height: 24px;
-    color: var(--accent);
-    font-weight: var(--fw-semibold);
-  }
-  .focus {
-    color: var(--fg-muted);
-    font-family: var(--font-sans);
-    font-size: var(--fs-body);
-  }
-  .when {
-    color: var(--fg-faint);
-  }
-
-  @media (max-width: 760px) {
-    .now {
-      padding-inline: var(--s-4);
-    }
-    .row {
-      grid-template-columns: 1fr auto;
-    }
-    .lang,
-    .status {
-      display: none;
-    }
-    .focus {
-      grid-column: 1 / -1;
-      grid-row: 2;
-    }
-  }
-</style>

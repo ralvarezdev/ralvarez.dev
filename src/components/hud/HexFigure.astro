@@ -1,0 +1,86 @@
+---
+/**
+ * The large hex figure from the canvas home (`Main`): a hexagonal core with six
+ * spokes and ports, on a dotted grid, with a soft glow. Decorative, so it is
+ * hidden from assistive technology. Sized by the `--hexfig` custom property and
+ * built entirely from tokens and the shared `--hex-clip` shape.
+ */
+interface Props {
+  /** Edge length of the square the figure fits in. */
+  size?: string;
+  /** Small caps label under the figure. */
+  label?: string;
+  class?: string;
+}
+const { size = "300px", label, class: cls } = Astro.props;
+const arms = [0, 60, 120, 180, 240, 300];
+---
+
+<div class:list={["hexfig-wrap", cls]}>
+  <div class="hexfig" style={`--hexfig:${size}`} aria-hidden="true">
+    {arms.map((a) => (
+      <span class="arm" style={`--a:${a}deg`}>
+        <span class="ray"></span>
+        <span class="port"></span>
+      </span>
+    ))}
+    <span class="core"></span>
+  </div>
+  {label && <p class="cap t-label">{label}</p>}
+</div>
+
+<style>
+  .hexfig {
+    position: relative;
+    width: var(--hexfig, 300px);
+    height: var(--hexfig, 300px);
+    margin-inline: auto;
+    background-image: radial-gradient(var(--border) 1px, transparent 1.5px);
+    background-size: 22px 22px;
+  }
+  .arm {
+    position: absolute;
+    inset: 0;
+    transform: rotate(var(--a));
+  }
+  .ray {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 30%;
+    margin-left: -1px;
+    background: linear-gradient(180deg, var(--accent-3), var(--accent));
+  }
+  .port {
+    position: absolute;
+    left: 50%;
+    top: 80%;
+    width: 8px;
+    height: 7px;
+    margin-left: -4px;
+    margin-top: -3px;
+    clip-path: var(--hex-clip);
+    background: var(--accent);
+    box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .core {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 36%;
+    height: 31%;
+    margin-left: -18%;
+    margin-top: -15.5%;
+    clip-path: var(--hex-clip);
+    background: radial-gradient(
+      color-mix(in srgb, var(--accent) 80%, var(--fg)),
+      var(--accent)
+    );
+    box-shadow: 0 0 30px color-mix(in srgb, var(--accent) 55%, transparent);
+  }
+  .cap {
+    margin: var(--s-3) 0 0;
+    text-align: center;
+  }
+</style>

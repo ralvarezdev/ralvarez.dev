@@ -17,8 +17,13 @@ profile.
 - `pnpm build` — static output to `dist/`; `pnpm preview` serves `dist/` (what E2E should target).
 - `pnpm astro dev --background` — dev server in the background, managed with
   `pnpm astro dev stop|status|logs`.
+- `task storybook` / `pnpm storybook` — the component workshop on :6006: every
+  component, layout, extracted view and mockup, over the site's own themes.
+  `task storybook:build` writes the static build to `storybook-static/`
+  (gitignored). `task storybook:mockups` regenerates the mockup gallery
+  (`-- --check` verifies it).
 - `task verify` — the full pre-commit gate: `check` + `fonts:check` + `content:lint` + `test` +
-  `build` + `links:check` + `confidential:check` + `tokens:audit` + `console:verify`.
+  `build` + `storybook:build` + `links:check` + `confidential:check` + `tokens:audit` + `console:verify`.
 - Also: `task projects:sync` (GitHub vs `data/repos.json`), `task smoke`, `task size`,
   `task changelog`, `task deploy` (hostname from `SITE_HOST` in `.env` via `scripts/deploy.mjs`; no routes in
   `wrangler.jsonc`; unset = workers.dev only).
