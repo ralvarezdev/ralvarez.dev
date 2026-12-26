@@ -6,14 +6,16 @@
  * grid, and animated progressive-overload sparkline) with negative-phase SMIL
  * packet motion. Gated for reduced motion and forced colors.
  */
-import { DIAG_H, DIAG_W, type ProjectDiagramSpec } from "../lib/project-diagrams";
+import { buildDiagramAdjacency, DIAG_H, DIAG_W, type ProjectDiagramSpec } from "../lib/project-diagrams";
 
 interface Props {
   id: string;
   spec: ProjectDiagramSpec;
+  interactive?: boolean;
 }
 
-const { id, spec } = Astro.props;
+const { id, spec, interactive = false } = Astro.props;
+const adjData = interactive ? JSON.stringify(buildDiagramAdjacency(spec)) : undefined;
 
 const hexPoints = (w: number, h: number): string => {
   const cut = Math.min(20, Math.round(w * 0.1));
@@ -34,10 +36,22 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
 };
 ---
 
-<figure class="pdiag fx-frame" aria-labelledby={`${id}-cap`}>
+<figure
+  class:list={["pdiag", "fx-frame", interactive && "is-interactive"]}
+  data-pdiag={interactive ? "" : undefined}
+  data-pd-adj={adjData}
+  aria-labelledby={`${id}-cap`}
+>
   <div class="pd-head">
-    <p class="pd-kicker">{spec.kicker}</p>
-    <p class="pd-title">{spec.title}</p>
+    <div>
+      <p class="pd-kicker">{spec.kicker}</p>
+      <p class="pd-title">{spec.title}</p>
+    </div>
+    {interactive && (
+      <button type="button" class="pd-pause fx-press" data-pd-pause aria-pressed="false">
+        Pause flow
+      </button>
+    )}
   </div>
 
   <div class="pd-scroll" tabindex="0" role="region" aria-label={spec.title}>
@@ -46,7 +60,8 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
       viewBox={`0 0 ${DIAG_W} ${DIAG_H}`}
       width={DIAG_W}
       height={DIAG_H}
-      role="img"
+      data-pd-svg={interactive ? "" : undefined}
+      role={interactive ? "group" : "img"}
       aria-label={spec.ariaLabel}
     >
       <defs>
@@ -118,7 +133,7 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
           const count = p.packets ?? 1;
           const isRover = p.packetKind === "rover";
           return (
-            <g class={`pd-edge pd-tone-${p.tone}`}>
+            <g class={`pd-edge pd-tone-${p.tone}`} data-pd-edge={interactive ? p.id : undefined}>
               <use
                 href={`#${id}-p-${p.id}`}
                 class="pd-wire"
@@ -208,9 +223,17 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
         );
       })()}
 
-      <g class="pd-nodes" aria-hidden="true">
+      <g class="pd-nodes" aria-hidden={interactive ? undefined : "true"}>
         {spec.nodes.map((n) => (
-          <g class={`pd-node pd-tone-${n.tone}`} transform={`translate(${n.x}, ${n.y})`}>
+          <g
+            class={`pd-node pd-tone-${n.tone}`}
+            transform={`translate(${n.x}, ${n.y})`}
+            data-pd-node={interactive ? n.id : undefined}
+            role={interactive ? "button" : undefined}
+            tabindex={interactive ? "0" : undefined}
+            aria-pressed={interactive ? "false" : undefined}
+            aria-label={interactive ? [n.title, n.sub, n.tag].filter(Boolean).join(": ") : undefined}
+          >
             {n.kind === "card" && (
               <>
                 <rect width={n.w} height={n.h} rx="3" class="pd-box"></rect>
@@ -342,6 +365,13 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
       </g>
     </svg>
   </div>
+
+  {interactive && (
+    <div class="pd-inspect" aria-live="polite" data-pd-inspect>
+      <span class="pd-inspect-title" data-pd-ititle>Inspector</span>
+      <span class="pd-inspect-detail" data-pd-idetail>Hover or click any node to trace its connections</span>
+    </div>
+  )}
 
   <figcaption id={`${id}-cap`} class="pd-cap">{spec.caption}</figcaption>
 </figure>
@@ -532,6 +562,78 @@ const sparkFillPath = (path: string, x: number, y: number, w: number, h: number)
     font-size: var(--fs-small);
     line-height: var(--lh-normal);
     color: var(--fg-muted);
+  }
+  .pd-pause {
+    display: inline-flex;
+    align-items: center;
+    min-height: 30px;
+    padding: 0 var(--s-2h);
+    background: var(--bg);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pd-pause:hover,
+  .pd-pause:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pd-pause[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .pd-inspect {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-1) var(--s-3);
+    padding: var(--s-2) var(--s-3);
+    background: var(--bg);
+    border: var(--hairline);
+    font: var(--fs-micro) / var(--lh-normal) var(--font-mono);
+  }
+  .pd-inspect-title {
+    color: var(--accent);
+    font-weight: var(--fw-semibold);
+  }
+  .pd-inspect-detail {
+    color: var(--fg-muted);
+  }
+  :global(html:not(.fx-js)) .pd-pause,
+  :global(html:not(.fx-js)) .pd-inspect {
+    display: none;
+  }
+  .pdiag.is-interactive .pd-node {
+    cursor: pointer;
+    outline: none;
+  }
+  .pdiag.is-interactive .pd-node:focus-visible .pd-box,
+  .pdiag.is-interactive .pd-node:focus-visible .pd-hex-box,
+  .pdiag.is-interactive .pd-node:focus-visible .pd-bus-box,
+  .pdiag.is-interactive .pd-node:focus-visible .pd-chip-box,
+  .pdiag.is-interactive .pd-node:focus-visible .pd-obs-box {
+    stroke: var(--fg);
+    stroke-width: 2.2;
+  }
+  .pdiag.is-filtered .pd-edge:not(.is-on) {
+    opacity: 0.16;
+  }
+  .pdiag.is-filtered .pd-node:not(.is-on) {
+    opacity: 0.42;
+  }
+  .pdiag.is-paused .pd-energy {
+    animation-play-state: paused;
+  }
+  .pdiag.is-paused .pd-packet {
+    opacity: 0;
+  }
+  @media (pointer: coarse) {
+    .pd-pause {
+      min-height: 44px;
+    }
   }
   @keyframes pd-dash {
     to {

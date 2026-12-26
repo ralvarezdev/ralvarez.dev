@@ -1,65 +1,204 @@
 ---
-import { isoDate, type ProjectEntry } from "../lib/projects";
-import Chip from "./hud/Chip.astro";
 /**
  * The project cards, one grid for every page that lists them (the home's work
- * section, the /projects index). Cards use the frame language of the hero: corner
- * brackets that converge on hover, mono chips for the stack, one stretched link.
+ * section, the /projects index). Cards carry each project's zero-JS animated
+ * blueprint glyph, corner brackets that converge on hover, a fine-pointer 1px
+ * specular border, mono chips for the stack, and one stretched link. When more
+ * than one project is passed, renders a category filter bar driven by scoped
+ * local View Transitions (hidden when JavaScript is disabled).
  */
+import { CATEGORY_LABELS, categoriesOf } from "../lib/landing/stack-matrix";
+import { isGlyphSlug } from "../lib/project-diagrams";
+import { isoDate, type ProjectEntry } from "../lib/projects";
+import Chip from "./hud/Chip.astro";
 import Frame from "./hud/Frame.astro";
 import StatusChip from "./hud/StatusChip.astro";
+import ProjectGlyph from "./landing/ProjectGlyph.astro";
 
 interface Props {
   projects: ProjectEntry[];
 }
 const { projects } = Astro.props as Props;
+const showFilters = projects.length > 1;
+const categories = showFilters
+  ? categoriesOf(
+      projects.map((p) => ({
+        slug: p.id,
+        name: p.data.name,
+        category: p.data.category,
+        summary: p.data.summary,
+        stack: p.data.tags,
+      })),
+    )
+  : [];
 ---
 
-<ul class="grid">
-  {
-    projects.map((p, i) => (
-      <li data-fx-reveal>
-        <Frame as="article" live notch class="proj">
-          <div class="proj-row">
-            <span class="proj-idx">{String(i + 1).padStart(2, '0')}</span>
-            <h2><a href={`/projects/${p.id}`}><span class="proj-name" style={`view-transition-name: proj-title-${p.id}`}>{p.id}</span></a></h2>
-            {p.data.cli && <code class="proj-cli">{p.data.cli}</code>}
-          </div>
-          <p class="proj-desc">{p.data.summary}</p>
-          <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
-          <p class="proj-meta">
-            <span>{p.data.lang}</span>
-            <span class="proj-status-vt" style={`view-transition-name: proj-status-${p.id}`}><StatusChip status={p.data.status} /></span>
-            <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
-          </p>
-        </Frame>
-      </li>
-    ))
-  }
-</ul>
+<div class="pgrid-wrap" data-pgrid>
+  {showFilters && (
+    <div class="pg-bar">
+      <p class="pg-count" data-pg-count data-total={projects.length} aria-live="polite">
+        Showing all {projects.length} projects
+      </p>
+      <div class="pg-filters" role="group" aria-label="Filter projects by category">
+        {categories.map((cat) => (
+          <button
+            type="button"
+            class="pg-pill fx-press"
+            data-pg-filter={cat.id}
+            aria-pressed={cat.id === "all" ? "true" : "false"}
+          >
+            <span>{cat.label}</span>
+            <span class="pg-pill-n">{cat.count}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <ul class="grid">
+    {
+      projects.map((p, i) => (
+        <li
+          data-fx-reveal
+          data-pg-card
+          data-pg-cat={p.data.category}
+          style={`view-transition-name: vt-grid-${p.id}`}
+        >
+          <Frame as="article" live notch class="proj">
+            <div class="proj-row">
+              <span class="proj-idx">{String(i + 1).padStart(2, "0")}</span>
+              <h2><a href={`/projects/${p.id}`}><span class="proj-name" style={`view-transition-name: proj-title-${p.id}`}>{p.id}</span></a></h2>
+              {p.data.cli && <code class="proj-cli">{p.data.cli}</code>}
+            </div>
+            {isGlyphSlug(p.id) && (
+              <div class="proj-glyph">
+                <ProjectGlyph slug={p.id} />
+              </div>
+            )}
+            <p class="proj-desc">{p.data.summary}</p>
+            <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
+            <p class="proj-meta">
+              <span>{p.data.lang} · {CATEGORY_LABELS[p.data.category] ?? p.data.category}</span>
+              <span class="proj-status-vt" style={`view-transition-name: proj-status-${p.id}`}>
+                <StatusChip status={p.data.status} />
+              </span>
+              <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
+            </p>
+          </Frame>
+        </li>
+      ))
+    }
+  </ul>
+</div>
 
 <style>
+  .pgrid-wrap {
+    display: grid;
+    gap: var(--s-4);
+  }
+  .pg-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-3);
+  }
+  .pg-count {
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .pg-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  :global(html:not(.fx-js)) .pg-filters {
+    display: none;
+  }
+  .pg-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1h);
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    background: var(--bg-elev);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .pg-pill:hover,
+  .pg-pill:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .pg-pill[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .pg-pill-n {
+    font-variant-numeric: tabular-nums;
+  }
   .grid {
     list-style: none;
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
     gap: var(--s-4);
   }
   .grid > li {
     display: flex;
   }
-  /* Two columns with an odd count leave one card alone on the last row; it
-     takes the full row instead. Above this range the grid fits three across. */
+  .grid > li[hidden] {
+    display: none;
+  }
   @media (min-width: 641px) and (max-width: 960px) {
     .grid > li:last-child:nth-child(odd) {
       grid-column: 1 / -1;
     }
   }
   .grid :global(.proj) {
+    position: relative;
     flex: 1;
     display: flex;
     flex-direction: column;
+    gap: var(--s-2h);
     padding: var(--s-4) var(--s-4) var(--s-3);
+  }
+  /* Fine-pointer 1px specular border tracking --mx/--my updated by FxRuntime. */
+  .grid :global(.proj)::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    pointer-events: none;
+    opacity: 0;
+    background: radial-gradient(
+      240px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in srgb, var(--accent) 82%, transparent),
+      transparent 60%
+    );
+    -webkit-mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    -webkit-mask-composite: xor;
+    mask:
+      linear-gradient(black 0 0) content-box,
+      linear-gradient(black 0 0);
+    mask-composite: exclude;
+    transition: opacity calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .grid :global(.proj):hover::after {
+    opacity: 1;
+  }
+  @media (prefers-reduced-motion: reduce), (forced-colors: active), (pointer: coarse) {
+    .grid :global(.proj)::after {
+      display: none;
+    }
+  }
+  :global(html[data-fx-reduce]) .grid :global(.proj)::after {
+    display: none;
   }
   .proj-row {
     display: flex;
@@ -74,7 +213,6 @@ const { projects } = Astro.props as Props;
     font: var(--fw-semibold) var(--fs-card) / var(--lh-snug) var(--font-mono);
     letter-spacing: var(--track-tight);
   }
-  /* Stretched link: the whole card is the target, one tab stop per card. */
   .proj-row h2 a {
     display: inline-flex;
     align-items: center;
@@ -88,7 +226,7 @@ const { projects } = Astro.props as Props;
     align-items: center;
   }
   .proj-row h2 a::after {
-    content: '';
+    content: "";
     position: absolute;
     inset: 0;
   }
@@ -104,23 +242,69 @@ const { projects } = Astro.props as Props;
     font: var(--fs-micro) / var(--lh-none) var(--font-mono);
     color: var(--accent-3);
   }
+  .proj-glyph {
+    pointer-events: none;
+  }
   .proj-desc {
-    margin-top: var(--s-2);
     font-size: var(--fs-meta);
     line-height: var(--lh-normal);
     color: var(--fg-muted);
   }
   .grid :global(.fx-chips) {
-    margin-top: var(--s-2h);
+    margin-top: 0;
     gap: var(--s-1h);
   }
   .proj-meta {
     margin-top: auto;
-    padding-top: var(--s-3);
+    padding-top: var(--s-2h);
+    border-top: var(--hairline);
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
+    gap: var(--s-1h) var(--s-2);
     font: var(--fs-micro) / var(--lh-none) var(--font-mono);
     color: var(--fg-muted);
   }
+  @media (pointer: coarse) {
+    .pg-pill {
+      min-height: 44px;
+    }
+  }
 </style>
+
+<script>
+  import { runTransition } from "../lib/fx/theme";
+
+  const root = document.querySelector<HTMLElement>("[data-pgrid]");
+  if (root) {
+    const pills = [...root.querySelectorAll<HTMLButtonElement>("[data-pg-filter]")];
+    const cards = [...root.querySelectorAll<HTMLElement>("[data-pg-card]")];
+    const countEl = root.querySelector<HTMLElement>("[data-pg-count]");
+    const total = Number(countEl?.dataset.total ?? cards.length);
+
+    const apply = (cat: string, label: string): void => {
+      let shown = 0;
+      for (const card of cards) {
+        const match = cat === "all" || card.dataset.pgCat === cat;
+        card.hidden = !match;
+        if (match) shown += 1;
+      }
+      for (const pill of pills) {
+        pill.setAttribute("aria-pressed", String(pill.dataset.pgFilter === cat));
+      }
+      if (countEl) {
+        countEl.textContent =
+          cat === "all" ? `Showing all ${total} projects` : `Showing ${shown} of ${total} projects · ${label}`;
+      }
+    };
+
+    for (const pill of pills) {
+      pill.addEventListener("click", () => {
+        const cat = pill.dataset.pgFilter ?? "all";
+        const label = pill.querySelector("span")?.textContent?.trim() ?? cat;
+        runTransition("local", () => apply(cat, label));
+      });
+    }
+  }
+</script>

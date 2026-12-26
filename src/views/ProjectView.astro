@@ -34,10 +34,132 @@ const diagram = diagrams[project.id];
       {project.id === 'klevor' && <LidarScene identity={sceneIdentity} projects={[]} cards={false} embedded />}
       {project.id === 'vtitan' && <VtitanScene />}
       {bespoke ? (
-        <ProjectDiagram id={`diag-${project.id}`} spec={bespoke} />
+        <ProjectDiagram id={`diag-${project.id}`} spec={bespoke} interactive />
       ) : (
         diagram && <FlowDiagram id={`flow-${project.id}`} {...diagram} />
       )}
     </Fragment>
   </CaseStudy>
 </IdeLayout>
+
+<script>
+  type Adj = Record<string, [string, string, string[], string[]]>;
+
+  for (const fig of document.querySelectorAll<HTMLElement>("[data-pdiag]")) {
+    const raw = fig.dataset.pdAdj;
+    if (!raw) continue;
+    const adj = JSON.parse(raw) as Adj;
+    const svg = fig.querySelector<SVGSVGElement>("[data-pd-svg]");
+    const pauseBtn = fig.querySelector<HTMLButtonElement>("[data-pd-pause]");
+    const nodes = [...fig.querySelectorAll<SVGGElement>("[data-pd-node]")];
+    const edges = [...fig.querySelectorAll<SVGGElement>("[data-pd-edge]")];
+    const titleEl = fig.querySelector<HTMLElement>("[data-pd-ititle]");
+    const detailEl = fig.querySelector<HTMLElement>("[data-pd-idetail]");
+    let pinned = "";
+    let hovered = "";
+    let paused = false;
+
+    const render = (): void => {
+      const act = hovered || pinned;
+      const entry = act ? adj[act] : undefined;
+      fig.classList.toggle("is-filtered", Boolean(entry));
+      if (entry) {
+        const [title, detail, ns, es] = entry;
+        const nSet = new Set(ns);
+        const eSet = new Set(es);
+        for (const n of nodes) {
+          n.classList.toggle("is-on", nSet.has(n.dataset.pdNode ?? ""));
+          n.setAttribute("aria-pressed", String(n.dataset.pdNode === pinned));
+        }
+        for (const e of edges) e.classList.toggle("is-on", eSet.has(e.dataset.pdEdge ?? ""));
+        if (titleEl) titleEl.textContent = title;
+        if (detailEl) {
+          const count = `${es.length} connected edge${es.length === 1 ? "" : "s"}`;
+          detailEl.textContent = detail ? `${detail} · ${count}` : count;
+        }
+      } else {
+        for (const n of nodes) {
+          n.classList.remove("is-on");
+          n.setAttribute("aria-pressed", "false");
+        }
+        for (const e of edges) e.classList.remove("is-on");
+        if (titleEl) titleEl.textContent = "Inspector";
+        if (detailEl) detailEl.textContent = "Hover or click any node to trace its connections";
+      }
+    };
+
+    const setPaused = (next: boolean): void => {
+      paused = next;
+      fig.classList.toggle("is-paused", next);
+      if (pauseBtn) {
+        pauseBtn.setAttribute("aria-pressed", String(next));
+        pauseBtn.textContent = next ? "Resume flow" : "Pause flow";
+      }
+      if (svg && typeof svg.pauseAnimations === "function") {
+        if (next) svg.pauseAnimations();
+        else svg.unpauseAnimations();
+      }
+    };
+
+    const nodeOf = (ev: Event): string =>
+      (ev.target as Element | null)?.closest?.<SVGGElement>("[data-pd-node]")?.dataset.pdNode ?? "";
+
+    fig.addEventListener("click", (ev) => {
+      const target = ev.target as Element | null;
+      if (target?.closest?.("[data-pd-pause]")) {
+        setPaused(!paused);
+        return;
+      }
+      const id = nodeOf(ev);
+      if (id) {
+        pinned = pinned === id ? "" : id;
+        render();
+      }
+    });
+    svg?.addEventListener("pointerover", (ev) => {
+      const id = nodeOf(ev);
+      if (id !== hovered) {
+        hovered = id;
+        render();
+      }
+    });
+    svg?.addEventListener("pointerleave", () => {
+      if (hovered) {
+        hovered = "";
+        render();
+      }
+    });
+    svg?.addEventListener("focusin", (ev) => {
+      const id = nodeOf(ev);
+      if (id !== hovered) {
+        hovered = id;
+        render();
+      }
+    });
+    svg?.addEventListener("focusout", () => {
+      if (hovered) {
+        hovered = "";
+        render();
+      }
+    });
+    fig.addEventListener("keydown", (ev) => {
+      const id = nodeOf(ev);
+      if (id && (ev.key === "Enter" || ev.key === " ")) {
+        ev.preventDefault();
+        pinned = pinned === id ? "" : id;
+        render();
+      } else if (ev.key === "Escape" && (pinned || hovered)) {
+        pinned = "";
+        hovered = "";
+        render();
+      }
+    });
+
+    if (
+      matchMedia("(prefers-reduced-motion: reduce)").matches ||
+      document.documentElement.hasAttribute("data-fx-reduce")
+    ) {
+      setPaused(true);
+    }
+  }
+</script>

@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { DIAG_H, DIAG_W, GLYPH_SLUGS, PROJECT_DIAGRAMS, isGlyphSlug } from '../src/lib/project-diagrams';
+import {
+  DIAG_H,
+  DIAG_W,
+  GLYPH_SLUGS,
+  PROJECT_DIAGRAMS,
+  buildDiagramAdjacency,
+  isGlyphSlug,
+} from '../src/lib/project-diagrams';
 
 const EXPECTED_SLUGS = [
   'ralvaskills',
@@ -13,7 +20,11 @@ const EXPECTED_SLUGS = [
   'vtitan',
 ] as const;
 
-const SECONDARY_BUILDS = [
+const ALL_PROJECT_SLUGS = [
+  'ralvaskills',
+  'klevor',
+  'vtitan',
+  'uns-platform',
   'ralvafi',
   'ralvagym',
   'ralvapass',
@@ -67,9 +78,14 @@ describe('project bespoke diagrams', () => {
     }
   });
 
-  it('covers all 7 secondary builds with miniature glyphs', () => {
-    expect([...GLYPH_SLUGS]).toEqual([...SECONDARY_BUILDS]);
-    for (const slug of SECONDARY_BUILDS) expect(isGlyphSlug(slug)).toBe(true);
+  it('covers all 11 projects with miniature glyphs and computes diagram adjacency', () => {
+    expect([...GLYPH_SLUGS]).toEqual([...ALL_PROJECT_SLUGS]);
+    for (const slug of ALL_PROJECT_SLUGS) expect(isGlyphSlug(slug)).toBe(true);
     expect(isGlyphSlug('unknown-project')).toBe(false);
+
+    const passAdj = buildDiagramAdjacency(PROJECT_DIAGRAMS.ralvapass);
+    expect(passAdj.port?.[2]).toContain('apps');
+    expect(passAdj.port?.[2]).toContain('pg');
+    expect(passAdj.port?.[3]).toContain('jwks-arc');
   });
 });

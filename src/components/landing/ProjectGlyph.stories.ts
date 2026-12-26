@@ -6,6 +6,10 @@ export default {
   parameters: { layout: "padded" },
 };
 
+export const Ralvaskills = { args: { slug: "ralvaskills" } };
+export const Klevor = { args: { slug: "klevor" } };
+export const Vtitan = { args: { slug: "vtitan" } };
+export const UnsPlatform = { args: { slug: "uns-platform" } };
 export const Ralvafi = { args: { slug: "ralvafi" } };
 export const Ralvagym = { args: { slug: "ralvagym" } };
 export const Ralvapass = { args: { slug: "ralvapass" } };

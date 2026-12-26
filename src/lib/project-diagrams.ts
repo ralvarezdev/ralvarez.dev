@@ -77,6 +77,10 @@ export const DIAG_W = 860;
 export const DIAG_H = 360;
 
 export const GLYPH_SLUGS = [
+  "ralvaskills",
+  "klevor",
+  "vtitan",
+  "uns-platform",
   "ralvafi",
   "ralvagym",
   "ralvapass",
@@ -92,6 +96,57 @@ const GLYPH_SET = new Set<string>(GLYPH_SLUGS);
 
 export function isGlyphSlug(slug: string): slug is GlyphSlug {
   return GLYPH_SET.has(slug);
+}
+
+export type DiagramAdjacency = Record<string, [string, string, string[], string[]]>;
+
+function parseEndpoints(d: string): { sx: number; sy: number; ex: number; ey: number } | null {
+  const nums = [...d.matchAll(/-?\d+(?:\.\d+)?/g)].map((m) => Number(m[0]));
+  if (nums.length < 4) return null;
+  const sx = nums[0];
+  const sy = nums[1];
+  const ex = nums[nums.length - 2];
+  const ey = nums[nums.length - 1];
+  if (sx === undefined || sy === undefined || ex === undefined || ey === undefined) return null;
+  return { sx, sy, ex, ey };
+}
+
+function pointHitsNode(px: number, py: number, node: DiagNode, pad = 12): boolean {
+  return px >= node.x - pad && px <= node.x + node.w + pad && py >= node.y - pad && py <= node.y + node.h + pad;
+}
+
+/**
+ * Computes compact node adjacency ([title, detail, nodeIds, edgeIds]) directly
+ * from the SVG path endpoints and node bounding boxes so interactive case-study
+ * inspection needs zero hand-duplicated edge maps.
+ */
+export function buildDiagramAdjacency(spec: ProjectDiagramSpec): DiagramAdjacency {
+  const nodeAdj = new Map<string, Set<string>>();
+  const edgeAdj = new Map<string, Set<string>>();
+  for (const n of spec.nodes) {
+    nodeAdj.set(n.id, new Set([n.id]));
+    edgeAdj.set(n.id, new Set());
+  }
+
+  for (const p of spec.paths) {
+    const ep = parseEndpoints(p.d);
+    if (!ep) continue;
+    const touched = new Set<string>();
+    for (const n of spec.nodes) {
+      if (pointHitsNode(ep.sx, ep.sy, n) || pointHitsNode(ep.ex, ep.ey, n)) touched.add(n.id);
+    }
+    for (const nid of touched) {
+      edgeAdj.get(nid)?.add(p.id);
+      for (const other of touched) nodeAdj.get(nid)?.add(other);
+    }
+  }
+
+  const out: DiagramAdjacency = {};
+  for (const n of spec.nodes) {
+    const detail = [n.sub, n.tag].filter(Boolean).join(" · ");
+    out[n.id] = [n.title, detail, [...(nodeAdj.get(n.id) ?? [n.id])], [...(edgeAdj.get(n.id) ?? [])]];
+  }
+  return out;
 }
 
 export const PROJECT_DIAGRAMS: Record<string, ProjectDiagramSpec> = {
