@@ -1,10 +1,12 @@
 #!/usr/bin/env node
 /**
  * Repeatable browser verification gate for built dist/ across 1440/768/390/320px.
- * Checks horizontal overflow, console/page errors, JS-off readability, and axe when installed.
+ * Checks horizontal overflow, console/page errors, <24px interactive targets,
+ * JS-off readability, reduced motion, and critical/serious axe-core violations.
  */
-import { existsSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import http from "node:http";
+import { createRequire } from "node:module";
 import { extname, join, resolve } from "node:path";
 
 const DIST = resolve("dist");
@@ -33,20 +35,27 @@ const VIEWPORTS = [
   [320, 740],
 ];
 
+function findChrome() {
+  if (process.env.CHROME) return process.env.CHROME;
+  const cache = join(process.env.HOME ?? "", ".cache/ms-playwright");
+  const dir = existsSync(cache)
+    ? readdirSync(cache)
+        .filter((d) => d.startsWith("chromium-"))
+        .sort()
+        .pop()
+    : undefined;
+  const cached = dir ? ["chrome-linux64/chrome", "chrome-linux/chrome"].map((exe) => join(cache, dir, exe)) : [];
+  return [...cached, "/usr/bin/google-chrome", "/usr/bin/google-chrome-stable"].find((p) => existsSync(p));
+}
+
 const { chromium } = await import("playwright-core").catch(() => ({ chromium: null }));
 if (!chromium) {
-  console.error("playwright-core not installed — skipping browser run");
+  console.error("playwright-core not installed — cannot run browser gate");
   process.exit(1);
 }
 
-let axeSource = "";
-try {
-  const { createRequire } = await import("node:module");
-  const require = createRequire(import.meta.url);
-  axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
-} catch {
-  // Optional: axe-core may not be installed in devDependencies yet.
-}
+const require = createRequire(import.meta.url);
+const axeSource = readFileSync(require.resolve("axe-core/axe.min.js"), "utf8");
 
 const server = http.createServer((req, res) => {
   const reqPath = (req.url ?? "/").split("?")[0];
@@ -62,7 +71,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, "127.0.0.1", r));
 const { port } = server.address();
 const base = `http://127.0.0.1:${port}`;
-const browser = await chromium.launch();
+const executablePath = findChrome();
+const browser = await chromium.launch(executablePath ? { executablePath } : undefined);
 const failures = [];
 
 try {
@@ -76,15 +86,37 @@ try {
     });
     for (const route of ROUTES) {
       await page.goto(`${base}${route}`, { waitUntil: "networkidle" });
-      const overflow = await page.evaluate(
-        () => document.documentElement.scrollWidth > window.innerWidth + 1,
-      );
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth + 1);
       if (overflow) failures.push(`${route} @ ${width}px: horizontal overflow`);
-      if (axeSource && width === 1440) {
+
+      const smallTargets = await page.evaluate(() => {
+        const selector = 'a, button, input, select, textarea, [role="button"], [role="option"], summary';
+        const bad = [];
+        for (const el of document.querySelectorAll(selector)) {
+          const style = getComputedStyle(el);
+          if (style.display === "none" || style.visibility === "hidden" || style.opacity === "0") continue;
+          const rect = el.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          // WCAG 2.5.8 inline exception: text links flowing inside prose paragraphs or list items.
+          if (el.tagName === "A" && el.closest("p, li, dd, blockquote") && style.display === "inline") continue;
+          if (rect.width < 24 || rect.height < 24) {
+            const label = (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40);
+            bad.push(`${el.tagName.toLowerCase()} "${label}" (${Math.round(rect.width)}x${Math.round(rect.height)}px)`);
+          }
+        }
+        return bad;
+      });
+      for (const hit of smallTargets) {
+        failures.push(`${route} @ ${width}px: target <24px: ${hit}`);
+      }
+
+      if (width === 1440 || width === 390) {
         await page.addScriptTag({ content: axeSource });
         const results = await page.evaluate(() => globalThis.axe.run());
         for (const v of results.violations) {
-          failures.push(`${route} @ ${width}px axe [${v.id}]: ${v.help}`);
+          if (v.impact === "critical" || v.impact === "serious") {
+            failures.push(`${route} @ ${width}px axe [${v.impact}:${v.id}]: ${v.help} (${v.nodes.length} node(s))`);
+          }
         }
       }
     }
@@ -110,4 +142,4 @@ if (failures.length > 0) {
   console.error(failures.join("\n"));
   process.exit(1);
 }
-console.log(`verify-visual: ${ROUTES.length} routes x ${VIEWPORTS.length} viewports + JS-off passed`);
+console.log(`verify-visual: ${ROUTES.length} routes x ${VIEWPORTS.length} viewports + axe (1440/390) + targets + JS-off passed`);
