@@ -22,3 +22,5 @@ Decision needed from owner:
 1. Merge `feat/landing-showcase` to make the landing showcase `/` and keep the tmux workspace on `/play/tmux` (or `/workspace`).
 2. Refine specific sections/copy/motion before merging.
 3. Keep the tmux workspace on `/` and drop or relocate the landing showcase.
+
+Progress (2026-12-26): Owner prefers the interactive landing showcase and wants to expand it with personal apps, live sites, the full verified tech stack, and deeper tactile motion craft. Content inventory and profile/project updates landed on `main` via `css4z1`; follow-up landing implementation is tracked in `6jema0` and `1ahsq2`. Next decision: merge `feat/landing-showcase` into `main` now or rebase it onto `main` first.

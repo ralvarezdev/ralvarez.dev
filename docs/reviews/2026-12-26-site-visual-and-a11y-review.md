@@ -8,16 +8,16 @@ related:
   - backlog/done/3sfy0s-site-fix-vtitanscene-pillar-label-overlap-and-flowdiagram-mi.md
   - backlog/done/q62p2m-site-fix-mobile-layout-issues-pane-order-320px-cmd-bar-fab-o.md
   - backlog/done/fhsb1j-site-balance-busscene-nodes-grid-across-desktop-and-tablet-b.md
-  - backlog/pending/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md
+  - backlog/done/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md
   - backlog/done/ag97ex-site-skip-link-and-24-px-targets.md
   - backlog/pending/q3qbk5-update-the-profile-the-degree-was-issued-on-2026-12-05.md
   - backlog/pending/hcs2mx-site-fix-axe-violations-nested-interactive-region-target-siz.md
-  - backlog/pending/6fnvcx-site-move-thesis-into-projects-uns-platform-case-study-with.md
+  - backlog/done/6fnvcx-site-move-thesis-into-projects-uns-platform-case-study-with.md
   - backlog/pending/2bz15x-site-author-full-case-study-prose-via-site-authoring-intervi.md
-  - backlog/pending/zns09w-site-build-colophon-page-with-live-wcag-contrast-table.md
-  - backlog/pending/j2h2z3-site-build-robotics-page-with-competition-timeline-and-robot.md
+  - backlog/done/zns09w-site-build-colophon-page-with-live-wcag-contrast-table.md
+  - backlog/done/j2h2z3-site-build-robotics-page-with-competition-timeline-and-robot.md
   - backlog/pending/86bfnk-site-finalize-luna-margarita-sprite-on-memorial-and-switch-f.md
-  - backlog/pending/5ecwx8-site-add-agent-and-discoverability-surfaces-llms-txt-and-cre.md
+  - backlog/done/5ecwx8-site-add-agent-and-discoverability-surfaces-llms-txt-and-cre.md
   - backlog/pending/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md
   - backlog/pending/94pstx-site-build-spanish-edition-es-after-english-content-stabiliz.md
 ---
@@ -48,7 +48,7 @@ Result: `task verify` exits `0` across all 12 sub-tasks (`23` Vitest files / `24
 | High | Layout | `BusScene` `NODES` legend puts 6 items in column 2 vs 3 each in columns 1 and 3, creating a large empty gap at `768px` | [fhsb1j](../backlog/done/fhsb1j-site-balance-busscene-nodes-grid-across-desktop-and-tablet-b.md) |
 | High | Content | `/about` bio still says "completed my computer engineering studies" after the degree was issued on `2026-12-05` | [q3qbk5](../backlog/pending/q3qbk5-update-the-profile-the-degree-was-issued-on-2026-12-05.md) |
 | Medium | Testing | Automated visual, overflow, JS-off, target-size, and `axe-core` checks are not yet wired into a repeatable repo gate | [094yhs](../backlog/pending/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md), [hcs2mx](../backlog/pending/hcs2mx-site-fix-axe-violations-nested-interactive-region-target-siz.md) |
-| Low | Polish | `/404` wraps 6 route buttons as 5+1 (`memorial` orphan); Explorer left rail stops at `100dvh` on tall pages; compact `ThemePicker` trigger keeps `StatusBar` above the canvas `28px` height | [napsas](../backlog/pending/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md) |
+| Low | Polish | `/404` wraps 6 route buttons as 5+1 (`memorial` orphan); Explorer left rail stops at `100dvh` on tall pages; compact `ThemePicker` trigger keeps `StatusBar` above the canvas `28px` height | [napsas](../backlog/done/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md) |
 
 ## Measured bundle and target-size telemetry
 
@@ -94,14 +94,14 @@ Fixes and polish:
 - [fhsb1j](../backlog/done/fhsb1j-site-balance-busscene-nodes-grid-across-desktop-and-tablet-b.md) — `BusScene` `NODES` grid balance (p1)
 - [ag97ex](../backlog/done/ag97ex-site-skip-link-and-24-px-targets.md) — Remaining `<24px` targets (p2)
 - [q3qbk5](../backlog/pending/q3qbk5-update-the-profile-the-degree-was-issued-on-2026-12-05.md) — Degree issued `2026-12-05` profile/bio update (p2)
-- [napsas](../backlog/pending/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md) — `/404` grid, Explorer rail, `28px` StatusBar (p2)
+- [napsas](../backlog/done/napsas-site-polish-404-grid-tall-page-explorer-rail-and-28px-status.md) — `/404` grid, Explorer rail, `28px` StatusBar (p2)
 
 New pages, content, brand, testing, and i18n:
-- [6fnvcx](../backlog/pending/6fnvcx-site-move-thesis-into-projects-uns-platform-case-study-with.md) — Move `/thesis` into `/projects/uns-platform` (p1)
+- [6fnvcx](../backlog/done/6fnvcx-site-move-thesis-into-projects-uns-platform-case-study-with.md) — Move `/thesis` into `/projects/uns-platform` (p1)
 - [2bz15x](../backlog/pending/2bz15x-site-author-full-case-study-prose-via-site-authoring-intervi.md) — Author full case-study prose via `site-authoring` (p1)
-- [zns09w](../backlog/pending/zns09w-site-build-colophon-page-with-live-wcag-contrast-table.md) — Build `/colophon` live contrast table (p2)
-- [j2h2z3](../backlog/pending/j2h2z3-site-build-robotics-page-with-competition-timeline-and-robot.md) — Build `/robotics` timeline & figures (p2)
+- [zns09w](../backlog/done/zns09w-site-build-colophon-page-with-live-wcag-contrast-table.md) — Build `/colophon` live contrast table (p2)
+- [j2h2z3](../backlog/done/j2h2z3-site-build-robotics-page-with-competition-timeline-and-robot.md) — Build `/robotics` timeline & figures (p2)
 - [86bfnk](../backlog/pending/86bfnk-site-finalize-luna-margarita-sprite-on-memorial-and-switch-f.md) — Luna sprite & hexagon favicon/OG assets (p2)
-- [5ecwx8](../backlog/pending/5ecwx8-site-add-agent-and-discoverability-surfaces-llms-txt-and-cre.md) — `llms.txt` & `CreativeWork` JSON-LD (p2)
+- [5ecwx8](../backlog/done/5ecwx8-site-add-agent-and-discoverability-surfaces-llms-txt-and-cre.md) — `llms.txt` & `CreativeWork` JSON-LD (p2)
 - [094yhs](../backlog/pending/094yhs-site-promote-playwright-visual-js-off-target-size-and-axe-ch.md) — Automated Playwright + `axe-core` gate (p2)
 - [94pstx](../backlog/pending/94pstx-site-build-spanish-edition-es-after-english-content-stabiliz.md) — Spanish edition `/es/*` (p3)
