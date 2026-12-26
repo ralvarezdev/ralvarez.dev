@@ -5,12 +5,12 @@
  * Falls back cleanly when Storybook passes generic fixture projects.
  */
 import "../../styles/fx.css";
-import { diagrams } from "../../lib/diagrams";
+import { PROJECT_DIAGRAMS } from "../../lib/project-diagrams";
 import type { SceneProject } from "../../lib/scenes/types";
 import { sceneIdentity } from "../../lib/site";
-import FlowDiagram from "../FlowDiagram.astro";
 import Chip from "../hud/Chip.astro";
 import StatusChip from "../hud/StatusChip.astro";
+import ProjectDiagram from "../ProjectDiagram.astro";
 import LidarScene from "../scenes/LidarScene.astro";
 import VtitanScene from "../scenes/VtitanScene.astro";
 
@@ -87,8 +87,8 @@ const items = [
           </div>
 
           <div class:list={["stage-wrap", "fx-frame", "fx-live", (key === "klevor" || key === "vtitan") && "stage-wrap--canvas"]}>
-            {key === "ralvaskills" && diagrams.ralvaskills && (
-              <FlowDiagram id="landing-ralvaskills" {...diagrams.ralvaskills} />
+            {key === "ralvaskills" && PROJECT_DIAGRAMS.ralvaskills && (
+              <ProjectDiagram id="landing-ralvaskills" spec={PROJECT_DIAGRAMS.ralvaskills} />
             )}
             {key === "klevor" && (
               <>
@@ -297,13 +297,15 @@ const items = [
     cursor: default;
   }
   .stage-wrap :global(.flow),
+  .stage-wrap :global(.pdiag),
   .stage-wrap :global(.vt),
   .stage-wrap :global(.lidar--embedded) {
     margin: 0;
     min-width: 0;
     max-width: 100%;
   }
-  .stage-wrap :global(.flow) {
+  .stage-wrap :global(.flow),
+  .stage-wrap :global(.pdiag) {
     padding: var(--s-3);
   }
   .stage-wrap :global(.flow .title) {

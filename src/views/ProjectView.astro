@@ -2,10 +2,12 @@
 import CaseStudy from "../components/CaseStudy.astro";
 import FlowDiagram from "../components/FlowDiagram.astro";
 import IdeLayout from "../components/IdeLayout.astro";
+import ProjectDiagram from "../components/ProjectDiagram.astro";
 import BusScene from "../components/scenes/BusScene.astro";
 import LidarScene from "../components/scenes/LidarScene.astro";
 import VtitanScene from "../components/scenes/VtitanScene.astro";
 import { diagrams } from "../lib/diagrams";
+import { PROJECT_DIAGRAMS } from "../lib/project-diagrams";
 import type { ProjectEntry } from "../lib/projects";
 import { sceneIdentity } from "../lib/site";
 
@@ -20,15 +22,22 @@ interface Props {
  * renders the markdown entry into the default slot.
  */
 const { project, projects } = Astro.props;
+const bespoke = PROJECT_DIAGRAMS[project.id];
 const diagram = diagrams[project.id];
 ---
 
 <IdeLayout projects={projects} title={project.id}>
   <CaseStudy project={project}>
     <slot />
-    {project.id === 'uns-platform' && <BusScene slot="figure" identity={sceneIdentity} projects={[]} about={false} />}
-    {project.id === 'klevor' && <LidarScene slot="figure" identity={sceneIdentity} projects={[]} cards={false} embedded />}
-    {project.id === 'vtitan' && <VtitanScene slot="figure" />}
-    {diagram && <FlowDiagram slot="figure" id={`flow-${project.id}`} {...diagram} />}
+    <Fragment slot="figure">
+      {project.id === 'uns-platform' && <BusScene identity={sceneIdentity} projects={[]} about={false} />}
+      {project.id === 'klevor' && <LidarScene identity={sceneIdentity} projects={[]} cards={false} embedded />}
+      {project.id === 'vtitan' && <VtitanScene />}
+      {bespoke ? (
+        <ProjectDiagram id={`diag-${project.id}`} spec={bespoke} />
+      ) : (
+        diagram && <FlowDiagram id={`flow-${project.id}`} {...diagram} />
+      )}
+    </Fragment>
   </CaseStudy>
 </IdeLayout>
