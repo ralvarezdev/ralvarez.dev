@@ -2,14 +2,25 @@
 /**
  * Engineering dossier band: national robotics competition schematic track,
  * live 10-palette Theme Deck (each swatch inherits its own tokens via
- * data-theme and triggers radial View Transition recoloring), verified stack
- * readout, and switcher into the other site interface environments.
+ * data-theme and triggers radial View Transition recoloring), interactive
+ * 7-group Tech-to-Work stack matrix, daily setup/hardware readout, and
+ * switcher into the other site interface environments.
  */
 import "../../styles/fx.css";
-import { competitions, identity, routes, skills } from "../../lib/site";
+import { buildStackMatrix } from "../../lib/landing/stack-matrix";
+import type { SceneProject } from "../../lib/scenes/types";
+import { competitions, routes, skillGroups, skills } from "../../lib/site";
 import { THEME_GROUPS } from "../../lib/themes";
 import Frame from "../hud/Frame.astro";
 import Readout from "../hud/Readout.astro";
+
+interface Props {
+  projects?: SceneProject[];
+}
+
+const { projects = [] } = Astro.props;
+const matrix = buildStackMatrix(skillGroups, projects);
+const linkedProjects = projects.filter((p): p is SceneProject & { slug: string } => Boolean(p.slug));
 
 const compLink = (event: string): string | undefined => {
   if (event === "WRO 2025") return "/projects/klevor";
@@ -17,18 +28,21 @@ const compLink = (event: string): string | undefined => {
   return undefined;
 };
 
-const stackItems = [
-  { key: "languages", value: identity.coding.join(" · ") },
-  { key: "backend", value: skills.backend.join(" · ") },
-  { key: "tooling", value: skills.tooling.join(" · ") },
+const hardwareItems =
+  skillGroups.find((g) => g.id === "mobile-hardware")?.items.filter((i) => i !== "Android (Kotlin)") ?? [];
+
+const setupItems = [
   { key: "setup", value: skills.setup.join(" · ") },
+  { key: "hardware", value: hardwareItems.join(" · ") },
 ];
 
 const environments = [
   { href: "/play/tmux", title: "tmux workspace", note: "classic three-pane terminal home" },
   { href: routes.projects.href, title: "VS Code IDE", note: "file tabs and project case studies" },
+  { href: routes.robotics.href, title: "Robotics", note: "national competition timeline" },
   { href: routes.now.href, title: "TUI dashboard", note: "current focus across public work" },
   { href: routes.about.href, title: "Terminal session", note: "bio, robotics, facts, and setup" },
+  { href: routes.colophon.href, title: "Colophon", note: "build-time WCAG contrast and routes" },
   { href: routes.memorial.href, title: "In memoriam", note: "quiet page for Javier and Luna" },
 ];
 ---
@@ -36,7 +50,7 @@ const environments = [
 <section id="dossier" class="band band--defer dossier" aria-labelledby="dossier-h">
   <header class="band-head">
     <p class="band-kicker">Track record &amp; instruments</p>
-    <h2 id="dossier-h">Competitions, palettes &amp; environments</h2>
+    <h2 id="dossier-h">Competitions, palettes &amp; stack</h2>
   </header>
 
   <div class="block">
@@ -48,7 +62,7 @@ const environments = [
       {competitions.map((c) => {
         const href = compLink(c.event);
         return (
-          <li class="stop fx-frame">
+          <li class="stop fx-frame fx-specular">
             <span class="node-hex" aria-hidden="true"></span>
             <p class="ev">{c.event}</p>
             <p class="team">{c.team}</p>
@@ -78,7 +92,7 @@ const environments = [
             {group.items.map((t) => (
               <button
                 type="button"
-                class="pal-btn"
+                class="pal-btn fx-press"
                 data-theme={t.id}
                 data-deck-theme={t.id}
                 aria-pressed="false"
@@ -97,10 +111,67 @@ const environments = [
     </div>
   </div>
 
+  <div class="block" data-stack-matrix>
+    <div class="block-head">
+      <div>
+        <h3>Tech stack &amp; shipped proof</h3>
+        <p class="block-note">Hover or click a technology to highlight matching projects; press Escape to clear.</p>
+      </div>
+      <div class="matrix-meta">
+        <span class="matrix-status" data-matrix-status aria-live="polite">
+          {linkedProjects.length > 0 ? `${linkedProjects.length} projects linked` : "Verified stack"}
+        </span>
+        <button type="button" class="matrix-clear fx-press" data-matrix-clear hidden>Clear</button>
+      </div>
+    </div>
+
+    {linkedProjects.length > 0 && (
+      <ul class="proj-strip" aria-label="Projects linked to the stack">
+        {linkedProjects.map((p) => (
+          <li>
+            <a
+              class="proj-pill fx-press"
+              href={`/projects/${p.slug}`}
+              data-matrix-proj={p.slug}
+              data-matrix-skills={JSON.stringify(matrix.projectSkills[p.slug] ?? [])}
+            >
+              <strong>{p.name}</strong>
+              {p.category && <span>{p.category}</span>}
+            </a>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="matrix-grid">
+      {matrix.groups.map((group) => (
+        <div class="matrix-group fx-frame">
+          <h4 class="group-cap">{group.label}</h4>
+          <ul class="tech-list">
+            {group.items.map((item) => (
+              <li>
+                <button
+                  type="button"
+                  class="tech-chip fx-press"
+                  data-matrix-skill={item.skill}
+                  data-matrix-slugs={JSON.stringify(item.slugs)}
+                  aria-pressed="false"
+                >
+                  <span>{item.skill}</span>
+                  {item.count > 0 && <span class="tech-count">{item.count}</span>}
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      ))}
+    </div>
+  </div>
+
   <div class="split">
-    <Frame as="section" class="panel" aria-labelledby="stack-h">
-      <h3 id="stack-h" class="panel-h">Stack &amp; daily setup</h3>
-      <Readout items={stackItems} />
+    <Frame as="section" class="panel" aria-labelledby="setup-h">
+      <h3 id="setup-h" class="panel-h">Daily setup &amp; hardware</h3>
+      <Readout items={setupItems} />
     </Frame>
 
     <Frame as="section" class="panel" aria-labelledby="env-h">
@@ -108,7 +179,7 @@ const environments = [
       <ul class="envs">
         {environments.map((env) => (
           <li>
-            <a href={env.href}>
+            <a class="fx-press" href={env.href}>
               <strong>{env.title}</strong>
               <span>{env.note}</span>
             </a>
@@ -146,7 +217,7 @@ const environments = [
   .block-head {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
+    align-items: flex-end;
     justify-content: space-between;
     gap: var(--s-2) var(--s-5);
   }
@@ -156,6 +227,7 @@ const environments = [
     color: var(--fg);
   }
   .block-note {
+    margin-top: var(--s-1);
     font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
     color: var(--fg-muted);
   }
@@ -214,7 +286,7 @@ const environments = [
     gap: var(--s-2h);
   }
   .group-cap {
-    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    font: var(--fw-semibold) var(--fs-micro) / var(--lh-tight) var(--font-mono);
     letter-spacing: var(--track-snug);
     color: var(--fg-muted);
   }
@@ -296,7 +368,132 @@ const environments = [
     color: var(--fg);
   }
 
-  /* Stack & environments split */
+  /* Tech-to-Work stack matrix: never dims unmatched text below opacity 1 */
+  .matrix-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--s-3);
+  }
+  .matrix-status {
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--accent-3);
+  }
+  .matrix-clear {
+    display: inline-flex;
+    align-items: center;
+    min-height: 28px;
+    padding: 0 var(--s-2h);
+    background: var(--bg-elev);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+  }
+  .matrix-clear[hidden] {
+    display: none;
+  }
+  .matrix-clear:hover,
+  .matrix-clear:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  :global(html:not(.fx-js)) .matrix-clear {
+    display: none;
+  }
+  .proj-strip {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .proj-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .proj-pill strong {
+    font-weight: var(--fw-semibold);
+    color: var(--fg);
+  }
+  .proj-pill span {
+    color: var(--fg-muted);
+  }
+  .proj-pill:hover,
+  .proj-pill:focus-visible,
+  .proj-pill:global(.is-match) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg-elev));
+    text-decoration: none;
+  }
+  .proj-pill:global(.is-match) strong {
+    color: var(--accent);
+  }
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+    gap: var(--s-4);
+  }
+  .matrix-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-3);
+    padding: var(--s-4);
+  }
+  .tech-list {
+    list-style: none;
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2);
+  }
+  .tech-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-1h);
+    min-height: 28px;
+    padding: 0 var(--s-2h);
+    border: 1px solid var(--control-border);
+    background: var(--bg);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+    transition:
+      border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
+      color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
+  }
+  .tech-count {
+    padding: 1px var(--s-1);
+    background: var(--bg-elev2);
+    color: var(--accent-3);
+    font-variant-numeric: tabular-nums;
+  }
+  .tech-chip:hover,
+  .tech-chip:focus-visible,
+  .tech-chip:global(.is-match) {
+    border-color: var(--accent);
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+    color: var(--fg);
+  }
+  .tech-chip[aria-pressed="true"] {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: var(--bg);
+  }
+  .tech-chip[aria-pressed="true"] .tech-count {
+    background: var(--bg);
+    color: var(--accent);
+  }
+
+  /* Setup & environments split */
   .split {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -342,6 +539,13 @@ const environments = [
     font-family: var(--font-sans);
   }
 
+  @media (pointer: coarse) {
+    .proj-pill,
+    .tech-chip,
+    .matrix-clear {
+      min-height: 40px;
+    }
+  }
   @media (max-width: 860px) {
     .track {
       grid-template-columns: minmax(0, 1fr);
@@ -351,12 +555,16 @@ const environments = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pal-btn {
+    .pal-btn,
+    .proj-pill,
+    .tech-chip {
       transition: none;
       transform: none !important;
     }
   }
-  :global(html[data-fx-reduce]) .pal-btn {
+  :global(html[data-fx-reduce]) .pal-btn,
+  :global(html[data-fx-reduce]) .proj-pill,
+  :global(html[data-fx-reduce]) .tech-chip {
     transition: none;
     transform: none !important;
   }
@@ -392,4 +600,120 @@ const environments = [
     const detail = (e as CustomEvent<string>).detail;
     sync(isThemeId(detail) ? detail : undefined);
   });
+
+  /* Interactive Tech-to-Work stack matrix (hovered ?? selected, no opacity dimming). */
+  const matrixRoot = document.querySelector<HTMLElement>("[data-stack-matrix]");
+  if (matrixRoot) {
+    const skillBtns = [...matrixRoot.querySelectorAll<HTMLButtonElement>("[data-matrix-skill]")];
+    const projLinks = [...matrixRoot.querySelectorAll<HTMLAnchorElement>("[data-matrix-proj]")];
+    const statusEl = matrixRoot.querySelector<HTMLElement>("[data-matrix-status]");
+    const clearBtn = matrixRoot.querySelector<HTMLButtonElement>("[data-matrix-clear]");
+    const totalProjects = projLinks.length;
+
+    const parseList = (raw: string | undefined): string[] => {
+      if (!raw) return [];
+      try {
+        const parsed: unknown = JSON.parse(raw);
+        return Array.isArray(parsed) ? parsed.filter((x): x is string => typeof x === "string") : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const skillToSlugs = new Map(skillBtns.map((b) => [b.dataset.matrixSkill ?? "", parseList(b.dataset.matrixSlugs)]));
+    const projToSkills = new Map(projLinks.map((a) => [a.dataset.matrixProj ?? "", parseList(a.dataset.matrixSkills)]));
+
+    let hoveredSkill: string | null = null;
+    let selectedSkill: string | null = null;
+    let hoveredProj: string | null = null;
+
+    const renderMatrix = (): void => {
+      const activeSkill = hoveredSkill ?? selectedSkill;
+      const activeProj = hoveredSkill ? null : hoveredProj;
+      const matchedSlugs = activeSkill ? new Set(skillToSlugs.get(activeSkill) ?? []) : new Set<string>();
+      const matchedSkills = activeProj ? new Set(projToSkills.get(activeProj) ?? []) : new Set<string>();
+
+      for (const b of skillBtns) {
+        const name = b.dataset.matrixSkill ?? "";
+        b.setAttribute("aria-pressed", String(name === selectedSkill));
+        b.classList.toggle("is-match", Boolean(activeProj && matchedSkills.has(name)));
+      }
+      for (const a of projLinks) {
+        const slug = a.dataset.matrixProj ?? "";
+        a.classList.toggle("is-match", Boolean((activeSkill && matchedSlugs.has(slug)) || slug === activeProj));
+      }
+      if (clearBtn) clearBtn.hidden = selectedSkill === null;
+      if (statusEl) {
+        if (activeProj) {
+          statusEl.textContent = `${activeProj}: ${matchedSkills.size} matched skill${matchedSkills.size === 1 ? "" : "s"}`;
+        } else if (activeSkill) {
+          statusEl.textContent =
+            matchedSlugs.size > 0
+              ? `${activeSkill}: ${matchedSlugs.size} project${matchedSlugs.size === 1 ? "" : "s"}`
+              : `${activeSkill}: listed in verified stack`;
+        } else {
+          statusEl.textContent = totalProjects > 0 ? `${totalProjects} projects linked` : "Verified stack";
+        }
+      }
+    };
+
+    for (const b of skillBtns) {
+      const name = b.dataset.matrixSkill ?? "";
+      b.addEventListener("pointerenter", () => {
+        hoveredSkill = name;
+        renderMatrix();
+      });
+      b.addEventListener("pointerleave", () => {
+        hoveredSkill = null;
+        renderMatrix();
+      });
+      b.addEventListener("focus", () => {
+        hoveredSkill = name;
+        renderMatrix();
+      });
+      b.addEventListener("blur", () => {
+        hoveredSkill = null;
+        renderMatrix();
+      });
+      b.addEventListener("click", () => {
+        selectedSkill = selectedSkill === name ? null : name;
+        renderMatrix();
+      });
+    }
+
+    for (const a of projLinks) {
+      const slug = a.dataset.matrixProj ?? "";
+      a.addEventListener("pointerenter", () => {
+        hoveredProj = slug;
+        renderMatrix();
+      });
+      a.addEventListener("pointerleave", () => {
+        hoveredProj = null;
+        renderMatrix();
+      });
+      a.addEventListener("focus", () => {
+        hoveredProj = slug;
+        renderMatrix();
+      });
+      a.addEventListener("blur", () => {
+        hoveredProj = null;
+        renderMatrix();
+      });
+    }
+
+    clearBtn?.addEventListener("click", () => {
+      selectedSkill = null;
+      hoveredSkill = null;
+      renderMatrix();
+    });
+
+    matrixRoot.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && (selectedSkill || hoveredSkill || hoveredProj)) {
+        selectedSkill = null;
+        hoveredSkill = null;
+        hoveredProj = null;
+        renderMatrix();
+      }
+    });
+  }
 </script>

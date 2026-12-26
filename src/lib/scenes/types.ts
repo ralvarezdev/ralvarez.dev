@@ -27,6 +27,8 @@ export interface SceneProject {
   lang?: string;
   status?: string;
   focus?: string;
+  category?: string;
+  source?: "public" | "private";
 }
 
 export interface SceneProps {
