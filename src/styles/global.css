@@ -256,6 +256,29 @@ textarea,
   scroll-margin-top: 24px;
 }
 
+/* Token-based themed scrollbars adapting live to all 10 palettes. */
+:root {
+  scrollbar-width: thin;
+  scrollbar-color: var(--control-border) var(--bg);
+}
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--control-border);
+  border: 2px solid var(--bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--accent);
+}
+::-webkit-scrollbar-corner {
+  background: var(--bg);
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

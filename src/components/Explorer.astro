@@ -26,30 +26,37 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
 <aside class="explorer fx-chrome-side" id="explorer" data-explorer aria-label="Files" tabindex="-1">
   <header class="ex-head">
     <span class="ex-title">explorer</span>
+    <span class="ex-badge" aria-hidden="true">{projects.length}</span>
     <button type="button" class="ex-close" data-explorer-close aria-label="Close files">✕</button>
   </header>
   <ul class="tree">
-    <li><a href={routes.home.href} aria-current={is('/') ? 'page' : undefined}><span class="ic" aria-hidden="true">⌂</span>home</a></li>
-    <li><a href={routes.robotics.href} aria-current={is('/robotics') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>robotics</a></li>
-    <li><a href={routes.now.href} aria-current={is('/now') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>now</a></li>
-    <li><a href={routes.about.href} aria-current={is('/about') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>about</a></li>
-    <li><a href={routes.colophon.href} aria-current={is('/colophon') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>colophon</a></li>
-    <li><a href={routes.thesis.href} aria-current={is('/thesis') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>thesis</a></li>
-    {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>writing</a></li>}
+    <li><a href={routes.home.href} aria-current={is('/') ? 'page' : undefined}><span class="ic ic-hex" aria-hidden="true"></span>home</a></li>
+    <li><a href={routes.robotics.href} aria-current={is('/robotics') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>robotics</a></li>
+    <li><a href={routes.now.href} aria-current={is('/now') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>now</a></li>
+    <li><a href={routes.about.href} aria-current={is('/about') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>about</a></li>
+    <li><a href={routes.colophon.href} aria-current={is('/colophon') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>colophon</a></li>
+    <li><a href={routes.thesis.href} aria-current={is('/thesis') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>thesis</a></li>
+    {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>writing</a></li>}
     <li>
-      <a href={routes.projects.href} aria-current={is('/projects') ? 'page' : undefined}><span class="ic" aria-hidden="true">▾</span>projects/</a>
+      <a href={routes.projects.href} aria-current={is('/projects') ? 'page' : undefined}><span class="ic ic-dir" aria-hidden="true">▾</span>projects/<span class="ex-count" aria-hidden="true">{projects.length}</span></a>
       <ul class="sub">
         {projects.map((p) => (
-          <li><a href={`/projects/${p.id}`} aria-current={slug === p.id && within('/projects') ? 'page' : undefined}>{p.id}</a></li>
+          <li>
+            <a href={`/projects/${p.id}`} aria-current={slug === p.id && within('/projects') ? 'page' : undefined}>
+              <span class:list={["p-dot", p.data.status === "archived" ? "p-dot--dim" : "p-dot--ok"]} aria-hidden="true"></span>
+              {p.id}
+            </a>
+          </li>
         ))}
       </ul>
     </li>
-    <li class="apart"><a href={routes.memorial.href} aria-current={is('/memorial') ? 'page' : undefined}><span class="ic" aria-hidden="true">¶</span>memorial</a></li>
+    <li class="apart"><a href={routes.memorial.href} aria-current={is('/memorial') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>memorial</a></li>
   </ul>
   <nav class="ex-links" aria-label="Elsewhere">
+    <span class="ex-cap" aria-hidden="true">elsewhere</span>
     <a href={`mailto:${links.email}`}>{links.email}</a>
-    <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
-    <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
+    <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub<span class="ex-ext" aria-hidden="true">↗</span></a>
+    <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn<span class="ex-ext" aria-hidden="true">↗</span></a>
   </nav>
 </aside>
 
@@ -64,41 +71,71 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     overflow-y: auto;
     display: flex;
     flex-direction: column;
-    background: var(--bg-elev);
+    background:
+      radial-gradient(circle, color-mix(in srgb, var(--fg-faint) 24%, transparent) 1px, transparent 1.2px) 0 0 / 16px 16px,
+      var(--bg-elev);
+    scrollbar-width: thin;
+    scrollbar-color: var(--control-border) transparent;
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
   }
   @media (max-width: 760px) {
     .explorer {
-      border-right: var(--hairline);
+      border-right: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
+      box-shadow: var(--shadow-pop);
     }
   }
   .ex-head {
     display: flex;
     align-items: center;
-    justify-content: space-between;
+    gap: var(--s-2);
     padding: var(--s-3) var(--s-4);
+    border-bottom: var(--hairline);
     color: var(--fg-muted);
     font-size: var(--fs-micro);
     letter-spacing: var(--track-label);
     text-transform: uppercase;
   }
+  .ex-title {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--s-2);
+  }
+  .ex-title::before {
+    content: "";
+    width: 2px;
+    height: 11px;
+    background: var(--accent);
+  }
+  .ex-badge {
+    margin-left: auto;
+    padding: 1px var(--s-1h);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--accent-3);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.3;
+  }
   .ex-close {
     display: none;
     min-width: 44px;
     min-height: 44px;
-    background: none;
-    border: 0;
+    background: var(--bg);
+    border: 1px solid var(--control-border);
     color: var(--fg-muted);
     cursor: pointer;
     font: inherit;
   }
   .ex-close:hover {
-    color: var(--fg);
+    color: var(--accent);
+    border-color: var(--accent);
   }
   .tree,
   .sub {
     list-style: none;
+  }
+  .tree {
+    padding-block: var(--s-1h);
   }
   .tree a {
     display: flex;
@@ -106,23 +143,80 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     gap: var(--s-2);
     min-height: 32px;
     padding: var(--s-1) var(--s-4);
-    color: var(--fg);
+    color: var(--fg-muted);
+    transition:
+      background-color var(--dur-instant) var(--ease),
+      color var(--dur-instant) var(--ease),
+      box-shadow var(--dur-instant) var(--ease);
   }
   .tree a:hover {
-    background: var(--bg-elev2);
+    background: color-mix(in srgb, var(--accent) 7%, var(--bg-elev2));
+    color: var(--fg);
     text-decoration: none;
   }
   .tree a[aria-current='page'] {
     color: var(--accent);
-    background: var(--bg-elev2);
+    font-weight: var(--fw-semibold);
+    background: color-mix(in srgb, var(--accent) 12%, var(--bg-elev2));
+    box-shadow: inset 2px 0 0 var(--accent);
   }
   .ic {
-    width: 1.3em;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 11px;
     color: var(--fg-faint);
   }
-  .sub a {
-    padding-left: calc(var(--s-4) + 1.3em + var(--s-2));
+  .ic-hex {
+    width: 9px;
+    height: 8px;
+    margin-inline: 1px;
+    clip-path: var(--hex-clip);
+    background: var(--fg-faint);
+  }
+  .ic-bar {
+    width: 2px;
+    height: 10px;
+    margin-inline: 4.5px;
+    background: var(--fg-faint);
+  }
+  .ic-dir {
+    color: var(--accent-3);
+  }
+  .tree a:hover .ic-hex,
+  .tree a:hover .ic-bar,
+  .tree a[aria-current='page'] .ic-hex,
+  .tree a[aria-current='page'] .ic-bar {
+    background: var(--accent);
+  }
+  .ex-count {
+    margin-left: auto;
     color: var(--fg-muted);
+    font-size: var(--fs-micro);
+    font-variant-numeric: tabular-nums;
+  }
+  .sub {
+    margin-left: calc(var(--s-4) + 4px);
+    padding-left: var(--s-2);
+    border-left: 1px solid var(--border);
+  }
+  .sub a {
+    padding-left: var(--s-2h);
+    color: var(--fg-muted);
+  }
+  .p-dot {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--fg-faint);
+  }
+  .p-dot--ok {
+    background: var(--success);
+  }
+  .p-dot--dim {
+    background: var(--fg-faint);
   }
   .apart {
     margin-top: var(--s-2);
@@ -133,18 +227,35 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     margin-top: auto;
     display: flex;
     flex-direction: column;
-    padding: var(--s-4);
+    padding: var(--s-3) var(--s-4) var(--s-4);
     border-top: var(--hairline);
     gap: var(--s-1);
+  }
+  .ex-cap {
+    margin-bottom: var(--s-half);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-label);
+    text-transform: uppercase;
+    color: var(--fg-muted);
   }
   .ex-links a {
     display: inline-flex;
     align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
     min-height: 24px;
     color: var(--fg-muted);
     overflow-wrap: anywhere;
   }
   .ex-links a:hover {
+    color: var(--accent);
+    text-decoration: none;
+  }
+  .ex-ext {
+    color: var(--fg-muted);
+    font-size: var(--fs-micro);
+  }
+  .ex-links a:hover .ex-ext {
     color: var(--accent);
   }
   .scrim {
@@ -171,7 +282,11 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
       visibility: visible;
       transition-delay: 0s;
     }
+    .ex-badge {
+      display: none;
+    }
     .ex-close {
+      margin-left: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
