@@ -181,18 +181,18 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
   // so a dialog sized in viewport units can end up behind it. Track the visual
   // viewport and keep the dialog inside what is actually visible.
   const vv = window.visualViewport;
-  function fit(): void {
+  function fitViewport(): void {
     if (!vv) return;
     dialog.style.setProperty("--fxc-h", `${Math.max(180, vv.height - 24)}px`);
     dialog.style.setProperty("--fxc-top", `${vv.offsetTop + 8}px`);
   }
-  vv?.addEventListener("resize", fit, { signal: ac.signal });
-  vv?.addEventListener("scroll", fit, { signal: ac.signal });
-  fit();
+  vv?.addEventListener("resize", fitViewport, { signal: ac.signal });
+  vv?.addEventListener("scroll", fitViewport, { signal: ac.signal });
+  fitViewport();
 
   return {
     async open(): Promise<void> {
-      fit();
+      fitViewport();
       if (!dialog.open) dialog.showModal();
       input.focus();
       if (greeted) return;

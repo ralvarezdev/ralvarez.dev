@@ -23,7 +23,7 @@ describe('themes', () => {
     expect([...grouped].sort()).toEqual(themes.map((t) => t.id).sort());
   });
   it('has a palette block in tokens.css for each theme', () => {
-    for (const { id } of themes) expect(tokens, id).toContain(`[data-theme='${id}']`);
+    for (const { id } of themes) expect(tokens, id).toMatch(new RegExp(`\\[data-theme=['"]${id}['"]\\]`));
   });
 });
 
@@ -35,14 +35,14 @@ describe('font pairings', () => {
   it('has a token block and a generated stylesheet for each pairing', () => {
     const files = readdirSync(fontsDir);
     for (const { id } of PAIRINGS) {
-      expect(tokens, id).toContain(`[data-font='${id}']`);
+      expect(tokens, id).toMatch(new RegExp(`\\[data-font=['"]${id}['"]\\]`));
       expect(files, id).toContain(`${id}.css`);
     }
   });
   it('declares, in each stylesheet, the families its tokens ask for', () => {
     for (const p of PAIRINGS) {
       const css = readFileSync(new URL(`${p.id}.css`, fontsDir), 'utf8');
-      for (const family of pairingFamilies(p)) expect(css, `${p.id}: ${family}`).toContain(`font-family: '${family}'`);
+      for (const family of pairingFamilies(p)) expect(css, `${p.id}: ${family}`).toMatch(new RegExp(`font-family:\\s*['"]${family}['"]`));
     }
   });
   it('names a family once when sans and mono are the same font', () => {

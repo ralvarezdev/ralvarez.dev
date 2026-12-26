@@ -50,7 +50,7 @@ const CONTRACT = ['bg', 'bg-elev', 'bg-elev2', 'border', 'fg', 'fg-muted',
   'fg-faint', 'accent', 'accent-2', 'accent-3', 'success', 'warn', 'danger'];
 
 const tokenSrc = readFileSync(TOKENS, 'utf8');
-const blocks = [...tokenSrc.matchAll(/\[data-theme='([a-z0-9-]+)'\]\s*\{([^}]*)\}/g)];
+const blocks = [...tokenSrc.matchAll(/\[data-theme=['"]([a-z0-9-]+)['"]\]\s*\{([^}]*)\}/g)];
 if (blocks.length !== 10) throw new Error(`expected 10 palettes, found ${blocks.length}`);
 
 const CINEMATIC = new Set(['blade-runner', 'synthwave', 'cyberpunk-2077']);

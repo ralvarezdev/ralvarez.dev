@@ -55,7 +55,7 @@ const splice = (source, [open, close], body, what) => {
 /* 1. palette, from the single source of truth */
 function paletteBlock() {
   const tokens = readFileSync(TOKENS, 'utf8');
-  const found = [...tokens.matchAll(/\[data-theme='([a-z0-9-]+)'\]\s*\{([^}]*)\}/g)];
+  const found = [...tokens.matchAll(/\[data-theme=['"]([a-z0-9-]+)['"]\]\s*\{([^}]*)\}/g)];
   if (found.length !== 10) {
     throw new Error(`expected 10 palettes in ${TOKENS}, found ${found.length}`);
   }

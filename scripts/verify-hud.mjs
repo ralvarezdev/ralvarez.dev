@@ -214,7 +214,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   let drift = 0;
   for (const row of HUD.matrix) {
     for (const v of row.values) {
-      const block = tokens.split(`[data-theme='${v.palette}']`)[1]?.split('}')[0] ?? '';
+      const block = tokens.match(new RegExp(`\\[data-theme=['"]${v.palette}['"]\\]\\s*\\{([^}]*)\\}`))?.[1] ?? '';
       const grab = (t) => block.match(new RegExp(`--${t}:\\s*(#[0-9a-fA-F]+)`))?.[1];
       // control-border is not declared per theme. It is one :root alias of
       // --fg-muted, so a naive per-block lookup returns undefined for it and the

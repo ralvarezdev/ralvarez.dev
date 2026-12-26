@@ -62,7 +62,7 @@ const css = readFileSync(TOKENS, 'utf8');
  * "tokyo-night (default :root)" with every token missing. It is parsed
  * separately as SHARED below.
  */
-const blocks = [...css.matchAll(/(?::root\s*,\s*)?(\[data-theme='[\w-]+'\])\s*\{([^}]*)\}/g)].map(
+const blocks = [...css.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-]+['"]\])\s*\{([^}]*)\}/g)].map(
   ([, selector, body]) => {
     const declared = Object.fromEntries(
       [...body.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, k, v]) => [k, v.trim()]),
@@ -87,7 +87,7 @@ const blocks = [...css.matchAll(/(?::root\s*,\s*)?(\[data-theme='[\w-]+'\])\s*\{
       }
     }
     return {
-      name: selector.match(/data-theme='([\w-]+)'/)?.[1] ?? 'unnamed',
+      name: selector.match(/data-theme=['"]([\w-]+)['"]/)?.[1] ?? 'unnamed',
       tokens,
       malformed,
       /** Deferred alias, e.g. control-border → fg-muted. Resolved after every
@@ -97,6 +97,11 @@ const blocks = [...css.matchAll(/(?::root\s*,\s*)?(\[data-theme='[\w-]+'\])\s*\{
     };
   },
 );
+
+if (blocks.length === 0) {
+  console.error('\n✗ No palette blocks parsed from tokens.css — check selector regex.\n');
+  process.exit(1);
+}
 
 /**
  * A token may be declared as `var(--other)` in the shared :root fallback rather
