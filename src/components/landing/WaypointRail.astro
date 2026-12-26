@@ -108,20 +108,37 @@ const chapters = [
     .map((a) => document.getElementById(a.dataset.wp ?? ""))
     .filter((el): el is HTMLElement => Boolean(el));
 
+  const setActive = (id: string): void => {
+    for (const a of links) {
+      if (a.dataset.wp === id) a.setAttribute("aria-current", "location");
+      else a.removeAttribute("aria-current");
+    }
+  };
+
   if (sections.length > 0 && "IntersectionObserver" in window) {
+    const lastId = sections[sections.length - 1]!.id;
     const observer = new IntersectionObserver(
       (entries) => {
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
+          setActive(lastId);
+          return;
+        }
         const visible = entries
           .filter((entry) => entry.isIntersecting)
           .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (!visible) return;
-        for (const a of links) {
-          if (a.dataset.wp === visible.target.id) a.setAttribute("aria-current", "location");
-          else a.removeAttribute("aria-current");
-        }
+        if (visible) setActive(visible.target.id);
       },
-      { rootMargin: "-25% 0px -45% 0px", threshold: [0.1, 0.35, 0.6] },
+      { rootMargin: "-20% 0px -30% 0px", threshold: [0.1, 0.35, 0.6] },
     );
     sections.forEach((s) => observer.observe(s));
+    window.addEventListener(
+      "scroll",
+      () => {
+        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
+          setActive(lastId);
+        }
+      },
+      { passive: true },
+    );
   }
 </script>

@@ -74,6 +74,7 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
         <p class="kicker">Illustrative architecture</p>
         <h2 id="arch-h">Build &amp; runtime pipeline</h2>
       </div>
+      <p class="co-scroll-hint" aria-hidden="true">Scroll horizontally to inspect →</p>
       <div class="arch-scroll" tabindex="0" role="region" aria-label="Scrollable site architecture diagram">
         <svg
           class="arch-svg"
@@ -148,6 +149,7 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     <section class="co-sec" aria-labelledby="contrast-h">
       <SectionLabel n="02">palettes</SectionLabel>
       <h2 id="contrast-h">WCAG AA contrast ({palettes.length} palettes)</h2>
+      <p class="co-scroll-hint" aria-hidden="true">Scroll horizontally to inspect →</p>
       <Frame as="div" class="table-wrap">
         <table>
           <thead>
@@ -309,6 +311,16 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     text-transform: uppercase;
     color: var(--accent-3);
   }
+  .co-scroll-hint {
+    display: none;
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  @media (max-width: 640px) {
+    .co-scroll-hint {
+      display: block;
+    }
+  }
   .arch-scroll {
     overflow-x: auto;
     border: var(--hairline);
@@ -436,8 +448,18 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
   }
   .font-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-3);
+  }
+  @media (max-width: 960px) {
+    .font-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .font-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .font-card {
     display: grid;
@@ -519,8 +541,8 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
 
 <script>
   import { DEFAULT_PAIRING } from "../lib/fonts";
-  import { STORE, motion, setTheme } from "../lib/fx";
-  import { isThemeId } from "../lib/themes";
+  import { EVENT_THEME, STORE, motion, setTheme } from "../lib/fx";
+  import { DEFAULT_THEME, isThemeId } from "../lib/themes";
 
   const PAIRING_CSS: Record<string, () => Promise<unknown>> = {
     ibm: () => import("../styles/fonts/ibm.css"),
@@ -533,6 +555,22 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
   const stateEl = document.querySelector<HTMLElement>("[data-co-motion-state]");
   const reduceBtn = document.querySelector<HTMLButtonElement>("[data-co-reduce]");
   const speedBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-co-speed]")];
+  const themeBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-colophon-theme]")];
+  const fontBtns = [...document.querySelectorAll<HTMLButtonElement>("[data-colophon-font]")];
+
+  const syncTheme = (activeId?: string): void => {
+    const id = activeId ?? document.documentElement.getAttribute("data-theme") ?? DEFAULT_THEME;
+    for (const btn of themeBtns) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.colophonTheme === id));
+    }
+  };
+
+  const syncFont = (activeId?: string): void => {
+    const id = activeId ?? document.documentElement.getAttribute("data-font") ?? DEFAULT_PAIRING;
+    for (const btn of fontBtns) {
+      btn.setAttribute("aria-pressed", String(btn.dataset.colophonFont === id));
+    }
+  };
 
   const syncMotion = (): void => {
     const red = motion.reduced();
@@ -549,20 +587,21 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     }
   };
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-colophon-theme]")) {
+  for (const btn of themeBtns) {
     btn.addEventListener("click", () => {
       const id = btn.dataset.colophonTheme ?? "";
       if (!isThemeId(id)) return;
       const r = btn.getBoundingClientRect();
-      setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+      setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, () => syncTheme(id));
     });
   }
 
-  for (const btn of document.querySelectorAll<HTMLButtonElement>("[data-colophon-font]")) {
+  for (const btn of fontBtns) {
     btn.addEventListener("click", () => {
       const id = btn.dataset.colophonFont ?? DEFAULT_PAIRING;
       const apply = (): void => {
         document.documentElement.setAttribute("data-font", id);
+        syncFont(id);
         try {
           localStorage.setItem(STORE.font, id);
         } catch {
@@ -591,6 +630,16 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     });
   }
 
+  syncTheme();
+  syncFont();
   syncMotion();
   motion.subscribe(syncMotion);
+  document.addEventListener(EVENT_THEME, (e) => {
+    const detail = (e as CustomEvent<string>).detail;
+    syncTheme(isThemeId(detail) ? detail : undefined);
+  });
+  new MutationObserver(() => syncFont()).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-font"],
+  });
 </script>

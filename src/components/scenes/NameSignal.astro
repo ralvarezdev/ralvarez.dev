@@ -89,6 +89,13 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
     justify-content: space-between;
     gap: clamp(20px, 4vh, 40px);
   }
+  @media (max-width: 640px) {
+    .sig--hero {
+      padding-top: clamp(28px, 5vh, 44px);
+      padding-bottom: var(--s-4);
+      gap: var(--s-4);
+    }
+  }
   .sig-core {
     position: relative;
     z-index: var(--z-raised);

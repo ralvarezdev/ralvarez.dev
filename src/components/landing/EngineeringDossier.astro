@@ -9,7 +9,7 @@
 import "../../styles/fx.css";
 import { buildStackMatrix } from "../../lib/landing/stack-matrix";
 import type { SceneProject } from "../../lib/scenes/types";
-import { competitions, routes, skillGroups, skills } from "../../lib/site";
+import { competitions, education, facts, routes, skillGroups, skills } from "../../lib/site";
 import { THEME_GROUPS } from "../../lib/themes";
 import Frame from "../hud/Frame.astro";
 import Readout from "../hud/Readout.astro";
@@ -32,8 +32,10 @@ const hardwareItems =
   skillGroups.find((g) => g.id === "mobile-hardware")?.items.filter((i) => i !== "Android (Kotlin)") ?? [];
 
 const setupItems = [
+  { key: "education", value: `${education.degree}, ${education.honours} · ${education.school} (${education.years})` },
   { key: "setup", value: skills.setup.join(" · ") },
   { key: "hardware", value: hardwareItems.join(" · ") },
+  ...facts.slice(0, 2),
 ];
 
 const environments = [
@@ -55,8 +57,11 @@ const environments = [
 
   <div class="block">
     <div class="block-head">
-      <h3>National robotics track</h3>
-      <p class="block-note">Team leader and main programmer — qualified for nationals in all three.</p>
+      <div>
+        <h3>National robotics track</h3>
+        <p class="block-note">Team leader and main programmer — qualified for nationals in all three.</p>
+      </div>
+      <a class="block-link fx-press" href={routes.robotics.href}>Full robotics timeline →</a>
     </div>
     <ol class="track">
       {competitions.map((c) => {
@@ -170,7 +175,7 @@ const environments = [
 
   <div class="split">
     <Frame as="section" class="panel" aria-labelledby="setup-h">
-      <h3 id="setup-h" class="panel-h">Daily setup &amp; hardware</h3>
+      <h3 id="setup-h" class="panel-h">Education, setup &amp; hardware</h3>
       <Readout items={setupItems} />
     </Frame>
 
@@ -230,6 +235,23 @@ const environments = [
     margin-top: var(--s-1);
     font: var(--fs-meta) / var(--lh-normal) var(--font-mono);
     color: var(--fg-muted);
+  }
+  .block-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 32px;
+    padding: 0 var(--s-3);
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .block-link:hover,
+  .block-link:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
   }
 
   /* Competition rail */
@@ -498,6 +520,7 @@ const environments = [
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: var(--s-5);
+    align-items: start;
   }
   .panel {
     display: flex;
@@ -540,10 +563,11 @@ const environments = [
   }
 
   @media (pointer: coarse) {
+    .block-link,
     .proj-pill,
     .tech-chip,
     .matrix-clear {
-      min-height: 40px;
+      min-height: 44px;
     }
   }
   @media (max-width: 860px) {
