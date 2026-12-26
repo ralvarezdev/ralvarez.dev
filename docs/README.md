@@ -30,10 +30,26 @@ Check: `python3 <skill>/scripts/docs_lint.py docs`
 | 2026-10-06 | [Mockup brief](designs/2026-10-06-mockup-brief.md) | active |
 | 2026-10-06 | [Workspace scope](designs/2026-10-06-workspace-scope.md) | draft |
 | 2026-10-07 | [Claude Design canvas — spec, adoption and verification](designs/2026-10-07-claude-design.md) | active |
+| 2026-12-23 | [Storybook for the whole site](designs/2026-12-23-storybook-astro.md) | draft |
+
+## plans/
+
+| Date | Doc | Status |
+|---|---|---|
+| 2026-12-23 | [Storybook for the whole site](plans/2026-12-23-storybook-astro.md) | draft |
 
 ## methodology/
 
 | Date | Doc | Status |
 |---|---|---|
 | 2026-09-30 | [ralvarez.dev — docs](methodology/source-of-truth.md) | active |
+
+## reviews/
+
+| Date | Doc | Status |
+|---|---|---|
+| 2026-11-29 | [Frontend stack review: the site](reviews/2026-11-29-frontend-stack-review.md) | done |
+| 2026-12-09 | [Web site review, 2026-12-09](reviews/2026-12-09-web-review-site.md) | done |
+| 2026-12-26 | [Site visual and accessibility review, 2026-12-26](reviews/2026-12-26-site-visual-and-a11y-review.md) | done |
+| 2026-12-26 | [Motion and experience review, 2026-12-26](reviews/2026-12-26-motion-and-experience-review.md) | done |
 

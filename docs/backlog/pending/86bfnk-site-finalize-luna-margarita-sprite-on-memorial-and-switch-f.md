@@ -1,0 +1,18 @@
+---
+title: 'Site: finalize Luna Margarita sprite on /memorial and switch favicon to hexagon mark'
+priority: p2
+section: ralvarez-dev
+topics:
+    - site
+    - brand
+    - memorial
+---
+Two owner-review brand/memorial items from `docs/designs/2026-10-07-claude-design.md`:
+1. Q5: owner reviews the `lunaMark` sketch (`44x28`) in `src/lib/memoriam-art.ts` before wiring it beside Luna Margarita on `/memorial`.
+2. Q16: switch `public/favicon.svg` to the `HexMark` hexagon and regenerate `favicon.ico`, `apple-touch-icon.png`, and `og.png` via `task assets:build`.
+
+Acceptance:
+- Owner approves sprite and favicon before editing assets.
+- `task assets:build` and `task verify` pass.
+
+Source: [2026-12-26 visual and a11y review](../../reviews/2026-12-26-site-visual-and-a11y-review.md).

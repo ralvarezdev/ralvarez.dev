@@ -3,7 +3,7 @@ status: done
 project: ralvarez-dev
 date: 2026-11-29
 related:
-  - backlog/pending/2trr3r-site-lint-and-format-with-biome.md
+  - backlog/done/2trr3r-site-lint-and-format-with-biome.md
 ---
 
 # Frontend stack review: the site
@@ -24,4 +24,4 @@ content site; the React app baseline (router, TanStack Query, forms) does not ap
 
 ## Follow-ups
 
-- [2trr3r](../backlog/pending/2trr3r-site-lint-and-format-with-biome.md) — Site: lint and format with Biome (p3)
+- [2trr3r](../backlog/done/2trr3r-site-lint-and-format-with-biome.md) — Site: lint and format with Biome (p3)
