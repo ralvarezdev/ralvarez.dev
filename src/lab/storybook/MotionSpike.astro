@@ -1,0 +1,259 @@
+---
+/**
+ * Storybook-only motion spike bench (lives under src/lab/storybook/).
+ * Demonstrates native CSS/WAAPI choreography, scroll-driven depth, and
+ * top-layer dialog/popover transitions alongside the measured library decision
+ * matrix for backlog item g6q1jv.
+ */
+import "../../styles/fx.css";
+import Frame from "../../components/hud/Frame.astro";
+import SectionLabel from "../../components/hud/SectionLabel.astro";
+
+interface Props {
+  mode: "waapi" | "scroll" | "toplayer" | "matrix";
+}
+const { mode } = Astro.props;
+
+const matrix = [
+  {
+    option: "Native CSS + WAAPI (current)",
+    runtimeKb: "0.0 KB",
+    reactNeeded: "No",
+    jsOff: "Full parity",
+    reducedMotion: "CSS + [data-fx-reduce]",
+    verdict: "Default winner for DOM motion, View Transitions, scroll reveals, popovers",
+  },
+  {
+    option: "motion (vanilla animate/inView)",
+    runtimeKb: "~12-18 KB gzip (est.)",
+    reactNeeded: "No",
+    jsOff: "Requires manual fallback",
+    reducedMotion: "Manual opt-in wrapper",
+    verdict: "Only adopt if spring/scroll timelines outgrow CSS/WAAPI",
+  },
+  {
+    option: "GSAP (core + ScrollTrigger)",
+    runtimeKb: "~26-42 KB gzip (est.)",
+    reactNeeded: "No",
+    jsOff: "Requires manual fallback",
+    reducedMotion: "matchMedia() helper",
+    verdict: "Overkill unless building a timeline-heavy landing film; non-OSI license",
+  },
+  {
+    option: "anime.js v5",
+    runtimeKb: "~16-24 KB gzip (est.)",
+    reactNeeded: "No",
+    jsOff: "Requires manual fallback",
+    reducedMotion: "Manual wrapper",
+    verdict: "Secondary backup for complex SVG morphing",
+  },
+  {
+    option: "React + motion/react migration",
+    runtimeKb: "~75+ KB gzip (est.)",
+    reactNeeded: "Yes",
+    jsOff: "Hydration risk",
+    reducedMotion: "MotionConfig",
+    verdict: "Rejected for this static portfolio (breaks zero-JS budget)",
+  },
+];
+---
+
+<div class="spike">
+  {mode === "waapi" && (
+    <section class="panel">
+      <SectionLabel n="01">native css + waapi lock-on</SectionLabel>
+      <p class="lead">Hover or focus any card to test pointer-tracked spotlight glow, corner-bracket lock-on, and <code>--fx-speed</code> scaling. Zero runtime dependencies.</p>
+      <div class="cards">
+        {["scan reveal", "bracket lock-on", "radial palette"].map((label, idx) => (
+          <Frame as="article" live notch class="card">
+            <span class="idx">0{idx + 1}</span>
+            <h3>{label}</h3>
+            <p>Compositor-friendly transform and opacity paired with registered custom properties.</p>
+          </Frame>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {mode === "scroll" && (
+    <section class="panel">
+      <SectionLabel n="02">scroll-driven depth (animation-timeline: view())</SectionLabel>
+      <p class="lead">Scroll inside the frame below. Uses native <code>animation-timeline: view()</code> with <code>@supports</code> and <code>prefers-reduced-motion: no-preference</code>.</p>
+      <div class="scroller" tabindex="0">
+        {Array.from({ length: 6 }, (_, i) => (
+          <div class="fx-scroll-in block">
+            <span class="idx">0{i + 1}</span>
+            <span>Progressive scroll-entry block — final state stays in HTML when unsupported or JS is off.</span>
+          </div>
+        ))}
+      </div>
+    </section>
+  )}
+
+  {mode === "toplayer" && (
+    <section class="panel">
+      <SectionLabel n="03">top-layer dialog &amp; popover (@starting-style)</SectionLabel>
+      <p class="lead">Open the native dialog below to inspect entry/exit opacity, transform, and backdrop transitions powered by <code>@starting-style</code> and <code>transition-behavior: allow-discrete</code>.</p>
+      <button type="button" class="fx-btn" data-spike-open>Open sample dialog</button>
+      <dialog class="spike-dlg fx-frame" data-spike-dlg aria-label="Motion spike dialog">
+        <p class="idx">TOP-LAYER DEMO</p>
+        <h3>Native animated &lt;dialog&gt;</h3>
+        <p>Cancels motion cleanly under reduced motion and keeps focus trapping built in.</p>
+        <button type="button" class="fx-btn fx-btn--alt" data-spike-close>Close</button>
+      </dialog>
+    </section>
+  )}
+
+  {mode === "matrix" && (
+    <section class="panel">
+      <SectionLabel n="04">motion library decision matrix (g6q1jv)</SectionLabel>
+      <p class="lead">Measured repo baseline: <strong>2.3-14.2 KB gzipped JS per route</strong> (zero client runtime packages). Third-party sizes below are indicative reference estimates before installing any package.</p>
+      <div class="tbl-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Candidate</th>
+              <th>Est. runtime cost</th>
+              <th>React?</th>
+              <th>JS-off</th>
+              <th>Reduced motion</th>
+              <th>Decision</th>
+            </tr>
+          </thead>
+          <tbody>
+            {matrix.map((row) => (
+              <tr>
+                <td><strong>{row.option}</strong></td>
+                <td><code>{row.runtimeKb}</code></td>
+                <td>{row.reactNeeded}</td>
+                <td>{row.jsOff}</td>
+                <td>{row.reducedMotion}</td>
+                <td>{row.verdict}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  )}
+</div>
+
+<style>
+  .spike {
+    padding: var(--s-5);
+    max-width: 960px;
+    font-family: var(--font-sans);
+    color: var(--fg);
+  }
+  .lead {
+    color: var(--fg-muted);
+    margin-bottom: var(--s-4);
+    line-height: var(--lh-normal);
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: var(--s-4);
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+  }
+  .idx {
+    font: var(--fs-micro) var(--font-mono);
+    color: var(--accent);
+    letter-spacing: var(--track-label);
+  }
+  h3 {
+    font: var(--fw-semibold) var(--fs-card) var(--font-mono);
+    color: var(--fg);
+  }
+  .scroller {
+    max-height: 320px;
+    overflow-y: auto;
+    display: grid;
+    gap: var(--s-4);
+    padding: var(--s-3);
+    border: var(--hairline);
+    background: var(--bg);
+  }
+  .block {
+    display: flex;
+    gap: var(--s-3);
+    align-items: center;
+    min-height: 96px;
+    padding: var(--s-4);
+    border: var(--hairline);
+    background: var(--bg-elev);
+  }
+  dialog.spike-dlg {
+    width: min(440px, calc(100vw - 32px));
+    margin: auto;
+    display: none;
+    flex-direction: column;
+    gap: var(--s-3);
+    opacity: 0;
+    transition-property: opacity, transform, display, overlay;
+    transition-duration: calc(var(--fx-dur-dialog) * var(--fx-speed));
+    transition-timing-function: var(--fx-ease);
+    transition-behavior: allow-discrete;
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(0.96);
+    }
+  }
+  dialog.spike-dlg[open] {
+    display: flex;
+    opacity: 1;
+    @starting-style {
+      opacity: 0;
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      transform: scale(1);
+      @starting-style {
+        transform: scale(0.96);
+      }
+    }
+  }
+  dialog.spike-dlg::backdrop {
+    background: transparent;
+    transition-property: background-color, display, overlay;
+    transition-duration: calc(var(--fx-dur-dialog) * var(--fx-speed));
+    transition-behavior: allow-discrete;
+  }
+  dialog.spike-dlg[open]::backdrop {
+    background: color-mix(in srgb, var(--bg) 72%, transparent);
+    @starting-style {
+      background: transparent;
+    }
+  }
+  .tbl-wrap {
+    overflow-x: auto;
+    border: var(--hairline);
+  }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-meta);
+  }
+  th,
+  td {
+    padding: var(--s-2h) var(--s-3);
+    text-align: left;
+    border-bottom: var(--hairline);
+    vertical-align: top;
+  }
+  th {
+    font-family: var(--font-mono);
+    font-size: var(--fs-micro);
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--bg-elev);
+  }
+</style>
+
+<script>
+  const dlg = document.querySelector<HTMLDialogElement>('[data-spike-dlg]');
+  document.querySelector('[data-spike-open]')?.addEventListener('click', () => dlg?.showModal());
+  document.querySelector('[data-spike-close]')?.addEventListener('click', () => dlg?.close());
+</script>

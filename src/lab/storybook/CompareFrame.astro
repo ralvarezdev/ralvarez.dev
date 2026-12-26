@@ -1,0 +1,86 @@
+---
+/**
+ * Storybook-only side-by-side comparison frame between a built view/route and
+ * its tracked layout mockup (reference-only; invented copy lives only inside
+ * the iframe mockup).
+ */
+interface Props {
+  title: string;
+  mockupSrc: string;
+  liveSrc: string;
+  note?: string;
+}
+const { title, mockupSrc, liveSrc, note } = Astro.props;
+---
+
+<section class="cmp">
+  <header class="cmp-head">
+    <strong>{title}</strong>
+    {note && <span class="cmp-note">{note}</span>}
+  </header>
+  <div class="cmp-grid">
+    <figure class="cmp-col">
+      <figcaption>Mockup reference (tracked static HTML)</figcaption>
+      <iframe src={mockupSrc} title={`${title} mockup`} loading="lazy"></iframe>
+    </figure>
+    <figure class="cmp-col">
+      <figcaption>Live route preview (dist build or dev server)</figcaption>
+      <iframe src={liveSrc} title={`${title} live`} loading="lazy"></iframe>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .cmp {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    padding: var(--s-4);
+    gap: var(--s-3);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+  }
+  .cmp-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-3);
+    border-bottom: var(--hairline);
+    padding-bottom: var(--s-2);
+  }
+  .cmp-note {
+    font-size: var(--fs-meta);
+    color: var(--fg-muted);
+    font-family: var(--font-sans);
+  }
+  .cmp-grid {
+    flex: 1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--s-3);
+  }
+  .cmp-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--s-2);
+    margin: 0;
+  }
+  figcaption {
+    font-size: var(--fs-micro);
+    color: var(--accent);
+    letter-spacing: var(--track-wide);
+    text-transform: uppercase;
+  }
+  iframe {
+    width: 100%;
+    height: 76vh;
+    border: 1px solid var(--control-border);
+    background: var(--bg-elev);
+  }
+  @media (max-width: 900px) {
+    .cmp-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
