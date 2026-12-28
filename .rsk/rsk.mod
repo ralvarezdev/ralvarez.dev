@@ -12,6 +12,7 @@ pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo
   ci-cd-architect = "*"
   comment-hygiene = "*"
   commit-author = "*"
+  d2-architect = "*"
   docs-architect = "*"
   guardrail-builder = "*"
   mockup-architect = "*"
