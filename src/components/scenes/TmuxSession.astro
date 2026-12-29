@@ -154,8 +154,8 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
                 <dt>stack</dt>
                 <dd class="chips">{p.stack.map((s) => <span>{s}</span>)}</dd>
                 {p.cli && (<><dt>cli</dt><dd>{p.cli}</dd></>)}
-                {p.github && (<><dt>repo</dt><dd><a href={p.github} target="_blank" rel="noopener noreferrer">↗ {bare(p.github)}</a></dd></>)}
-                {p.demo && (<><dt>site</dt><dd><a href={p.demo} target="_blank" rel="noopener noreferrer">↗ {bare(p.demo)}</a></dd></>)}
+                {p.github && (<><dt>repo</dt><dd><a href={p.github} target="_blank" rel="noopener noreferrer">{bare(p.github)}</a></dd></>)}
+                {p.demo && (<><dt>site</dt><dd><a href={p.demo} target="_blank" rel="noopener noreferrer">{bare(p.demo)}</a></dd></>)}
               </dl>
             </article>
           ))

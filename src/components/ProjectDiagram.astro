@@ -702,6 +702,18 @@ const mobileStages = groupStages(spec.nodes);
       flex-direction: column;
     }
   }
+  @media (max-width: 640px) {
+    .pd-mnode {
+      border: 0;
+      border-left: 3px solid var(--pd-tone);
+    }
+  }
+  @media (max-width: 640px) and (forced-colors: active) {
+    .pd-mnode {
+      border: 1px solid CanvasText;
+      border-left-width: 3px;
+    }
+  }
   @media (max-width: 360px) {
     .pd-mgrid {
       grid-template-columns: minmax(0, 1fr);

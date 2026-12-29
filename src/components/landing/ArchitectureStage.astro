@@ -50,11 +50,11 @@ const NODE_ID: Record<string, string> = {
             </button>
           ))}
         </span>
-        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <span class="pipe-sep" aria-hidden="true"></span>
         <button type="button" class="pipe-btn pipe-btn--core fx-press" data-pipe-node="bus" aria-pressed="false">
           NATS · {thesis.style}
         </button>
-        <span class="pipe-arrow" aria-hidden="true">→</span>
+        <span class="pipe-sep" aria-hidden="true"></span>
         <span class="pipe-group">
           {thesis.outputs.map((label) => (
             <button
@@ -163,9 +163,11 @@ const NODE_ID: Record<string, string> = {
     border-color: var(--accent);
     color: var(--bg);
   }
-  .pipe-arrow {
-    color: var(--accent);
-    font-family: var(--font-mono);
+  .pipe-sep {
+    display: inline-block;
+    width: 14px;
+    height: 1px;
+    background: var(--accent);
   }
   .arch-cta {
     display: inline-flex;

@@ -235,10 +235,10 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
         const ins = nb.receivesFrom.length ? nb.receivesFrom.map((n) => n.label).join(", ") : "source";
         const outs = nb.sendsTo.length ? nb.sendsTo.map((n) => n.label).join(", ") : "sink";
         telName.textContent = `${node.label} (${ROLE_LABEL[node.role]})`;
-        telFlow.textContent = `${ins} → ${node.label} → ${outs}`;
+        telFlow.textContent = `${ins} · ${node.label} · ${outs}`;
       } else {
         telName.textContent = "Hover or select a node";
-        telFlow.textContent = "OPC UA / Modbus / MQTT → NATS → MCP / REST / gRPC";
+        telFlow.textContent = "OPC UA, Modbus, MQTT · NATS · MCP, REST, gRPC";
       }
     }
     wake();

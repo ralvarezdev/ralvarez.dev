@@ -338,8 +338,14 @@
   letter-spacing: var(--track-snug);
   padding: var(--s-1h) var(--s-2);
   color: var(--fg-muted);
-  border: 1px solid var(--border);
-  background: color-mix(in srgb, var(--accent) 4%, transparent);
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fg) 6%, var(--bg-elev));
+}
+@media (forced-colors: active) {
+  .fx-chip {
+    border-color: CanvasText;
+  }
 }
 /* status chips: the colour is the state, which is why plain tags carry none */
 .fx-chip--ok {
@@ -506,6 +512,9 @@
   font-weight: var(--fw-medium);
 }
 @media (max-width: 640px) {
+  .fx-frame {
+    background-image: none;
+  }
   .fx-counter {
     display: none;
   }

@@ -278,7 +278,7 @@ const laneBridge = (targetLane: 2 | 3 | 4) => {
       </ol>
     </div>
     <a class="pf-case-link fx-press" data-pf-link href="/projects" hidden>
-      Open case study →
+      Open case study
     </a>
   </figcaption>
 </figure>
@@ -461,6 +461,16 @@ const laneBridge = (targetLane: 2 | 3 | 4) => {
     }
   }
   @media (max-width: 640px) {
+    .pf-mlane {
+      border: 0;
+      border-top: var(--hairline);
+      background: transparent;
+      padding: var(--s-3) 0 0;
+    }
+    .pf-mnode {
+      border: 0;
+      border-left: 3px solid var(--pf-tone);
+    }
     .pf-tabs {
       flex-wrap: nowrap;
       overflow-x: auto;
@@ -472,6 +482,12 @@ const laneBridge = (targetLane: 2 | 3 | 4) => {
     }
     .pf-tab {
       flex: none;
+    }
+  }
+  @media (max-width: 640px) and (forced-colors: active) {
+    .pf-mnode {
+      border: 1px solid CanvasText;
+      border-left-width: 3px;
     }
   }
   @media (max-width: 350px) {

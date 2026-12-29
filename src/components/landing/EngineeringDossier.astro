@@ -59,7 +59,7 @@ const environments = [
         <h3>National robotics track</h3>
         <p class="block-note">Team leader and main programmer — qualified for nationals in all three.</p>
       </div>
-      <a class="block-link fx-press" href={routes.robotics.href}>Full robotics timeline →</a>
+      <a class="block-link fx-press" href={routes.robotics.href}>Full robotics timeline</a>
     </div>
     <ol class="track">
       {competitions.map((c) => {
@@ -260,13 +260,6 @@ const environments = [
     text-decoration: underline;
     text-underline-offset: 3px;
     text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
-  }
-  .entry a::after {
-    content: "→";
-    margin-left: 0.3em;
-    display: inline-block;
-    color: var(--accent-3);
-    text-decoration: none;
   }
   .entry a:hover {
     color: var(--accent);
@@ -475,6 +468,31 @@ const environments = [
     .tech-chip,
     .matrix-clear {
       min-height: 44px;
+    }
+  }
+  @media (max-width: 640px) {
+    .stop,
+    .matrix-group,
+    .panel {
+      border-inline: 0;
+      border-top: var(--hairline);
+      border-bottom: 0;
+      padding-inline: 0;
+      background: transparent;
+    }
+    .tech-chip,
+    .proj-pill {
+      border-color: transparent;
+      background: color-mix(in srgb, var(--fg) 6%, var(--bg-elev2));
+    }
+    .tech-chip:hover,
+    .tech-chip:focus-visible,
+    .tech-chip:global(.is-match),
+    .tech-chip[aria-pressed="true"],
+    .proj-pill:hover,
+    .proj-pill:focus-visible,
+    .proj-pill:global(.is-match) {
+      border-color: var(--accent);
     }
   }
   @media (max-width: 860px) {

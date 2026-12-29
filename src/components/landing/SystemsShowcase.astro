@@ -295,13 +295,6 @@ const items = [
     text-underline-offset: 3px;
     text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
   }
-  .act-link[target="_blank"]::after {
-    content: "↗";
-    margin-left: 0.3em;
-    display: inline-block;
-    color: var(--accent-3);
-    text-decoration: none;
-  }
   .act-link:hover {
     color: var(--accent);
     text-decoration-color: var(--accent);
@@ -325,6 +318,12 @@ const items = [
   .stage-wrap :global(.flow),
   .stage-wrap :global(.pdiag) {
     padding: var(--s-3);
+  }
+  .stage-wrap :global(.pdiag) {
+    border: 0;
+    background: none;
+    background-image: none;
+    padding: var(--s-1) 0 0;
   }
   .stage-wrap :global(.flow .title) {
     font-size: var(--fs-micro);
