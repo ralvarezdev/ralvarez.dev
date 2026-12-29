@@ -17,20 +17,20 @@ at different times. When they conflict, the leftmost file below wins.
 
 | Precedence | File | Owns |
 |-----------|------|------|
-| 1 | `profile.md` | All personal content. Name, location, role, bio, projects, links. Never hardcode content from any other doc. |
-| 2 | `concept.md` | Which visual direction was chosen and why. |
-| 3 | `site-architecture.md` | Routes, layouts, data model, theme system. |
-| 4 | `brief.md` | Design rationale: tone, palette, typography, discipline. Historical in places. |
+| 1 | `docs/designs/2026-09-30-profile.md` | All personal content. Name, location, role, bio, projects, links. Never hardcode content from any other doc. |
+| 2 | `docs/designs/2026-09-30-concept.md` | Which visual direction was chosen and why. |
+| 3 | `docs/designs/2026-05-24-site-architecture.md` | Routes, layouts, data model, theme system. |
+| 4 | `docs/designs/2026-05-24-design-brief.md` | Design rationale: tone, palette, typography, discipline. Historical in places. |
 | — | `../mockups/archive/2026-05-24/` | Superseded. Reference only. Never build from it. |
 
 Mockups live in `../mockups/`, not in this folder. They are **illustrations of
 intent, not content**: their copy is invented (26 fake projects, wrong city,
-"open to work" badge). Copy comes from `profile.md`; the layout comes from the
+"open to work" badge). Copy comes from `docs/designs/2026-09-30-profile.md`; the layout comes from the
 mockup.
 
 ## Files
 
-### `profile.md`
+### `docs/designs/2026-09-30-profile.md`
 Canonical personal content: identity, links, EN/ES bio, education, experience,
 achievements, skills, the 3 public projects, hobbies, setup. Filled in by
 interview. Contains confidentiality rules — Automation Labs work stays off the
@@ -75,16 +75,15 @@ All mockups sit outside this folder, under `../mockups/`. See
 
 **Decided:** visual direction, stack, routes, data model, palette, typography,
 audience posture, project inventory, the shared component kit (see the direction
-update below).
+update below), deployment target (Cloudflare Workers static assets).
 
 **Not decided:**
-- Deployment target (Cloudflare Pages / GitHub Pages / other)
 - `/uses` route, currently dropped
 - The open design questions in `ROADMAP.md` (D-6 to D-12)
 
-**Done:** CI is written (`.github/workflows/ci.yml`, `task verify`) but has not
-run on GitHub yet. **Not started:** deployment. Pending work, in order of
-priority, is in `ROADMAP.md`.
+**Done:** CI is written (`.github/workflows/ci.yml`, `task verify`) and deployment
+runs on Cloudflare Workers (`task deploy`). Pending work, in order of priority,
+is in `docs/backlog/pending/`.
 
 ## Direction update (2026-10)
 

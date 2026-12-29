@@ -11,3 +11,5 @@ The profile path fix touched eight scripts, and `docs/` and the skills still say
 Pages leftovers: remove the custom domains, and once happy the Pages projects `kaucrow-dev` and `ralvarez-dev`; enable Web Analytics if those domains are used (Pages injected its beacon, Workers does not). The READMEs still describe the migration as pending.
 
 Was part of `ralvaskills#n8c4wz` (landing deploy follow-ups).
+
+Progress (2026-12-29): updated in-repo stale `profile.md` / `docs/profile.md` / `docs/site-architecture.md` references in `docs/methodology/source-of-truth.md`, `src/content.config.ts`, `src/lib/projects.ts`, and `README.md` (also removed the obsolete Pages-migration section in `README.md` and documented the live dual-Worker deploy setup and IBM Plex default). Remaining (external, owner-only): remove custom domains and delete legacy Pages projects `kaucrow-dev` and `ralvarez-dev` in the Cloudflare Dashboard, and enable Web Analytics if wanted.

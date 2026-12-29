@@ -14,3 +14,5 @@ Work:
 - the pipeline task and rule are already in place;
 Done means: a reader can see the architecture and its main flows from
 `docs/diagrams/` without reading the design docs.
+
+Resolution (2026-12-29): added 3 ELK-laid-out D2 diagrams and committed SVGs under `docs/diagrams/` (`site-architecture`, `fx-and-theme-pipeline`, `content-and-guardrails`, all aspect ratios <= 4:1) plus `docs/diagrams/README.md`, rendered via `task docs:diagrams`.

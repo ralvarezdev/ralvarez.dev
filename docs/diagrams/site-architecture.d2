@@ -1,0 +1,83 @@
+direction: down
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+classes: {
+  source: {
+    style: {
+      fill: "#111118"
+      stroke: "#7dcfff"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  build: {
+    style: {
+      fill: "#111118"
+      stroke: "#ffffff"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  gate: {
+    style: {
+      fill: "#08080e"
+      stroke: "#9ece6a"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  edge: {
+    style: {
+      fill: "#08080e"
+      stroke: "#e0af68"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+}
+
+sources: "Source inputs" {
+  profile: "docs/designs/2026-09-30-profile.md\n(identity, bio, facts, links)" {class: source}
+  projects: "src/content/projects/*.md\n(12 curated entries, Zod schema)" {class: source}
+  writing: "src/content/writing/*.md\n(empty until authored)" {class: source}
+  tokens: "src/styles/tokens.css\n(10 WCAG AA palettes)" {class: source}
+  fonts: "@fontsource packages\n(6 pairings, ibm default)" {class: source}
+}
+
+build: "Astro 7 static build" {
+  astro: "astro build\n(zero framework runtime)" {class: build}
+  dist: "dist/\nHTML, CSS, JS, console.json,\nsitemap.xml, llms.txt, OG PNGs" {class: build}
+  storybook: "storybook-static/\n(component workshop)" {class: build}
+
+  astro -> dist: emits
+}
+
+verify: "Verification gates" {
+  task_verify: "task verify (12 checks)\nlint, check, fonts, content,\nvitest, build, storybook, links,\nconfidential, tokens, console" {class: gate}
+  visual: "scripts/verify-visual.mjs\nPlaywright 4 viewports, JS-off,\naxe WCAG 2.2 AA, wheel scroll" {class: gate}
+}
+
+deploy: "Cloudflare Workers deploy" {
+  script: "scripts/deploy.mjs\nwrangler + *_FILE tokens" {class: edge}
+  primary: "Worker: ralvarezdev\nralvarez.dev (static assets)" {class: edge}
+  alias: "Worker: ramonalvarezcom\nramonalvarez.com + www\n(301 -> ralvarez.dev)" {class: edge}
+
+  script -> primary: primary token
+  script -> alias: extra zone token
+}
+
+sources.profile -> build.astro
+sources.projects -> build.astro
+sources.writing -> build.astro
+sources.tokens -> build.astro
+sources.fonts -> build.astro
+build.astro -> build.storybook: workshop build
+build.dist -> verify.task_verify
+build.dist -> verify.visual
+verify.task_verify -> deploy.script: green gate
+verify.visual -> deploy.script: green audit

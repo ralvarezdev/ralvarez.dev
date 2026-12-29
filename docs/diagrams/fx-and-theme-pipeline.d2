@@ -1,0 +1,80 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+classes: {
+  guard: {
+    style: {
+      fill: "#111118"
+      stroke: "#e0af68"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  core: {
+    style: {
+      fill: "#111118"
+      stroke: "#7dcfff"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  surface: {
+    style: {
+      fill: "#08080e"
+      stroke: "#ffffff"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+}
+
+prepaint: "Pre-paint (<head>)" {
+  base_guard: "Base.astro is:inline guard\nreads localStorage theme/font" {class: guard}
+  fx_head: "FxHead.astro\nsets motion/route attrs" {class: guard}
+  html_attrs: "<html data-theme data-font>\n(monochrome + ibm defaults)" {class: guard}
+
+  base_guard -> html_attrs
+  fx_head -> html_attrs
+}
+
+tokens_fonts: "Tokens & font loader" {
+  tokens: "src/styles/tokens.css\n10 palettes as CSS vars" {class: core}
+  contrast: "src/lib/contrast.ts\nWCAG 0.04045 single source" {class: core}
+  fonts: "src/lib/fonts.ts\nloadPairingCss() on demand" {class: core}
+}
+
+fx_kernel: "src/lib/fx/ runtime" {
+  constants: "constants.ts\nSTORE, ROUTE_EFFECTS, speed" {class: core}
+  theme: "theme.ts\nsetTheme() + pickTheme()" {class: core}
+  palette: "palette.ts\nreadPalette() + fallback" {class: core}
+  loop: "loop.ts + stage.ts\nrAF, DPR, reduced-motion" {class: core}
+  solid3d: "solid3d.ts + projection.ts\nshared lit wireframe CAD" {class: core}
+
+  palette -> solid3d
+  loop -> solid3d
+}
+
+surfaces: "Rendered surfaces" {
+  scenes: "Canvas 2D scenes\nBus, Warehouse, Monolith,\nLiDAR, Signal, vTitan" {class: surface}
+  svgs: "Zero-JS SMIL SVG diagrams\nProjectDiagram, PlatformFlow,\nProjectGlyph, Robotics, Colophon" {class: surface}
+  picker: "ThemePicker + Colophon\npalette, font, motion controls" {class: surface}
+  console: "Ctrl+K Console\nlazy /console.json + commands" {class: surface}
+}
+
+prepaint.html_attrs -> tokens_fonts.tokens
+prepaint.html_attrs -> fx_kernel.constants
+tokens_fonts.tokens -> tokens_fonts.contrast: audit & table
+tokens_fonts.tokens -> fx_kernel.palette: getComputedStyle
+tokens_fonts.fonts -> surfaces.picker: lazy CSS swap
+fx_kernel.theme -> prepaint.html_attrs: View Transition
+fx_kernel.solid3d -> surfaces.scenes
+fx_kernel.palette -> surfaces.scenes
+fx_kernel.theme -> surfaces.picker
+fx_kernel.theme -> surfaces.console
+fx_kernel.constants -> surfaces.console
+tokens_fonts.tokens -> surfaces.svgs: CSS var()

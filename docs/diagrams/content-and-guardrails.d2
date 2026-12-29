@@ -1,0 +1,83 @@
+direction: right
+
+vars: {
+  d2-config: {
+    layout-engine: elk
+  }
+}
+
+classes: {
+  author: {
+    style: {
+      fill: "#111118"
+      stroke: "#7dcfff"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  data: {
+    style: {
+      fill: "#111118"
+      stroke: "#ffffff"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  check: {
+    style: {
+      fill: "#08080e"
+      stroke: "#9ece6a"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+  policy: {
+    style: {
+      fill: "#08080e"
+      stroke: "#f7768e"
+      font-color: "#e8e8f0"
+      border-radius: 6
+    }
+  }
+}
+
+authoring: "Curated authoring" {
+  skills: "site-* skills\nprofile-edit, add-project,\nauthoring, update-now, write-post" {class: author}
+  profile: "docs/designs/2026-09-30-profile.md\n(single personal source of truth)" {class: author}
+
+  skills -> profile: interview first
+}
+
+projections: "Typed projections" {
+  site_ts: "src/lib/site.ts\nidentity, skills, routes, chapters" {class: data}
+  projects_md: "src/content/projects/*.md\nZod schema in content.config.ts" {class: data}
+  allowlists: "data/repos.json +\ndata/confidentiality.json" {class: data}
+}
+
+guardrails: "Automated guardrails" {
+  parity: "tests/profile-parity.test.ts\nprofile <-> site.ts parity" {class: check}
+  content_lint: "scripts/lint-content.mjs\nschema, sections, URLs" {class: check}
+  confidential: "scripts/check-confidential.mjs\nscans built dist/ HTML & JSON" {class: check}
+  links_check: "scripts/check-links.mjs\ninternal href/src/anchors" {class: check}
+  tokens_audit: "scripts/audit-contrast.mjs\n10 palettes WCAG AA" {class: check}
+  hook: "scripts/hooks/content-guard.mjs\nPostToolUse edit guard" {class: check}
+}
+
+rules: "Enforced policy" {
+  public_only: "Public repos only\n(exception: uns-platform thesis)" {class: policy}
+  employer: "Approved employer phrase only;\nno Automation Labs work details" {class: policy}
+  tone: "No 'open to work' wording;\nillustrative scenes labelled" {class: policy}
+}
+
+authoring.profile -> projections.site_ts
+authoring.profile -> projections.projects_md
+authoring.profile -> guardrails.parity
+projections.site_ts -> guardrails.parity
+projections.projects_md -> guardrails.content_lint
+projections.allowlists -> guardrails.content_lint
+projections.allowlists -> guardrails.confidential
+authoring.profile -> guardrails.confidential: allowed URLs
+guardrails.content_lint -> rules.public_only
+guardrails.confidential -> rules.employer
+guardrails.confidential -> rules.tone
+guardrails.hook -> authoring.profile: warns on drift
