@@ -71,7 +71,15 @@ const { pages } = Astro.props;
     margin-top: var(--s-5);
   }
   .routes .fx-action {
+    display: inline-flex;
+    align-items: center;
     justify-content: center;
+    min-height: 40px;
+  }
+  @media (pointer: coarse) {
+    .routes .fx-action {
+      min-height: 44px;
+    }
   }
   @media (max-width: 640px) {
     .routes {

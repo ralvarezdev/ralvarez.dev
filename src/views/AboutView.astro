@@ -42,7 +42,7 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
         {/* The profile carries the bio in both languages; this is the one place it is reachable,
             marked up as Spanish so a screen reader switches voice. */}
         <details class="bio-es">
-          <summary>leer en español</summary>
+          <summary>Leer en español</summary>
           <div lang="es">
             {
               identity.bio.es.map((line, i) => (
@@ -173,11 +173,35 @@ const robotics = competitions.map((c) => ({ date: c.event, name: c.team, kind: c
     display: none;
   }
   .bio-es > summary::before {
-    content: '+ ';
-    color: var(--fg-faint);
+    content: '▸ ';
+    color: var(--accent-3);
+    margin-right: var(--s-1);
   }
   .bio-es[open] > summary::before {
-    content: '− ';
+    content: '▾ ';
+  }
+  .bio-es::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+  .bio-es:not([open])::details-content {
+    block-size: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(html:not([data-fx-reduce])) .bio-es::details-content {
+      transition:
+        block-size calc(var(--fx-dur-fade) * var(--fx-speed)) var(--fx-ease),
+        content-visibility calc(var(--fx-dur-fade) * var(--fx-speed)),
+        display calc(var(--fx-dur-fade) * var(--fx-speed));
+      transition-behavior: allow-discrete;
+    }
+  }
+  @media (pointer: coarse) {
+    .bio-es > summary,
+    .cat-line .fx-link {
+      min-height: 44px;
+    }
   }
   .bio-es[open] > summary {
     margin-bottom: var(--s-2);

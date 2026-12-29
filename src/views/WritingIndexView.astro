@@ -207,6 +207,12 @@ const { posts } = Astro.props;
     display: inline-block;
     padding-block: 2px;
     min-height: 24px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
+  }
+  .empty-foot a:hover {
+    text-decoration-color: var(--accent);
   }
 
   /* sidebar slot

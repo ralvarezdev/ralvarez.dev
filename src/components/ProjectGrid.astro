@@ -77,13 +77,15 @@ const categories = showFilters
             )}
             <p class="proj-desc">{p.data.summary}</p>
             <div class="fx-chips">{p.data.tags.map((t) => <Chip>{t}</Chip>)}</div>
-            <p class="proj-meta">
-              <span>{p.data.lang} · {CATEGORY_LABELS[p.data.category] ?? p.data.category}</span>
-              <span class="proj-status-vt" style={`view-transition-name: proj-status-${p.id}`}>
-                <StatusChip status={p.data.status} />
-              </span>
-              <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
-            </p>
+            <div class="proj-meta">
+              <span class="proj-lang">{p.data.lang} · {CATEGORY_LABELS[p.data.category] ?? p.data.category}</span>
+              <div class="proj-meta-row">
+                <span class="proj-status-vt" style={`view-transition-name: proj-status-${p.id}`}>
+                  <StatusChip status={p.data.status} />
+                </span>
+                <time datetime={isoDate(p.data.updated)}>{isoDate(p.data.updated)}</time>
+              </div>
+            </div>
           </Frame>
         </li>
       ))
@@ -124,7 +126,7 @@ const categories = showFilters
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -259,12 +261,19 @@ const categories = showFilters
     padding-top: var(--s-2h);
     border-top: var(--hairline);
     display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--s-1h) var(--s-2);
+    flex-direction: column;
+    gap: var(--s-2);
     font: var(--fs-micro) / var(--lh-none) var(--font-mono);
     color: var(--fg-muted);
+  }
+  .proj-lang {
+    color: var(--fg-muted);
+  }
+  .proj-meta-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-2);
   }
   @media (pointer: coarse) {
     .pg-pill {

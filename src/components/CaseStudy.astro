@@ -29,32 +29,13 @@ const { project, adjacent } = Astro.props;
 const d = project.data;
 
 /**
- * The metadata header, formatted as a comment block. Built fromfrom data rather
+ * The metadata header, formatted as a comment block. Built from data rather
  * than hand-written so it stays in sync with the collection schema.
- *
- * The summary is word-wrapped: a `<pre>` preserves newlines, so a long
- * one-liner would run off the pane instead of reading like a comment.
  */
-function wrap(text: string, width: number, prefix: string): string[] {
-  const words = text.replace(/\s+/g, " ").trim().split(" ");
-  const lines: string[] = [];
-  let line = "";
-  for (const word of words) {
-    if (line && `${line} ${word}`.length + prefix.length > width) {
-      lines.push(`${prefix}${line}`);
-      line = word;
-    } else {
-      line = line ? `${line} ${word}` : word;
-    }
-  }
-  if (line) lines.push(`${prefix}${line}`);
-  return lines;
-}
-
-const summaryLines = wrap(d.summary, 76, "// ");
+const summaryLine = `// ${d.summary.replace(/\s+/g, " ").trim()}`;
 const header = [
   `// ${d.name}${d.cli ? ` — CLI: ${d.cli}` : ""}`,
-  ...summaryLines,
+  summaryLine,
   `// status: ${d.status}  ·  lang: ${d.lang}  ·  updated: ${isoDate(d.updated)}`,
   ...(d.github ? [`// github.com/${repoPath(d.github)}`] : ["// source: not public"]),
 ];
@@ -66,7 +47,7 @@ const tags = ["---", ...header, "---"];
     <span>projects</span><span class="sep">›</span>
     <span>{d.status}</span><span class="sep">›</span>
     <span>{d.category}</span><span class="sep">›</span>
-    <span class="here" style={`view-transition-name: proj-title-${project.id}`}>{project.id}.md</span>
+    <span class="here">{project.id}.md</span>
   </header>
 
   <div class="pane" data-editor>
@@ -78,6 +59,10 @@ const tags = ["---", ...header, "---"];
     </div>
 
     <div class="body">
+      <header class="case-head">
+        <h1 class="case-title" style={`view-transition-name: proj-title-${project.id}`}>{d.name}</h1>
+        <p class="case-lede">{d.summary}</p>
+      </header>
       <div class="doc-meta">
         <Chip>
           <span class="dot" style={`background:${langColor(d.lang)}`}></span>
@@ -176,6 +161,7 @@ const tags = ["---", ...header, "---"];
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    overscroll-behavior: contain;
   }
 
   /* Metadata as a comment block — the mockup's code header, carrying real data */
@@ -218,6 +204,22 @@ const tags = ["---", ...header, "---"];
     margin-left: max(0px, calc((100% - var(--shell)) / 2));
   }
 
+  .case-head {
+    display: grid;
+    gap: var(--s-2);
+    margin-bottom: var(--s-4);
+  }
+  .case-title {
+    font: var(--fw-bold) var(--fs-h1) / var(--lh-tight) var(--font-sans);
+    letter-spacing: var(--track-display);
+    color: var(--fg);
+  }
+  .case-lede {
+    font-size: var(--fs-lead);
+    line-height: var(--lh-snug);
+    color: var(--fg-muted);
+    max-width: var(--measure);
+  }
   .doc-meta {
     display: flex;
     flex-wrap: wrap;
@@ -372,6 +374,23 @@ const tags = ["---", ...header, "---"];
     color: var(--fg-muted);
   }
 
+  @media (pointer: coarse) {
+    .links .fx-action {
+      display: inline-flex;
+      align-items: center;
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 960px) {
+    .comment-header {
+      flex: 1;
+      min-width: 0;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      overflow-x: visible;
+      padding-right: var(--s-4);
+    }
+  }
   @media (max-width: 640px) {
     .case-pager {
       grid-template-columns: minmax(0, 1fr);
@@ -390,15 +409,14 @@ const tags = ["---", ...header, "---"];
     .gutter {
       display: none;
     }
-    /* The metadata is a comment block written at 76 columns. A phone cannot show that many, and the
-       pane clipped it on the right with no cue: it now wraps, at the same type and line height. */
     .comment-header {
       flex: 1;
       min-width: 0;
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       overflow-x: visible;
-      padding-right: 16px;
+      padding-left: var(--s-4);
+      padding-right: var(--s-4);
     }
   }
 </style>

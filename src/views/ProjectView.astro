@@ -6,6 +6,7 @@ import ProjectDiagram from "../components/ProjectDiagram.astro";
 import BusScene from "../components/scenes/BusScene.astro";
 import LidarScene from "../components/scenes/LidarScene.astro";
 import VtitanScene from "../components/scenes/VtitanScene.astro";
+import WarehouseScene from "../components/scenes/WarehouseScene.astro";
 import { diagrams } from "../lib/diagrams";
 import { PROJECT_DIAGRAMS } from "../lib/project-diagrams";
 import type { ProjectEntry } from "../lib/projects";
@@ -33,13 +34,14 @@ const bespoke = PROJECT_DIAGRAMS[project.id];
 const diagram = diagrams[project.id];
 ---
 
-<IdeLayout projects={projects} title={project.id}>
+<IdeLayout projects={projects} title={project.id} hideTitle>
   <CaseStudy project={project} adjacent={adjacent}>
     <slot />
     <Fragment slot="figure">
       {project.id === 'uns-platform' && <BusScene identity={sceneIdentity} projects={[]} about={false} />}
       {project.id === 'klevor' && <LidarScene identity={sceneIdentity} projects={[]} cards={false} embedded />}
       {project.id === 'vtitan' && <VtitanScene />}
+      {project.id === 'wro-fe-2027' && <WarehouseScene />}
       {bespoke ? (
         <ProjectDiagram id={`diag-${project.id}`} spec={bespoke} interactive />
       ) : (
@@ -114,10 +116,39 @@ const diagram = diagrams[project.id];
     const nodeOf = (ev: Event): string =>
       (ev.target as Element | null)?.closest?.("[data-pd-node]")?.getAttribute("data-pd-node") ?? "";
 
+    const dialog = fig.querySelector<HTMLDialogElement>("[data-pd-dialog]");
+    const dialogBody = fig.querySelector<HTMLElement>("[data-pd-dialog-body]");
+    const openExpanded = (): void => {
+      if (!dialog || !dialogBody) return;
+      const srcSvg = fig.querySelector<SVGSVGElement>(".pd-scroll [data-pd-svg]");
+      if (!srcSvg) return;
+      const clone = srcSvg.cloneNode(true) as SVGSVGElement;
+      // Prefix SVG internal IDs inside the clone so animated mpath/patterns stay unique.
+      const prefix = `exp-${Math.random().toString(36).slice(2, 7)}-`;
+      const ids = [...clone.querySelectorAll("[id]")].map((el) => el.id).filter(Boolean);
+      let html = clone.outerHTML;
+      for (const id of ids) {
+        html = html
+          .replaceAll(`id="${id}"`, `id="${prefix}${id}"`)
+          .replaceAll(`url(#${id})`, `url(#${prefix}${id})`)
+          .replaceAll(`href="#${id}"`, `href="#${prefix}${id}"`);
+      }
+      dialogBody.innerHTML = html;
+      dialog.showModal();
+    };
+
     fig.addEventListener("click", (ev) => {
       const target = ev.target as Element | null;
       if (target?.closest?.("[data-pd-pause]")) {
         setPaused(!paused);
+        return;
+      }
+      if (target?.closest?.("[data-pd-expand]")) {
+        openExpanded();
+        return;
+      }
+      if (target?.closest?.("[data-pd-close]")) {
+        dialog?.close();
         return;
       }
       const id = nodeOf(ev);
@@ -125,6 +156,9 @@ const diagram = diagrams[project.id];
         pinned = pinned === id ? "" : id;
         render();
       }
+    });
+    dialog?.addEventListener("click", (ev) => {
+      if (ev.target === dialog) dialog.close();
     });
     for (const svg of svgs) {
       svg.addEventListener("pointerover", (ev) => {

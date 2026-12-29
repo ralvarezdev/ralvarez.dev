@@ -78,6 +78,12 @@ const marks: Record<string, { rows: readonly string[]; label: string }> = {
     display: inline-flex;
     align-items: center;
     min-height: 24px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
+  }
+  .handle:hover {
+    text-decoration-color: var(--accent);
   }
   h2 a {
     font: var(--fs-meta) var(--font-mono);

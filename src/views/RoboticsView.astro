@@ -37,7 +37,7 @@ const seasons: SeasonDetail[] = [
     badge: "Qualified for nationals",
     badgeTone: "dim",
     summary: "Line followers. Team Leader and main programmer; qualified for nationals.",
-    tags: ["line followers", "control loop"],
+    tags: ["Line followers", "Control loop"],
     links: [],
   },
   {
@@ -207,15 +207,15 @@ const seasons: SeasonDetail[] = [
                   <g aria-hidden="true">
                     <circle cx="110" cy="56" r="46" class="rb-ring"></circle>
                     <circle cx="110" cy="56" r="30" class="rb-ring"></circle>
-                    <circle cx="110" cy="56" r="14" class="rb-chip-a"></circle>
-                    <text x="110" y="60" text-anchor="middle" class="rb-node-t">Pi 5</text>
                     <use href="#rb-ray-1" class="rb-wire-c3" stroke-dasharray="3 3"></use>
                     <use href="#rb-ray-2" class="rb-wire-c3" stroke-dasharray="3 3"></use>
                     <use href="#rb-ray-3" class="rb-wire-c3" stroke-dasharray="3 3"></use>
+                    <use href="#rb-npu" class="rb-wire-a"></use>
                     <circle cx="190" cy="22" r="4" fill="var(--danger)"></circle>
                     <circle cx="204" cy="56" r="4" fill="var(--success)"></circle>
                     <circle cx="184" cy="90" r="4" fill="var(--warn)"></circle>
-                    <use href="#rb-npu" class="rb-wire-a"></use>
+                    <circle cx="110" cy="56" r="14" class="rb-chip-a"></circle>
+                    <text x="110" y="60" text-anchor="middle" class="rb-node-t">Pi 5</text>
                     <rect x="274" y="34" width="88" height="44" rx="3" class="rb-box"></rect>
                     <text x="318" y="53" text-anchor="middle" class="rb-node-t">Hailo-8</text>
                     <text x="318" y="68" text-anchor="middle" class="rb-lbl">~30 fps YOLO</text>
@@ -307,7 +307,7 @@ const seasons: SeasonDetail[] = [
     gap: var(--s-3);
   }
   h1 {
-    font: var(--fw-bold) clamp(1.85rem, 3.6vw, 2.75rem) / var(--lh-tight) var(--font-sans);
+    font: var(--fw-bold) var(--fs-h1) / var(--lh-tight) var(--font-sans);
     letter-spacing: var(--track-display);
     color: var(--fg);
   }
@@ -318,19 +318,24 @@ const seasons: SeasonDetail[] = [
     line-height: var(--lh-body);
   }
   .rb-stats {
-    display: flex;
-    flex-wrap: wrap;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-3);
     margin-top: var(--s-2);
   }
   .stat {
     display: grid;
     gap: var(--s-half);
-    min-width: 170px;
+    min-width: 0;
     padding: var(--s-3) var(--s-4);
     background: var(--bg-elev);
     border: var(--hairline);
     border-left: 2px solid var(--accent);
+  }
+  @media (max-width: 520px) {
+    .rb-stats {
+      grid-template-columns: minmax(0, 1fr);
+    }
   }
   .stat strong {
     font: var(--fw-bold) var(--fs-h3) / var(--lh-none) var(--font-mono);
@@ -427,7 +432,7 @@ const seasons: SeasonDetail[] = [
     border: 1px solid var(--control-border);
     background: var(--bg);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     white-space: nowrap;
   }
   .rb-link:hover,
