@@ -36,7 +36,7 @@ const fixed = (slug, family, weights) => ({ kind: 'static', slug, family, weight
 // Keep in step with PAIRINGS in src/lib/fonts.ts.
 const PAIRINGS = {
   inter: [variable('inter', 'Inter'), variable('jetbrains-mono', 'JetBrains Mono')],
-  ibm: [fixed('ibm-plex-sans', 'IBM Plex Sans', [400, 500, 600, 700]), fixed('ibm-plex-mono', 'IBM Plex Mono', [400, 500, 600])],
+  ibm: [fixed('ibm-plex-sans', 'IBM Plex Sans', [400, 500, 600, 700]), fixed('ibm-plex-mono', 'IBM Plex Mono', [400, 500, 600, 700])],
   space: [variable('space-grotesk', 'Space Grotesk'), fixed('space-mono', 'Space Mono', [400, 700])],
   dm: [variable('dm-sans', 'DM Sans'), variable('fira-code', 'Fira Code')],
   outfit: [variable('outfit', 'Outfit'), variable('jetbrains-mono', 'JetBrains Mono')],

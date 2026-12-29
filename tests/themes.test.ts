@@ -25,12 +25,24 @@ describe('themes', () => {
   it('has a palette block in tokens.css for each theme', () => {
     for (const { id } of themes) expect(tokens, id).toMatch(new RegExp(`\\[data-theme=['"]${id}['"]\\]`));
   });
+  it('declares the :root default theme before every other theme block', () => {
+    const blocks = [...tokens.matchAll(/(:root\s*,\s*)?\[data-theme=['"]([\w-]+)['"]\]\s*\{/g)];
+    const defaultIndex = blocks.findIndex((b) => Boolean(b[1]));
+    expect(defaultIndex).toBe(0);
+    expect(blocks[0]?.[2]).toBe(DEFAULT_THEME);
+  });
 });
 
 describe('font pairings', () => {
   it('has unique ids and includes the default', () => {
     expect(new Set(PAIRINGS.map((p) => p.id)).size).toBe(PAIRINGS.length);
     expect(PAIRINGS.some((p) => p.id === DEFAULT_PAIRING)).toBe(true);
+  });
+  it('declares the :root default font pairing before every other font block', () => {
+    const blocks = [...tokens.matchAll(/(:root\s*,\s*)?\[data-font=['"]([\w-]+)['"]\]\s*\{/g)];
+    const defaultIndex = blocks.findIndex((b) => Boolean(b[1]));
+    expect(defaultIndex).toBe(0);
+    expect(blocks[0]?.[2]).toBe(DEFAULT_PAIRING);
   });
   it('has a token block and a generated stylesheet for each pairing', () => {
     const files = readdirSync(fontsDir);

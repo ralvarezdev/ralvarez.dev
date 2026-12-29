@@ -22,6 +22,32 @@
   --control-border: var(--fg-muted);
 }
 
+/* Monochrome — default (pure monochrome chrome with semantic scene/status accents).
+ * Kept first so every later [data-theme="..."] block wins at equal specificity. */
+:root,
+[data-theme="monochrome"] {
+  --bg: #020204;
+  --bg-elev: #08080e;
+  --bg-elev2: #111118;
+  --border: #1c1c26;
+  --fg: #e8e8f0;
+  --fg-muted: #8888a8;
+  --fg-faint: #333344;
+  /* Control boundaries, not hairlines. --border is ~1.2:1 here — fine for a
+     divider, a 1.4.11 failure for an input you have to see to click.
+     --fg-muted clears 3:1 on all ten palettes. */
+  --accent: #ffffff;
+  --accent-2: #aaaacc;
+  /* Instrument Cyan: gives the Monolith RA cursor block, wordmark dot, and
+     technical highlights crisp signal separation against pure monochrome chrome. */
+  --accent-3: #7dcfff;
+  /* Semantic status/data accents kept chromatic so diagrams, scenes, and status
+     chips pop off the monochrome shell while remaining AA-compliant (>8:1). */
+  --success: #9ece6a;
+  --warn: #e0af68;
+  --danger: #f7768e;
+}
+
 /* Tokyo Night */
 [data-theme="tokyo-night"] {
   --bg: #07080f;
@@ -116,31 +142,6 @@
    * Note --border and --fg-faint differ in hue from most other palettes here. */
 }
 
-/* Monochrome — default (pure monochrome chrome with semantic scene/status accents) */
-:root,
-[data-theme="monochrome"] {
-  --bg: #020204;
-  --bg-elev: #08080e;
-  --bg-elev2: #111118;
-  --border: #1c1c26;
-  --fg: #e8e8f0;
-  --fg-muted: #8888a8;
-  --fg-faint: #333344;
-  /* Control boundaries, not hairlines. --border is ~1.2:1 here — fine for a
-     divider, a 1.4.11 failure for an input you have to see to click.
-     --fg-muted clears 3:1 on all ten palettes. */
-  --accent: #ffffff;
-  --accent-2: #aaaacc;
-  /* Instrument Cyan: gives the Monolith RA cursor block, wordmark dot, and
-     technical highlights crisp signal separation against pure monochrome chrome. */
-  --accent-3: #7dcfff;
-  /* Semantic status/data accents kept chromatic so diagrams, scenes, and status
-     chips pop off the monochrome shell while remaining AA-compliant (>8:1). */
-  --success: #9ece6a;
-  --warn: #e0af68;
-  --danger: #f7768e;
-}
-
 /* Everforest Dark */
 [data-theme="everforest-dark"] {
   --bg: #1b1e1c;
@@ -226,15 +227,16 @@
 /* Font pairings
  * Two custom properties, swapped by `data-font`. Components reference only
  * var(--font-sans) / var(--font-mono) and never a font name directly.
+ * Default :root pairing stays first so every later [data-font="..."] wins.
  */
-[data-font="inter"] {
-  --font-sans: "Inter", system-ui, sans-serif;
-  --font-mono: "JetBrains Mono", ui-monospace, monospace;
-}
 :root,
 [data-font="ibm"] {
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
+[data-font="inter"] {
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
 [data-font="space"] {
   --font-sans: "Space Grotesk", system-ui, sans-serif;
