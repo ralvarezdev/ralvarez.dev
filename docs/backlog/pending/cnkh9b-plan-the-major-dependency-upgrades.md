@@ -20,3 +20,5 @@ Hallazgos en este repo: **2 pares repo/paquete**, **2 paquetes únicos**.
 - Solo TypeScript 7 + @types/node; alinear @types/node con el Node del sitio antes de saltar a 26.
 
 Gate: aplicar majors en PRs pequeños por bloque (tooling/tests, runtime, CLI/API), sin mezclar cambios de runtime con tooling; `build`/`typecheck`/`test`/`lint` verdes en cada paso. No tocar tareas/snapshots generados.
+
+Progress (2026-12-29): upgraded safe patch/minor tooling packages (`astro` 7.5.3, `@biomejs/biome` 2.6.12, `storybook` + addons 11.1.2, `@storybook-astro/framework` 2.2.0, `axe-core` 4.14.1) and resolved all 9 Dependabot advisories (`css-what` >=8.1.0, `domutils` >=4.1.0) via `overrides` in `pnpm-workspace.yaml` — `pnpm audit --audit-level moderate` now reports 0 vulnerabilities. Kept `playwright-core` 1.64.1 (matches cached Chromium 1260), `typescript` 6.0.3 (blocked on `@astrojs/check`), `@types/node` 22.20.8 (matches Node 22 pin in `mise.toml`), and `@fontsource/*` 5.x (deferred for a dedicated font-budget pass).
