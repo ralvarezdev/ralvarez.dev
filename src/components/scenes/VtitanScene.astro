@@ -21,7 +21,7 @@
   </div>
   <figcaption>
     <span class="layer" data-vtitan-layer="perception">perception: YOLO on a Raspberry Pi</span>
-    <span class="arrow" aria-hidden="true">→</span>
+    <span class="arrow" aria-hidden="true">·</span>
     <span class="layer" data-vtitan-layer="autonomy">autonomy: Python and Go</span>
     <span class="note">A generated course, not a recording: each pillar is picked out as it comes into range.</span>
   </figcaption>
@@ -30,16 +30,25 @@
 <style>
   .vt {
     margin: var(--s-6) 0 var(--s-5);
+    min-width: 0;
+    max-width: 100%;
     background: var(--bg-elev);
     border: var(--hairline);
     font-family: var(--font-mono);
   }
   .view {
     position: relative;
+    width: 100%;
     aspect-ratio: 16 / 7;
     min-height: 200px;
     overflow: hidden;
     border-bottom: var(--hairline);
+  }
+  @media (max-width: 540px) {
+    .view {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
   }
   canvas {
     position: absolute;

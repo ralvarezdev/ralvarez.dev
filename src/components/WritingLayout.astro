@@ -64,9 +64,11 @@ const { title, rail = true } = Astro.props;
     flex: 1;
     position: relative;
     z-index: var(--z-base);
-    /* The same edges as the masthead and the footer. */
-    width: min(var(--shell), calc(100% - 2 * var(--gutter)));
+    /* The same edges as the other workspace routes. */
+    width: 100%;
+    max-width: calc(var(--shell) + 2 * var(--gutter));
     margin: 0 auto;
+    padding-inline: var(--gutter);
     display: grid;
     grid-template-columns: 240px 1fr;
     gap: 0;

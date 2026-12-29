@@ -31,7 +31,6 @@ const { projects } = Astro.props;
 
 <style>
   .index {
-    --col-start: max(0px, calc((100% - var(--shell)) / 2));
     flex: 1;
     min-width: 0;
     background: var(--bg);
@@ -39,8 +38,12 @@ const { projects } = Astro.props;
   /* The same bar a case study opens with, so moving between the two does not
      move the editor's top edge. */
   .crumb {
-    padding: 6px 16px 6px calc(var(--col-start) + 16px);
+    display: flex;
+    align-items: center;
+    min-height: var(--subbar-h);
+    padding: var(--s-2) max(var(--gutter), calc((100% - var(--shell)) / 2));
     font-size: var(--fs-meta);
+    line-height: var(--lh-tight);
     color: var(--fg-muted);
     border-bottom: 1px solid var(--border);
     background: var(--bg-elev);
@@ -49,9 +52,9 @@ const { projects } = Astro.props;
     color: var(--fg);
   }
   .body {
-    max-width: var(--shell);
+    max-width: calc(var(--shell) + 2 * var(--gutter));
     margin-inline: auto;
-    padding: var(--s-5) var(--s-5) var(--s-6);
+    padding: var(--s-5) var(--gutter) var(--s-7);
   }
   @media (max-width: 640px) {
     .body {

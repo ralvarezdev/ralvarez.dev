@@ -52,10 +52,12 @@ const tags = ["---", ...header, "---"];
 
   <div class="pane" data-editor>
     <div class="header-block" aria-hidden="true">
-      <div class="gutter" data-lines>
-        {tags.map((_, i) => <span>{i + 1}</span>)}
+      <div class="header-inner">
+        <div class="gutter" data-lines>
+          {tags.map((_, i) => <span>{i + 1}</span>)}
+        </div>
+        <pre class="comment-header"><code>{tags.join('\n')}</code></pre>
       </div>
-      <pre class="comment-header"><code>{tags.join('\n')}</code></pre>
     </div>
 
     <div class="body">
@@ -84,14 +86,14 @@ const tags = ["---", ...header, "---"];
         {
           d.github && (
             <a class="fx-action" href={d.github} rel="noopener noreferrer" target="_blank">
-              ↗ github.com/{repoPath(d.github)}
+              github.com/{repoPath(d.github)}
             </a>
           )
         }
         {
           d.demo && (
             <a class="fx-action" href={d.demo} rel="noopener noreferrer" target="_blank">
-              ↗ {d.demo.replace(/^https?:\/\//, '')}
+              {d.demo.replace(/^https?:\/\//, '')}
             </a>
           )
         }
@@ -101,7 +103,7 @@ const tags = ["---", ...header, "---"];
         <nav class="case-pager fx-scroll-in" aria-label="More projects">
           {adjacent.prev ? (
             <a class="pager-card pager-prev fx-press" href={`/projects/${adjacent.prev.id}`}>
-              <span class="pager-dir">← Previous</span>
+              <span class="pager-dir">Previous</span>
               <strong class="pager-name">{adjacent.prev.name}</strong>
               <span class="pager-cat">{adjacent.prev.category}</span>
             </a>
@@ -110,7 +112,7 @@ const tags = ["---", ...header, "---"];
           )}
           {adjacent.next && (
             <a class="pager-card pager-next fx-press" href={`/projects/${adjacent.next.id}`}>
-              <span class="pager-dir">Next →</span>
+              <span class="pager-dir">Next</span>
               <strong class="pager-name">{adjacent.next.name}</strong>
               <span class="pager-cat">{adjacent.next.category}</span>
             </a>
@@ -134,12 +136,13 @@ const tags = ["---", ...header, "---"];
      inside them starts where the column does. The column is --shell, centred in
      the pane: on a window narrower than that the offset is 0 and nothing moves. */
   .crumb {
-    --col-start: max(0px, calc((100% - var(--shell)) / 2));
     display: flex;
     align-items: center;
     gap: var(--s-1h);
-    padding: 6px 16px 6px calc(var(--col-start) + 16px);
+    min-height: var(--subbar-h);
+    padding: var(--s-2) max(var(--gutter), calc((100% - var(--shell)) / 2));
     font-size: var(--fs-meta);
+    line-height: var(--lh-tight);
     color: var(--fg-muted);
     border-bottom: 1px solid var(--border);
     background: var(--bg-elev);
@@ -160,25 +163,27 @@ const tags = ["---", ...header, "---"];
   .pane {
     flex: 1;
     min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
   }
 
   /* Metadata as a comment block — the mockup's code header, carrying real data */
   .header-block {
-    display: flex;
     border-bottom: 1px solid var(--border);
-    padding: var(--s-4) 0 var(--s-4);
-    /* The gutter and the code sit together on the centred column, level with the body below. */
-    padding-left: max(0px, calc((100% - var(--shell)) / 2));
+    padding: var(--s-4) 0;
     background: color-mix(in srgb, var(--bg-elev) 40%, transparent);
+  }
+  .header-inner {
+    display: flex;
+    width: 100%;
+    max-width: calc(var(--shell) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
   }
 
   .gutter {
     display: flex;
     flex-direction: column;
     flex-shrink: 0;
-    min-width: 46px;
+    min-width: 30px;
     padding-right: var(--s-3);
     text-align: right;
     font-family: var(--font-mono);
@@ -194,14 +199,15 @@ const tags = ["---", ...header, "---"];
     line-height: var(--lh-prose);
     color: var(--fg-muted);
     font-style: italic;
-    padding-right: 20px;
+    min-width: 0;
     overflow-x: auto;
   }
 
   .body {
-    padding: var(--s-5) var(--s-5) 40px;
-    max-width: 78ch;
-    margin-left: max(0px, calc((100% - var(--shell)) / 2));
+    width: 100%;
+    max-width: calc(var(--shell) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding: var(--s-5) var(--gutter) var(--s-7);
   }
 
   .case-head {
@@ -234,6 +240,7 @@ const tags = ["---", ...header, "---"];
   }
   /* markdown body */
   .prose {
+    max-width: var(--measure-wide);
     font-size: var(--fs-body);
     line-height: var(--lh-prose);
     color: var(--fg-muted);
@@ -388,7 +395,6 @@ const tags = ["---", ...header, "---"];
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       overflow-x: visible;
-      padding-right: var(--s-4);
     }
   }
   @media (max-width: 640px) {
@@ -401,6 +407,9 @@ const tags = ["---", ...header, "---"];
     .pager-next {
       text-align: left;
       align-items: flex-start;
+    }
+    .header-inner {
+      padding-inline: var(--s-4);
     }
     .body {
       padding: var(--s-4) var(--s-4) var(--s-6);
@@ -415,8 +424,6 @@ const tags = ["---", ...header, "---"];
       white-space: pre-wrap;
       overflow-wrap: anywhere;
       overflow-x: visible;
-      padding-left: var(--s-4);
-      padding-right: var(--s-4);
     }
   }
 </style>

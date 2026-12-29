@@ -30,11 +30,11 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
   </header>
   <ul class="tree">
     <li><a href={routes.home.href} aria-current={is('/') ? 'page' : undefined}><span class="ic ic-hex" aria-hidden="true"></span>home</a></li>
-    <li><a href={routes.robotics.href} aria-current={is('/robotics') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>robotics</a></li>
     <li><a href={routes.now.href} aria-current={is('/now') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>now</a></li>
     <li><a href={routes.about.href} aria-current={is('/about') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>about</a></li>
     <li><a href={routes.colophon.href} aria-current={is('/colophon') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>colophon</a></li>
     <li><a href={routes.thesis.href} aria-current={is('/thesis') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>thesis</a></li>
+    <li><a href={routes.robotics.href} aria-current={is('/robotics') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>robotics</a></li>
     {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>writing</a></li>}
     <li class="tree-folder" data-explorer-projects data-within={within('/projects') ? '1' : undefined}>
       <div class:list={["tree-folder-row", is('/projects') && "is-current"]}>
@@ -69,8 +69,8 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
   <nav class="ex-links" aria-label="Elsewhere">
     <span class="ex-cap" aria-hidden="true">elsewhere</span>
     <a href={`mailto:${links.email}`}>{links.email}</a>
-    <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub<span class="ex-ext" aria-hidden="true">↗</span></a>
-    <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn<span class="ex-ext" aria-hidden="true">↗</span></a>
+    <a href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
+    <a href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
   </nav>
 </aside>
 
@@ -83,7 +83,6 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     align-self: flex-start;
     height: calc(100dvh - var(--mast-h) - var(--status-h));
     overflow-y: auto;
-    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     background:
@@ -104,7 +103,8 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    padding: var(--s-2h) var(--s-4);
+    min-height: var(--subbar-h);
+    padding: var(--s-2) var(--s-4);
     border-bottom: var(--hairline);
     color: var(--fg-muted);
     font-size: var(--fs-micro);
@@ -341,6 +341,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
       width: min(82%, 320px);
       height: 100dvh;
       max-height: none;
+      overscroll-behavior: contain;
       transform: translateX(-100%);
       visibility: hidden;
       transition:

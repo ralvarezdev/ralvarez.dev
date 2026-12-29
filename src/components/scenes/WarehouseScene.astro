@@ -26,12 +26,15 @@
 <style>
   .wh {
     margin: var(--s-6) 0 var(--s-5);
+    min-width: 0;
+    max-width: 100%;
     background: var(--bg-elev);
     border: var(--hairline);
     font-family: var(--font-mono);
   }
   .view {
     position: relative;
+    width: 100%;
     aspect-ratio: 16 / 8;
     min-height: 240px;
     overflow: hidden;
@@ -40,6 +43,12 @@
     background:
       radial-gradient(ellipse 65% 55% at 50% 50%, color-mix(in srgb, var(--accent-3) 8%, transparent), transparent 70%),
       var(--bg);
+  }
+  @media (max-width: 540px) {
+    .view {
+      aspect-ratio: 4 / 3;
+      min-height: 0;
+    }
   }
   .view:active {
     cursor: grabbing;

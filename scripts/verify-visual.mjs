@@ -314,7 +314,7 @@ try {
     await evalJs(`${axeSource}\ntrue;`);
     for (const id of ["monochrome", "tokyo-night", "nord", "gruvbox-dark", "everforest-dark", "synthwave"]) {
       await evalJs(`document.documentElement.setAttribute("data-theme", ${JSON.stringify(id)})`);
-      await new Promise((r) => setTimeout(r, 80));
+      await new Promise((r) => setTimeout(r, 200));
       const violations = await evalJs(`(async () => {
         const res = await globalThis.axe.run(document, {
           runOnly: { type: "rule", values: ["color-contrast"] }
@@ -330,6 +330,36 @@ try {
       }
     }
     await evalJs(`document.documentElement.setAttribute("data-theme", "monochrome")`);
+  }
+
+  // Real wheel-scroll regression check across desktop routes (catches overscroll/overflow scroll traps).
+  const WHEEL_ROUTES = [
+    "/",
+    "/projects",
+    "/projects/ralvafi",
+    "/projects/uns-platform",
+    "/projects/klevor",
+    "/projects/vtitan",
+    "/projects/wro-fe-2027",
+    "/robotics",
+    "/colophon",
+    "/about",
+  ];
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  for (const route of WHEEL_ROUTES) {
+    await send("Page.navigate", { url: `${base}${route}` });
+    await new Promise((r) => setTimeout(r, 400));
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: "Escape", code: "Escape" });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: "Escape", code: "Escape" });
+    await new Promise((r) => setTimeout(r, 150));
+    const pre = await evalJs(`({ sh: document.documentElement.scrollHeight, ch: document.documentElement.clientHeight, y: window.scrollY })`);
+    if (pre.sh <= pre.ch + 80) continue;
+    await send("Input.dispatchMouseEvent", { type: "mouseWheel", x: 720, y: 450, deltaX: 0, deltaY: 400 });
+    await new Promise((r) => setTimeout(r, 250));
+    const afterY = await evalJs("window.scrollY");
+    if (afterY <= pre.y) {
+      failures.push(`${route} @ 1440px: mouseWheel failed to scroll document (scrollY ${pre.y} -> ${afterY}, height ${pre.sh}/${pre.ch})`);
+    }
   }
 
   // JS-off readability smoke check + default ThemePicker SSR label.
