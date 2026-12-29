@@ -5,7 +5,7 @@ lang: Python, Go
 summary: >-
   Team Voltimor's robot for WRO 2026 Future Engineers — documentation and
   autonomous code. Python, Go, ROS2, YOLO object detection on a Raspberry Pi.
-status: active
+status: archived
 category: robotics
 tags: [python, go, ros2, yolo, raspberry-pi, lego]
 updated: 2026-09-30

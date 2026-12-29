@@ -5,7 +5,7 @@ lang: Python
 summary: >-
   Team Steel Bot's robot for WRO 2025 Future Engineers. Python, YOLOv11, a
   Hailo-8 NPU for inference, RPLidar for navigation, serial over the Pi 5.
-status: active
+status: archived
 category: robotics
 tags: [python, yolo, hailo, rplidar, raspberry-pi]
 updated: 2026-09-30

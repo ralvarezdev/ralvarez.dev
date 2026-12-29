@@ -2,7 +2,7 @@
 import StatusBar from "../components/hud/StatusBar.astro";
 import PixelMark from "../components/PixelMark.astro";
 import Workspace from "../components/Workspace.astro";
-import { javierMark } from "../lib/memoriam-art";
+import { javierMark, lunaMark } from "../lib/memoriam-art";
 import { memoriam } from "../lib/site";
 
 /**
@@ -13,6 +13,7 @@ import { memoriam } from "../lib/site";
  */
 const marks: Record<string, { rows: readonly string[]; label: string }> = {
   "Javier Pérez": { rows: javierMark, label: "A bird against a night sky, in pixels" },
+  "Luna Margarita": { rows: lunaMark, label: "A sitting white dog beneath a crescent moon and stars, in pixels" },
 };
 ---
 
