@@ -73,16 +73,24 @@ const base = JSON.parse(strip(readFileSync(new URL('../wrangler.jsonc', import.m
 const extraArgs = process.argv.slice(2);
 const cwd = new URL('..', import.meta.url).pathname;
 
-function deployTarget({ name, hosts, configFile, token }) {
+function deployTarget({ name, hosts, configFile, token, redirectOrigin }) {
+  const targetBase = redirectOrigin
+    ? {
+        name,
+        compatibility_date: base.compatibility_date,
+        main: './scripts/redirect-worker.mjs',
+        vars: { REDIRECT_ORIGIN: redirectOrigin },
+      }
+    : { ...base, name };
   const config =
     hosts.length > 0
-      ? { ...base, name, routes: hosts.map((pattern) => ({ pattern, custom_domain: true })) }
-      : { ...base, name };
+      ? { ...targetBase, routes: hosts.map((pattern) => ({ pattern, custom_domain: true })) }
+      : targetBase;
   const out = new URL(`../${configFile}`, import.meta.url);
   writeFileSync(out, `${JSON.stringify(config, null, 2)}\n`);
   console.error(
     hosts.length > 0
-      ? `deploying ${config.name} to ${hosts.join(', ')}`
+      ? `deploying ${config.name} to ${hosts.join(', ')}${redirectOrigin ? ` (-> 301 ${redirectOrigin})` : ''}`
       : `deploying ${config.name} with no custom domain (SITE_HOST unset)`,
   );
 
@@ -128,6 +136,7 @@ if (extraHosts.length > 0 && hasSeparateExtraToken) {
     hosts: extraHosts,
     configFile: 'wrangler.deploy.extra.jsonc',
     token: extraToken,
+    redirectOrigin: `https://${host}`,
   });
 } else {
   const token = readToken(
