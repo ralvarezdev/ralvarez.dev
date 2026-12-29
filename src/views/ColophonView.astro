@@ -6,6 +6,7 @@
  * interactive preview buttons enhance palette, font, and motion controls.
  */
 import "../styles/fx.css";
+import "../styles/diagrams.css";
 import Chip from "../components/hud/Chip.astro";
 import Frame from "../components/hud/Frame.astro";
 import SectionLabel from "../components/hud/SectionLabel.astro";
@@ -105,35 +106,41 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
             <use href="#co-p4" class="co-wire co-c2" marker-end="url(#co-arr)"></use>
             <use href="#co-p5" class="co-wire co-ok" marker-end="url(#co-arr)"></use>
             <use href="#co-p6" class="co-wire co-ok" marker-end="url(#co-arr)"></use>
-            <circle r="3" class="co-packet co-c1"><animateMotion dur="2.1s" begin="-0.3s" repeatCount="indefinite"><mpath href="#co-p1"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-c2"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#co-p2"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-c3"><animateMotion dur="2.0s" begin="-0.4s" repeatCount="indefinite"><mpath href="#co-p3"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-c2"><animateMotion dur="2.3s" begin="-1.0s" repeatCount="indefinite"><mpath href="#co-p4"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-ok"><animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href="#co-p5"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-ok"><animateMotion dur="2.2s" begin="-0.9s" repeatCount="indefinite"><mpath href="#co-p6"></mpath></animateMotion></circle>
+            <g class="diag-packet diag-c1"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.1s" begin="-0.3s" repeatCount="indefinite"><mpath href="#co-p1"></mpath></animateMotion></g>
+            <g class="diag-packet diag-c2"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#co-p2"></mpath></animateMotion></g>
+            <g class="diag-packet diag-c3"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.0s" begin="-0.4s" repeatCount="indefinite"><mpath href="#co-p3"></mpath></animateMotion></g>
+            <g class="diag-packet diag-c2"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.3s" begin="-1.0s" repeatCount="indefinite"><mpath href="#co-p4"></mpath></animateMotion></g>
+            <g class="diag-packet diag-ok"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href="#co-p5"></mpath></animateMotion></g>
+            <g class="diag-packet diag-ok"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.2s" begin="-0.9s" repeatCount="indefinite"><mpath href="#co-p6"></mpath></animateMotion></g>
 
             <rect x="24" y="66" width="160" height="78" rx="3" class="co-box co-c1"></rect>
+            <rect x="24" y="66" width="3" height="78" rx="1" fill="var(--accent)"></rect>
             <text x="38" y="96" class="co-nt">Content source</text>
             <text x="38" y="114" class="co-ns">profile.md + projects</text>
             <text x="38" y="130" class="co-ntag co-c1">Markdown · Zod</text>
 
             <rect x="238" y="34" width="166" height="68" rx="3" class="co-box co-c3"></rect>
+            <rect x="238" y="34" width="3" height="68" rx="1" fill="var(--accent-3)"></rect>
             <text x="252" y="63" class="co-nt">Astro 7 static</text>
             <text x="252" y="81" class="co-ns">zero framework runtime</text>
 
             <rect x="238" y="108" width="166" height="68" rx="3" class="co-box co-c2"></rect>
+            <rect x="238" y="108" width="3" height="68" rx="1" fill="var(--accent-2)"></rect>
             <text x="252" y="137" class="co-nt">10 CSS palettes</text>
             <text x="252" y="155" class="co-ns">tokens.css · WCAG AA</text>
 
             <rect x="456" y="34" width="156" height="68" rx="3" class="co-box co-c3"></rect>
+            <rect x="456" y="34" width="3" height="68" rx="1" fill="var(--accent-3)"></rect>
             <text x="470" y="63" class="co-nt">Canvas 2D scenes</text>
             <text x="470" y="81" class="co-ns">DPR cap · ?freeze</text>
 
             <rect x="456" y="108" width="156" height="68" rx="3" class="co-box co-c2"></rect>
+            <rect x="456" y="108" width="3" height="68" rx="1" fill="var(--accent-2)"></rect>
             <text x="470" y="137" class="co-nt">SMIL SVG flows</text>
             <text x="470" y="155" class="co-ns">0 KB client JS</text>
 
             <rect x="660" y="66" width="136" height="78" rx="3" class="co-box co-ok"></rect>
+            <rect x="660" y="66" width="3" height="78" rx="1" fill="var(--success)"></rect>
             <text x="674" y="96" class="co-nt">task verify</text>
             <text x="674" y="114" class="co-ns">12 checks</text>
             <text x="674" y="130" class="co-ntag co-ok">lint · test · axe</text>
@@ -170,35 +177,41 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
             <use href="#co-vp4" class="co-wire co-c2" marker-end="url(#co-v-arr)"></use>
             <use href="#co-vp5" class="co-wire co-ok" marker-end="url(#co-v-arr)"></use>
             <use href="#co-vp6" class="co-wire co-ok" marker-end="url(#co-v-arr)"></use>
-            <circle r="3" class="co-packet co-c1"><animateMotion dur="2.1s" begin="-0.3s" repeatCount="indefinite"><mpath href="#co-vp1"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-c2"><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#co-vp2"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-c3"><animateMotion dur="2.0s" begin="-0.4s" repeatCount="indefinite"><mpath href="#co-vp3"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-c2"><animateMotion dur="2.3s" begin="-1.0s" repeatCount="indefinite"><mpath href="#co-vp4"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-ok"><animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href="#co-vp5"></mpath></animateMotion></circle>
-            <circle r="3" class="co-packet co-ok"><animateMotion dur="2.2s" begin="-0.9s" repeatCount="indefinite"><mpath href="#co-vp6"></mpath></animateMotion></circle>
+            <g class="diag-packet diag-c1"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.1s" begin="-0.3s" repeatCount="indefinite"><mpath href="#co-vp1"></mpath></animateMotion></g>
+            <g class="diag-packet diag-c2"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href="#co-vp2"></mpath></animateMotion></g>
+            <g class="diag-packet diag-c3"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.0s" begin="-0.4s" repeatCount="indefinite"><mpath href="#co-vp3"></mpath></animateMotion></g>
+            <g class="diag-packet diag-c2"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.3s" begin="-1.0s" repeatCount="indefinite"><mpath href="#co-vp4"></mpath></animateMotion></g>
+            <g class="diag-packet diag-ok"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href="#co-vp5"></mpath></animateMotion></g>
+            <g class="diag-packet diag-ok"><circle r="5.5" class="diag-pkt-halo"></circle><circle r="2.6" class="diag-pkt-core"></circle><animateMotion dur="2.2s" begin="-0.9s" repeatCount="indefinite"><mpath href="#co-vp6"></mpath></animateMotion></g>
 
             <rect x="16" y="16" width="298" height="68" rx="3" class="co-box co-c1"></rect>
+            <rect x="16" y="16" width="3" height="68" rx="1" fill="var(--accent)"></rect>
             <text x="165" y="40" text-anchor="middle" class="co-nt">Content source</text>
             <text x="165" y="57" text-anchor="middle" class="co-ns">profile.md + projects</text>
             <text x="165" y="72" text-anchor="middle" class="co-ntag co-c1">Markdown · Zod</text>
 
             <rect x="16" y="124" width="144" height="70" rx="3" class="co-box co-c3"></rect>
+            <rect x="16" y="124" width="3" height="70" rx="1" fill="var(--accent-3)"></rect>
             <text x="88" y="153" text-anchor="middle" class="co-nt">Astro 7 static</text>
             <text x="88" y="171" text-anchor="middle" class="co-ns">zero runtime</text>
 
             <rect x="170" y="124" width="144" height="70" rx="3" class="co-box co-c2"></rect>
+            <rect x="170" y="124" width="3" height="70" rx="1" fill="var(--accent-2)"></rect>
             <text x="242" y="153" text-anchor="middle" class="co-nt">10 CSS palettes</text>
             <text x="242" y="171" text-anchor="middle" class="co-ns">tokens · WCAG AA</text>
 
             <rect x="16" y="234" width="144" height="70" rx="3" class="co-box co-c3"></rect>
+            <rect x="16" y="234" width="3" height="70" rx="1" fill="var(--accent-3)"></rect>
             <text x="88" y="263" text-anchor="middle" class="co-nt">Canvas 2D</text>
             <text x="88" y="281" text-anchor="middle" class="co-ns">DPR cap · ?freeze</text>
 
             <rect x="170" y="234" width="144" height="70" rx="3" class="co-box co-c2"></rect>
+            <rect x="170" y="234" width="3" height="70" rx="1" fill="var(--accent-2)"></rect>
             <text x="242" y="263" text-anchor="middle" class="co-nt">SMIL SVG flows</text>
             <text x="242" y="281" text-anchor="middle" class="co-ns">0 KB client JS</text>
 
             <rect x="16" y="348" width="298" height="70" rx="3" class="co-box co-ok"></rect>
+            <rect x="16" y="348" width="3" height="70" rx="1" fill="var(--success)"></rect>
             <text x="165" y="374" text-anchor="middle" class="co-nt">task verify</text>
             <text x="165" y="391" text-anchor="middle" class="co-ns">12 checks</text>
             <text x="165" y="406" text-anchor="middle" class="co-ntag co-ok">lint · test · axe</text>
@@ -213,7 +226,7 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
     <section class="co-sec" aria-labelledby="contrast-h">
       <SectionLabel n="02">palettes</SectionLabel>
       <h2 id="contrast-h">WCAG AA contrast ({palettes.length} palettes)</h2>
-      <p class="co-scroll-hint" aria-hidden="true">Scroll horizontally to inspect →</p>
+      <p class="co-scroll-hint" aria-hidden="true">Scroll horizontally to inspect</p>
       <Frame
         as="div"
         class="table-wrap"

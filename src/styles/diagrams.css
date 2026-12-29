@@ -1,0 +1,70 @@
+/* Shared blueprint diagram tokens and primitives for SVG schematics across
+ * ProjectGlyph, RoboticsView, and ColophonView. */
+
+.diag-surface {
+  border: var(--hairline);
+  background: var(--bg);
+}
+
+.diag-c1 {
+  --diag-tone: var(--accent);
+}
+.diag-c2 {
+  --diag-tone: var(--accent-2);
+}
+.diag-c3 {
+  --diag-tone: var(--accent-3);
+}
+.diag-ok {
+  --diag-tone: var(--success);
+}
+.diag-w {
+  --diag-tone: var(--warn);
+}
+.diag-err {
+  --diag-tone: var(--danger);
+}
+.diag-muted {
+  --diag-tone: var(--border);
+}
+
+.diag-zone {
+  fill: color-mix(in srgb, var(--diag-tone) 6%, transparent);
+  stroke: color-mix(in srgb, var(--diag-tone) 48%, var(--border));
+  stroke-width: 1;
+}
+.diag-node,
+.diag-hex {
+  fill: color-mix(in srgb, var(--diag-tone) 12%, var(--bg-elev));
+  stroke: color-mix(in srgb, var(--diag-tone) 72%, var(--control-border));
+  stroke-width: 1.1;
+}
+.diag-bar {
+  fill: var(--diag-tone);
+}
+.diag-hex-inner {
+  fill: none;
+  stroke: color-mix(in srgb, var(--diag-tone) 44%, transparent);
+  stroke-width: 0.8;
+}
+.diag-wire {
+  fill: none;
+  stroke: color-mix(in srgb, var(--diag-tone) 60%, var(--border));
+  stroke-width: 1.25;
+}
+.diag-pkt-halo {
+  fill: var(--diag-tone);
+  opacity: 0.34;
+}
+.diag-pkt-core {
+  fill: var(--fg);
+}
+
+@media (prefers-reduced-motion: reduce), (forced-colors: active) {
+  .diag-packet {
+    display: none;
+  }
+}
+html[data-fx-reduce] .diag-packet {
+  display: none;
+}

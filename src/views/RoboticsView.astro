@@ -6,6 +6,7 @@
  * zero-JS animated SVG labelled as illustrative.
  */
 import "../styles/fx.css";
+import "../styles/diagrams.css";
 import Chip from "../components/hud/Chip.astro";
 import Frame from "../components/hud/Frame.astro";
 import SectionLabel from "../components/hud/SectionLabel.astro";
@@ -136,7 +137,7 @@ const seasons: SeasonDetail[] = [
                       rel={lnk.external ? "noopener noreferrer" : undefined}
                       target={lnk.external ? "_blank" : undefined}
                     >
-                      {lnk.external ? `↗ ${lnk.label}` : lnk.label}
+                      {lnk.label}
                     </a>
                   ))}
                 </div>
@@ -153,8 +154,8 @@ const seasons: SeasonDetail[] = [
                 aria-label={`Illustrative ${s.event} diagram`}
               >
                 <defs>
-                  <pattern id={`rb-grid-${s.id}`} width="16" height="16" patternUnits="userSpaceOnUse">
-                    <path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="0.7"></path>
+                  <pattern id={`rb-grid-${s.id}`} width="18" height="18" patternUnits="userSpaceOnUse">
+                    <circle cx="1" cy="1" r="1" fill="var(--fg-faint)" opacity="0.4"></circle>
                   </pattern>
                   <pattern id={`rb-hatch-${s.id}`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
                     <rect width="6" height="6" fill="color-mix(in srgb, var(--warn) 12%, var(--bg-elev))"></rect>
@@ -217,14 +218,19 @@ const seasons: SeasonDetail[] = [
                     <circle cx="110" cy="56" r="14" class="rb-chip-a"></circle>
                     <text x="110" y="60" text-anchor="middle" class="rb-node-t">Pi 5</text>
                     <rect x="274" y="34" width="88" height="44" rx="3" class="rb-box"></rect>
-                    <text x="318" y="53" text-anchor="middle" class="rb-node-t">Hailo-8</text>
-                    <text x="318" y="68" text-anchor="middle" class="rb-lbl">~30 fps YOLO</text>
-                    <circle r="3" class="rb-packet" fill="var(--fg)">
+                    <rect x="274" y="34" width="2.5" height="44" rx="1" fill="var(--accent-3)"></rect>
+                    <text x="319" y="53" text-anchor="middle" class="rb-node-t">Hailo-8</text>
+                    <text x="319" y="68" text-anchor="middle" class="rb-lbl">~30 fps YOLO</text>
+                    <g class="rb-packet diag-c3">
+                      <circle r="4.5" class="diag-pkt-halo"></circle>
+                      <circle r="2.2" class="diag-pkt-core"></circle>
                       <animateMotion dur="1.8s" begin="-0.3s" repeatCount="indefinite"><mpath href="#rb-ray-1"></mpath></animateMotion>
-                    </circle>
-                    <circle r="3" class="rb-packet" fill="var(--accent-3)">
+                    </g>
+                    <g class="rb-packet diag-c3">
+                      <circle r="4.5" class="diag-pkt-halo"></circle>
+                      <circle r="2.2" class="diag-pkt-core"></circle>
                       <animateMotion dur="1.5s" begin="-0.7s" repeatCount="indefinite"><mpath href="#rb-npu"></mpath></animateMotion>
-                    </circle>
+                    </g>
                     <text x="16" y="18" class="rb-lbl">RPLidar 360°</text>
                   </g>
                 )}
@@ -239,23 +245,30 @@ const seasons: SeasonDetail[] = [
                     <rect x="82" y="28" width="20" height="28" fill="none" stroke="var(--accent-3)" stroke-width="1.2"></rect>
                     <rect x="94" y="56" width="20" height="30" fill="none" stroke="var(--accent-3)" stroke-width="1.2"></rect>
                     <rect x="122" y="40" width="26" height="32" rx="2" class="rb-box"></rect>
-                    <text x="135" y="60" text-anchor="middle" class="rb-lbl-fg">Pi</text>
+                    <rect x="122" y="40" width="2.5" height="32" rx="1" fill="var(--accent-3)"></rect>
+                    <text x="136" y="60" text-anchor="middle" class="rb-lbl-fg">Pi</text>
                     <use href="#rb-vt-1" class="rb-wire-c2"></use>
                     <use href="#rb-vt-2" class="rb-wire-ok"></use>
                     <use href="#rb-vt-3" class="rb-wire-c2"></use>
                     <use href="#rb-vt-4" class="rb-wire-ok"></use>
                     <rect x="240" y="20" width="54" height="28" rx="2" class="rb-box-c2"></rect>
-                    <text x="267" y="38" text-anchor="middle" class="rb-node-t">Python</text>
+                    <rect x="240" y="20" width="2.5" height="28" rx="1" fill="var(--accent-2)"></rect>
+                    <text x="268" y="38" text-anchor="middle" class="rb-node-t">Python</text>
                     <rect x="240" y="64" width="54" height="28" rx="2" class="rb-box-ok"></rect>
-                    <text x="267" y="82" text-anchor="middle" class="rb-node-t">Go</text>
+                    <rect x="240" y="64" width="2.5" height="28" rx="1" fill="var(--success)"></rect>
+                    <text x="268" y="82" text-anchor="middle" class="rb-node-t">Go</text>
                     <rect x="330" y="38" width="38" height="36" rx="8" class="rb-chip-a"></rect>
                     <text x="349" y="60" text-anchor="middle" class="rb-lbl-fg">ROS2</text>
-                    <circle r="2.8" class="rb-packet" fill="var(--accent-2)">
+                    <g class="rb-packet diag-c2">
+                      <circle r="4.5" class="diag-pkt-halo"></circle>
+                      <circle r="2.1" class="diag-pkt-core"></circle>
                       <animateMotion dur="2.1s" begin="-0.4s" repeatCount="indefinite"><mpath href="#rb-vt-1"></mpath></animateMotion>
-                    </circle>
-                    <circle r="2.8" class="rb-packet" fill="var(--success)">
+                    </g>
+                    <g class="rb-packet diag-ok">
+                      <circle r="4.5" class="diag-pkt-halo"></circle>
+                      <circle r="2.1" class="diag-pkt-core"></circle>
                       <animateMotion dur="1.9s" begin="-0.9s" repeatCount="indefinite"><mpath href="#rb-vt-2"></mpath></animateMotion>
-                    </circle>
+                    </g>
                     <text x="16" y="18" class="rb-lbl">YOLO + off-robot tests</text>
                   </g>
                 )}
@@ -267,9 +280,11 @@ const seasons: SeasonDetail[] = [
                     <rect x="206" y="66" width="60" height="26" rx="2" fill={`url(#rb-hatch-${s.id})`} stroke="var(--warn)" stroke-width="1.2"></rect>
                     <text x="236" y="83" text-anchor="middle" class="rb-lbl-warn">aisle B</text>
                     <rect x="18" y="70" width="44" height="26" rx="2" class="rb-box-ok"></rect>
-                    <text x="40" y="87" text-anchor="middle" class="rb-lbl-fg">start</text>
+                    <rect x="18" y="70" width="2.5" height="26" rx="1" fill="var(--success)"></rect>
+                    <text x="41" y="87" text-anchor="middle" class="rb-lbl-fg">start</text>
                     <rect x="318" y="16" width="46" height="24" rx="2" class="rb-box"></rect>
-                    <text x="341" y="32" text-anchor="middle" class="rb-lbl-fg">bay</text>
+                    <rect x="318" y="16" width="2.5" height="24" rx="1" fill="var(--accent-3)"></rect>
+                    <text x="342" y="32" text-anchor="middle" class="rb-lbl-fg">bay</text>
                     <use href="#rb-route-27" class="rb-wire-c3" stroke-dasharray="4 3"></use>
                     <g class="rb-packet">
                       <circle r="6" fill="var(--accent-3)" opacity="0.28"></circle>

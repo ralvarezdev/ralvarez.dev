@@ -1,17 +1,20 @@
 /**
  * Lightweight 2.5D/3D extruded Monolith RA brand mark rendered on Canvas 2D.
- * Reuses the kit camera/projector (no Three.js) and exact 64x64 BrandMark
- * polygon coordinates. Gently tilts toward fine pointers, pulses a cyan ring
- * on click, and renders one crisp static angle under reduced motion / ?freeze.
+ * Reuses the shared kit camera, radial floor grid, and SOLID_LIGHT shading so
+ * it fits seamlessly with BusScene and WarehouseScene while keeping front faces
+ * crisp and legible.
  */
 import {
+  clamp,
   createCamera,
   createStage,
   damp,
+  drawRadialGrid,
   newProjected,
   project,
   readPalette,
   rgba,
+  SOLID_LIGHT,
   type Stage,
   type Vec3,
 } from "../fx";
@@ -46,9 +49,9 @@ const BLOCK_POLY: readonly Pt2[] = [
 ];
 
 const SHAPES: ReadonlyArray<{ poly: readonly Pt2[]; accent3: boolean; depth: number }> = [
-  { poly: R_POLY, accent3: false, depth: 0.42 },
-  { poly: A_POLY, accent3: false, depth: 0.42 },
-  { poly: BLOCK_POLY, accent3: true, depth: 0.56 },
+  { poly: R_POLY, accent3: false, depth: 0.44 },
+  { poly: A_POLY, accent3: false, depth: 0.44 },
+  { poly: BLOCK_POLY, accent3: true, depth: 0.58 },
 ];
 
 const SCALE = 1 / 14;
@@ -79,28 +82,31 @@ export function mountMonolith(root: HTMLElement): SceneHandle {
     ctx.closePath();
   };
 
-  const drawShape = (
-    ctx: CanvasRenderingContext2D,
-    poly: readonly Pt2[],
-    depth: number,
-    color: string,
-    sideColor: string,
-    wireColor: string,
-  ): void => {
+  const drawShape = (ctx: CanvasRenderingContext2D, poly: readonly Pt2[], depth: number, color: string): void => {
     const zBack = -depth * 0.5;
     const zFront = depth * 0.5;
+
+    ctx.save();
+    // Back face occluder + faint rim.
     ctx.beginPath();
     tracePoly(ctx, poly, zBack);
-    ctx.fillStyle = rgba(sideColor, 0.36);
+    ctx.fillStyle = rgba(pal["bg-elev"], 0.7);
     ctx.fill();
-    ctx.strokeStyle = rgba(wireColor, 0.38);
-    ctx.lineWidth = 1;
+    ctx.strokeStyle = rgba(color, 0.24);
+    ctx.lineWidth = 0.9;
     ctx.stroke();
 
-    // Side extrusion faces between back and front vertices.
+    // Directional-lit holographic side bevels using SOLID_LIGHT.
     for (let i = 0; i < poly.length; i++) {
       const a = poly[i]!;
       const b = poly[(i + 1) % poly.length]!;
+      const dx = b[0] - a[0];
+      const dy = -(b[1] - a[1]);
+      const len = Math.hypot(dx, dy) || 1;
+      const nx = -dy / len;
+      const ny = dx / len;
+      const shade = 0.5 + 0.65 * Math.max(0, nx * SOLID_LIGHT[0] + ny * SOLID_LIGHT[1]);
+
       ctx.beginPath();
       project(cam, toWorld(a, zBack), proj);
       ctx.moveTo(proj.x, proj.y);
@@ -111,20 +117,32 @@ export function mountMonolith(root: HTMLElement): SceneHandle {
       project(cam, toWorld(a, zFront), proj);
       ctx.lineTo(proj.x, proj.y);
       ctx.closePath();
-      ctx.fillStyle = rgba(sideColor, 0.24);
+
+      ctx.globalCompositeOperation = "source-over";
+      ctx.fillStyle = rgba(pal["bg-elev"], 0.68);
       ctx.fill();
-      ctx.strokeStyle = rgba(wireColor, 0.28);
+      ctx.globalCompositeOperation = "lighter";
+      ctx.fillStyle = rgba(color, clamp(0.18 * shade, 0.08, 0.4));
+      ctx.fill();
+      ctx.strokeStyle = rgba(color, 0.48);
       ctx.lineWidth = 0.85;
       ctx.stroke();
     }
 
+    // Crisp high-contrast front face with additive edge glow.
+    ctx.globalCompositeOperation = "source-over";
     ctx.beginPath();
     tracePoly(ctx, poly, zFront);
-    ctx.fillStyle = rgba(color, 0.94);
+    ctx.fillStyle = rgba(color, 0.96);
     ctx.fill();
-    ctx.strokeStyle = rgba(color, 1);
-    ctx.lineWidth = 1.1;
+    ctx.globalCompositeOperation = "lighter";
+    ctx.strokeStyle = rgba(color, 0.22);
+    ctx.lineWidth = 3.2;
     ctx.stroke();
+    ctx.strokeStyle = rgba(color, 1);
+    ctx.lineWidth = 1.15;
+    ctx.stroke();
+    ctx.restore();
   };
 
   const stage: Stage = createStage({
@@ -154,14 +172,19 @@ export function mountMonolith(root: HTMLElement): SceneHandle {
       cam.yaw = stage.still ? -0.32 : yaw;
       cam.pitch = stage.still ? 0.2 : pitch;
 
-      // Subtle architectural dot grid behind the mark.
-      ctx.fillStyle = rgba(pal.border, 0.9);
-      const step = 18;
-      for (let y = step / 2; y < h; y += step) {
-        for (let x = step / 2; x < w; x += step) {
-          ctx.fillRect(x, y, 1.5, 1.5);
-        }
-      }
+      // Compact radial-faded ground plane matching BusScene/WarehouseScene.
+      drawRadialGrid(ctx, cam, pal, {
+        nx: 7,
+        nz: 7,
+        step: 0.9,
+        x0: -2.7,
+        z0: -2.7,
+        y: -2.2,
+        rx: 2.8,
+        rz: 2.8,
+        alphaBase: 0.04,
+        alphaStep: 0.045,
+      });
 
       // Click pulse ring in Instrument Cyan (--accent-3).
       const age = t - pulseAt;
@@ -177,8 +200,7 @@ export function mountMonolith(root: HTMLElement): SceneHandle {
 
       for (const s of SHAPES) {
         const primary = s.accent3 ? pal["accent-3"] : pal.accent;
-        const side = s.accent3 ? pal["accent-3"] : pal["accent-2"];
-        drawShape(ctx, s.poly, s.depth, primary, side, primary);
+        drawShape(ctx, s.poly, s.depth, primary);
       }
     },
   });

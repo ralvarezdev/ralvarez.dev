@@ -1,9 +1,12 @@
 ---
 /**
- * Compact decorative miniature architecture blueprint rendered at the top of
- * each secondary build card. Zero client JS; aria-hidden because the card
- * carries full semantic text and links.
+ * Labeled miniature blueprint architecture diagram rendered at the top of
+ * project cards on Home BuildsShowcase and /projects ProjectGrid. Zero client
+ * JS; aria-hidden because each card carries full semantic text and links.
+ * Every label comes strictly from src/content/projects/*.md and
+ * src/lib/project-diagrams.ts.
  */
+import "../../styles/diagrams.css";
 import type { GlyphSlug } from "../../lib/project-diagrams";
 
 interface Props {
@@ -14,356 +17,632 @@ const { slug } = Astro.props;
 const p = `pg-${slug}`;
 ---
 
-<div class="pglyph" aria-hidden="true">
+<div class="pglyph diag-surface" aria-hidden="true">
   <svg
     class="pg-svg"
-    viewBox="0 0 320 68"
-    width="320"
-    height="68"
+    viewBox="0 0 340 96"
+    width="340"
+    height="96"
     focusable="false"
   >
     <defs>
-      <pattern id={`${p}-grid`} width="16" height="16" patternUnits="userSpaceOnUse">
-        <path d="M 16 0 L 0 0 0 16" fill="none" stroke="var(--border)" stroke-width="0.7"></path>
+      <pattern id={`${p}-dots`} width="18" height="18" patternUnits="userSpaceOnUse">
+        <circle cx="1" cy="1" r="1" fill="var(--fg-faint)" opacity="0.4"></circle>
       </pattern>
+      <pattern id={`${p}-hatch`} width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+        <rect width="6" height="6" fill="color-mix(in srgb, var(--warn) 12%, var(--bg-elev))"></rect>
+        <line x1="0" y1="0" x2="0" y2="6" stroke="var(--warn)" stroke-width="1.6" opacity="0.38"></line>
+      </pattern>
+      <marker id={`${p}-arr`} viewBox="0 0 8 8" refX="6.5" refY="4" markerWidth="4.5" markerHeight="4.5" orient="auto">
+        <path d="M 0 1 L 7 4 L 0 7 z" fill="context-stroke"></path>
+      </marker>
+
       {slug === "ralvaskills" && (
         <>
-          <path id={`${p}-a`} d="M 52 34 L 106 34" fill="none"></path>
-          <path id={`${p}-b`} d="M 164 26 C 202 26, 212 18, 250 18" fill="none"></path>
-          <path id={`${p}-c`} d="M 164 42 C 202 42, 212 50, 250 50" fill="none"></path>
+          <path id={`${p}-a`} d="M 72 48 C 90 48, 92 31, 114 31" fill="none"></path>
+          <path id={`${p}-b`} d="M 208 31 C 232 31, 232 32, 256 32" fill="none"></path>
+          <path id={`${p}-c`} d="M 206 64 C 232 64, 232 64, 256 64" fill="none"></path>
+          <path id={`${p}-m`} d="M 161 42 L 161 50" fill="none"></path>
+        </>
+      )}
+      {slug === "identity" && (
+        <>
+          <path id={`${p}-i1`} d="M 66 32 C 92 32, 94 42, 112 42" fill="none"></path>
+          <path id={`${p}-i2`} d="M 66 64 C 92 64, 94 54, 112 54" fill="none"></path>
+          <path id={`${p}-o1`} d="M 226 42 C 242 42, 242 32, 258 32" fill="none"></path>
+          <path id={`${p}-o2`} d="M 226 54 C 242 54, 242 64, 258 64" fill="none"></path>
         </>
       )}
       {slug === "klevor" && (
         <>
-          <path id={`${p}-r1`} d="M 86 34 L 154 18" fill="none"></path>
-          <path id={`${p}-r2`} d="M 86 34 L 164 48" fill="none"></path>
-          <path id={`${p}-npu`} d="M 170 34 L 244 34" fill="none"></path>
+          <path id={`${p}-r1`} d="M 97 52 L 176 26" fill="none"></path>
+          <path id={`${p}-r2`} d="M 97 52 L 176 70" fill="none"></path>
+          <path id={`${p}-npu`} d="M 180 48 L 222 48" fill="none"></path>
         </>
       )}
       {slug === "vtitan" && (
         <>
-          <path id={`${p}-p1`} d="M 122 28 C 156 28, 166 20, 200 20" fill="none"></path>
-          <path id={`${p}-p2`} d="M 122 40 C 156 40, 166 48, 200 48" fill="none"></path>
-          <path id={`${p}-r`} d="M 244 34 L 274 34" fill="none"></path>
+          <path id={`${p}-p1`} d="M 106 42 C 128 42, 130 31, 152 31" fill="none"></path>
+          <path id={`${p}-p2`} d="M 106 54 C 128 54, 130 65, 152 65" fill="none"></path>
+          <path id={`${p}-r1`} d="M 230 31 C 246 31, 246 44, 264 44" fill="none"></path>
+          <path id={`${p}-r2`} d="M 230 65 C 246 65, 246 52, 264 52" fill="none"></path>
         </>
       )}
       {slug === "uns-platform" && (
         <>
-          <path id={`${p}-i1`} d="M 56 16 C 90 16, 98 30, 128 30" fill="none"></path>
-          <path id={`${p}-i2`} d="M 56 34 L 128 34" fill="none"></path>
-          <path id={`${p}-i3`} d="M 56 52 C 90 52, 98 38, 128 38" fill="none"></path>
-          <path id={`${p}-o1`} d="M 192 30 C 222 30, 230 16, 264 16" fill="none"></path>
-          <path id={`${p}-o2`} d="M 192 34 L 264 34" fill="none"></path>
-          <path id={`${p}-o3`} d="M 192 38 C 222 38, 230 52, 264 52" fill="none"></path>
+          <path id={`${p}-i1`} d="M 74 21 C 96 21, 98 40, 118 40" fill="none"></path>
+          <path id={`${p}-i2`} d="M 74 48 L 118 48" fill="none"></path>
+          <path id={`${p}-i3`} d="M 74 75 C 96 75, 98 56, 118 56" fill="none"></path>
+          <path id={`${p}-o1`} d="M 222 40 C 242 40, 244 21, 266 21" fill="none"></path>
+          <path id={`${p}-o2`} d="M 222 48 L 266 48" fill="none"></path>
+          <path id={`${p}-o3`} d="M 222 56 C 242 56, 244 75, 266 75" fill="none"></path>
         </>
       )}
       {slug === "ralvafi" && (
         <>
-          <path id={`${p}-a`} d="M 28 18 C 72 18, 92 34, 132 34" fill="none"></path>
-          <path id={`${p}-b`} d="M 28 50 C 72 50, 92 34, 132 34" fill="none"></path>
-          <path id={`${p}-c`} d="M 188 34 C 228 34, 240 20, 274 20" fill="none"></path>
-          <path id={`${p}-d`} d="M 188 34 C 228 34, 240 48, 274 48" fill="none"></path>
+          <path id={`${p}-a`} d="M 70 32 C 94 32, 96 42, 118 42" fill="none"></path>
+          <path id={`${p}-b`} d="M 70 64 C 94 64, 96 54, 118 54" fill="none"></path>
+          <path id={`${p}-c`} d="M 222 42 C 244 42, 244 32, 266 32" fill="none"></path>
+          <path id={`${p}-d`} d="M 222 54 C 244 54, 244 64, 266 64" fill="none"></path>
         </>
       )}
       {slug === "ralvagym" && (
-        <path id={`${p}-curve`} d="M 32 54 C 76 48, 108 38, 148 40 C 188 42, 224 22, 286 14" fill="none"></path>
+        <path id={`${p}-curve`} d="M 20 74 C 76 66, 112 52, 162 52 C 212 52, 256 30, 320 20" fill="none"></path>
       )}
       {slug === "ralvapass" && (
         <>
-          <path id={`${p}-in`} d="M 62 40 C 98 40, 104 34, 136 34" fill="none"></path>
-          <path id={`${p}-arc`} d="M 160 12 C 160 2, 46 2, 46 28" fill="none"></path>
-          <path id={`${p}-out`} d="M 184 34 C 218 34, 232 22, 266 22" fill="none"></path>
-          <path id={`${p}-out2`} d="M 184 34 C 218 34, 232 48, 266 48" fill="none"></path>
+          <path id={`${p}-in`} d="M 70 48 L 116 48" fill="none"></path>
+          <path id={`${p}-arc`} d="M 170 24 C 170 6, 40 6, 40 34" fill="none"></path>
+          <path id={`${p}-out1`} d="M 224 44 C 244 44, 244 34, 266 34" fill="none"></path>
+          <path id={`${p}-out2`} d="M 224 54 C 244 54, 244 66, 266 66" fill="none"></path>
         </>
       )}
       {slug === "ralvasend" && (
         <>
-          <path id={`${p}-in`} d="M 62 34 L 116 34" fill="none"></path>
-          <path id={`${p}-e1`} d="M 166 26 C 204 26, 214 22, 250 22" fill="none"></path>
-          <path id={`${p}-e2`} d="M 166 42 C 204 42, 214 48, 250 48" fill="none"></path>
-          <path id={`${p}-rt`} d="M 290 16 C 290 4, 258 4, 258 16" fill="none"></path>
+          <path id={`${p}-in`} d="M 74 48 L 114 48" fill="none"></path>
+          <path id={`${p}-e1`} d="M 190 42 C 216 42, 216 34, 242 34" fill="none"></path>
+          <path id={`${p}-e2`} d="M 190 54 C 216 54, 216 66, 242 66" fill="none"></path>
         </>
       )}
       {slug === "ralvadocket" && (
         <>
-          <path id={`${p}-l1`} d="M 66 20 C 98 20, 104 22, 134 22" fill="none"></path>
-          <path id={`${p}-l2`} d="M 66 48 C 98 48, 104 46, 134 46" fill="none"></path>
-          <path id={`${p}-r1`} d="M 186 22 C 218 22, 224 22, 256 22" fill="none"></path>
-          <path id={`${p}-r2`} d="M 186 46 C 218 46, 224 46, 256 46" fill="none"></path>
-          <path id={`${p}-rx`} d="M 186 26 C 222 26, 220 44, 256 44" fill="none"></path>
+          <path id={`${p}-l1`} d="M 70 32 C 92 32, 98 33, 120 33" fill="none"></path>
+          <path id={`${p}-l2`} d="M 70 64 C 92 64, 98 63, 120 63" fill="none"></path>
+          <path id={`${p}-r1`} d="M 220 33 C 242 33, 244 32, 266 32" fill="none"></path>
+          <path id={`${p}-r2`} d="M 220 63 C 242 63, 244 64, 266 64" fill="none"></path>
         </>
       )}
       {slug === "ralvabacklog" && (
         <>
-          <path id={`${p}-w`} d="M 52 34 L 104 34" fill="none"></path>
-          <path id={`${p}-f1`} d="M 140 28 C 166 28, 166 16, 190 16" fill="none"></path>
-          <path id={`${p}-f2`} d="M 140 34 L 190 34" fill="none"></path>
-          <path id={`${p}-f3`} d="M 140 40 C 166 40, 166 52, 190 52" fill="none"></path>
-          <path id={`${p}-s`} d="M 244 34 L 278 34" fill="none"></path>
+          <path id={`${p}-w`} d="M 76 48 L 98 48" fill="none"></path>
+          <path id={`${p}-f1`} d="M 164 42 C 174 42, 174 24, 186 24" fill="none"></path>
+          <path id={`${p}-f2`} d="M 164 48 L 186 48" fill="none"></path>
+          <path id={`${p}-f3`} d="M 164 54 C 174 54, 174 72, 186 72" fill="none"></path>
+          <path id={`${p}-s`} d="M 254 48 L 276 48" fill="none"></path>
         </>
       )}
       {slug === "wro-fe-2027" && (
-        <path id={`${p}-rv`} d="M 46 52 C 74 34, 118 52, 152 32 C 186 12, 224 28, 272 16" fill="none"></path>
-      )}
-      {slug === "identity" && (
-        <>
-          <path id={`${p}-i1`} d="M 52 16 C 84 16, 88 28, 120 28" fill="none"></path>
-          <path id={`${p}-i2`} d="M 52 34 L 114 34" fill="none"></path>
-          <path id={`${p}-i3`} d="M 52 52 C 84 52, 88 40, 120 40" fill="none"></path>
-          <path id={`${p}-o1`} d="M 180 28 C 216 28, 224 20, 260 20" fill="none"></path>
-          <path id={`${p}-o2`} d="M 180 40 C 216 40, 224 48, 260 48" fill="none"></path>
-        </>
+        <path id={`${p}-rv`} d="M 68 72 C 92 72, 108 56, 152 48 C 194 40, 232 30, 276 26" fill="none"></path>
       )}
     </defs>
 
-    <rect width="320" height="68" fill={`url(#${p}-grid)`} opacity="0.65"></rect>
+    <rect width="340" height="96" fill={`url(#${p}-dots)`}></rect>
 
     {slug === "ralvaskills" && (
       <g>
-        <rect x="14" y="20" width="38" height="28" rx="4" class="pg-node pg-c3"></rect>
-        <rect x="106" y="14" width="58" height="40" rx="3" class="pg-zone pg-c1" stroke-dasharray="3 2"></rect>
-        <polygon points="122,22 148,22 156,34 148,46 122,46 114,34" class="pg-hex pg-c2"></polygon>
-        <rect x="250" y="10" width="54" height="16" rx="2" class="pg-node pg-ok"></rect>
-        <rect x="250" y="42" width="54" height="16" rx="2" class="pg-node pg-c3"></rect>
-        <use href={`#${p}-a`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-b`} class="pg-wire pg-ok"></use>
-        <use href={`#${p}-c`} class="pg-wire pg-c3"></use>
-        <circle r="2.4" class="pg-packet pg-c3">
+        <rect x="108" y="14" width="116" height="68" rx="3" class="diag-zone diag-c1" stroke-dasharray="3 2"></rect>
+        <use href={`#${p}-a`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-b`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-c`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-m`} class="diag-wire diag-c2"></use>
+
+        <g class="diag-c3">
+          <rect x="10" y="34" width="62" height="28" rx="2" class="diag-node"></rect>
+          <rect x="10" y="34" width="2.5" height="28" rx="1" class="diag-bar"></rect>
+          <text x="43" y="51" text-anchor="middle" class="pg-lbl">Registry</text>
+        </g>
+        <g class="diag-c1">
+          <rect x="114" y="20" width="94" height="22" rx="2" class="diag-node"></rect>
+          <rect x="114" y="20" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="163" y="34" text-anchor="middle" class="pg-lbl">rsk CLI</text>
+        </g>
+        <g class="diag-c2">
+          <polygon points="128,50 194,50 206,64 194,78 128,78 116,64" class="diag-hex"></polygon>
+          <polygon points="131,54 191,54 200,64 191,74 131,74 122,64" class="diag-hex-inner"></polygon>
+          <text x="161" y="67" text-anchor="middle" class="pg-lbl">MCP</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="256" y="20" width="74" height="24" rx="2" class="diag-node"></rect>
+          <rect x="256" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="295" y="35" text-anchor="middle" class="pg-lbl">Claude</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="256" y="52" width="74" height="24" rx="2" class="diag-node"></rect>
+          <rect x="256" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="295" y="67" text-anchor="middle" class="pg-lbl">OpenCode</text>
+        </g>
+
+        <g class="diag-packet diag-c3">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
           <animateMotion dur="2.1s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-a`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.4" class="pg-packet pg-ok">
+        </g>
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
           <animateMotion dur="2.4s" begin="-0.8s" repeatCount="indefinite"><mpath href={`#${p}-b`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "klevor" && (
-      <g>
-        <circle cx="86" cy="34" r="28" class="pg-zone pg-c3" stroke-dasharray="3 3"></circle>
-        <circle cx="86" cy="34" r="17" class="pg-zone pg-c3" stroke-dasharray="2 2"></circle>
-        <circle cx="86" cy="34" r="7" class="pg-hex pg-c1"></circle>
-        <use href={`#${p}-r1`} class="pg-wire pg-c3" stroke-dasharray="2 2"></use>
-        <use href={`#${p}-r2`} class="pg-wire pg-c3" stroke-dasharray="2 2"></use>
-        <use href={`#${p}-npu`} class="pg-wire pg-ok"></use>
-        <circle cx="154" cy="18" r="3.2" fill="var(--danger)"></circle>
-        <circle cx="164" cy="48" r="3.2" fill="var(--success)"></circle>
-        <rect x="244" y="20" width="58" height="28" rx="3" class="pg-node pg-ok"></rect>
-        <circle r="2.5" class="pg-packet pg-ok">
-          <animateMotion dur="1.8s" begin="-0.4s" repeatCount="indefinite"><mpath href={`#${p}-npu`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.2" class="pg-packet pg-c3">
-          <animateMotion dur="1.9s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-r1`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "vtitan" && (
-      <g>
-        <path d="M 32 34 L 106 10 L 106 58 Z" class="pg-area pg-c3"></path>
-        <rect x="18" y="22" width="22" height="24" rx="2" class="pg-node pg-c1"></rect>
-        <rect x="74" y="16" width="12" height="16" rx="1" fill="var(--danger)" opacity="0.85"></rect>
-        <rect x="88" y="34" width="12" height="18" rx="1" fill="var(--success)" opacity="0.85"></rect>
-        <rect x="200" y="12" width="44" height="16" rx="2" class="pg-node pg-c2"></rect>
-        <rect x="200" y="40" width="44" height="16" rx="2" class="pg-node pg-ok"></rect>
-        <rect x="274" y="22" width="32" height="24" rx="6" class="pg-node pg-c1"></rect>
-        <use href={`#${p}-p1`} class="pg-wire pg-c2"></use>
-        <use href={`#${p}-p2`} class="pg-wire pg-ok"></use>
-        <use href={`#${p}-r`} class="pg-wire pg-c1"></use>
-        <circle r="2.3" class="pg-packet pg-c2">
-          <animateMotion dur="2.1s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-p1`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.3" class="pg-packet pg-ok">
-          <animateMotion dur="1.9s" begin="-0.8s" repeatCount="indefinite"><mpath href={`#${p}-p2`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "uns-platform" && (
-      <g>
-        <rect x="16" y="10" width="40" height="12" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="16" y="28" width="40" height="12" rx="2" class="pg-node pg-c2"></rect>
-        <rect x="16" y="46" width="40" height="12" rx="2" class="pg-node pg-w"></rect>
-        <polygon points="140,14 180,14 192,34 180,54 140,54 128,34" class="pg-hex pg-c1"></polygon>
-        <rect x="264" y="10" width="40" height="12" rx="2" class="pg-node pg-ok"></rect>
-        <rect x="264" y="28" width="40" height="12" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="264" y="46" width="40" height="12" rx="2" class="pg-node pg-c2"></rect>
-        <use href={`#${p}-i1`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-i2`} class="pg-wire pg-c2"></use>
-        <use href={`#${p}-i3`} class="pg-wire pg-w"></use>
-        <use href={`#${p}-o1`} class="pg-wire pg-ok"></use>
-        <use href={`#${p}-o2`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-o3`} class="pg-wire pg-c2"></use>
-        <circle r="2.2" class="pg-packet pg-c3">
-          <animateMotion dur="2.0s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-i1`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.2" class="pg-packet pg-ok">
-          <animateMotion dur="2.2s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-o1`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "ralvafi" && (
-      <g>
-        <rect x="8" y="10" width="20" height="16" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="8" y="42" width="20" height="16" rx="2" class="pg-node pg-c2"></rect>
-        <polygon points="142,10 178,10 188,34 178,58 142,58 132,34" class="pg-hex pg-c1"></polygon>
-        <rect x="274" y="10" width="38" height="20" rx="3" class="pg-node pg-c1"></rect>
-        <rect x="274" y="38" width="38" height="20" rx="9" class="pg-node pg-c2"></rect>
-        <use href={`#${p}-a`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-b`} class="pg-wire pg-c2"></use>
-        <use href={`#${p}-c`} class="pg-wire pg-c1"></use>
-        <use href={`#${p}-d`} class="pg-wire pg-c2"></use>
-        <circle r="2.6" class="pg-packet pg-c3">
-          <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-a`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.6" class="pg-packet pg-c2">
-          <animateMotion dur="2.6s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-b`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.6" class="pg-packet pg-c1">
-          <animateMotion dur="2.1s" begin="-0.5s" repeatCount="indefinite"><mpath href={`#${p}-c`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "ralvagym" && (
-      <g>
-        <line x1="24" y1="56" x2="296" y2="56" class="pg-wire pg-muted"></line>
-        <path d="M 32 54 C 76 48, 108 38, 148 40 C 188 42, 224 22, 286 14 L 286 56 L 32 56 Z" class="pg-area pg-ok"></path>
-        <use href={`#${p}-curve`} class="pg-line pg-ok"></use>
-        <circle r="4.5" class="pg-halo pg-ok">
-          <animateMotion dur="3.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-curve`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.3" class="pg-packet pg-ok">
-          <animateMotion dur="3.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-curve`}></mpath></animateMotion>
-        </circle>
-        <rect x="24" y="10" width="44" height="12" rx="2" class="pg-node pg-w"></rect>
-      </g>
-    )}
-
-    {slug === "ralvapass" && (
-      <g>
-        <rect x="16" y="28" width="46" height="24" rx="2" class="pg-node pg-c3"></rect>
-        <polygon points="146,12 174,12 184,34 174,56 146,56 136,34" class="pg-hex pg-c1"></polygon>
-        <rect x="266" y="12" width="38" height="20" rx="3" class="pg-node pg-c1"></rect>
-        <rect x="266" y="38" width="38" height="20" rx="8" class="pg-node pg-c2"></rect>
-        <use href={`#${p}-in`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-arc`} class="pg-wire pg-ok" stroke-dasharray="3 3"></use>
-        <use href={`#${p}-out`} class="pg-wire pg-c1"></use>
-        <use href={`#${p}-out2`} class="pg-wire pg-c2"></use>
-        <circle r="2.6" class="pg-packet pg-ok">
-          <animateMotion dur="2.8s" begin="-0.4s" repeatCount="indefinite"><mpath href={`#${p}-arc`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.4" class="pg-packet pg-c3">
-          <animateMotion dur="2.0s" begin="-0.8s" repeatCount="indefinite"><mpath href={`#${p}-in`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "ralvasend" && (
-      <g>
-        <rect x="92" y="6" width="218" height="56" rx="3" class="pg-zone pg-ok" stroke-dasharray="4 3"></rect>
-        <rect x="14" y="22" width="48" height="24" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="116" y="18" width="50" height="32" rx="3" class="pg-node pg-ok"></rect>
-        <rect x="250" y="14" width="48" height="16" rx="2" class="pg-node pg-ok"></rect>
-        <rect x="250" y="40" width="48" height="16" rx="2" class="pg-node pg-c3"></rect>
-        <use href={`#${p}-in`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-e1`} class="pg-wire pg-ok"></use>
-        <use href={`#${p}-e2`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-rt`} class="pg-wire pg-w" stroke-dasharray="2 2"></use>
-        <circle r="2.4" class="pg-packet pg-c3">
-          <animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-in`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.4" class="pg-packet pg-w">
-          <animateMotion dur="2.2s" begin="-0.6s" repeatCount="indefinite"><mpath href={`#${p}-rt`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "ralvadocket" && (
-      <g>
-        <rect x="16" y="10" width="50" height="20" rx="2" class="pg-node pg-w"></rect>
-        <rect x="16" y="38" width="50" height="20" rx="2" class="pg-node pg-c2"></rect>
-        <rect x="122" y="6" width="76" height="56" rx="3" class="pg-zone pg-c3" stroke-dasharray="4 3"></rect>
-        <rect x="134" y="12" width="52" height="18" rx="4" class="pg-node pg-w"></rect>
-        <rect x="134" y="38" width="52" height="18" rx="4" class="pg-node pg-c2"></rect>
-        <rect x="256" y="12" width="48" height="18" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="256" y="38" width="48" height="18" rx="2" class="pg-node pg-c1"></rect>
-        <use href={`#${p}-l1`} class="pg-wire pg-w"></use>
-        <use href={`#${p}-l2`} class="pg-wire pg-c2"></use>
-        <use href={`#${p}-r1`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-r2`} class="pg-wire pg-c1"></use>
-        <use href={`#${p}-rx`} class="pg-wire pg-c1" stroke-dasharray="2 3"></use>
-        <circle r="2.4" class="pg-packet pg-w">
-          <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-l1`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.4" class="pg-packet pg-c2">
-          <animateMotion dur="2.4s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-l2`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "ralvabacklog" && (
-      <g>
-        <rect x="14" y="22" width="38" height="24" rx="2" class="pg-node pg-c1"></rect>
-        <polygon points="112,18 132,18 140,34 132,50 112,50 104,34" class="pg-hex pg-c1"></polygon>
-        <rect x="190" y="9" width="54" height="14" rx="2" class="pg-node pg-w"></rect>
-        <rect x="190" y="27" width="54" height="14" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="190" y="45" width="54" height="14" rx="2" class="pg-node pg-ok"></rect>
-        <rect x="278" y="22" width="30" height="24" rx="3" class="pg-node pg-c3"></rect>
-        <use href={`#${p}-w`} class="pg-wire pg-c1"></use>
-        <use href={`#${p}-f1`} class="pg-wire pg-w"></use>
-        <use href={`#${p}-f2`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-f3`} class="pg-wire pg-ok"></use>
-        <use href={`#${p}-s`} class="pg-wire pg-c3"></use>
-        <circle r="2.3" class="pg-packet pg-c1">
-          <animateMotion dur="2.0s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-w`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.3" class="pg-packet pg-ok">
-          <animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-f3`}></mpath></animateMotion>
-        </circle>
-      </g>
-    )}
-
-    {slug === "wro-fe-2027" && (
-      <g>
-        <rect x="108" y="14" width="44" height="18" rx="2" class="pg-obs"></rect>
-        <rect x="184" y="36" width="48" height="18" rx="2" class="pg-obs"></rect>
-        <rect x="24" y="44" width="26" height="14" rx="2" class="pg-node pg-ok"></rect>
-        <rect x="268" y="8" width="28" height="14" rx="2" class="pg-node pg-c3"></rect>
-        <use href={`#${p}-rv`} class="pg-wire pg-c3" stroke-dasharray="3 3"></use>
-        <g class="pg-packet">
-          <circle r="5.5" class="pg-halo pg-c3"></circle>
-          <polygon points="-4.5,-3 5.5,0 -4.5,3 -2,0" class="pg-rover"></polygon>
-          <animateMotion dur="3.4s" begin="-0.5s" repeatCount="indefinite" rotate="auto">
-            <mpath href={`#${p}-rv`}></mpath>
-          </animateMotion>
         </g>
       </g>
     )}
 
     {slug === "identity" && (
       <g>
-        <rect x="14" y="10" width="38" height="12" rx="2" class="pg-node pg-c3"></rect>
-        <rect x="14" y="28" width="38" height="12" rx="2" class="pg-node pg-c2"></rect>
-        <rect x="14" y="46" width="38" height="12" rx="2" class="pg-node pg-w"></rect>
-        <rect x="96" y="7" width="108" height="54" rx="3" class="pg-zone pg-c1" stroke-dasharray="3 2"></rect>
-        <polygon points="126,14 174,14 186,34 174,54 126,54 114,34" class="pg-hex pg-c1"></polygon>
-        <rect x="260" y="11" width="46" height="18" rx="3" class="pg-node pg-c1"></rect>
-        <rect x="260" y="39" width="46" height="18" rx="3" class="pg-node pg-ok"></rect>
-        <use href={`#${p}-i1`} class="pg-wire pg-c3"></use>
-        <use href={`#${p}-i2`} class="pg-wire pg-c2"></use>
-        <use href={`#${p}-i3`} class="pg-wire pg-w"></use>
-        <use href={`#${p}-o1`} class="pg-wire pg-c1"></use>
-        <use href={`#${p}-o2`} class="pg-wire pg-ok"></use>
-        <circle r="2.2" class="pg-packet pg-c3">
+        <use href={`#${p}-i1`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-i2`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-o1`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-o2`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-c3">
+          <rect x="10" y="20" width="56" height="24" rx="2" class="diag-node"></rect>
+          <rect x="10" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="39" y="35" text-anchor="middle" class="pg-lbl">HTTP</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="10" y="52" width="56" height="24" rx="2" class="diag-node"></rect>
+          <rect x="10" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="39" y="67" text-anchor="middle" class="pg-lbl">OAuth</text>
+        </g>
+        <g class="diag-c1">
+          <polygon points="128,18 210,18 226,48 210,78 128,78 112,48" class="diag-hex"></polygon>
+          <polygon points="131,23 207,23 220,48 207,73 131,73 118,48" class="diag-hex-inner"></polygon>
+          <text x="169" y="51" text-anchor="middle" class="pg-lbl">identity</text>
+        </g>
+        <g class="diag-c1">
+          <rect x="258" y="20" width="72" height="24" rx="2" class="diag-node"></rect>
+          <rect x="258" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="296" y="35" text-anchor="middle" class="pg-lbl">PG RLS</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="258" y="52" width="72" height="24" rx="2" class="diag-node"></rect>
+          <rect x="258" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="296" y="67" text-anchor="middle" class="pg-lbl">Sessions</text>
+        </g>
+
+        <g class="diag-packet diag-c3">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
           <animateMotion dur="2.1s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-i1`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.2" class="pg-packet pg-c1">
-          <animateMotion dur="2.0s" begin="-0.6s" repeatCount="indefinite"><mpath href={`#${p}-o1`}></mpath></animateMotion>
-        </circle>
-        <circle r="2.1" class="pg-packet pg-ok">
-          <animateMotion dur="2.4s" begin="-1.1s" repeatCount="indefinite"><mpath href={`#${p}-o2`}></mpath></animateMotion>
-        </circle>
+        </g>
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.4s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-o2`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "klevor" && (
+      <g>
+        <circle cx="82" cy="52" r="32" class="diag-zone diag-c3" stroke-dasharray="3 3"></circle>
+        <circle cx="82" cy="52" r="22" class="diag-zone diag-c3" stroke-dasharray="2 2"></circle>
+        <use href={`#${p}-r1`} class="diag-wire diag-c3" stroke-dasharray="2 2"></use>
+        <use href={`#${p}-r2`} class="diag-wire diag-c3" stroke-dasharray="2 2"></use>
+        <use href={`#${p}-npu`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+
+        <circle cx="82" cy="52" r="15" class="diag-hex diag-c1"></circle>
+        <text x="82" y="55" text-anchor="middle" class="pg-lbl">Pi 5</text>
+        <circle cx="176" cy="26" r="4" fill="var(--danger)"></circle>
+        <circle cx="176" cy="70" r="4" fill="var(--success)"></circle>
+
+        <g class="diag-ok">
+          <rect x="222" y="28" width="104" height="40" rx="2" class="diag-node"></rect>
+          <rect x="222" y="28" width="2.5" height="40" rx="1" class="diag-bar"></rect>
+          <text x="276" y="46" text-anchor="middle" class="pg-lbl">Hailo-8</text>
+          <text x="276" y="59" text-anchor="middle" class="pg-sub">~30 fps</text>
+        </g>
+        <text x="12" y="14" class="pg-sub">RPLidar 360°</text>
+
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="1.8s" begin="-0.4s" repeatCount="indefinite"><mpath href={`#${p}-npu`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-c3">
+          <circle r="4" class="diag-pkt-halo"></circle>
+          <circle r="1.9" class="diag-pkt-core"></circle>
+          <animateMotion dur="1.9s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-r1`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "vtitan" && (
+      <g>
+        <path d="M 38 48 L 106 18 L 106 78 Z" class="pg-area diag-c3"></path>
+        <use href={`#${p}-p1`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-p2`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-r1`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-r2`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+
+        <rect x="82" y="30" width="9" height="16" rx="1" fill="var(--danger)" opacity="0.88"></rect>
+        <rect x="93" y="48" width="9" height="20" rx="1" fill="var(--success)" opacity="0.88"></rect>
+        <g class="diag-c1">
+          <rect x="10" y="34" width="60" height="28" rx="2" class="diag-node"></rect>
+          <rect x="10" y="34" width="2.5" height="28" rx="1" class="diag-bar"></rect>
+          <text x="41" y="51" text-anchor="middle" class="pg-lbl">YOLO Pi</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="152" y="18" width="78" height="26" rx="2" class="diag-node"></rect>
+          <rect x="152" y="18" width="2.5" height="26" rx="1" class="diag-bar"></rect>
+          <text x="193" y="34" text-anchor="middle" class="pg-lbl">Python</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="152" y="52" width="78" height="26" rx="2" class="diag-node"></rect>
+          <rect x="152" y="52" width="2.5" height="26" rx="1" class="diag-bar"></rect>
+          <text x="193" y="68" text-anchor="middle" class="pg-lbl">Go</text>
+        </g>
+        <g class="diag-c1">
+          <rect x="264" y="32" width="66" height="32" rx="4" class="diag-node"></rect>
+          <rect x="264" y="32" width="2.5" height="32" rx="1" class="diag-bar"></rect>
+          <text x="299" y="51" text-anchor="middle" class="pg-lbl">ROS2</text>
+        </g>
+
+        <g class="diag-packet diag-c2">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.1s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-p1`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="1.9s" begin="-0.8s" repeatCount="indefinite"><mpath href={`#${p}-p2`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "uns-platform" && (
+      <g>
+        <use href={`#${p}-i1`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-i2`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-i3`} class="diag-wire diag-w" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-o1`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-o2`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-o3`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-c3">
+          <rect x="10" y="10" width="64" height="22" rx="2" class="diag-node"></rect>
+          <rect x="10" y="10" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="43" y="24" text-anchor="middle" class="pg-lbl">OPC UA</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="10" y="37" width="64" height="22" rx="2" class="diag-node"></rect>
+          <rect x="10" y="37" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="43" y="51" text-anchor="middle" class="pg-lbl">Modbus</text>
+        </g>
+        <g class="diag-w">
+          <rect x="10" y="64" width="64" height="22" rx="2" class="diag-node"></rect>
+          <rect x="10" y="64" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="43" y="78" text-anchor="middle" class="pg-lbl">MQTT</text>
+        </g>
+        <g class="diag-c1">
+          <polygon points="132,20 208,20 222,48 208,76 132,76 118,48" class="diag-hex"></polygon>
+          <polygon points="135,25 205,25 216,48 205,71 135,71 124,48" class="diag-hex-inner"></polygon>
+          <text x="170" y="47" text-anchor="middle" class="pg-lbl">NATS</text>
+          <text x="170" y="59" text-anchor="middle" class="pg-sub">hexagonal</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="266" y="10" width="64" height="22" rx="2" class="diag-node"></rect>
+          <rect x="266" y="10" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="299" y="24" text-anchor="middle" class="pg-lbl">MCP</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="266" y="37" width="64" height="22" rx="2" class="diag-node"></rect>
+          <rect x="266" y="37" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="299" y="51" text-anchor="middle" class="pg-lbl">REST</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="266" y="64" width="64" height="22" rx="2" class="diag-node"></rect>
+          <rect x="266" y="64" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="299" y="78" text-anchor="middle" class="pg-lbl">gRPC</text>
+        </g>
+
+        <g class="diag-packet diag-c3">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.0s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-i1`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.2s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-o1`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "ralvafi" && (
+      <g>
+        <use href={`#${p}-a`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-b`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-c`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-d`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-c3">
+          <rect x="10" y="20" width="60" height="24" rx="2" class="diag-node"></rect>
+          <rect x="10" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="41" y="35" text-anchor="middle" class="pg-lbl">Web</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="10" y="52" width="60" height="24" rx="2" class="diag-node"></rect>
+          <rect x="10" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="41" y="67" text-anchor="middle" class="pg-lbl">CLI</text>
+        </g>
+        <g class="diag-c1">
+          <polygon points="132,18 208,18 222,48 208,78 132,78 118,48" class="diag-hex"></polygon>
+          <polygon points="135,23 205,23 216,48 205,73 135,73 124,48" class="diag-hex-inner"></polygon>
+          <text x="170" y="51" text-anchor="middle" class="pg-lbl">Go DDD</text>
+        </g>
+        <g class="diag-c1">
+          <rect x="266" y="20" width="64" height="24" rx="2" class="diag-node"></rect>
+          <rect x="266" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="299" y="35" text-anchor="middle" class="pg-lbl">PG</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="266" y="52" width="64" height="24" rx="2" class="diag-node"></rect>
+          <rect x="266" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="299" y="67" text-anchor="middle" class="pg-lbl">NATS</text>
+        </g>
+
+        <g class="diag-packet diag-c3">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-a`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-c2">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.6s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-b`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-c1">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.1s" begin="-0.5s" repeatCount="indefinite"><mpath href={`#${p}-c`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "ralvagym" && (
+      <g>
+        <line x1="20" y1="76" x2="320" y2="76" class="diag-wire diag-muted"></line>
+        <path d="M 20 74 C 76 66, 112 52, 162 52 C 212 52, 256 30, 320 20 L 320 76 L 20 76 Z" class="pg-area diag-ok"></path>
+        <use href={`#${p}-curve`} class="pg-line diag-ok"></use>
+
+        <g class="diag-w">
+          <rect x="16" y="12" width="76" height="20" rx="2" class="diag-node"></rect>
+          <rect x="16" y="12" width="2.5" height="20" rx="1" class="diag-bar"></rect>
+          <text x="55" y="25" text-anchor="middle" class="pg-lbl">MCP · App</text>
+        </g>
+        <text x="20" y="90" class="pg-sub">Load &amp; recovery</text>
+        <text x="320" y="90" text-anchor="end" class="pg-sub">Go · SQLc</text>
+
+        <g class="diag-packet diag-ok">
+          <circle r="5" class="diag-pkt-halo"></circle>
+          <circle r="2.2" class="diag-pkt-core"></circle>
+          <animateMotion dur="3.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-curve`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "ralvapass" && (
+      <g>
+        <use href={`#${p}-in`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-arc`} class="diag-wire diag-ok" stroke-dasharray="3 3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-out1`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-out2`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-c3">
+          <rect x="10" y="34" width="60" height="28" rx="2" class="diag-node"></rect>
+          <rect x="10" y="34" width="2.5" height="28" rx="1" class="diag-bar"></rect>
+          <text x="41" y="51" text-anchor="middle" class="pg-lbl">Apps</text>
+        </g>
+        <g class="diag-c1">
+          <polygon points="130,24 210,24 224,49 210,74 130,74 116,49" class="diag-hex"></polygon>
+          <polygon points="133,29 207,29 218,49 207,69 133,69 122,49" class="diag-hex-inner"></polygon>
+          <text x="170" y="52" text-anchor="middle" class="pg-lbl">Passkeys</text>
+        </g>
+        <g class="diag-c1">
+          <rect x="266" y="22" width="64" height="24" rx="2" class="diag-node"></rect>
+          <rect x="266" y="22" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="299" y="37" text-anchor="middle" class="pg-lbl">PG</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="266" y="54" width="64" height="24" rx="2" class="diag-node"></rect>
+          <rect x="266" y="54" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="299" y="69" text-anchor="middle" class="pg-lbl">JWKS</text>
+        </g>
+
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.8s" begin="-0.4s" repeatCount="indefinite"><mpath href={`#${p}-arc`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-c3">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.0s" begin="-0.8s" repeatCount="indefinite"><mpath href={`#${p}-in`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "ralvasend" && (
+      <g>
+        <rect x="102" y="10" width="228" height="76" rx="3" class="diag-zone diag-ok" stroke-dasharray="4 3"></rect>
+        <use href={`#${p}-in`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-e1`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-e2`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-c3">
+          <rect x="10" y="34" width="64" height="28" rx="2" class="diag-node"></rect>
+          <rect x="10" y="34" width="2.5" height="28" rx="1" class="diag-bar"></rect>
+          <text x="43" y="51" text-anchor="middle" class="pg-lbl">Callers</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="114" y="32" width="76" height="32" rx="2" class="diag-node"></rect>
+          <rect x="114" y="32" width="2.5" height="32" rx="1" class="diag-bar"></rect>
+          <text x="153" y="51" text-anchor="middle" class="pg-lbl">Outbox</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="242" y="22" width="76" height="24" rx="2" class="diag-node"></rect>
+          <rect x="242" y="22" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="281" y="37" text-anchor="middle" class="pg-lbl">SMTP</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="242" y="54" width="76" height="24" rx="2" class="diag-node"></rect>
+          <rect x="242" y="54" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="281" y="69" text-anchor="middle" class="pg-lbl">Push</text>
+        </g>
+
+        <g class="diag-packet diag-c3">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="1.9s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-in`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.2s" begin="-0.6s" repeatCount="indefinite"><mpath href={`#${p}-e1`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "ralvadocket" && (
+      <g>
+        <rect x="108" y="14" width="124" height="68" rx="3" class="diag-zone diag-c3" stroke-dasharray="4 3"></rect>
+        <use href={`#${p}-l1`} class="diag-wire diag-w" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-l2`} class="diag-wire diag-c2" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-r1`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-r2`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-w">
+          <rect x="10" y="20" width="60" height="24" rx="2" class="diag-node"></rect>
+          <rect x="10" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="41" y="35" text-anchor="middle" class="pg-lbl">Git</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="10" y="52" width="60" height="24" rx="2" class="diag-node"></rect>
+          <rect x="10" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="41" y="67" text-anchor="middle" class="pg-lbl">Notes</text>
+        </g>
+        <g class="diag-w">
+          <rect x="120" y="22" width="100" height="22" rx="2" class="diag-node"></rect>
+          <rect x="120" y="22" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="171" y="36" text-anchor="middle" class="pg-lbl">SQLite</text>
+        </g>
+        <g class="diag-c2">
+          <rect x="120" y="52" width="100" height="22" rx="2" class="diag-node"></rect>
+          <rect x="120" y="52" width="2.5" height="22" rx="1" class="diag-bar"></rect>
+          <text x="171" y="66" text-anchor="middle" class="pg-lbl">PG</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="266" y="20" width="64" height="24" rx="2" class="diag-node"></rect>
+          <rect x="266" y="20" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="299" y="35" text-anchor="middle" class="pg-lbl">Portal</text>
+        </g>
+        <g class="diag-c1">
+          <rect x="266" y="52" width="64" height="24" rx="2" class="diag-node"></rect>
+          <rect x="266" y="52" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="299" y="67" text-anchor="middle" class="pg-lbl">Reports</text>
+        </g>
+
+        <g class="diag-packet diag-w">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.2s" begin="-0.3s" repeatCount="indefinite"><mpath href={`#${p}-l1`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-c2">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.4s" begin="-0.9s" repeatCount="indefinite"><mpath href={`#${p}-l2`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "ralvabacklog" && (
+      <g>
+        <use href={`#${p}-w`} class="diag-wire diag-c1" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-f1`} class="diag-wire diag-w" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-f2`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-f3`} class="diag-wire diag-ok" marker-end={`url(#${p}-arr)`}></use>
+        <use href={`#${p}-s`} class="diag-wire diag-c3" marker-end={`url(#${p}-arr)`}></use>
+
+        <g class="diag-c1">
+          <rect x="8" y="34" width="68" height="28" rx="2" class="diag-node"></rect>
+          <rect x="8" y="34" width="2.5" height="28" rx="1" class="diag-bar"></rect>
+          <text x="43" y="51" text-anchor="middle" class="pg-lbl">rbg · MCP</text>
+        </g>
+        <g class="diag-c1">
+          <polygon points="108,26 154,26 164,48 154,70 108,70 98,48" class="diag-hex"></polygon>
+          <polygon points="111,31 151,31 159,48 151,65 111,65 103,48" class="diag-hex-inner"></polygon>
+          <text x="131" y="51" text-anchor="middle" class="pg-lbl">Router</text>
+        </g>
+        <g class="diag-w">
+          <rect x="186" y="14" width="68" height="20" rx="2" class="diag-node"></rect>
+          <rect x="186" y="14" width="2.5" height="20" rx="1" class="diag-bar"></rect>
+          <text x="221" y="27" text-anchor="middle" class="pg-lbl">pending</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="186" y="38" width="68" height="20" rx="2" class="diag-node"></rect>
+          <rect x="186" y="38" width="2.5" height="20" rx="1" class="diag-bar"></rect>
+          <text x="221" y="51" text-anchor="middle" class="pg-lbl">active</text>
+        </g>
+        <g class="diag-ok">
+          <rect x="186" y="62" width="68" height="20" rx="2" class="diag-node"></rect>
+          <rect x="186" y="62" width="2.5" height="20" rx="1" class="diag-bar"></rect>
+          <text x="221" y="75" text-anchor="middle" class="pg-lbl">done</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="276" y="34" width="56" height="28" rx="2" class="diag-node"></rect>
+          <rect x="276" y="34" width="2.5" height="28" rx="1" class="diag-bar"></rect>
+          <text x="305" y="51" text-anchor="middle" class="pg-lbl">SQLite</text>
+        </g>
+
+        <g class="diag-packet diag-c1">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.0s" begin="-0.2s" repeatCount="indefinite"><mpath href={`#${p}-w`}></mpath></animateMotion>
+        </g>
+        <g class="diag-packet diag-ok">
+          <circle r="4.5" class="diag-pkt-halo"></circle>
+          <circle r="2.1" class="diag-pkt-core"></circle>
+          <animateMotion dur="2.4s" begin="-0.7s" repeatCount="indefinite"><mpath href={`#${p}-f3`}></mpath></animateMotion>
+        </g>
+      </g>
+    )}
+
+    {slug === "wro-fe-2027" && (
+      <g>
+        <rect x="104" y="16" width="66" height="24" rx="2" fill={`url(#${p}-hatch)`} stroke="var(--warn)" stroke-width="1"></rect>
+        <text x="137" y="31" text-anchor="middle" class="pg-warn">Aisle A</text>
+        <rect x="188" y="56" width="66" height="24" rx="2" fill={`url(#${p}-hatch)`} stroke="var(--warn)" stroke-width="1"></rect>
+        <text x="221" y="71" text-anchor="middle" class="pg-warn">Aisle B</text>
+
+        <g class="diag-ok">
+          <rect x="12" y="60" width="56" height="24" rx="2" class="diag-node"></rect>
+          <rect x="12" y="60" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="41" y="75" text-anchor="middle" class="pg-lbl">START</text>
+        </g>
+        <g class="diag-c3">
+          <rect x="276" y="14" width="52" height="24" rx="2" class="diag-node"></rect>
+          <rect x="276" y="14" width="2.5" height="24" rx="1" class="diag-bar"></rect>
+          <text x="303" y="29" text-anchor="middle" class="pg-lbl">BAY</text>
+        </g>
+
+        <use href={`#${p}-rv`} class="diag-wire diag-c3" stroke-dasharray="3 3" marker-end={`url(#${p}-arr)`}></use>
+        <g class="diag-packet diag-c3">
+          <circle r="5.5" class="diag-pkt-halo"></circle>
+          <polygon points="-4.5,-3 5.5,0 -4.5,3 -2,0" class="diag-pkt-core"></polygon>
+          <animateMotion dur="3.4s" begin="-0.5s" repeatCount="indefinite" rotate="auto">
+            <mpath href={`#${p}-rv`}></mpath>
+          </animateMotion>
+        </g>
       </g>
     )}
   </svg>
@@ -371,81 +650,37 @@ const p = `pg-${slug}`;
 
 <style>
   .pglyph {
-    border: var(--hairline);
-    background: var(--bg);
     overflow: hidden;
   }
   .pg-svg {
     display: block;
     width: 100%;
     height: auto;
-    aspect-ratio: 320 / 68;
+    aspect-ratio: 340 / 96;
+    font-family: var(--font-mono);
   }
-  .pg-c1 {
-    --pg-tone: var(--accent);
+  .pg-lbl {
+    fill: var(--fg);
+    font-size: 9px;
+    font-weight: 600;
   }
-  .pg-c2 {
-    --pg-tone: var(--accent-2);
+  .pg-sub {
+    fill: var(--fg-muted);
+    font-size: 8px;
   }
-  .pg-c3 {
-    --pg-tone: var(--accent-3);
-  }
-  .pg-ok {
-    --pg-tone: var(--success);
-  }
-  .pg-w {
-    --pg-tone: var(--warn);
-  }
-  .pg-muted {
-    --pg-tone: var(--border);
-  }
-  .pg-zone {
-    fill: color-mix(in srgb, var(--pg-tone) 5%, transparent);
-    stroke: color-mix(in srgb, var(--pg-tone) 45%, var(--border));
-    stroke-width: 1;
-  }
-  .pg-node,
-  .pg-hex {
-    fill: color-mix(in srgb, var(--pg-tone) 12%, var(--bg-elev));
-    stroke: color-mix(in srgb, var(--pg-tone) 70%, var(--control-border));
-    stroke-width: 1;
-  }
-  .pg-obs {
-    fill: color-mix(in srgb, var(--warn) 18%, var(--bg-elev));
-    stroke: var(--warn);
-    stroke-width: 1;
-  }
-  .pg-wire {
-    fill: none;
-    stroke: color-mix(in srgb, var(--pg-tone) 55%, var(--border));
-    stroke-width: 1.25;
+  .pg-warn {
+    fill: var(--warn);
+    font-size: 8.5px;
+    font-weight: 700;
   }
   .pg-line {
     fill: none;
-    stroke: var(--pg-tone);
+    stroke: var(--diag-tone);
     stroke-width: 1.8;
     stroke-linecap: round;
   }
   .pg-area {
-    fill: color-mix(in srgb, var(--pg-tone) 14%, transparent);
+    fill: color-mix(in srgb, var(--diag-tone) 14%, transparent);
     stroke: none;
-  }
-  .pg-halo {
-    fill: var(--pg-tone);
-    opacity: 0.34;
-  }
-  .pg-packet {
-    fill: var(--fg);
-  }
-  .pg-rover {
-    fill: var(--fg);
-  }
-  @media (prefers-reduced-motion: reduce), (forced-colors: active) {
-    .pg-packet {
-      display: none;
-    }
-  }
-  :global(html[data-fx-reduce]) .pg-packet {
-    display: none;
   }
 </style>

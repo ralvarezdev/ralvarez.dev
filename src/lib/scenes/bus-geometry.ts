@@ -14,86 +14,10 @@
  */
 
 import type { Vec3 } from "../fx";
+import { box, type Face, hex, type Prism, prism } from "../fx/solid3d";
 import { type Architecture, type ArchNode, type ArchTone, validateArchitecture } from "./bus-model";
 
-/* solids */
-
-export interface Face {
-  /** Indices into the prism's `verts`, in drawing order. */
-  idx: readonly number[];
-  /** Outward unit normal. */
-  normal: Vec3;
-  center: Vec3;
-  top: boolean;
-}
-
-export interface Prism {
-  verts: Vec3[];
-  faces: Face[];
-}
-
-type Point2 = readonly [number, number];
-
-/** A polygon in XZ extruded between y0 and y1. */
-export function prism(poly: readonly Point2[], y0: number, y1: number): Prism {
-  const n = poly.length;
-  const verts: Vec3[] = [];
-  for (const p of poly) verts.push([p[0], y0, p[1]]);
-  for (const p of poly) verts.push([p[0], y1, p[1]]);
-  let cx = 0;
-  let cz = 0;
-  for (const p of poly) {
-    cx += p[0] / n;
-    cz += p[1] / n;
-  }
-  const top = poly.map((_, i) => n + i);
-  const bottom = poly.map((_, i) => i);
-  const faces: Face[] = [
-    { idx: top, normal: [0, 1, 0], center: [cx, y1, cz], top: true },
-    { idx: bottom, normal: [0, -1, 0], center: [cx, y0, cz], top: false },
-  ];
-  for (let i = 0; i < n; i++) {
-    const j = (i + 1) % n;
-    const a = poly[i]!;
-    const b = poly[j]!;
-    let nx = b[1] - a[1];
-    let nz = -(b[0] - a[0]);
-    const len = Math.hypot(nx, nz) || 1;
-    nx /= len;
-    nz /= len;
-    const mx = (a[0] + b[0]) / 2;
-    const mz = (a[1] + b[1]) / 2;
-    // Point away from the centre, whatever the winding.
-    if (nx * (mx - cx) + nz * (mz - cz) < 0) {
-      nx = -nx;
-      nz = -nz;
-    }
-    faces.push({ idx: [i, j, n + j, n + i], normal: [nx, 0, nz], center: [mx, (y0 + y1) / 2, mz], top: false });
-  }
-  return { verts, faces };
-}
-
-export const box = (x0: number, x1: number, y0: number, y1: number, z0: number, z1: number): Prism =>
-  prism(
-    [
-      [x0, z0],
-      [x1, z0],
-      [x1, z1],
-      [x0, z1],
-    ],
-    y0,
-    y1,
-  );
-
-export const hex = (cx: number, cz: number, radius: number, y0: number, y1: number): Prism =>
-  prism(
-    Array.from(
-      { length: 6 },
-      (_, i): Point2 => [cx + radius * Math.cos((i * Math.PI) / 3), cz + radius * Math.sin((i * Math.PI) / 3)],
-    ),
-    y0,
-    y1,
-  );
+export { box, type Face, hex, type Prism, prism };
 
 export interface SceneObject {
   /** Set for nodes the reader can pick; null for decoration (pipes, the floor slab). */

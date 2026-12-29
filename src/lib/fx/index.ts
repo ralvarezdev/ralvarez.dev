@@ -26,6 +26,7 @@ export * from "./motion";
 export * from "./palette";
 export * from "./projection";
 export * from "./reveal";
+export * from "./solid3d";
 export * from "./stage";
 export * from "./storage";
 export * from "./theme";
