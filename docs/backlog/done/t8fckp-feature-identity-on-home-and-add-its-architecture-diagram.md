@@ -13,4 +13,4 @@ Work:
 - Add `identity` as item `04` (`flip: true, wide: true`) in `SystemsShowcase.astro` with `.showcase--flip.showcase--wide` (`8fr 4fr`).
 - Add `PROJECT_DIAGRAMS.identity`, `diagrams.identity`, `GLYPH_SLUGS`, `ProjectGlyph.astro`, Storybook stories, and `tests/project-diagrams.test.ts` assertions.
 
-Closed (2026-12-29): verified with biome, stylelint, astro check, fonts/content/mockup checks, vitest (28/28 files, 269/269 tests), astro build, storybook build (225 pages), links, confidentiality, contrast, and console checks.
+Closed (2026-12-29): verified with biome, stylelint, astro check, fonts/content/mockup checks, vitest (28/28 files, 269/269 tests), astro build, storybook build (225 pages), links, confidentiality, contrast, and console checks. Committed as `f3a083c`, pushed to `origin/main`, and deployed live to `https://ralvarez.dev` (Worker version `f7b8f15e-44ed-428b-b181-15148305a8dc`). Live checks confirmed `/`, `/projects`, and `/projects/identity` serve the new diagram and glyph.
