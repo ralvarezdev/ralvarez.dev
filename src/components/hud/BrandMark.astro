@@ -1,0 +1,59 @@
+---
+/**
+ * The site brand mark: Monolith RA (balanced 3u clearance).
+ *
+ * Uses pure geometric primitives on a 64×64 grid mapped directly to the active
+ * palette's `--accent` (stems + slash) and `--accent-3` (cursor block), so it
+ * adapts cleanly across all themes. In Monochrome that renders crisp white
+ * stems with an Instrument Cyan (`#7dcfff`) block.
+ */
+interface Props {
+  /** Rendered square size in px. */
+  size?: number;
+  /** Color treatment for the mark. */
+  tone?: "accent" | "fg" | "muted" | "mono";
+  class?: string;
+}
+const { size = 18, tone = "accent", class: cls } = Astro.props;
+---
+
+<svg
+  xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 64 64"
+  width={size}
+  height={size}
+  fill="none"
+  class:list={["brand-mark", `brand-mark--${tone}`, cls]}
+  aria-hidden="true"
+>
+  <path class="bm-primary" d="M8 8H42L32 18H18V56H8Z" />
+  <path class="bm-primary" d="M49 8H56V56H46V25L26 45V31Z" />
+  <rect class="bm-secondary" x="26" y="48" width="12" height="8" />
+</svg>
+
+<style>
+  .brand-mark {
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .brand-mark--accent .bm-primary {
+    fill: var(--accent);
+  }
+  .brand-mark--accent .bm-secondary {
+    fill: var(--accent-3);
+  }
+  .brand-mark--fg .bm-primary {
+    fill: var(--fg);
+  }
+  .brand-mark--fg .bm-secondary {
+    fill: var(--accent-3);
+  }
+  .brand-mark--muted .bm-primary,
+  .brand-mark--muted .bm-secondary {
+    fill: var(--fg-muted);
+  }
+  .brand-mark--mono .bm-primary,
+  .brand-mark--mono .bm-secondary {
+    fill: currentColor;
+  }
+</style>

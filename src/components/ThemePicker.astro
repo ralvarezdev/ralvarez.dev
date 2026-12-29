@@ -366,7 +366,7 @@ const { compact = false, up = false } = Astro.props;
    * resolves it once the stylesheet has loaded.
    */
   const PAIRING_CSS: Record<string, () => Promise<unknown>> = {
-    ibm: () => import('../styles/fonts/ibm.css'),
+    inter: () => import('../styles/fonts/inter.css'),
     space: () => import('../styles/fonts/space.css'),
     dm: () => import('../styles/fonts/dm.css'),
     outfit: () => import('../styles/fonts/outfit.css'),

@@ -78,7 +78,7 @@ import "../../styles/fx.css";
   const speedOut = q<HTMLElement>('[data-fx-speed-out]');
   const reduce = q<HTMLInputElement>('[data-fx-reduce-toggle]');
 
-  theme.value = root.getAttribute('data-theme') ?? 'tokyo-night';
+  theme.value = root.getAttribute('data-theme') ?? 'monochrome';
   vt.value = motion.routeEffect();
   speed.value = String(motion.speed());
   speedOut.textContent = `${motion.speed().toFixed(2)}×`;

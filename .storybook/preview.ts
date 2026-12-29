@@ -2,7 +2,7 @@ import { definePreview } from '@storybook-astro/framework';
 import '../src/styles/tokens.css';
 import '../src/styles/global.css';
 import '../src/styles/type.css';
-import '../src/styles/fonts/inter.css';
+import '../src/styles/fonts/ibm.css';
 import { ATTR } from '../src/lib/fx/constants';
 import { DEFAULT_THEME, themes } from '../src/lib/themes';
 

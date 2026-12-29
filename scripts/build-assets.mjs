@@ -87,7 +87,7 @@ function icon(size, { transparent }) {
   const page = join(work, `icon-${size}.html`);
   writeFileSync(
     page,
-    `<!doctype html><style>*{margin:0}html,body{width:${size}px;height:${size}px;background:${transparent ? "transparent" : "#07080f"};overflow:hidden}img{display:block;width:${size}px;height:${size}px}</style><img src="${svg}">`,
+    `<!doctype html><style>*{margin:0}html,body{width:${size}px;height:${size}px;background:${transparent ? "transparent" : "#020204"};overflow:hidden}img{display:block;width:${size}px;height:${size}px}</style><img src="${svg}">`,
   );
   return shot(pathToFileURL(page).href, size, size, { transparent });
 }
@@ -113,45 +113,58 @@ function ico(pngs) {
 }
 
 function projectCardHtml(slug, data) {
-  const interUrl = pathToFileURL(
-    join(ROOT, "node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2"),
+  const sans400Url = pathToFileURL(
+    join(ROOT, "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2"),
   ).href;
-  const monoUrl = pathToFileURL(
-    join(ROOT, "node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2"),
+  const sans700Url = pathToFileURL(
+    join(ROOT, "node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2"),
+  ).href;
+  const mono400Url = pathToFileURL(
+    join(ROOT, "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2"),
+  ).href;
+  const mono600Url = pathToFileURL(
+    join(ROOT, "node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2"),
   ).href;
   const primaryLang = String(data.lang ?? "").split(",")[0].trim();
-  const dot = LANG_COLORS[primaryLang] ?? "#7aa2f7";
+  const dot = LANG_COLORS[primaryLang] ?? "#7dcfff";
   const summary = String(data.summary ?? "").replace(/\s+/g, " ").trim();
   const tags = Array.isArray(data.tags) ? data.tags.slice(0, 6) : [];
   const sourceBadge = data.source === "private" ? "source: private" : "public";
   return `<!doctype html>
 <meta charset="utf-8" />
 <style>
-  @font-face { font-family: 'Inter'; font-weight: 100 900; src: url('${interUrl}') format('woff2-variations'); }
-  @font-face { font-family: 'JetBrains Mono'; font-weight: 100 800; src: url('${monoUrl}') format('woff2-variations'); }
+  @font-face { font-family: 'IBM Plex Sans'; font-weight: 400; src: url('${sans400Url}') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Sans'; font-weight: 700; src: url('${sans700Url}') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 400; src: url('${mono400Url}') format('woff2'); }
+  @font-face { font-family: 'IBM Plex Mono'; font-weight: 600; src: url('${mono600Url}') format('woff2'); }
   * { box-sizing: border-box; margin: 0; }
   html, body { width: 1200px; height: 630px; overflow: hidden; }
   body {
     position: relative;
     background:
-      radial-gradient(ellipse 64% 72% at 86% 24%, rgba(125, 207, 255, 0.14), transparent 70%),
-      radial-gradient(ellipse 52% 60% at 14% 88%, rgba(187, 154, 247, 0.12), transparent 68%),
-      #07080f;
-    color: #c0caf5;
-    font-family: 'Inter', sans-serif;
+      radial-gradient(ellipse 64% 72% at 86% 24%, rgba(125, 207, 255, 0.10), transparent 70%),
+      #020204;
+    color: #e8e8f0;
+    font-family: 'IBM Plex Sans', sans-serif;
   }
   .grid {
     position: absolute;
     inset: 0;
-    background-image: radial-gradient(rgba(136, 146, 200, 0.18) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(136, 136, 168, 0.16) 1px, transparent 1px);
     background-size: 28px 28px;
   }
-  .corner { position: absolute; width: 48px; height: 48px; border: 0 solid #7aa2f7; }
-  .tl { top: 36px; left: 36px; border-top-width: 3px; border-left-width: 3px; }
-  .tr { top: 36px; right: 36px; border-top-width: 3px; border-right-width: 3px; }
-  .bl { bottom: 36px; left: 36px; border-bottom-width: 3px; border-left-width: 3px; }
-  .br { bottom: 36px; right: 36px; border-bottom-width: 3px; border-right-width: 3px; }
-  .hex-deco { position: absolute; right: 86px; top: 155px; width: 220px; height: 190px; opacity: 0.22; }
+  .topline {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 4px;
+    background: linear-gradient(90deg, #ffffff 0%, #7dcfff 38%, transparent 76%);
+  }
+  .corner { position: absolute; width: 48px; height: 48px; border: 0 solid #8888a8; }
+  .tl { top: 36px; left: 36px; border-top-width: 2.5px; border-left-width: 2.5px; }
+  .tr { top: 36px; right: 36px; border-top-width: 2.5px; border-right-width: 2.5px; }
+  .bl { bottom: 36px; left: 36px; border-bottom-width: 2.5px; border-left-width: 2.5px; }
+  .br { bottom: 36px; right: 36px; border-bottom-width: 2.5px; border-right-width: 2.5px; }
+  .mark-deco { position: absolute; right: 86px; top: 175px; width: 200px; height: 200px; opacity: 0.11; }
   main {
     position: absolute;
     left: 100px;
@@ -166,66 +179,73 @@ function projectCardHtml(slug, data) {
     display: flex;
     align-items: center;
     gap: 14px;
-    font: 600 20px/1 'JetBrains Mono', monospace;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #8892c8;
+    font: 600 20px/1 'IBM Plex Mono', monospace;
+    letter-spacing: 0.12em;
+    color: #8888a8;
   }
-  .hex-mark { width: 28px; height: 24px; }
+  .eyebrow b { color: #e8e8f0; font-weight: 600; }
+  .eyebrow .d { color: #7dcfff; }
+  .mark-sm { width: 28px; height: 28px; }
   .meta {
     display: flex;
     align-items: center;
     gap: 16px;
     margin-bottom: 20px;
-    font: 500 18px/1 'JetBrains Mono', monospace;
-    color: #8892c8;
+    font: 400 18px/1 'IBM Plex Mono', monospace;
+    color: #8888a8;
   }
   .badge {
     padding: 8px 14px;
-    border: 1px solid #3a3f62;
-    background: #0c0e1a;
-    color: #c0caf5;
+    border: 1px solid #333344;
+    background: #08080e;
+    color: #e8e8f0;
   }
   .badge-ok { border-color: rgba(158, 206, 106, 0.55); color: #9ece6a; }
-  .lang { display: inline-flex; align-items: center; gap: 10px; color: #c0caf5; }
+  .lang { display: inline-flex; align-items: center; gap: 10px; color: #e8e8f0; }
   .dot { width: 10px; height: 10px; border-radius: 50%; background: ${dot}; }
   h1 {
     font-size: 84px;
     font-weight: 700;
     line-height: 1.02;
     letter-spacing: -0.03em;
-    color: #c0caf5;
+    color: #ffffff;
     margin-bottom: 24px;
   }
   .summary {
     max-width: 820px;
     font-size: 28px;
     line-height: 1.42;
-    color: #8892c8;
+    color: #8888a8;
   }
   .chips {
     display: flex;
     flex-wrap: wrap;
     gap: 10px;
-    font: 500 17px/1 'JetBrains Mono', monospace;
+    font: 400 17px/1 'IBM Plex Mono', monospace;
   }
   .chip {
     padding: 10px 14px;
-    border: 1px solid #3a3f62;
-    background: #0c0e1a;
+    border: 1px solid #333344;
+    background: #08080e;
     color: #7dcfff;
   }
 </style>
 <div class="grid"></div>
+<div class="topline"></div>
 <div class="corner tl"></div><div class="corner tr"></div><div class="corner bl"></div><div class="corner br"></div>
-<svg class="hex-deco" viewBox="0 0 220 190" fill="none">
-  <polygon points="58,6 162,6 214,95 162,184 58,184 6,95" stroke="#7aa2f7" stroke-width="2" />
-  <polygon points="72,30 148,30 186,95 148,160 72,160 34,95" stroke="#7dcfff" stroke-width="1.5" stroke-dasharray="6 5" />
+<svg class="mark-deco" viewBox="0 0 64 64" fill="none">
+  <path fill="#ffffff" d="M8 8H42L32 18H18V56H8Z" />
+  <path fill="#ffffff" d="M49 8H56V56H46V25L26 45V31Z" />
+  <rect fill="#7dcfff" x="26" y="48" width="12" height="8" />
 </svg>
 <main>
   <p class="eyebrow">
-    <svg class="hex-mark" viewBox="0 0 28 24" fill="none"><polygon points="7,1 21,1 27,12 21,23 7,23 1,12" fill="#7aa2f7" /></svg>
-    ralvarez.dev / projects / ${esc(slug)}
+    <svg class="mark-sm" viewBox="0 0 64 64" fill="none">
+      <path fill="#ffffff" d="M8 8H42L32 18H18V56H8Z" />
+      <path fill="#ffffff" d="M49 8H56V56H46V25L26 45V31Z" />
+      <rect fill="#7dcfff" x="26" y="48" width="12" height="8" />
+    </svg>
+    <span><b>ralvarez<span class="d">.</span>dev</b> / projects / ${esc(slug)}</span>
   </p>
   <div>
     <div class="meta">

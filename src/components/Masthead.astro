@@ -8,7 +8,7 @@
  * around the site does not.
  */
 import { getNavRoutes } from "../lib/nav";
-import HexMark from "./hud/HexMark.astro";
+import BrandMark from "./hud/BrandMark.astro";
 import ThemePicker from "./ThemePicker.astro";
 
 interface Props {
@@ -26,7 +26,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
 <header class:list={['masthead', 'fx-chrome-top', workspace && 'is-workspace', landing && 'is-landing']}>
   <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
-    <HexMark />ralvarez<span class="dot">.</span>dev
+    <BrandMark size={18} />ralvarez<span class="dot">.</span>dev
   </a>
   {
     workspace ? (
@@ -107,7 +107,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     color: var(--accent);
   }
   .dot {
-    color: var(--accent);
+    color: var(--accent-3);
   }
   .mast-right {
     display: flex;

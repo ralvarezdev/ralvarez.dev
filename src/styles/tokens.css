@@ -22,8 +22,7 @@
   --control-border: var(--fg-muted);
 }
 
-/* Tokyo Night — default */
-:root,
+/* Tokyo Night */
 [data-theme="tokyo-night"] {
   --bg: #07080f;
   --bg-elev: #0c0e1a;
@@ -117,7 +116,8 @@
    * Note --border and --fg-faint differ in hue from most other palettes here. */
 }
 
-/* Monochrome */
+/* Monochrome — default (pure monochrome chrome with semantic scene/status accents) */
+:root,
 [data-theme="monochrome"] {
   --bg: #020204;
   --bg-elev: #08080e;
@@ -131,14 +131,14 @@
      --fg-muted clears 3:1 on all ten palettes. */
   --accent: #ffffff;
   --accent-2: #aaaacc;
-  /* #5555aa fails AA at 3.22:1. Lightened to #8888dd to hold the pure-grey
-     ramp while clearing 4.5:1 on both surfaces. */
-  --accent-3: #8888dd;
-  --success: #888899;
-  --warn: #bbbbcc;
-  /* #444455 is 2.1:1, unreadable as text. Kept grey, ordered by lightness:
-     success < warn < danger. */
-  --danger: #ddddee;
+  /* Instrument Cyan: gives the Monolith RA cursor block, wordmark dot, and
+     technical highlights crisp signal separation against pure monochrome chrome. */
+  --accent-3: #7dcfff;
+  /* Semantic status/data accents kept chromatic so diagrams, scenes, and status
+     chips pop off the monochrome shell while remaining AA-compliant (>8:1). */
+  --success: #9ece6a;
+  --warn: #e0af68;
+  --danger: #f7768e;
 }
 
 /* Everforest Dark */
@@ -227,11 +227,11 @@
  * Two custom properties, swapped by `data-font`. Components reference only
  * var(--font-sans) / var(--font-mono) and never a font name directly.
  */
-:root,
 [data-font="inter"] {
   --font-sans: "Inter", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 }
+:root,
 [data-font="ibm"] {
   --font-sans: "IBM Plex Sans", system-ui, sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, monospace;

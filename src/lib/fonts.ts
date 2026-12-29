@@ -58,7 +58,7 @@ export const PAIRINGS: Pairing[] = [
   },
 ];
 
-export const DEFAULT_PAIRING = "inter";
+export const DEFAULT_PAIRING = "ibm";
 
 /** Families a pairing needs, so a theme swap can ensure both are present
  *  before the attribute flips — otherwise the text reflows mid-swap. */

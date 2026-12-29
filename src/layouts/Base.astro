@@ -3,9 +3,9 @@ import "../styles/tokens.css";
 import "../styles/global.css";
 import "../styles/type.css";
 // The default pairing (DEFAULT_PAIRING in lib/fonts). The others load on demand.
-import "../styles/fonts/inter.css";
-import interLatin from "@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url";
-import jetbrainsLatin from "@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url";
+import "../styles/fonts/ibm.css";
+import ibmMonoLatin from "@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2?url";
+import ibmSansLatin from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2?url";
 import FxHead from "../components/fx/FxHead.astro";
 import { DEFAULT_PAIRING } from "../lib/fonts";
 import { STORE } from "../lib/fx/constants";
@@ -93,8 +93,8 @@ const ogAlt = ogImageAlt ?? `${identity.name}: ${identity.title}`;
 
     <!-- The two files of the default pairing, fetched with the HTML instead of after the CSS.
          A returning visitor who picked another pairing does not need them; that is the minority. -->
-    <link rel="preload" as="font" type="font/woff2" href={interLatin} crossorigin />
-    <link rel="preload" as="font" type="font/woff2" href={jetbrainsLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={ibmSansLatin} crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href={ibmMonoLatin} crossorigin />
     <FxHead />
     <slot name="head" />
   </head>
