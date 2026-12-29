@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="en" data-theme="tokyo-night" data-mark-mode="two-tone">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ralvarez.dev — Monolith RA &amp; IBM Plex vs. JetBrains Mono</title>
+  <style>
+    /* Local self-hosted fonts from this repo (zero external requests). */
+    @font-face {
+      font-family: "Inter";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 900;
+      src: url("../node_modules/@fontsource-variable/inter/files/inter-latin-wght-normal.woff2") format("woff2-variations");
+    }
+    @font-face {
+      font-family: "JetBrains Mono";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 100 800;
+      src: url("../node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2") format("woff2-variations");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400;
+      src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 500;
+      src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 600;
+      src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Sans";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 700;
+      src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 400;
+      src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 500;
+      src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2");
+    }
+    @font-face {
+      font-family: "IBM Plex Mono";
+      font-style: normal;
+      font-display: swap;
+      font-weight: 600;
+      src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2");
+    }
+
+    /* All 10 real palettes mirrored from src/styles/tokens.css */
+    :root {
+      --control-border: var(--fg-muted);
+      --hex-clip: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+      --font-ui: "Inter", system-ui, sans-serif;
+      --font-code: "JetBrains Mono", ui-monospace, monospace;
+      --wm-size: 15px;
+      --wm-weight: 600;
+      --wm-track-jb: -0.01em;
+      --wm-track-ibm: -0.02em;
+    }
+
+    :root, [data-theme="tokyo-night"] {
+      --bg: #07080f; --bg-elev: #0c0e1a; --bg-elev2: #121420; --border: #181a2c;
+      --fg: #c0caf5; --fg-muted: #8892c8; --fg-faint: #3a3f62;
+      --accent: #7aa2f7; --accent-2: #bb9af7; --accent-3: #7dcfff;
+      --success: #9ece6a; --warn: #e0af68; --danger: #f7768e;
+    }
+    [data-theme="catppuccin-mocha"] {
+      --bg: #11111b; --bg-elev: #181825; --bg-elev2: #1e1e2e; --border: #313244;
+      --fg: #cdd6f4; --fg-muted: #a6adc8; --fg-faint: #585b70;
+      --accent: #89b4fa; --accent-2: #cba6f7; --accent-3: #89dceb;
+      --success: #a6e3a1; --warn: #f9e2af; --danger: #f38ba8;
+    }
+    [data-theme="nord"] {
+      --bg: #191d24; --bg-elev: #2e3440; --bg-elev2: #3b4252; --border: #434c5e;
+      --fg: #eceff4; --fg-muted: #d8dee9; --fg-faint: #4c566a;
+      --accent: #81a1c1; --accent-2: #88c0d0; --accent-3: #8fbcbb;
+      --success: #a3be8c; --warn: #ebcb8b; --danger: #e88a94;
+    }
+    [data-theme="dracula"] {
+      --bg: #0d0f18; --bg-elev: #21222c; --bg-elev2: #282a36; --border: #44475a;
+      --fg: #f8f8f2; --fg-muted: #bfc7d5; --fg-faint: #44475a;
+      --accent: #bd93f9; --accent-2: #ff79c6; --accent-3: #8be9fd;
+      --success: #50fa7b; --warn: #f1fa8c; --danger: #ff5555;
+    }
+    [data-theme="gruvbox-dark"] {
+      --bg: #1d2021; --bg-elev: #282828; --bg-elev2: #3c3836; --border: #504945;
+      --fg: #ebdbb2; --fg-muted: #bdae93; --fg-faint: #665c54;
+      --accent: #83a598; --accent-2: #d3869b; --accent-3: #8ec07c;
+      --success: #b8bb26; --warn: #fabd2f; --danger: #fc6a55;
+    }
+    [data-theme="monochrome"] {
+      --bg: #020204; --bg-elev: #08080e; --bg-elev2: #111118; --border: #1c1c26;
+      --fg: #e8e8f0; --fg-muted: #8888a8; --fg-faint: #333344;
+      --accent: #ffffff; --accent-2: #aaaacc; --accent-3: #8888dd;
+      --success: #888899; --warn: #bbbbcc; --danger: #ddddee;
+    }
+    [data-theme="everforest-dark"] {
+      --bg: #1b1e1c; --bg-elev: #272e33; --bg-elev2: #2e383c; --border: #374247;
+      --fg: #d3c6aa; --fg-muted: #9da9a0; --fg-faint: #4f585e;
+      --accent: #7fbbb3; --accent-2: #d699b6; --accent-3: #83c092;
+      --success: #a7c080; --warn: #dbbc7f; --danger: #e67e80;
+    }
+    [data-theme="blade-runner"] {
+      --bg: #0a0d16; --bg-elev: #121729; --bg-elev2: #1a2138; --border: #263050;
+      --fg: #e9e3d5; --fg-muted: #b6ab94; --fg-faint: #6b6355;
+      --accent: #ff9b3d; --accent-2: #2ee6c8; --accent-3: #ff5e8a;
+      --success: #7ed957; --warn: #ffd166; --danger: #ff4d4d;
+    }
+    [data-theme="synthwave"] {
+      --bg: #120b26; --bg-elev: #1c1038; --bg-elev2: #271650; --border: #3a2263;
+      --fg: #f0e6ff; --fg-muted: #bda6e0; --fg-faint: #6b5490;
+      --accent: #ff4d9d; --accent-2: #2ee5ff; --accent-3: #ffe14d;
+      --success: #3ef0a0; --warn: #ffb03a; --danger: #ff4d6d;
+    }
+    [data-theme="cyberpunk-2077"] {
+      --bg: #05070a; --bg-elev: #0b0f16; --bg-elev2: #131a26; --border: #23303f;
+      --fg: #e6f0f5; --fg-muted: #9fb3c0; --fg-faint: #4a5c6b;
+      --accent: #fcee0a; --accent-2: #ff2a6d; --accent-3: #00f0ff;
+      --success: #38e07b; --warn: #ffa724; --danger: #ff3b30;
+    }
+
+    /* Mark & accent role mapping (hybrids can decouple mark from UI accent) */
+    :root {
+      --mark-primary: var(--accent);
+      --mark-secondary: var(--accent-3);
+      --dot-color: var(--accent);
+      --line-a: var(--accent);
+      --line-b: var(--accent-2);
+      --chip-fg: var(--accent-3);
+    }
+
+    /* 4 Monochrome + Blade Runner / Cyberpunk hybrid presets */
+    [data-theme="hybrid-a"] {
+      --bg: #020204; --bg-elev: #08080e; --bg-elev2: #111118; --border: #1c1c26;
+      --fg: #e8e8f0; --fg-muted: #8c8ca6; --fg-faint: #333344;
+      --accent: #ffffff; --accent-2: #aaaacc; --accent-3: #c8c8dc;
+      --success: #2ee6c8; --warn: #ff9b3d; --danger: #ff5e8a;
+      --mark-primary: #ff9b3d; --mark-secondary: #ff5e8a; --dot-color: #ff9b3d;
+      --line-a: #ff9b3d; --line-b: #ff5e8a; --chip-fg: #c8c8dc;
+    }
+    [data-theme="hybrid-b"] {
+      --bg: #020204; --bg-elev: #08080e; --bg-elev2: #111118; --border: #1c1c26;
+      --fg: #e9e3d5; --fg-muted: #9e978a; --fg-faint: #333340;
+      --accent: #ff9b3d; --accent-2: #2ee6c8; --accent-3: #2ee6c8;
+      --success: #2ee6c8; --warn: #ffd166; --danger: #ff5e8a;
+      --mark-primary: #ff9b3d; --mark-secondary: #2ee6c8; --dot-color: #ff9b3d;
+      --line-a: #ff9b3d; --line-b: #2ee6c8; --chip-fg: #2ee6c8;
+    }
+    [data-theme="hybrid-c"] {
+      --bg: #020204; --bg-elev: #08080e; --bg-elev2: #111118; --border: #1c1c26;
+      --fg: #e8e8f0; --fg-muted: #8c8ca6; --fg-faint: #333344;
+      --accent: #fcee0a; --accent-2: #ff9b3d; --accent-3: #00f0ff;
+      --success: #38e07b; --warn: #ff9b3d; --danger: #ff2a6d;
+      --mark-primary: #ff9b3d; --mark-secondary: #ff5e8a; --dot-color: #ff9b3d;
+      --line-a: #ff9b3d; --line-b: #fcee0a; --chip-fg: #00f0ff;
+    }
+    [data-theme="hybrid-d"] {
+      --bg: #020204; --bg-elev: #08080e; --bg-elev2: #111118; --border: #1c1c26;
+      --fg: #e8e8f0; --fg-muted: #8c8ca6; --fg-faint: #333344;
+      --accent: #fcee0a; --accent-2: #ff2a6d; --accent-3: #e8e8f0;
+      --success: #38e07b; --warn: #ffa724; --danger: #ff3b30;
+      --mark-primary: #ffffff; --mark-secondary: #8c8ca6; --dot-color: #fcee0a;
+      --line-a: #fcee0a; --line-b: #ff2a6d; --chip-fg: #e8e8f0;
+    }
+
+    [data-mark-mode="mono"] {
+      --mark-primary: var(--fg);
+      --mark-secondary: var(--fg);
+      --dot-color: var(--fg);
+    }
+    [data-mark-mode="accent-mono"] {
+      --mark-primary: var(--accent);
+      --mark-secondary: var(--accent);
+      --dot-color: var(--accent);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(color-mix(in srgb, var(--fg-faint) 55%, transparent) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--fg);
+      font-family: var(--font-ui);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    button {
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+      transition: color 120ms, border-color 120ms, background-color 120ms;
+    }
+    button:hover { color: var(--fg); border-color: var(--control-border); }
+    button.active {
+      color: var(--fg);
+      border-color: var(--accent);
+      background: color-mix(in srgb, var(--accent) 12%, var(--bg));
+    }
+    code, pre { font-family: var(--font-code); }
+    .mono { font-family: var(--font-code); }
+    .t-jb-mono { font-family: "JetBrains Mono", ui-monospace, monospace; }
+    .t-jb-sans { font-family: "Inter", system-ui, sans-serif; }
+    .t-ibm-mono { font-family: "IBM Plex Mono", ui-monospace, monospace; }
+    .t-ibm-sans { font-family: "IBM Plex Sans", system-ui, sans-serif; }
+
+    /* Top sticky workbench controls */
+    .workbench {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: color-mix(in srgb, var(--bg) 94%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .workbench::before {
+      content: "";
+      display: block;
+      height: 2px;
+      background: linear-gradient(90deg, var(--line-a) 0%, var(--line-b) 34%, transparent 72%);
+    }
+    .wb-row {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 9px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 16px;
+    }
+    .wb-row + .wb-row {
+      border-top: 1px solid var(--border);
+      background: var(--bg-elev);
+      padding-block: 7px;
+    }
+    .wb-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-code);
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--fg);
+    }
+    .wb-chip {
+      font-family: var(--font-code);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--fg-muted);
+      border: 1px solid var(--border);
+      padding: 2px 7px;
+      background: var(--bg-elev2);
+    }
+    .wb-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+    .wb-nav a { color: inherit; text-decoration: none; }
+    .wb-nav a:hover { color: var(--accent); }
+    .ctrl-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+    }
+    .ctrl-label {
+      font-family: var(--font-code);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--fg-muted);
+      margin-right: 4px;
+    }
+    .sw { width: 7px; height: 7px; display: inline-block; border: 1px solid rgb(255 255 255 / 0.25); }
+
+    /* Main container */
+    main {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 24px 80px;
+    }
+    section { margin-bottom: 56px; scroll-margin-top: 136px; }
+    .sec-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+    .sec-label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--font-code);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+    .sec-label::before {
+      content: "";
+      width: 3px;
+      height: 12px;
+      background: var(--accent);
+    }
+    .sec-note {
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+
+    /* Section 01: Real 50px masthead stack */
+    .mast-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .mast-row {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .mast-row.is-pick {
+      border-color: color-mix(in srgb, var(--accent) 55%, var(--border));
+    }
+    .mast-meta {
+      padding: 6px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+    .mast-meta strong { color: var(--fg); font-weight: 600; }
+    .badge {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 1px 6px;
+      border: 1px solid var(--border);
+      color: var(--fg-muted);
+      background: var(--bg);
+    }
+    .badge.accent { border-color: var(--accent); color: var(--accent); }
+    .badge.warn { border-color: var(--warn); color: var(--warn); }
+    .badge.ok { border-color: var(--success); color: var(--success); }
+
+    .mock-mast {
+      position: relative;
+      height: 50px;
+      padding: 0 24px;
+      background: var(--bg);
+      display: flex;
+      align-items: center;
+      gap: 24px;
+    }
+    .mock-mast::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, var(--line-a) 0%, var(--line-b) 34%, transparent 72%);
+    }
+    .mock-wm {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: var(--wm-size);
+      font-weight: var(--wm-weight);
+      color: var(--fg);
+      line-height: 1;
+      white-space: nowrap;
+    }
+    .mock-wm .dot { color: var(--dot-color); }
+    .hex-inline {
+      display: inline-block;
+      width: 14px;
+      height: 12px;
+      clip-path: var(--hex-clip);
+      background: var(--mark-primary);
+      flex: none;
+    }
+    .mock-nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+    .mock-nav a {
+      color: var(--fg-muted);
+      text-decoration: none;
+    }
+    .mock-nav a:hover,
+    .mock-nav .is-cur {
+      color: var(--fg);
+    }
+    .mock-cmd {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 30px;
+      padding: 0 9px;
+      background: var(--bg-elev2);
+      border: 1px solid var(--control-border);
+      color: var(--fg-muted);
+      font-size: 11px;
+    }
+    @media (max-width: 720px) {
+      .mock-nav a { display: none; }
+    }
+
+    /* Section 02: Large side-by-side lockup cards */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 860px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    .panel {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      position: relative;
+    }
+    .panel-head {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+      background: var(--bg-elev2);
+    }
+    .panel-head strong { color: var(--fg); font-size: 12px; }
+    .lockup-stage {
+      padding: 36px 24px;
+      background: var(--bg);
+      background-image: radial-gradient(color-mix(in srgb, var(--fg-faint) 65%, transparent) 1px, transparent 1px);
+      background-size: 14px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .lockup-stage svg {
+      width: 100%;
+      max-width: 440px;
+      height: auto;
+      display: block;
+    }
+    .lockup-notes {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+    .lockup-notes strong { color: var(--fg); }
+    .glyph-strip {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--fg);
+      font-size: 20px;
+      letter-spacing: -0.01em;
+    }
+    .glyph-strip small {
+      font-size: 10px;
+      color: var(--fg-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* Section 03: Real page slice comparison */
+    .slice-card {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .slice-eyebrow {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+    .slice-eyebrow::before { content: ""; width: 3px; height: 12px; background: var(--accent); }
+    .slice-h1 {
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--fg);
+    }
+    .slice-p {
+      font-size: 15px;
+      line-height: 1.6;
+      color: var(--fg-muted);
+      max-width: 56ch;
+    }
+    .slice-projects {
+      border-top: 1px solid var(--border);
+      padding-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .slice-proj {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px 12px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+    }
+    .slice-proj h4 { font-size: 15px; font-weight: 600; color: var(--fg); }
+    .slice-proj .meta { font-size: 11px; color: var(--accent-3); align-self: center; }
+    .slice-proj p { grid-column: 1 / -1; font-size: 13px; color: var(--fg-muted); }
+    .slice-chips { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+    .chip {
+      font-size: 11px;
+      padding: 2px 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--chip-fg);
+    }
+
+    /* Section 04: Favicon & size stress test */
+    .stress-table {
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      overflow-x: auto;
+    }
+    .stress-row {
+      display: grid;
+      grid-template-columns: 230px repeat(5, minmax(56px, 1fr)) 140px;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      min-width: 740px;
+    }
+    .stress-row:last-child { border-bottom: none; }
+    .stress-row.head {
+      background: var(--bg-elev2);
+      font-family: var(--font-code);
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--fg-muted);
+    }
+    .stress-cell {
+      padding: 14px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .stress-cell.left {
+      align-items: flex-start;
+      padding-left: 16px;
+      border-right: 1px solid var(--border);
+    }
+    .stress-cell.zoom {
+      border-left: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .stress-cell strong {
+      font-family: var(--font-code);
+      font-size: 12px;
+      color: var(--fg);
+    }
+    .stress-cell span.sub {
+      font-family: var(--font-code);
+      font-size: 10.5px;
+      color: var(--fg-muted);
+    }
+    .zoom-box {
+      width: 64px;
+      height: 64px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 18px;
+    }
+    @media (max-width: 820px) { .tab-grid { grid-template-columns: 1fr; } }
+    .browser-bar {
+      padding: 10px 12px 0;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      border: 1px solid var(--border);
+    }
+    .browser-bar.dark { background: #1e1f26; }
+    .browser-bar.light { background: #dee1e6; border-color: #c4c8cf; }
+    .btab {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 30px;
+      padding: 0 12px;
+      font-family: "Inter", system-ui, sans-serif;
+      font-size: 11.5px;
+    }
+    .browser-bar.dark .btab { background: #2d2f3a; color: #e5e7eb; }
+    .browser-bar.light .btab { background: #ffffff; color: #1f2937; }
+    .browser-bar.dark .btab.idle { background: transparent; color: #9ca3af; }
+    .browser-bar.light .btab.idle { background: transparent; color: #4b5563; }
+
+    /* Section 05: SVG export cards */
+    .svg-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 860px) { .svg-grid { grid-template-columns: 1fr; } }
+    .code-head {
+      padding: 8px 14px;
+      background: var(--bg-elev2);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+    .code-pre {
+      padding: 14px;
+      background: var(--bg);
+      color: var(--fg);
+      font-size: 11px;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 20px 24px;
+      text-align: center;
+      font-family: var(--font-code);
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+  </style>
+</head>
+<body>
+  <header class="workbench">
+    <div class="wb-row">
+      <div class="wb-title">
+        <span id="wb-mark"></span>
+        <span>ralvarez<span style="color:var(--dot-color)">.</span>dev</span>
+        <span class="wb-chip">Monolith RA vs HexMark · IBM Plex vs JetBrains Mono</span>
+      </div>
+      <nav class="wb-nav" aria-label="Sections">
+        <a href="#masthead">01 Masthead</a>
+        <a href="#lockups">02 Lockups</a>
+        <a href="#page-slice">03 Page Slice</a>
+        <a href="#favicons">04 16px &amp; Slit Check</a>
+        <a href="#svgs">05 SVGs</a>
+      </nav>
+    </div>
+    <div class="wb-row">
+      <div class="ctrl-group" id="theme-btns" role="group" aria-label="Palettes">
+        <span class="ctrl-label">Palette</span>
+      </div>
+    </div>
+    <div class="wb-row">
+      <div class="ctrl-group" id="hybrid-btns" role="group" aria-label="Hybrid Presets">
+        <span class="ctrl-label">Hybrids</span>
+      </div>
+    </div>
+    <div class="wb-row">
+      <div class="ctrl-group" role="group" aria-label="Mark mode">
+        <span class="ctrl-label">Mark</span>
+        <button class="active" data-mode="two-tone">Two-Tone (--accent + --accent-3)</button>
+        <button data-mode="accent-mono">Single Accent</button>
+        <button data-mode="mono">Monochrome (--fg)</button>
+      </div>
+      <div class="ctrl-group" role="group" aria-label="Wordmark size">
+        <span class="ctrl-label">Masthead Wordmark</span>
+        <button data-wmsize="14px">14px</button>
+        <button class="active" data-wmsize="15px">15px</button>
+        <button data-wmsize="16px">16px</button>
+        <span class="ctrl-label" style="margin-left:8px;">Weight</span>
+        <button data-wmweight="500">500</button>
+        <button class="active" data-wmweight="600">600</button>
+        <button data-wmweight="700">700</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- 01: REAL 50PX MASTHEAD STACK -->
+    <section id="masthead">
+      <div class="sec-head">
+        <div class="sec-label">01 · Real 50px Masthead Comparison</div>
+        <span class="sec-note">Exact repo masthead gradient (fade at 72%) + real routes</span>
+      </div>
+      <div class="mast-stack" id="mast-stack"></div>
+    </section>
+
+    <!-- 02: LARGE SIDE-BY-SIDE LOCKUPS -->
+    <section id="lockups">
+      <div class="sec-head">
+        <div class="sec-label">02 · Lockup &amp; Glyph Kinship</div>
+        <span class="sec-note">IBM Plex Mono (-0.02em) vs JetBrains Mono (-0.01em) on Monolith RA (balanced 3u gap)</span>
+      </div>
+      <div class="grid-2" id="lockup-grid"></div>
+    </section>
+
+    <!-- 03: FULL PAGE SLICE -->
+    <section id="page-slice">
+      <div class="sec-head">
+        <div class="sec-label">03 · Whole-Page Pairing Feel</div>
+        <span class="sec-note">Real profile copy &amp; featured projects — zero invented content</span>
+      </div>
+      <div class="grid-2">
+        <article class="panel t-jb-sans">
+          <div class="panel-head">
+            <strong>Current Default: Inter + JetBrains Mono</strong>
+            <span class="badge">data-font="inter"</span>
+          </div>
+          <div class="slice-card">
+            <div class="slice-eyebrow t-jb-mono">01 · Profile</div>
+            <h3 class="slice-h1">Ramón Álvarez</h3>
+            <p class="slice-p">Computer engineer from Maracaibo, Venezuela, building future solutions. I care about distributed systems, clean architecture and developer tooling.</p>
+            <div class="slice-projects">
+              <div class="slice-proj">
+                <h4>ralvaskills</h4>
+                <span class="meta t-jb-mono">Go · active</span>
+                <p>Registry caching, version pinning across machines, the <code>rsk</code> CLI, and an MCP server for discovering and installing skills.</p>
+                <div class="slice-chips t-jb-mono"><span class="chip">go</span><span class="chip">mcp</span><span class="chip">cli</span></div>
+              </div>
+              <div class="slice-proj">
+                <h4>uns-platform</h4>
+                <span class="meta t-jb-mono">NATS · thesis</span>
+                <p>Distributed architecture with NATS for industrial telemetry, using hexagonal architecture. OPC UA, Modbus and MQTT in; MCP, REST and gRPC out.</p>
+                <div class="slice-chips t-jb-mono"><span class="chip">nats</span><span class="chip">hexagonal</span><span class="chip">source: private</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel t-ibm-sans" style="border-color: color-mix(in srgb, var(--accent) 55%, var(--border));">
+          <div class="panel-head">
+            <strong>Candidate: IBM Plex Sans + IBM Plex Mono</strong>
+            <span class="badge accent">data-font="ibm"</span>
+          </div>
+          <div class="slice-card">
+            <div class="slice-eyebrow t-ibm-mono">01 · Profile</div>
+            <h3 class="slice-h1">Ramón Álvarez</h3>
+            <p class="slice-p">Computer engineer from Maracaibo, Venezuela, building future solutions. I care about distributed systems, clean architecture and developer tooling.</p>
+            <div class="slice-projects">
+              <div class="slice-proj">
+                <h4>ralvaskills</h4>
+                <span class="meta t-ibm-mono">Go · active</span>
+                <p>Registry caching, version pinning across machines, the <code class="t-ibm-mono">rsk</code> CLI, and an MCP server for discovering and installing skills.</p>
+                <div class="slice-chips t-ibm-mono"><span class="chip">go</span><span class="chip">mcp</span><span class="chip">cli</span></div>
+              </div>
+              <div class="slice-proj">
+                <h4>uns-platform</h4>
+                <span class="meta t-ibm-mono">NATS · thesis</span>
+                <p>Distributed architecture with NATS for industrial telemetry, using hexagonal architecture. OPC UA, Modbus and MQTT in; MCP, REST and gRPC out.</p>
+                <div class="slice-chips t-ibm-mono"><span class="chip">nats</span><span class="chip">hexagonal</span><span class="chip">source: private</span></div>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 04: FAVICON & 1U SLIT STRESS TEST -->
+    <section id="favicons">
+      <div class="sec-head">
+        <div class="sec-label">04 · Favicon &amp; Small-Size Stress Test</div>
+        <span class="sec-note">Orig 1u slit vs Balanced 3u (full slash, block 12×8) vs Refined 6u (short slash) vs HexMark</span>
+      </div>
+      <div class="stress-table" id="stress-table"></div>
+      <div class="tab-grid" id="tab-grid"></div>
+    </section>
+
+    <!-- 05: COPYABLE SVGS -->
+    <section id="svgs">
+      <div class="sec-head">
+        <div class="sec-label">05 · Copyable Monolith RA SVGs (Balanced 3u Gap)</div>
+        <span class="sec-note">Mapped to real repo tokens (--accent, --accent-3, --bg) with Tokyo Night fallbacks</span>
+      </div>
+      <div class="svg-grid" id="svg-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    prototypes/logo-ibm-compare.html · Local @fontsource fonts + all 10 palettes from src/styles/tokens.css
+  </footer>
+
+  <script>
+    const THEMES = [
+      { id: "tokyo-night", label: "Tokyo Night", c: ["#07080f", "#7aa2f7", "#7dcfff"] },
+      { id: "catppuccin-mocha", label: "Catppuccin", c: ["#11111b", "#89b4fa", "#89dceb"] },
+      { id: "nord", label: "Nord", c: ["#191d24", "#81a1c1", "#8fbcbb"] },
+      { id: "dracula", label: "Dracula", c: ["#0d0f18", "#bd93f9", "#8be9fd"] },
+      { id: "gruvbox-dark", label: "Gruvbox", c: ["#1d2021", "#83a598", "#8ec07c"] },
+      { id: "monochrome", label: "Monochrome", c: ["#020204", "#ffffff", "#8888dd"] },
+      { id: "everforest-dark", label: "Everforest", c: ["#1b1e1c", "#7fbbb3", "#83c092"] },
+      { id: "blade-runner", label: "Blade Runner", c: ["#0a0d16", "#ff9b3d", "#ff5e8a"] },
+      { id: "synthwave", label: "Synthwave", c: ["#120b26", "#ff4d9d", "#ffe14d"] },
+      { id: "cyberpunk-2077", label: "Cyberpunk", c: ["#05070a", "#fcee0a", "#00f0ff"] },
+    ];
+
+    const MARKS = {
+      hex: (size = 20) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <polygon points="19,9 45,9 58,32 45,55 19,55 6,32" fill="var(--mark-primary)" />
+        <polygon points="22,15 42,15 51,32 42,49 22,49 13,32" fill="var(--bg)" opacity="0.22" />
+        <polygon points="22,15 42,15 51,32 42,49 22,49 13,32" stroke="var(--mark-secondary)" stroke-width="2" fill="none" opacity="0.7" />
+      </svg>`,
+      raOrig: (size = 20) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+        <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L26 45V31Z" />
+        <rect fill="var(--mark-secondary)" x="26" y="46" width="12" height="10" />
+      </svg>`,
+      raBalanced: (size = 20) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+        <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L26 45V31Z" />
+        <rect fill="var(--mark-secondary)" x="26" y="48" width="12" height="8" />
+      </svg>`,
+      raRefined: (size = 20) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+        <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L31 40V26Z" />
+        <rect fill="var(--mark-secondary)" x="26" y="46" width="12" height="10" />
+      </svg>`,
+    };
+
+    const FAVICONS = {
+      hex: (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="var(--bg)" />
+        <polygon points="19,9 45,9 58,32 45,55 19,55 6,32" fill="var(--mark-primary)" />
+        <polygon points="22,15 42,15 51,32 42,49 22,49 13,32" fill="var(--bg)" opacity="0.22" />
+        <polygon points="22,15 42,15 51,32 42,49 22,49 13,32" stroke="var(--mark-secondary)" stroke-width="2" fill="none" opacity="0.7" />
+      </svg>`,
+      raOrig75: (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="var(--bg)" />
+        <g transform="translate(8 8) scale(0.75)">
+          <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+          <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L26 45V31Z" />
+          <rect fill="var(--mark-secondary)" x="26" y="46" width="12" height="10" />
+        </g>
+      </svg>`,
+      raRef75: (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="var(--bg)" />
+        <g transform="translate(8 8) scale(0.75)">
+          <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+          <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L31 40V26Z" />
+          <rect fill="var(--mark-secondary)" x="26" y="46" width="12" height="10" />
+        </g>
+      </svg>`,
+      raBal88: (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="var(--bg)" />
+        <g transform="translate(3.84 3.84) scale(0.88)">
+          <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+          <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L26 45V31Z" />
+          <rect fill="var(--mark-secondary)" x="26" y="48" width="12" height="8" />
+        </g>
+      </svg>`,
+      raRef88: (size) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="${size}" height="${size}" fill="none" aria-hidden="true">
+        <rect width="64" height="64" rx="12" fill="var(--bg)" />
+        <g transform="translate(3.84 3.84) scale(0.88)">
+          <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+          <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L31 40V26Z" />
+          <rect fill="var(--mark-secondary)" x="26" y="46" width="12" height="10" />
+        </g>
+      </svg>`,
+    };
+
+    document.getElementById("wb-mark").innerHTML = MARKS.raBalanced(18);
+
+    const HYBRIDS = [
+      { id: "hybrid-a", label: "A · Mono + BR Mark", c: ["#020204", "#ff9b3d", "#ff5e8a"] },
+      { id: "hybrid-b", label: "B · Carbon Amber (rec)", c: ["#020204", "#ff9b3d", "#2ee6c8"] },
+      { id: "hybrid-c", label: "C · Amber + Yellow", c: ["#020204", "#ff9b3d", "#fcee0a"] },
+      { id: "hybrid-d", label: "D · Mono + Yellow UI", c: ["#020204", "#ffffff", "#fcee0a"] },
+    ];
+
+    // Theme & hybrid switcher
+    const themeBtns = document.getElementById("theme-btns");
+    const hybridBtns = document.getElementById("hybrid-btns");
+    const allPaletteBtns = [];
+    const setTheme = (id) => {
+      document.documentElement.dataset.theme = id;
+      allPaletteBtns.forEach((x) => x.classList.toggle("active", x.dataset.themeBtn === id));
+    };
+    const addThemeBtn = (container, t, active = false) => {
+      const b = document.createElement("button");
+      b.dataset.themeBtn = t.id;
+      if (active) b.className = "active";
+      b.innerHTML = `<span style="display:inline-flex;gap:1px;">${t.c.map((hex) => `<i class="sw" style="background:${hex}"></i>`).join("")}</span>${t.label}`;
+      b.addEventListener("click", () => setTheme(t.id));
+      container.appendChild(b);
+      allPaletteBtns.push(b);
+    };
+    THEMES.forEach((t) => addThemeBtn(themeBtns, t, false));
+    HYBRIDS.forEach((t) => addThemeBtn(hybridBtns, t, t.id === "hybrid-b"));
+    setTheme("hybrid-b");
+
+    document.querySelectorAll("[data-mode]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.documentElement.dataset.markMode = b.dataset.mode;
+        document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+
+    document.querySelectorAll("[data-wmsize]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.documentElement.style.setProperty("--wm-size", b.dataset.wmsize);
+        document.querySelectorAll("[data-wmsize]").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+
+    document.querySelectorAll("[data-wmweight]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.documentElement.style.setProperty("--wm-weight", b.dataset.wmweight);
+        document.querySelectorAll("[data-wmweight]").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+
+    // Section 01: Masthead stack
+    const MASTS = [
+      { label: "Live baseline", badge: "current", badgeCls: "", fontCls: "t-jb-mono", track: "var(--wm-track-jb)", mark: '<span class="hex-inline"></span>', markName: "HexMark (14×12)", fontName: "JetBrains Mono (-0.01em)" },
+      { label: "Monolith RA (original)", badge: "1u slit", badgeCls: "warn", fontCls: "t-jb-mono", track: "var(--wm-track-jb)", mark: MARKS.raOrig(18), markName: "Monolith RA orig (18×18)", fontName: "JetBrains Mono (-0.01em)" },
+      { label: "Monolith RA (balanced 3u) + IBM Plex", badge: "recommended", badgeCls: "accent", isPick: true, fontCls: "t-ibm-mono", track: "var(--wm-track-ibm)", mark: MARKS.raBalanced(18), markName: "Monolith RA 3u (18×18)", fontName: "IBM Plex Mono (-0.02em)" },
+      { label: "Monolith RA (short slash 6u) + IBM Plex", badge: "alt 6u", badgeCls: "", fontCls: "t-ibm-mono", track: "var(--wm-track-ibm)", mark: MARKS.raRefined(18), markName: "Monolith RA 6u (18×18)", fontName: "IBM Plex Mono (-0.02em)" },
+      { label: "Monolith RA (balanced 3u) + JetBrains Mono", badge: "zero-churn", badgeCls: "ok", fontCls: "t-jb-mono", track: "var(--wm-track-jb)", mark: MARKS.raBalanced(18), markName: "Monolith RA 3u (18×18)", fontName: "JetBrains Mono (-0.01em)" },
+    ];
+    document.getElementById("mast-stack").innerHTML = MASTS.map((m) => `
+      <div class="mast-row ${m.isPick ? "is-pick" : ""}">
+        <div class="mast-meta">
+          <span><strong>${m.label}</strong> · ${m.markName} · ${m.fontName}</span>
+          <span class="badge ${m.badgeCls}">${m.badge}</span>
+        </div>
+        <div class="mock-mast">
+          <div class="mock-wm ${m.fontCls}" style="letter-spacing:${m.track}">${m.mark}<span>ralvarez<span class="dot">.</span>dev</span></div>
+          <div class="mock-nav ${m.fontCls}">
+            <a href="#" class="is-cur" onclick="return false">projects</a>
+            <a href="#" onclick="return false">now</a>
+            <a href="#" onclick="return false">about</a>
+            <a href="#" onclick="return false">robotics</a>
+            <span class="mock-cmd">&gt;_ ⌘K</span>
+          </div>
+        </div>
+      </div>
+    `).join("");
+
+    // Section 02: Large lockups
+    const LOCKUPS = [
+      {
+        title: "JetBrains Mono + Inter",
+        tag: "data-font=\"inter\"",
+        font: "'JetBrains Mono', ui-monospace, monospace",
+        track: "-0.01em",
+        note: "Tall x-height and square-ish period match Monolith RA well. Already the default pairing in this repo.",
+        glyphs: "ralvarez.dev / 0x2F",
+        fontCls: "t-jb-mono",
+      },
+      {
+        title: "IBM Plex Mono + IBM Plex Sans",
+        tag: "data-font=\"ibm\"",
+        font: "'IBM Plex Mono', ui-monospace, monospace",
+        track: "-0.02em",
+        note: "Subtle angled terminals on r, v, and z echo the 45° diagonal cut of Monolith RA. Already installed and self-hosted in this repo.",
+        glyphs: "ralvarez.dev / 0x2F",
+        fontCls: "t-ibm-mono",
+        pick: true,
+      },
+    ];
+    document.getElementById("lockup-grid").innerHTML = LOCKUPS.map((l) => `
+      <article class="panel" style="${l.pick ? "border-color: color-mix(in srgb, var(--accent) 55%, var(--border));" : ""}">
+        <div class="panel-head">
+          <strong>${l.title}</strong>
+          <span class="badge ${l.pick ? "accent" : ""}">${l.tag}</span>
+        </div>
+        <div class="lockup-stage">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" fill="none" role="img" aria-label="ralvarez.dev in ${l.title}">
+            <path fill="var(--mark-primary)" d="M8 8H42L32 18H18V56H8Z" />
+            <path fill="var(--mark-primary)" d="M49 8H56V56H46V25L26 45V31Z" />
+            <rect fill="var(--mark-secondary)" x="26" y="48" width="12" height="8" />
+            <text x="76" y="45" font-family="${l.font}" font-size="36" font-weight="600" letter-spacing="${l.track}" fill="var(--fg)">ralvarez<tspan fill="var(--dot-color)">.</tspan>dev</text>
+          </svg>
+        </div>
+        <div class="lockup-notes">
+          <p>${l.note}</p>
+          <div class="glyph-strip ${l.fontCls}">
+            <span>${l.glyphs}</span>
+            <small>r · v · z · .</small>
+          </div>
+        </div>
+      </article>
+    `).join("");
+
+    // Section 04: Favicon & stress test
+    const STRESS = [
+      { key: "hex", title: "HexMark (current)", sub: "public/favicon.svg" },
+      { key: "raOrig75", title: "RA orig (0.75×)", sub: "1u slit at (26,45)–(26,46)" },
+      { key: "raBal88", title: "RA balanced 3u (0.88×)", sub: "full slash, 12×8 block, 3u gap" },
+      { key: "raRef88", title: "RA short slash 6u (0.88×)", sub: "slash ends (31,40), 12×10 block" },
+    ];
+    const SIZES = [16, 24, 32, 48, 84];
+    document.getElementById("stress-table").innerHTML = `
+      <div class="stress-row head">
+        <div class="stress-cell left">Variant</div>
+        ${SIZES.map((s) => `<div class="stress-cell">${s}px</div>`).join("")}
+        <div class="stress-cell zoom">Slit zoom</div>
+      </div>
+      ${STRESS.map((row) => `
+        <div class="stress-row">
+          <div class="stress-cell left">
+            <strong>${row.title}</strong>
+            <span class="sub">${row.sub}</span>
+          </div>
+          ${SIZES.map((s) => `<div class="stress-cell">${FAVICONS[row.key](s)}</div>`).join("")}
+          <div class="stress-cell zoom">
+            <div class="zoom-box" style="overflow:hidden;">
+              ${row.key === "hex" ? FAVICONS.hex(56) : `<div style="transform:scale(2.8);transform-origin:42% 72%;">${FAVICONS[row.key](48)}</div>`}
+            </div>
+          </div>
+        </div>
+      `).join("")}
+    `;
+
+    // Browser tabs
+    const TAB_MODES = [
+      { cls: "dark", title: "Dark browser chrome (16px favicon)" },
+      { cls: "light", title: "Light browser chrome (16px favicon)" },
+    ];
+    document.getElementById("tab-grid").innerHTML = TAB_MODES.map((tm) => `
+      <div>
+        <div class="sec-note" style="margin-bottom:6px;">${tm.title}</div>
+        <div class="browser-bar ${tm.cls}">
+          <div class="btab">${FAVICONS.hex(16)}<span>Hex (now)</span></div>
+          <div class="btab idle">${FAVICONS.raOrig75(16)}<span>RA orig</span></div>
+          <div class="btab">${FAVICONS.raBal88(16)}<span>RA 3u</span></div>
+          <div class="btab idle">${FAVICONS.raRef88(16)}<span>RA 6u</span></div>
+        </div>
+      </div>
+    `).join("");
+
+    // Section 05: Copyable SVGs
+    const SNIPPETS = [
+      {
+        title: "Inline component mark (balanced 3u, repo tokens)",
+        code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <path fill="var(--accent, #7aa2f7)" d="M8 8H42L32 18H18V56H8Z" />
+  <path fill="var(--accent, #7aa2f7)" d="M49 8H56V56H46V25L26 45V31Z" />
+  <rect fill="var(--accent-3, #7dcfff)" x="26" y="48" width="12" height="8" />
+</svg>`,
+      },
+      {
+        title: "public/favicon.svg (balanced 3u, 0.88×)",
+        code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <rect width="64" height="64" rx="12" fill="#07080f" />
+  <g transform="translate(3.84 3.84) scale(0.88)">
+    <path fill="#7aa2f7" d="M8 8H42L32 18H18V56H8Z" />
+    <path fill="#7aa2f7" d="M49 8H56V56H46V25L26 45V31Z" />
+    <rect fill="#7dcfff" x="26" y="48" width="12" height="8" />
+  </g>
+</svg>`,
+      },
+      {
+        title: "Pure monochrome (currentColor)",
+        code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="currentColor">
+  <path d="M8 8H42L32 18H18V56H8Z" />
+  <path d="M49 8H56V56H46V25L26 45V31Z" />
+  <rect x="26" y="48" width="12" height="8" />
+</svg>`,
+      },
+      {
+        title: "Horizontal lockup (IBM Plex Mono)",
+        code: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 340 64" fill="none">
+  <path fill="var(--accent, #7aa2f7)" d="M8 8H42L32 18H18V56H8Z" />
+  <path fill="var(--accent, #7aa2f7)" d="M49 8H56V56H46V25L26 45V31Z" />
+  <rect fill="var(--accent-3, #7dcfff)" x="26" y="48" width="12" height="8" />
+  <text x="76" y="45" font-family="'IBM Plex Mono', ui-monospace, monospace" font-size="36" font-weight="600" letter-spacing="-0.02em" fill="var(--fg, #c0caf5)">ralvarez<tspan fill="var(--accent, #7aa2f7)">.</tspan>dev</text>
+</svg>`,
+      },
+    ];
+    const esc = (s) => s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+    document.getElementById("svg-grid").innerHTML = SNIPPETS.map((sn, idx) => `
+      <div class="panel">
+        <div class="code-head">
+          <span>${sn.title}</span>
+          <button data-copy="${idx}">Copy SVG</button>
+        </div>
+        <pre class="code-pre"><code>${esc(sn.code)}</code></pre>
+      </div>
+    `).join("");
+
+    document.querySelectorAll("[data-copy]").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        const text = SNIPPETS[Number(btn.dataset.copy)].code;
+        try {
+          await navigator.clipboard.writeText(text);
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          ta.remove();
+        }
+        const prev = btn.textContent;
+        btn.textContent = "Copied";
+        setTimeout(() => { btn.textContent = prev; }, 1400);
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en" data-signal="semantic" data-mark="slate">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ralvarez.dev — Monochrome Shell × Color-Rich Views</title>
+  <style>
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 400; src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 500; src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 600; src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-600-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Sans"; font-weight: 700; src: url("../node_modules/@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-700-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-weight: 400; src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-400-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-weight: 500; src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2") format("woff2"); }
+    @font-face { font-family: "IBM Plex Mono"; font-weight: 600; src: url("../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-600-normal.woff2") format("woff2"); }
+
+    /* Pure Monochrome Shell (from src/styles/tokens.css) */
+    :root {
+      --bg: #020204;
+      --bg-elev: #08080e;
+      --bg-elev2: #111118;
+      --border: #1c1c26;
+      --control-border: #8888a8;
+      --fg: #e8e8f0;
+      --fg-muted: #9393b0;
+      --fg-faint: #333344;
+      --accent: #ffffff;
+      --font-sans: "IBM Plex Sans", system-ui, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+      --hex-clip: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
+    }
+
+    /* Switchable interior data/scene color palettes */
+    [data-signal="semantic"] {
+      --sig-primary: #7aa2f7;   /* blue / ts / rest */
+      --sig-cyan: #7dcfff;      /* go / grpc / lidar */
+      --sig-green: #9ece6a;     /* active / mqtt / ok */
+      --sig-amber: #e0af68;     /* python / modbus */
+      --sig-violet: #bb9af7;    /* mcp / core */
+      --sig-rose: #f7768e;      /* pillar / alert */
+    }
+    [data-signal="cyberpunk"] {
+      --sig-primary: #fcee0a;
+      --sig-cyan: #00f0ff;
+      --sig-green: #38e07b;
+      --sig-amber: #ffa724;
+      --sig-violet: #ff2a6d;
+      --sig-rose: #ff3b30;
+    }
+    [data-signal="blade-runner"] {
+      --sig-primary: #ff9b3d;
+      --sig-cyan: #2ee6c8;
+      --sig-green: #7ed957;
+      --sig-amber: #ffd166;
+      --sig-violet: #ff5e8a;
+      --sig-rose: #ff4d4d;
+    }
+    [data-signal="all-mono"] {
+      --sig-primary: #ffffff;
+      --sig-cyan: #d4d4e4;
+      --sig-green: #b4b4cc;
+      --sig-amber: #9c9cb8;
+      --sig-violet: #8888dd;
+      --sig-rose: #e8e8f0;
+    }
+
+    /* Mark treatment toggle */
+    [data-mark="slate"] { --m1: #ffffff; --m2: #8888dd; --mdot: #8888dd; }
+    [data-mark="pure"]  { --m1: #ffffff; --m2: #8888a8; --mdot: #ffffff; }
+    [data-mark="br"]    { --m1: #ff9b3d; --m2: #ff5e8a; --mdot: #ff9b3d; }
+    [data-mark="cp"]    { --m1: #ffffff; --m2: #fcee0a; --mdot: #fcee0a; }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      background-image: radial-gradient(color-mix(in srgb, var(--fg-faint) 65%, transparent) 1px, transparent 1px);
+      background-size: 22px 22px;
+      color: var(--fg);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    code { font-family: var(--font-mono); font-size: 0.9em; color: var(--fg); }
+
+    /* Control strip above simulated site */
+    .controls {
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      background: #0a0a0f;
+      border-bottom: 1px solid #242432;
+      padding: 8px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 18px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .cg { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .cl { font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--fg-muted); margin-right: 4px; }
+    .controls button {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      background: var(--bg);
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .controls button:hover { color: var(--fg); border-color: var(--control-border); }
+    .controls button.active { color: #020204; background: #ffffff; border-color: #ffffff; font-weight: 600; }
+    .sw { width: 7px; height: 7px; display: inline-block; }
+
+    /* Simulated site masthead (pure Monochrome) */
+    .site-mast {
+      position: relative;
+      height: 50px;
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      border-bottom: 1px solid var(--border);
+      background: color-mix(in srgb, var(--bg) 92%, transparent);
+    }
+    .site-mast::before {
+      content: "";
+      position: absolute;
+      inset: 0 0 auto;
+      height: 2px;
+      background: linear-gradient(90deg, var(--m1) 0%, var(--m2) 32%, transparent 68%);
+    }
+    .wm {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 15px;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--fg);
+    }
+    .wm i { font-style: normal; color: var(--mdot); }
+    .mast-nav {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      color: var(--fg-muted);
+    }
+    .mast-nav .cur { color: var(--fg); }
+    .cmd-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+      border: 1px solid var(--control-border);
+      background: var(--bg-elev2);
+      padding: 4px 10px;
+    }
+
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
+      padding: 36px 24px 64px;
+      display: flex;
+      flex-direction: column;
+      gap: 44px;
+    }
+    .sec-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--fg-muted);
+    }
+    .sec-label span.l { display: inline-flex; align-items: center; gap: 10px; }
+    .sec-label span.l::before { content: ""; width: 3px; height: 12px; background: var(--accent); }
+    .sec-label span.r { font-weight: 400; letter-spacing: 0.06em; text-transform: none; }
+
+    /* Monochrome corner-bracketed frame */
+    .frame {
+      position: relative;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+    }
+    .frame::before, .frame::after {
+      content: ""; position: absolute; width: 10px; height: 10px; border: 0 solid var(--fg-muted); pointer-events: none;
+    }
+    .frame::before { top: -1px; left: -1px; border-top-width: 1.5px; border-left-width: 1.5px; }
+    .frame::after { bottom: -1px; right: -1px; border-bottom-width: 1.5px; border-right-width: 1.5px; }
+
+    /* Hero section: monochrome typography + vivid LIDAR scene */
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+    @media (max-width: 860px) { .hero { grid-template-columns: 1fr; } }
+    .hero-copy { display: flex; flex-direction: column; gap: 16px; }
+    .hero h1 {
+      font-size: clamp(38px, 5vw, 56px);
+      font-weight: 700;
+      line-height: 1.02;
+      letter-spacing: -0.03em;
+      color: var(--accent);
+    }
+    .hero p { font-size: 16px; line-height: 1.6; color: var(--fg-muted); max-width: 48ch; }
+    .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 4px; }
+    .btn-pri {
+      padding: 10px 16px;
+      background: var(--accent);
+      color: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .btn-sec {
+      padding: 9px 15px;
+      border: 1px solid var(--control-border);
+      color: var(--fg);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .readout {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 5px 18px;
+      margin-top: 6px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+    .readout dt { color: var(--fg-muted); }
+    .readout dd { color: var(--fg); display: flex; align-items: center; gap: 8px; }
+    .dot-live { width: 7px; height: 7px; border-radius: 50%; background: var(--sig-green); box-shadow: 0 0 8px var(--sig-green); }
+
+    /* LIDAR visual panel */
+    .scene-box { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+    .scene-meta {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      color: var(--fg-muted);
+    }
+    .scene-meta b { color: var(--sig-cyan); font-weight: 500; }
+
+    /* Projects grid: monochrome chrome + vivid semantic accents */
+    .proj-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+    @media (max-width: 900px) { .proj-grid { grid-template-columns: 1fr; } }
+    .pcard { display: flex; flex-direction: column; }
+    .pcard-viz {
+      height: 118px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg);
+      background-image: radial-gradient(color-mix(in srgb, var(--fg-faint) 50%, transparent) 1px, transparent 1px);
+      background-size: 14px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .pcard-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .pcard-top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pcard-top h3 { font-size: 17px; font-weight: 600; color: var(--fg); letter-spacing: -0.01em; }
+    .status-pill {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border: 1px solid;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .pcard p { font-size: 13px; color: var(--fg-muted); line-height: 1.5; flex: 1; }
+    .pcard-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-family: var(--font-mono);
+      font-size: 11px;
+    }
+    .lang { display: inline-flex; align-items: center; gap: 6px; color: var(--fg); }
+    .ldot { width: 8px; height: 8px; border-radius: 50%; }
+    .chips { display: flex; gap: 5px; }
+    .chip {
+      font-family: var(--font-mono);
+      font-size: 10px;
+      padding: 2px 6px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--fg-muted);
+    }
+
+    /* Hexagonal architecture stage */
+    .arch { padding: 20px; background: var(--bg-elev); }
+    .arch-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1.2fr auto 1fr;
+      align-items: center;
+      gap: 14px;
+    }
+    @media (max-width: 860px) { .arch-grid { grid-template-columns: 1fr; } .arrow-col { transform: rotate(90deg); } }
+    .col { display: flex; flex-direction: column; gap: 8px; }
+    .node {
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .node small { color: var(--fg-muted); font-size: 10px; }
+    .core-box {
+      padding: 18px;
+      border: 1px solid color-mix(in srgb, var(--sig-violet) 55%, var(--border));
+      background: color-mix(in srgb, var(--sig-violet) 6%, var(--bg));
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+    .core-hex {
+      width: 58px;
+      height: 50px;
+      clip-path: var(--hex-clip);
+      background: var(--sig-violet);
+      display: grid;
+      place-items: center;
+      font-family: var(--font-mono);
+      font-size: 10px;
+      font-weight: 700;
+      color: #020204;
+    }
+    .core-box strong { font-family: var(--font-mono); font-size: 12px; color: var(--fg); }
+    .core-box span { font-size: 11.5px; color: var(--fg-muted); }
+    .arrow-col { font-family: var(--font-mono); color: var(--fg-muted); font-size: 16px; text-align: center; }
+
+    /* Monochrome terminal + status bar */
+    .term { padding: 16px 18px; font-family: var(--font-mono); font-size: 12px; line-height: 1.7; background: var(--bg); }
+    .term .prompt { color: var(--fg-muted); }
+    .term .cmd { color: var(--fg); font-weight: 600; }
+    .c-cyan { color: var(--sig-cyan); }
+    .c-green { color: var(--sig-green); }
+    .c-amber { color: var(--sig-amber); }
+    .c-violet { color: var(--sig-violet); }
+    .c-primary { color: var(--sig-primary); }
+
+    .statusbar {
+      max-width: 1160px;
+      margin: 0 auto;
+      height: 28px;
+      background: var(--bg-elev2);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-right: 16px;
+      font-family: var(--font-mono);
+      font-size: 11px;
+      color: var(--fg-muted);
+    }
+    .sb-left { display: flex; align-items: center; gap: 14px; height: 100%; }
+    .sb-path {
+      background: var(--accent);
+      color: var(--bg);
+      font-weight: 600;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      padding: 0 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="controls">
+    <div class="cg">
+      <span class="cl">Inside colors (content only)</span>
+      <button class="active" data-sig="semantic">
+        <i class="sw" style="background:#7aa2f7"></i><i class="sw" style="background:#7dcfff"></i><i class="sw" style="background:#9ece6a"></i><i class="sw" style="background:#e0af68"></i>
+        Semantic (multi-color)
+      </button>
+      <button data-sig="cyberpunk">
+        <i class="sw" style="background:#fcee0a"></i><i class="sw" style="background:#00f0ff"></i><i class="sw" style="background:#ff2a6d"></i>
+        Cyberpunk signals
+      </button>
+      <button data-sig="blade-runner">
+        <i class="sw" style="background:#ff9b3d"></i><i class="sw" style="background:#2ee6c8"></i><i class="sw" style="background:#ff5e8a"></i>
+        Blade Runner signals
+      </button>
+      <button data-sig="all-mono">
+        <i class="sw" style="background:#ffffff"></i><i class="sw" style="background:#8888dd"></i>
+        All Monochrome (control)
+      </button>
+    </div>
+    <div class="cg">
+      <span class="cl">Logo</span>
+      <button class="active" data-m="slate">White + #8888dd</button>
+      <button data-m="pure">Pure White</button>
+      <button data-m="br">Blade Runner</button>
+      <button data-m="cp">White + Yellow</button>
+    </div>
+  </div>
+
+  <!-- Simulated Monochrome Site Shell -->
+  <header class="site-mast">
+    <div class="wm">
+      <svg viewBox="0 0 64 64" width="18" height="18" fill="none" aria-hidden="true">
+        <path fill="var(--m1)" d="M8 8H42L32 18H18V56H8Z" />
+        <path fill="var(--m1)" d="M49 8H56V56H46V25L26 45V31Z" />
+        <rect fill="var(--m2)" x="26" y="48" width="12" height="8" />
+      </svg>
+      <span>ralvarez<i>.</i>dev</span>
+    </div>
+    <nav class="mast-nav">
+      <span class="cur">projects</span>
+      <span>now</span>
+      <span>about</span>
+      <span>robotics</span>
+      <span class="cmd">&gt;_ ⌘K</span>
+    </nav>
+  </header>
+
+  <main>
+    <!-- 01 HERO + COLOR-RICH LIDAR SCENE -->
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="sec-label"><span class="l">01 · Monochrome shell · Color-rich content</span></div>
+        <h1>Ramón Álvarez</h1>
+        <p>Computer engineer from Maracaibo, Venezuela, building future solutions. Quiet black-and-white chrome lets the scenes, diagrams, and code signals own all the color.</p>
+        <div class="hero-actions">
+          <span class="btn-pri">explore projects →</span>
+          <span class="btn-sec">open console</span>
+        </div>
+        <dl class="readout">
+          <dt>focus</dt><dd><i class="dot-live"></i>Distributed systems · Robotics · Tooling</dd>
+          <dt>projects</dt><dd>ralvaskills · vTitan · Klevor · uns-platform</dd>
+          <dt>theme</dt><dd>monochrome · IBM Plex Sans / Mono</dd>
+        </dl>
+      </div>
+
+      <div class="frame scene-box">
+        <div class="scene-meta">
+          <span><b>● LIDAR.SWEEP</b> · 360° scan</span>
+          <span>illustrative · 30 fps NPU</span>
+        </div>
+        <svg viewBox="0 0 380 230" width="100%" height="230" style="background:var(--bg);border:1px solid var(--border);" aria-hidden="true">
+          <defs>
+            <radialGradient id="sweep" cx="50%" cy="52%" r="48%">
+              <stop offset="0%" stop-color="var(--sig-cyan)" stop-opacity="0.28" />
+              <stop offset="100%" stop-color="var(--sig-cyan)" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+          <!-- range rings -->
+          <circle cx="190" cy="120" r="95" stroke="var(--fg-faint)" stroke-dasharray="3 4" fill="none" />
+          <circle cx="190" cy="120" r="64" stroke="var(--fg-faint)" stroke-dasharray="3 4" fill="none" />
+          <circle cx="190" cy="120" r="34" stroke="var(--fg-faint)" fill="none" />
+          <line x1="80" y1="120" x2="300" y2="120" stroke="var(--fg-faint)" opacity="0.55" />
+          <line x1="190" y1="16" x2="190" y2="220" stroke="var(--fg-faint)" opacity="0.55" />
+          <!-- colored sweep wedge -->
+          <path d="M190,120 L190,25 A95,95 0 0,1 273,74 Z" fill="url(#sweep)" />
+          <line x1="190" y1="120" x2="273" y2="74" stroke="var(--sig-cyan)" stroke-width="2" />
+          <!-- arena walls + returns -->
+          <polyline points="104,70 156,42 238,54 276,102 252,174 168,194 112,158 104,70" fill="none" stroke="var(--sig-primary)" stroke-width="1.5" opacity="0.7" />
+          <!-- colored detected pillars -->
+          <circle cx="142" cy="84" r="6" fill="var(--sig-green)" />
+          <circle cx="142" cy="84" r="11" stroke="var(--sig-green)" stroke-opacity="0.45" fill="none" />
+          <circle cx="242" cy="96" r="6" fill="var(--sig-rose)" />
+          <circle cx="242" cy="96" r="11" stroke="var(--sig-rose)" stroke-opacity="0.45" fill="none" />
+          <circle cx="212" cy="164" r="5" fill="var(--sig-amber)" />
+          <!-- robot center -->
+          <polygon points="184,110 196,110 202,120 196,130 184,130 178,120" fill="var(--accent)" />
+          <text x="16" y="24" font-family="IBM Plex Mono" font-size="10" fill="var(--sig-green)">■ PASS · GREEN</text>
+          <text x="16" y="40" font-family="IBM Plex Mono" font-size="10" fill="var(--sig-rose)">■ PASS · RED</text>
+          <text x="292" y="24" font-family="IBM Plex Mono" font-size="10" fill="var(--sig-cyan)">RNG 1.84m</text>
+          <text x="292" y="40" font-family="IBM Plex Mono" font-size="10" fill="var(--sig-amber)">YAW +14.2°</text>
+        </svg>
+      </div>
+    </section>
+
+    <!-- 02 PROJECT CARDS WITH COLOR-RICH VISUALS -->
+    <section>
+      <div class="sec-label">
+        <span class="l">02 · Featured work — quiet cards, vivid diagrams</span>
+        <span class="r">Compare "Semantic" / "Cyberpunk" / "Blade Runner" vs "All Monochrome" above</span>
+      </div>
+      <div class="proj-grid">
+        <!-- ralvaskills -->
+        <article class="frame pcard">
+          <div class="pcard-viz">
+            <svg viewBox="0 0 260 90" width="100%" height="90" aria-hidden="true">
+              <rect x="8" y="28" width="62" height="34" fill="var(--bg-elev2)" stroke="var(--sig-cyan)" stroke-width="1.5" />
+              <text x="39" y="49" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="var(--sig-cyan)">rsk CLI</text>
+              <line x1="70" y1="45" x2="100" y2="45" stroke="var(--sig-cyan)" stroke-width="1.5" />
+              <rect x="100" y="20" width="64" height="50" fill="var(--bg-elev2)" stroke="var(--sig-violet)" stroke-width="1.5" />
+              <text x="132" y="42" text-anchor="middle" font-family="IBM Plex Mono" font-size="9.5" fill="var(--sig-violet)">registry</text>
+              <text x="132" y="56" text-anchor="middle" font-family="IBM Plex Mono" font-size="8.5" fill="var(--fg-muted)">pin + cache</text>
+              <line x1="164" y1="45" x2="192" y2="45" stroke="var(--sig-green)" stroke-width="1.5" />
+              <rect x="192" y="28" width="60" height="34" fill="var(--bg-elev2)" stroke="var(--sig-green)" stroke-width="1.5" />
+              <text x="222" y="49" text-anchor="middle" font-family="IBM Plex Mono" font-size="10" fill="var(--sig-green)">MCP</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-top">
+              <h3>ralvaskills</h3>
+              <span class="status-pill" style="color:var(--sig-green);border-color:color-mix(in srgb,var(--sig-green) 50%,transparent);">● active</span>
+            </div>
+            <p>AI skills framework with registry caching, version pinning via the <code>rsk</code> CLI, and an MCP server.</p>
+            <div class="pcard-foot">
+              <span class="lang"><i class="ldot" style="background:var(--sig-cyan)"></i>Go</span>
+              <div class="chips"><span class="chip">mcp</span><span class="chip">cli</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- Klevor -->
+        <article class="frame pcard">
+          <div class="pcard-viz">
+            <svg viewBox="0 0 260 90" width="100%" height="90" aria-hidden="true">
+              <rect x="12" y="12" width="236" height="66" fill="none" stroke="var(--fg-faint)" stroke-dasharray="3 3" />
+              <path d="M24,62 Q92,16 146,44 T236,30" fill="none" stroke="var(--sig-amber)" stroke-width="2" />
+              <circle cx="76" cy="36" r="6" fill="var(--sig-green)" />
+              <circle cx="152" cy="46" r="6" fill="var(--sig-rose)" />
+              <polygon points="24,56 34,62 24,68" fill="var(--sig-cyan)" />
+              <text x="192" y="68" font-family="IBM Plex Mono" font-size="9" fill="var(--sig-amber)">HAILO-8 · 30FPS</text>
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-top">
+              <h3>Klevor</h3>
+              <span class="status-pill" style="color:var(--sig-amber);border-color:color-mix(in srgb,var(--sig-amber) 50%,transparent);">◆ WRO 2025</span>
+            </div>
+            <p>Team Steel Bot's autonomous robot. YOLOv11 on Raspberry Pi 5, Hailo-8 NPU, and RPLidar C1 navigation.</p>
+            <div class="pcard-foot">
+              <span class="lang"><i class="ldot" style="background:var(--sig-amber)"></i>Python</span>
+              <div class="chips"><span class="chip">npu</span><span class="chip">lidar</span></div>
+            </div>
+          </div>
+        </article>
+
+        <!-- uns-platform -->
+        <article class="frame pcard">
+          <div class="pcard-viz">
+            <svg viewBox="0 0 260 90" width="100%" height="90" aria-hidden="true">
+              <line x1="56" y1="22" x2="112" y2="45" stroke="var(--sig-amber)" stroke-width="1.5" />
+              <line x1="56" y1="45" x2="112" y2="45" stroke="var(--sig-green)" stroke-width="1.5" />
+              <line x1="56" y1="68" x2="112" y2="45" stroke="var(--sig-primary)" stroke-width="1.5" />
+              <line x1="148" y1="45" x2="204" y2="22" stroke="var(--sig-violet)" stroke-width="1.5" />
+              <line x1="148" y1="45" x2="204" y2="45" stroke="var(--sig-cyan)" stroke-width="1.5" />
+              <line x1="148" y1="45" x2="204" y2="68" stroke="var(--sig-primary)" stroke-width="1.5" />
+              <polygon points="114,25 146,25 162,45 146,65 114,65 98,45" fill="var(--sig-violet)" />
+              <text x="130" y="48" text-anchor="middle" font-family="IBM Plex Mono" font-size="9" font-weight="700" fill="#020204">NATS</text>
+              <circle cx="52" cy="22" r="4" fill="var(--sig-amber)" />
+              <circle cx="52" cy="45" r="4" fill="var(--sig-green)" />
+              <circle cx="52" cy="68" r="4" fill="var(--sig-primary)" />
+              <circle cx="208" cy="22" r="4" fill="var(--sig-violet)" />
+              <circle cx="208" cy="45" r="4" fill="var(--sig-cyan)" />
+              <circle cx="208" cy="68" r="4" fill="var(--sig-primary)" />
+            </svg>
+          </div>
+          <div class="pcard-body">
+            <div class="pcard-top">
+              <h3>uns-platform</h3>
+              <span class="status-pill" style="color:var(--sig-violet);border-color:color-mix(in srgb,var(--sig-violet) 50%,transparent);">◇ private</span>
+            </div>
+            <p>Degree thesis: distributed NATS industrial telemetry using hexagonal architecture (OPC UA, Modbus, MQTT).</p>
+            <div class="pcard-foot">
+              <span class="lang"><i class="ldot" style="background:var(--sig-primary)"></i>Thesis</span>
+              <div class="chips"><span class="chip">nats</span><span class="chip">grpc</span></div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- 03 HEXAGONAL ARCHITECTURE STAGE -->
+    <section>
+      <div class="sec-label"><span class="l">03 · Hexagonal bus — monochrome frame, color-coded protocols</span></div>
+      <div class="frame arch">
+        <div class="arch-grid">
+          <div class="col">
+            <div class="node" style="border-left:3px solid var(--sig-amber);"><span>OPC UA</span><small style="color:var(--sig-amber)">inbound</small></div>
+            <div class="node" style="border-left:3px solid var(--sig-green);"><span>Modbus</span><small style="color:var(--sig-green)">inbound</small></div>
+            <div class="node" style="border-left:3px solid var(--sig-primary);"><span>MQTT</span><small style="color:var(--sig-primary)">inbound</small></div>
+          </div>
+          <div class="arrow-col">→</div>
+          <div class="core-box">
+            <div class="core-hex">CORE</div>
+            <strong>Hexagonal Domain · NATS</strong>
+            <span>Ports &amp; adapters isolate telemetry ingestion from consumers.</span>
+          </div>
+          <div class="arrow-col">→</div>
+          <div class="col">
+            <div class="node" style="border-right:3px solid var(--sig-violet);"><span>MCP</span><small style="color:var(--sig-violet)">outbound</small></div>
+            <div class="node" style="border-right:3px solid var(--sig-cyan);"><span>gRPC</span><small style="color:var(--sig-cyan)">outbound</small></div>
+            <div class="node" style="border-right:3px solid var(--sig-primary);"><span>REST</span><small style="color:var(--sig-primary)">outbound</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 04 TERMINAL READOUT -->
+    <section>
+      <div class="sec-label"><span class="l">04 · Terminal output — high-contrast syntax coloring on pure black</span></div>
+      <div class="frame term">
+        <div><span class="prompt">$ </span><span class="cmd">whoami</span></div>
+        <div>Ramón Álvarez · <span class="c-cyan">Computer Engineer</span> · Maracaibo, Venezuela</div>
+        <div style="margin-top:8px;"><span class="prompt">$ </span><span class="cmd">ls projects/</span></div>
+        <div><span class="c-cyan">ralvaskills/</span>  <span class="c-amber">klevor/</span>  <span class="c-green">vtitan/</span>  <span class="c-violet">uns-platform/</span>  <span class="c-primary">wro-fe-2027/</span>  <span class="c-cyan">identity/</span></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="statusbar">
+    <div class="sb-left">
+      <span class="sb-path">~/projects</span>
+      <span>main</span>
+      <span>3 featured · 1 thesis</span>
+    </div>
+    <span>monochrome · ibm · motion: on · ` console</span>
+  </footer>
+
+  <script>
+    document.querySelectorAll("[data-sig]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.documentElement.dataset.signal = b.dataset.sig;
+        document.querySelectorAll("[data-sig]").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+    document.querySelectorAll("[data-m]").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.documentElement.dataset.mark = b.dataset.m;
+        document.querySelectorAll("[data-m]").forEach((x) => x.classList.toggle("active", x === b));
+      });
+    });
+  </script>
+</body>
+</html>
