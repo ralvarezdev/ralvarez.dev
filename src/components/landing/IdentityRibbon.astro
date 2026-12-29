@@ -1,0 +1,109 @@
+---
+/**
+ * Compact scannable identity and proof ribbon directly below the landing hero.
+ * Strictly reads verified facts from src/lib/site.ts (profile.md source of truth).
+ */
+import { competitions, education, identity, routes } from "../../lib/site";
+
+interface Props {
+  summary: string;
+}
+
+const { summary } = Astro.props;
+---
+
+<section id="overview" class="ribbon" aria-label="Profile snapshot">
+  <div class="ribbon-inner">
+    <dl class="ribbon-facts">
+      <div>
+        <dt>Role</dt>
+        <dd>{identity.role} · {identity.location}</dd>
+      </div>
+      <div>
+        <dt>Education</dt>
+        <dd>{education.degree}, {education.honours}</dd>
+      </div>
+      <div>
+        <dt>Robotics</dt>
+        <dd>{competitions.length} national qualifications</dd>
+      </div>
+      <div>
+        <dt>Portfolio</dt>
+        <dd>{summary}</dd>
+      </div>
+    </dl>
+    <a class="ribbon-link fx-press" href={routes.about.href}>About →</a>
+  </div>
+</section>
+
+<style>
+  .ribbon {
+    border-bottom: var(--hairline);
+    background: var(--bg-elev);
+  }
+  .ribbon-inner {
+    width: min(var(--shell-landing, 1240px), 100%);
+    margin-inline: auto;
+    padding: var(--s-4) var(--gutter);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4) var(--s-5);
+  }
+  .ribbon-facts {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--s-3) var(--s-5);
+    flex: 1 1 560px;
+    min-width: 0;
+  }
+  .ribbon-facts > div {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  dt {
+    font: var(--fs-micro) / var(--lh-tight) var(--font-mono);
+    letter-spacing: var(--track-snug);
+    color: var(--accent-3);
+  }
+  dd {
+    font: var(--fs-small) / var(--lh-snug) var(--font-sans);
+    color: var(--fg);
+  }
+  .ribbon-link {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 0 var(--s-3h);
+    border: 1px solid var(--control-border);
+    background: var(--bg);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    white-space: nowrap;
+  }
+  .ribbon-link:hover,
+  .ribbon-link:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+    text-decoration: none;
+  }
+  @media (pointer: coarse) {
+    .ribbon-link {
+      min-height: 44px;
+    }
+  }
+  @media (max-width: 960px) {
+    .ribbon-facts {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 520px) {
+    .ribbon-facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

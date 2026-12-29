@@ -51,7 +51,7 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
 
     <PlatformFlow />
 
-    <div class="build-grid">
+    <div class="build-grid" data-builds-state="all">
       {builds.map((p) => {
         const href = p.slug ? `/projects/${p.slug}` : "/projects";
         const catId = p.category ?? "app";
@@ -106,6 +106,7 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
 <style>
   .builds {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-6);
   }
   .band-head {
@@ -114,8 +115,12 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--s-4) var(--s-5);
+    min-width: 0;
     padding-bottom: var(--s-5);
     border-bottom: var(--hairline);
+  }
+  .band-head > * {
+    min-width: 0;
   }
   .band-kicker {
     margin-bottom: var(--s-2);
@@ -137,6 +142,8 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
     display: flex;
     flex-wrap: wrap;
     gap: var(--s-2);
+    min-width: 0;
+    max-width: 100%;
   }
   :global(html:not(.fx-js)) .filters {
     display: none;
@@ -150,7 +157,7 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     letter-spacing: var(--track-snug);
     cursor: pointer;
     white-space: nowrap;
@@ -177,6 +184,39 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr));
     gap: var(--s-4);
+  }
+  /* Balanced bento spans when showing all 7 builds so no row ends with a lone orphan. */
+  @media (min-width: 1080px) {
+    .build-grid[data-builds-state="all"] {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .build-grid[data-builds-state="all"] .build-card:nth-child(1),
+    .build-grid[data-builds-state="all"] .build-card:nth-child(4) {
+      grid-column: span 2;
+    }
+  }
+  @media (min-width: 680px) and (max-width: 1079px) {
+    .build-grid[data-builds-state="all"] {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .build-grid[data-builds-state="all"] .build-card:nth-child(1) {
+      grid-column: span 2;
+    }
+  }
+  @media (max-width: 640px) {
+    .filters {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      padding-right: var(--s-5);
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+    }
+    .filter-pill {
+      flex: none;
+    }
   }
   .build-card {
     display: flex;
@@ -248,7 +288,7 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
     display: inline-flex;
     align-items: center;
     min-height: 32px;
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     white-space: nowrap;
   }
   .act-primary {
@@ -266,10 +306,21 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
   .act-link {
     padding-inline: var(--s-1);
     color: var(--fg-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
+  }
+  .act-link[target="_blank"]::after {
+    content: "↗";
+    margin-left: 0.3em;
+    display: inline-block;
+    color: var(--accent-3);
+    text-decoration: none;
   }
   .act-link:hover,
   .act-link:focus-visible {
     color: var(--accent);
+    text-decoration-color: var(--accent);
   }
   @media (pointer: coarse) {
     .filter-pill,
@@ -295,11 +346,13 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
   if (root) {
     const buttons = [...root.querySelectorAll<HTMLButtonElement>("[data-build-filter]")];
     const cards = [...root.querySelectorAll<HTMLElement>("[data-build-card]")];
+    const grid = root.querySelector<HTMLElement>("[data-builds-state]");
     const countEl = root.querySelector<HTMLElement>("[data-builds-count]");
     const total = Number(countEl?.dataset.total ?? cards.length);
 
     const applyFilter = (cat: string, label: string): void => {
       let shown = 0;
+      if (grid) grid.dataset.buildsState = cat === "all" ? "all" : "filtered";
       for (const card of cards) {
         const match = cat === "all" || card.dataset.buildCat === cat;
         card.hidden = !match;

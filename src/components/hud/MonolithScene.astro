@@ -1,0 +1,77 @@
+---
+/**
+ * Extruded 2.5D/3D Monolith RA footer emblem with gentle pointer tilt and a
+ * cyan pulse on click. Falls back cleanly to static BrandMark SVG when JS is
+ * off or reduced motion is enabled.
+ */
+import BrandMark from "./BrandMark.astro";
+
+interface Props {
+  /** Edge length of the square container. */
+  size?: string;
+  /** Optional small caption underneath. */
+  label?: string;
+  class?: string;
+}
+
+const { size = "180px", label, class: cls } = Astro.props;
+---
+
+<div class:list={["monolith-wrap", cls]}>
+  <div class="monolith" data-fx-scene="monolith" style={`--monolith-size:${size}`} aria-hidden="true">
+    <canvas data-monolith-canvas></canvas>
+    <div class="monolith-fallback">
+      <BrandMark size={112} tone="accent" />
+    </div>
+  </div>
+  {label && <p class="cap type-label">{label}</p>}
+</div>
+
+<style>
+  .monolith-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--s-2h);
+  }
+  .monolith {
+    position: relative;
+    width: var(--monolith-size, 180px);
+    height: var(--monolith-size, 180px);
+    cursor: pointer;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .monolith-fallback {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    background-image: radial-gradient(var(--border) 1px, transparent 1.5px);
+    background-size: 18px 18px;
+  }
+  :global(html.fx-js) .monolith-fallback {
+    display: none;
+  }
+  :global(html:not(.fx-js)) canvas {
+    display: none;
+  }
+  .cap {
+    margin: 0;
+    text-align: center;
+    text-transform: none;
+    letter-spacing: var(--track-snug);
+  }
+</style>
+
+<script>
+  import { mountMonolith } from "../../lib/scenes/monolith";
+  import { mountScenes } from "../../lib/scenes/mount";
+
+  mountScenes("monolith", (root) => mountMonolith(root));
+</script>

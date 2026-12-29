@@ -26,9 +26,9 @@ const pick = (slug: string, fallbackIndex: number): SceneProject | undefined =>
 
 const items = [
   { key: "ralvaskills" as const, index: "01", project: pick("ralvaskills", 0), flip: false, wide: true },
-  { key: "klevor" as const, index: "02", project: pick("klevor", 1), flip: true, wide: false },
-  { key: "vtitan" as const, index: "03", project: pick("vtitan", 2), flip: false, wide: false },
-  { key: "identity" as const, index: "04", project: pick("identity", 3), flip: true, wide: true },
+  { key: "identity" as const, index: "02", project: pick("identity", 3), flip: true, wide: true },
+  { key: "klevor" as const, index: "03", project: pick("klevor", 1), flip: false, wide: false },
+  { key: "vtitan" as const, index: "04", project: pick("vtitan", 2), flip: true, wide: false },
 ].filter((entry): entry is typeof entry & { project: SceneProject } => Boolean(entry.project));
 ---
 
@@ -53,13 +53,13 @@ const items = [
               <span class="seq">{index}</span>
               {project.lang && <span class="lang">{project.lang}</span>}
               {project.status && (
-                <span style={slug ? `view-transition-name: vt-project-status-${slug}` : undefined}>
+                <span style={slug ? `view-transition-name: proj-status-${slug}` : undefined}>
                   <StatusChip status={project.status} />
                 </span>
               )}
             </div>
 
-            <h3 style={slug ? `view-transition-name: vt-project-title-${slug}` : undefined}>
+            <h3 style={slug ? `view-transition-name: proj-title-${slug}` : undefined}>
               <a href={href}>{project.name}</a>
             </h3>
 
@@ -227,7 +227,7 @@ const items = [
     color: var(--fg-muted);
   }
   h3 {
-    font: var(--fw-bold) clamp(1.75rem, 3vw, 2.25rem) / var(--lh-tight) var(--font-sans);
+    font: var(--fw-bold) var(--fs-h2) / var(--lh-tight) var(--font-sans);
     letter-spacing: var(--track-display);
   }
   h3 a {
@@ -291,9 +291,20 @@ const items = [
   .act-link {
     padding-inline: var(--s-1);
     color: var(--fg-muted);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
+  }
+  .act-link[target="_blank"]::after {
+    content: "↗";
+    margin-left: 0.3em;
+    display: inline-block;
+    color: var(--accent-3);
+    text-decoration: none;
   }
   .act-link:hover {
     color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   .stage-wrap {

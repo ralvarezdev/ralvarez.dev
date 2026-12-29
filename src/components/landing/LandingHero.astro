@@ -29,16 +29,13 @@ const { identity = sceneIdentity } = Astro.props;
             <a class="btn-primary fx-press" href="#systems">Explore systems</a>
           </span>
           <a class="btn-ghost fx-press" href="/projects">Open workspace</a>
-          <button type="button" class="btn-ghost btn-console fx-press" data-fxc-launch aria-keyshortcuts="Control+K">
-            Console <kbd aria-hidden="true">Ctrl+K</kbd>
-          </button>
         </div>
       </div>
 
       <div class="hero-ctls">
         <button type="button" class="hud-ctl fx-press" data-sig-pause>Pause motion</button>
         <button type="button" class="hud-ctl sig-js-only fx-press" data-sig-replay>Replay scan</button>
-        <span class="hud-hint sig-js-only" aria-hidden="true">click field to pulse</span>
+        <span class="hud-hint sig-js-only" aria-hidden="true">Click field to pulse</span>
       </div>
     </div>
   </NameSignal>
@@ -70,7 +67,7 @@ const { identity = sceneIdentity } = Astro.props;
     flex-wrap: wrap;
     gap: var(--s-2) var(--s-5);
     list-style: none;
-    font: var(--fs-micro) / var(--lh-ui) var(--font-mono);
+    font: var(--fs-small) / var(--lh-ui) var(--font-mono);
     letter-spacing: var(--track-snug);
     color: var(--fg-muted);
   }
@@ -152,7 +149,7 @@ const { identity = sceneIdentity } = Astro.props;
     background: color-mix(in srgb, var(--bg-elev) 82%, transparent);
     border: 1px solid var(--control-border);
     color: var(--fg-muted);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -185,6 +182,10 @@ const { identity = sceneIdentity } = Astro.props;
     }
   }
   @media (max-width: 640px) {
+    .hero-dock {
+      gap: var(--s-3);
+      padding-top: var(--s-3);
+    }
     .actions {
       width: 100%;
     }
@@ -193,7 +194,6 @@ const { identity = sceneIdentity } = Astro.props;
       flex: 1 1 auto;
       padding-inline: var(--s-4);
     }
-    .btn-console kbd,
     .hud-hint {
       display: none;
     }
@@ -201,7 +201,7 @@ const { identity = sceneIdentity } = Astro.props;
       width: 100%;
     }
     .hud-ctl {
-      min-height: 40px;
+      min-height: 44px;
       flex: 1 1 0;
     }
   }

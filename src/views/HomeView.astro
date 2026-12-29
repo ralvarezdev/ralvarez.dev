@@ -3,6 +3,7 @@ import StatusBar from "../components/hud/StatusBar.astro";
 import ArchitectureStage from "../components/landing/ArchitectureStage.astro";
 import BuildsShowcase from "../components/landing/BuildsShowcase.astro";
 import EngineeringDossier from "../components/landing/EngineeringDossier.astro";
+import IdentityRibbon from "../components/landing/IdentityRibbon.astro";
 import LandingFooter from "../components/landing/LandingFooter.astro";
 import LandingHero from "../components/landing/LandingHero.astro";
 import SystemsShowcase from "../components/landing/SystemsShowcase.astro";
@@ -23,9 +24,10 @@ const { projects, summary } = Astro.props;
 <WaypointRail />
 <main id="main" class="landing">
   <LandingHero identity={sceneIdentity} />
+  <IdentityRibbon summary={summary} />
   <SystemsShowcase projects={projects} summary={summary} />
-  <BuildsShowcase projects={projects} />
   <ArchitectureStage projects={projects} />
+  <BuildsShowcase projects={projects} />
   <EngineeringDossier projects={projects} />
   <LandingFooter />
 </main>
@@ -41,9 +43,9 @@ const { projects, summary } = Astro.props;
     min-width: 0;
   }
   .landing .band {
-    width: min(1240px, 100%);
+    width: min(var(--shell-landing), 100%);
     margin-inline: auto;
-    padding: clamp(var(--s-7), 8vw, 104px) clamp(var(--s-4), 4vw, var(--s-7));
+    padding: clamp(var(--s-7), 7vw, 96px) var(--gutter);
   }
   .landing .band--defer {
     min-width: 0;
@@ -55,9 +57,10 @@ const { projects, summary } = Astro.props;
     border-top: 0;
   }
   .landing #hero,
+  .landing #overview,
   .landing #systems,
-  .landing #builds,
   .landing #architecture,
+  .landing #builds,
   .landing #dossier,
   .landing #profile {
     scroll-margin-top: calc(var(--mast-h, 50px) + var(--s-3));

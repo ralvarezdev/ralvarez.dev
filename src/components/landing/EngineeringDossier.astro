@@ -112,7 +112,7 @@ const environments = [
 
     <div class="matrix-grid">
       {matrix.groups.map((group) => (
-        <div class="matrix-group fx-frame">
+        <div class="matrix-group fx-frame" data-group-id={group.id}>
           <h4 class="group-cap">{group.label}</h4>
           <ul class="tech-list">
             {group.items.map((item) => (
@@ -160,6 +160,7 @@ const environments = [
 <style>
   .dossier {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-7);
   }
   .band-head {
@@ -179,6 +180,7 @@ const environments = [
   }
   .block {
     display: grid;
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--s-4);
   }
   .block-head {
@@ -206,7 +208,7 @@ const environments = [
     border: 1px solid var(--control-border);
     background: var(--bg-elev);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     white-space: nowrap;
   }
   .block-link:hover,
@@ -227,8 +229,8 @@ const environments = [
   .stop {
     display: flex;
     flex-direction: column;
-    gap: var(--s-2);
-    padding: var(--s-5);
+    gap: var(--s-1h);
+    padding: var(--s-4);
   }
   .node-hex {
     width: 12px;
@@ -255,9 +257,20 @@ const environments = [
     align-items: center;
     min-height: 28px;
     color: var(--fg);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in srgb, var(--accent-3) 65%, var(--control-border));
+  }
+  .entry a::after {
+    content: "→";
+    margin-left: 0.3em;
+    display: inline-block;
+    color: var(--accent-3);
+    text-decoration: none;
   }
   .entry a:hover {
     color: var(--accent);
+    text-decoration-color: var(--accent);
   }
 
   .group-cap {
@@ -284,7 +297,7 @@ const environments = [
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     cursor: pointer;
   }
   .matrix-clear[hidden] {
@@ -313,7 +326,7 @@ const environments = [
     border: 1px solid var(--border);
     background: var(--bg-elev);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     transition:
       border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),
       background-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease);
@@ -340,6 +353,24 @@ const environments = [
     grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
     gap: var(--s-4);
   }
+  /* Balanced spans for the 7 verified skill groups: largest groups widen, zero orphans. */
+  @media (min-width: 960px) {
+    .matrix-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .matrix-group[data-group-id="backend"],
+    .matrix-group[data-group-id="tooling"] {
+      grid-column: span 2;
+    }
+  }
+  @media (min-width: 641px) and (max-width: 959px) {
+    .matrix-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .matrix-group[data-group-id="backend"] {
+      grid-column: span 2;
+    }
+  }
   .matrix-group {
     display: flex;
     flex-direction: column;
@@ -356,12 +387,12 @@ const environments = [
     display: inline-flex;
     align-items: center;
     gap: var(--s-1h);
-    min-height: 28px;
+    min-height: 30px;
     padding: 0 var(--s-2h);
-    border: 1px solid var(--control-border);
-    background: var(--bg);
+    border: 1px solid color-mix(in srgb, var(--control-border) 48%, var(--border));
+    background: var(--bg-elev2);
     color: var(--fg);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     cursor: pointer;
     transition:
       border-color calc(var(--fx-dur-lock) * var(--fx-speed)) var(--fx-ease),

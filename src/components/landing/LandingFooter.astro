@@ -4,12 +4,12 @@
  * paragraphs from src/lib/site.ts and only the three approved public links.
  */
 import { identity, links } from "../../lib/site";
-import HexFigure from "../hud/HexFigure.astro";
+import MonolithScene from "../hud/MonolithScene.astro";
 ---
 
 <section id="profile" class="band band--defer profile" aria-labelledby="profile-h">
   <div class="mark">
-    <HexFigure size="180px" label="ralvarez.dev" />
+    <MonolithScene size="180px" label="ralvarez.dev" />
   </div>
 
   <div class="bio-col">
@@ -33,9 +33,6 @@ import HexFigure from "../hud/HexFigure.astro";
       <a class="fx-press" href={links.github} rel="noopener noreferrer" target="_blank">GitHub</a>
       <a class="fx-press" href={links.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn</a>
       <a class="fx-press" href={`mailto:${links.email}`}>{links.email}</a>
-      <button type="button" class="profile-cmd fx-press" data-fxc-launch aria-keyshortcuts="Control+K">
-        Open console
-      </button>
     </nav>
   </div>
 </section>
@@ -92,7 +89,18 @@ import HexFigure from "../hud/HexFigure.astro";
     font: var(--fs-small) / var(--lh-none) var(--font-mono);
     color: var(--accent);
     cursor: pointer;
-    list-style-position: inside;
+    list-style: none;
+  }
+  .es-bio summary::-webkit-details-marker {
+    display: none;
+  }
+  .es-bio summary::before {
+    content: '▸ ';
+    color: var(--accent-3);
+    margin-right: var(--s-1);
+  }
+  .es-bio[open] summary::before {
+    content: '▾ ';
   }
   .es-bio summary:hover {
     color: var(--fg);
@@ -125,8 +133,7 @@ import HexFigure from "../hud/HexFigure.astro";
     gap: var(--s-2h) var(--s-4);
     margin-top: var(--s-2);
   }
-  .profile-links a,
-  .profile-cmd {
+  .profile-links a {
     display: inline-flex;
     align-items: center;
     min-height: 36px;
@@ -139,15 +146,16 @@ import HexFigure from "../hud/HexFigure.astro";
     overflow-wrap: anywhere;
   }
   .profile-links a:hover,
-  .profile-cmd:hover,
-  .profile-links a:focus-visible,
-  .profile-cmd:focus-visible {
+  .profile-links a:focus-visible {
     border-color: var(--accent);
     color: var(--accent);
     text-decoration: none;
   }
-  :global(html:not(.fx-js)) .profile-cmd {
-    display: none;
+  @media (pointer: coarse) {
+    .profile-links a,
+    .es-bio summary {
+      min-height: 44px;
+    }
   }
 
   @media (max-width: 760px) {
