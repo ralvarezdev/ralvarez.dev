@@ -88,8 +88,11 @@ export function buildDiagram(): Diagram {
     if (!Number.isInteger(r) || !Number.isInteger(c) || r < 0 || r >= H || c < 0 || c >= W) {
       throw new Error(`cell out of bounds: row ${r} col ${c}`);
     }
-    CH[r][c] = ch;
-    KD[r][c] = k;
+    const rowCh = CH[r];
+    const rowKd = KD[r];
+    if (!rowCh || !rowKd) return;
+    rowCh[c] = ch;
+    rowKd[c] = k;
   };
   const hline = (r: number, c0: number, c1: number, ch: string, k: Kind): void => {
     for (let c = c0; c <= c1; c++) set(r, c, ch, k);
@@ -98,7 +101,10 @@ export function buildDiagram(): Diagram {
     for (let r = r0; r <= r1; r++) set(r, c, ch, k);
   };
   const label = (r: number, c: number, s: string, k: Kind): number => {
-    for (let i = 0; i < s.length; i++) set(r, c + i, s[i], k);
+    for (let i = 0; i < s.length; i++) {
+      const ch = s[i];
+      if (ch !== undefined) set(r, c + i, ch, k);
+    }
     return c + s.length;
   };
 
@@ -116,7 +122,8 @@ export function buildDiagram(): Diagram {
       for (let c = c0 + 1; c < cR; c++) set(r, c, "─", kind);
     });
     [R_A, R_MAIN, R_C].forEach((r, i) => {
-      label(r, c0 + 2, names[i], kind);
+      const name = names[i];
+      if (name !== undefined) label(r, c0 + 2, name, kind);
       // the wall the wire meets becomes a tee, so the junction reads as a
       // connection rather than as two lines that happen to touch
       set(r, wallCol, wallCol === c0 ? "┤" : "├", kind);
@@ -293,12 +300,13 @@ export function buildDiagram(): Diagram {
     let run = "";
     let role: Kind | null = null;
     for (let c = 0; c < W; c++) {
-      if (KD[r][c] !== role) {
+      const kd = KD[r]?.[c] ?? null;
+      if (kd !== role) {
         if (run) html += role ? `<span class="k-${role}">${esc(run)}</span>` : esc(run);
         run = "";
-        role = KD[r][c];
+        role = kd;
       }
-      run += row[c];
+      run += row[c] ?? " ";
     }
     if (run) html += role ? `<span class="k-${role}">${esc(run)}</span>` : esc(run);
     return { text: row.join(""), html };

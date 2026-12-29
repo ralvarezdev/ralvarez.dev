@@ -16,3 +16,5 @@ Audit 2026-12-27 — Skill-based improvements.
 - fx kernel is a strength, not a finding: `src/lib/fx/` (loop/stage/palette/motion/projection, 1574 lines) already centralizes rAF lifecycle, palette reading, reduced-motion and projection — the scene modules correctly consume it; the violations above (hardcoded `#fff`, mirrored constants) are the only leaks.
 
 Source: repo-audit-2026-12-27/ralvarez-dev.md
+
+Resolution (2026-12-29): extracted `src/lib/diagram-geometry.ts` (+ `tests/diagram-geometry.test.ts`), `parseColophonPalettes()` in `src/lib/contrast.ts`, and `PlatformFlow` builders in `src/lib/landing/platform-flow.ts`; shared `pickTheme()` across `ThemePicker`, `FxControls`, and `ColophonView`; flattened `commands.ts` `route`/`speed` handlers via `isRouteEffect`/`clampSpeed`.

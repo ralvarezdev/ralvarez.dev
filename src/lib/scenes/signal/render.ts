@@ -6,7 +6,7 @@
 
 import { clamp, type StageContext } from "../../fx";
 import { TIMELINE } from "./build";
-import { buildSpriteAtlas, canvasOf } from "./glyphs";
+import { buildSpriteAtlas, canvasOf, RASTER_MASK_COLOR } from "./glyphs";
 import type { SignalSim } from "./sim";
 
 export interface SignalRenderer {
@@ -19,7 +19,7 @@ export interface SignalRenderer {
 
 export function createSignalRenderer(): SignalRenderer {
   // Initial white mask defaults overwritten by CSS token colours on first theme read.
-  let colours: readonly string[] = ["#fff", "#fff", "#fff", "#fff"];
+  let colours: readonly string[] = [RASTER_MASK_COLOR, RASTER_MASK_COLOR, RASTER_MASK_COLOR, RASTER_MASK_COLOR];
   let mono = "monospace";
   let atlas: HTMLCanvasElement | null = null;
   let spriteSize = 4;

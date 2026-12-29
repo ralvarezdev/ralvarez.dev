@@ -55,7 +55,7 @@ const defaultSummary = `${builds.length} build${builds.length === 1 ? "" : "s"} 
       {builds.map((p) => {
         const href = p.slug ? `/projects/${p.slug}` : "/projects";
         const catId = p.category ?? "app";
-        const catLabel = CATEGORY_LABELS[catId] ?? catId;
+        const catLabel = (CATEGORY_LABELS as Readonly<Record<string, string>>)[catId] ?? catId;
         const isPrivate = p.source === "private";
         return (
           <article

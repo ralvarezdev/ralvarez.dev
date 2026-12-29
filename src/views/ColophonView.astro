@@ -12,51 +12,12 @@ import Frame from "../components/hud/Frame.astro";
 import SectionLabel from "../components/hud/SectionLabel.astro";
 import StatusBar from "../components/hud/StatusBar.astro";
 import Workspace from "../components/Workspace.astro";
+import { parseColophonPalettes } from "../lib/contrast";
 import { PAIRINGS } from "../lib/fonts";
 import { routes } from "../lib/site";
 import tokensCss from "../styles/tokens.css?raw";
 
-function luminance(hex: string): number {
-  const h = hex.replace("#", "");
-  const [r, g, b] = [0, 2, 4]
-    .map((i) => Number.parseInt(h.slice(i, i + 2), 16) / 255)
-    .map((c) => (c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-function contrast(fg: string, bg: string): number {
-  const a = luminance(fg);
-  const b = luminance(bg);
-  const [hi, lo] = a > b ? [a, b] : [b, a];
-  return (hi + 0.05) / (lo + 0.05);
-}
-
-const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-]+['"]\])\s*\{([^}]*)\}/g)].map(
-  ([, selector, body]) => {
-    const id = selector.match(/data-theme=['"]([\w-]+)['"]/)?.[1] ?? "unnamed";
-    const tokens: Record<string, string> = {};
-    for (const [, key, raw] of body.matchAll(/--([\w-]+):\s*([^;]+);/g)) {
-      const value = raw.trim();
-      if (value.startsWith("#")) tokens[key] = value;
-    }
-    return {
-      id,
-      swatches: [
-        tokens.bg,
-        tokens["bg-elev"],
-        tokens.fg,
-        tokens.accent,
-        tokens["accent-2"],
-        tokens["accent-3"],
-        tokens.success,
-      ].filter((v): v is string => Boolean(v)),
-      fgBg: tokens.fg && tokens.bg ? contrast(tokens.fg, tokens.bg) : 0,
-      fgElevated: tokens.fg && tokens["bg-elev"] ? contrast(tokens.fg, tokens["bg-elev"]) : 0,
-      mutedBg: tokens["fg-muted"] && tokens.bg ? contrast(tokens["fg-muted"], tokens.bg) : 0,
-      accentBg: tokens.accent && tokens.bg ? contrast(tokens.accent, tokens.bg) : 0,
-    };
-  },
-);
+const palettes = parseColophonPalettes(tokensCss);
 ---
 
 <Workspace>
@@ -648,17 +609,9 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
 </style>
 
 <script>
-  import { DEFAULT_PAIRING } from "../lib/fonts";
-  import { EVENT_THEME, STORE, motion, setTheme } from "../lib/fx";
+  import { DEFAULT_PAIRING, loadPairingCss } from "../lib/fonts";
+  import { EVENT_THEME, motion, pickTheme, STORE } from "../lib/fx";
   import { DEFAULT_THEME, isThemeId } from "../lib/themes";
-
-  const PAIRING_CSS: Record<string, () => Promise<unknown>> = {
-    inter: () => import("../styles/fonts/inter.css"),
-    space: () => import("../styles/fonts/space.css"),
-    dm: () => import("../styles/fonts/dm.css"),
-    outfit: () => import("../styles/fonts/outfit.css"),
-    mono: () => import("../styles/fonts/mono.css"),
-  };
 
   const stateEl = document.querySelector<HTMLElement>("[data-co-motion-state]");
   const reduceBtn = document.querySelector<HTMLButtonElement>("[data-co-reduce]");
@@ -698,9 +651,7 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
   for (const btn of themeBtns) {
     btn.addEventListener("click", () => {
       const id = btn.dataset.colophonTheme ?? "";
-      if (!isThemeId(id)) return;
-      const r = btn.getBoundingClientRect();
-      setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, () => syncTheme(id));
+      pickTheme(id, btn, syncTheme);
     });
   }
 
@@ -719,9 +670,7 @@ const palettes = [...tokensCss.matchAll(/(?::root\s*,\s*)?(\[data-theme=['"][\w-
           .querySelectorAll<HTMLElement>("[data-set-font]")
           .forEach((el) => el.setAttribute("aria-checked", String(el.dataset.setFont === id)));
       };
-      const load = PAIRING_CSS[id];
-      if (!load || id === DEFAULT_PAIRING) apply();
-      else void load().then(apply, apply);
+      void loadPairingCss(id).then(apply);
     });
   }
 

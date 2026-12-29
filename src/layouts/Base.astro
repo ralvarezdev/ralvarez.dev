@@ -9,7 +9,7 @@ import ibmSansLatin from "@fontsource/ibm-plex-sans/files/ibm-plex-sans-latin-40
 import FxHead from "../components/fx/FxHead.astro";
 import { DEFAULT_PAIRING } from "../lib/fonts";
 import { STORE } from "../lib/fx/constants";
-import { canonicalUrl } from "../lib/meta";
+import { canonicalUrl, SITE_ORIGIN } from "../lib/meta";
 import { identity, links } from "../lib/site";
 import { DEFAULT_THEME } from "../lib/themes";
 import PageChrome from "./PageChrome.astro";
@@ -42,7 +42,7 @@ const {
 // 404 pointed at /404/, which does not exist.
 const canonical = canonicalUrl(Astro.url.pathname, { noindex: bare || noindex }, Astro.site?.origin);
 const desc = description ?? `${identity.name} — ${identity.title}. ${identity.location}. ${links.github}`;
-const ogImage = new URL(ogImageProp ?? "/og.png", Astro.site ?? "https://ralvarez.dev");
+const ogImage = new URL(ogImageProp ?? "/og.png", Astro.site ?? SITE_ORIGIN);
 const ogAlt = ogImageAlt ?? `${identity.name}: ${identity.title}`;
 ---
 

@@ -12,7 +12,7 @@
  */
 
 import { clamp, hash } from "../../fx";
-import { BODY_I, canvasOf, DUST_I, EDGE_I, glyph } from "./glyphs";
+import { BODY_I, canvasOf, DUST_I, EDGE_I, glyph, RASTER_MASK_COLOR } from "./glyphs";
 
 /** Sequence, in simulation seconds. Every phase is a pure function of t. */
 export const TIMELINE = {
@@ -149,11 +149,11 @@ export function buildParticles(
   rx.letterSpacing = `${fs * 0.07}px`;
   rx.textAlign = "center";
   rx.textBaseline = "alphabetic";
-  // Alpha-sampling raster mask: opaque white fill and stroke guarantee a heavy silhouette.
-  rx.fillStyle = "#fff";
+  // Alpha-sampling raster mask: opaque mask ink guarantees a heavy silhouette.
+  rx.fillStyle = RASTER_MASK_COLOR;
   // Fill AND stroke: a font without a real 900 weight renders thin, which would
   // starve the interior of particles. The stroke guarantees a heavy silhouette.
-  rx.strokeStyle = "#fff";
+  rx.strokeStyle = RASTER_MASK_COLOR;
   rx.lineJoin = "round";
   rx.lineWidth = fs * 0.05;
   l.lines.forEach((line, i) => {

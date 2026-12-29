@@ -2,10 +2,10 @@
 import Base from "../../layouts/Base.astro";
 import { getPublicProjects } from "../../lib/content";
 import { documentTitle } from "../../lib/meta";
-import { type ProjectEntry, sortProjects } from "../../lib/projects";
+import { sortProjects } from "../../lib/projects";
 import ProjectsIndexView from "../../views/ProjectsIndexView.astro";
 
-const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
+const projects = sortProjects(await getPublicProjects());
 ---
 
 <Base

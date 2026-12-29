@@ -16,3 +16,5 @@ Audit 2026-12-27 — Constants & magic values.
 - `src/lib/scenes/lidar-render.ts:243` — inline loop bound `14` in a render loop. — Named constant next to the other scene constants.
 
 Source: repo-audit-2026-12-27/ralvarez-dev.md
+
+Resolution (2026-12-29): imported `ROUTE_EFFECTS`/`SPEED_MIN`/`SPEED_MAX`/`clampSpeed`/`isRouteEffect` in `src/lib/console/commands.ts`, used `DEFAULT_THEME` in `FxControls.astro`, used `SITE_ORIGIN` in `sitemap.xml.ts` and `Base.astro`, named `RASTER_MASK_COLOR` in `src/lib/scenes/signal/`, hoisted geometry constants to `src/lib/diagram-geometry.ts`, exported `LANDING_CHAPTERS` from `src/lib/site.ts`, and named `PUCK_SEGMENTS` in `src/lib/scenes/lidar-render.ts`.

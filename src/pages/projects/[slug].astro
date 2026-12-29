@@ -3,7 +3,7 @@ import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import { getPublicProjects } from "../../lib/content";
 import { documentTitle } from "../../lib/meta";
-import { type ProjectEntry, sortProjects } from "../../lib/projects";
+import { sortProjects } from "../../lib/projects";
 import { projectJsonLd } from "../../lib/structured-data";
 import ProjectView from "../../views/ProjectView.astro";
 
@@ -21,7 +21,7 @@ export async function getStaticPaths() {
 }
 
 const { project } = Astro.props;
-const projects = sortProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
+const projects = sortProjects(await getPublicProjects());
 
 const { Content } = await render(project);
 ---
@@ -32,7 +32,7 @@ const { Content } = await render(project);
   ogImage={`/og/${project.id}.png`}
   ogImageAlt={`${project.data.name} — ${project.data.summary.replace(/\s+/g, ' ').trim()}`}
 >
-  <ProjectView project={project as unknown as ProjectEntry} projects={projects}>
+  <ProjectView project={project} projects={projects}>
     <Content />
   </ProjectView>
   <script type="application/ld+json" set:html={projectJsonLd({

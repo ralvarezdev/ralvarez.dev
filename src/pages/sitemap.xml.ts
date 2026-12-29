@@ -1,5 +1,6 @@
 import type { APIRoute } from "astro";
 import { getPublicProjects, getPublishedPosts } from "../lib/content";
+import { SITE_ORIGIN } from "../lib/meta";
 import { getNavRoutes } from "../lib/nav";
 import { isoDate } from "../lib/projects";
 
@@ -9,7 +10,7 @@ import { isoDate } from "../lib/projects";
  * noindex and left out. URLs end in a slash, matching each page's canonical.
  */
 export const GET: APIRoute = async ({ site }) => {
-  const origin = site ?? new URL("https://ralvarez.dev");
+  const origin = site ?? new URL(SITE_ORIGIN);
   const slashed = (path: string): string => (path === "/" ? path : `${path.replace(/\/$/, "")}/`);
 
   const projects = await getPublicProjects();

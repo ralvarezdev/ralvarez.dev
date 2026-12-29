@@ -30,7 +30,7 @@ import tokensCss from "../styles/tokens.css?raw";
  */
 const swatchCss = (() => {
   const rules: string[] = [];
-  for (const [, selector, body] of tokensCss.matchAll(/(\[data-theme=['"][\w-]+['"]\])\s*\{([^}]*)\}/g)) {
+  for (const [, selector = "", body = ""] of tokensCss.matchAll(/(\[data-theme=['"][\w-]+['"]\])\s*\{([^}]*)\}/g)) {
     const id = selector.match(/data-theme=['"]([\w-]+)['"]/)?.[1];
     if (!id) continue;
     const token = (name: string) => body.match(new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`))?.[1];
@@ -363,40 +363,10 @@ const { compact = false, up = false } = Astro.props;
    * page renders in the fallback before snapping, which is exactly the reflow
    * --dur-swap would then animate.
    */
-  import { DEFAULT_PAIRING } from '../lib/fonts';
+  import { DEFAULT_PAIRING, loadPairingCss } from '../lib/fonts';
   import { EVENT_THEME, STORE } from '../lib/fx/constants';
-  import { setTheme } from '../lib/fx/theme';
-  import { DEFAULT_THEME, isThemeId, themes } from '../lib/themes';
-
-  /**
-   * The stylesheet of each pairing. The default one is in every page already
-   * (Base.astro), so it has no entry. Each import is its own chunk: Vite
-   * resolves it once the stylesheet has loaded.
-   */
-  const PAIRING_CSS: Record<string, () => Promise<unknown>> = {
-    inter: () => import('../styles/fonts/inter.css'),
-    space: () => import('../styles/fonts/space.css'),
-    dm: () => import('../styles/fonts/dm.css'),
-    outfit: () => import('../styles/fonts/outfit.css'),
-    mono: () => import('../styles/fonts/mono.css'),
-  };
-  const loading = new Map<string, Promise<void>>();
-
-  function loadPairing(id: string): Promise<void> {
-    const load = PAIRING_CSS[id];
-    if (!load || id === DEFAULT_PAIRING) return Promise.resolve();
-    let pending = loading.get(id);
-    if (!pending) {
-      // Resolve on error too: a font that never arrives must not leave the
-      // picker stuck with a pending swap.
-      pending = load().then(
-        () => undefined,
-        () => undefined,
-      );
-      loading.set(id, pending);
-    }
-    return pending;
-  }
+  import { pickTheme } from '../lib/fx/theme';
+  import { DEFAULT_THEME, themes } from '../lib/themes';
 
   const LABELS: Record<string, string> = Object.fromEntries(themes.map((t) => [t.id, t.label]));
   function applyTheme(id: string) {
@@ -424,7 +394,7 @@ const { compact = false, up = false } = Astro.props;
     if (immediate) {
       commit();
     } else {
-      void loadPairing(id).then(commit);
+      void loadPairingCss(id).then(commit);
     }
     try {
       localStorage.setItem(STORE.font, id);
@@ -456,7 +426,7 @@ const { compact = false, up = false } = Astro.props;
     const stored = root.getAttribute('data-font') ?? DEFAULT_PAIRING;
     // Leave the attribute as the guard set it, so nothing flashes, and just
     // fetch the CSS. Selecting the pairing again is then free.
-    void loadPairing(stored);
+    void loadPairingCss(stored);
     applyFont(stored, true);
   }
 
@@ -478,9 +448,7 @@ const { compact = false, up = false } = Astro.props;
     const themeBtn = target.closest<HTMLElement>('[data-set-theme]');
     if (themeBtn?.dataset.setTheme) {
       const id = themeBtn.dataset.setTheme;
-      const r = themeBtn.getBoundingClientRect();
-      if (isThemeId(id)) setTheme(id, { x: r.left + r.width / 2, y: r.top + r.height / 2 }, () => applyTheme(id));
-      else applyTheme(id);
+      if (!pickTheme(id, themeBtn, applyTheme)) applyTheme(id);
       closeAll();
       return;
     }

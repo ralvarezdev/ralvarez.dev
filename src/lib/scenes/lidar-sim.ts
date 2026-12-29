@@ -188,7 +188,9 @@ export function createLidarSim(arena: Arena): LidarSim {
     }
 
     for (let k = 0; k < ELEVATION_TAN.length; k++) {
-      const tn = ELEVATION_TAN[k] * (1 + (rand() - 0.5) * 0.4);
+      const baseTan = ELEVATION_TAN[k];
+      if (baseTan === undefined) continue;
+      const tn = baseTan * (1 + (rand() - 0.5) * 0.4);
       if (tn < 0) {
         // Looking down: may reach the floor before the wall.
         const r = SENSOR_H / -tn;

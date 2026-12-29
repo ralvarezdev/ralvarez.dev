@@ -41,6 +41,7 @@ describe('project bespoke diagrams', () => {
     for (const slug of EXPECTED_SLUGS) {
       const spec = PROJECT_DIAGRAMS[slug];
       expect(spec, `missing diagram for ${slug}`).toBeDefined();
+      if (!spec) return;
       expect(spec.slug).toBe(slug);
       expect(spec.caption.startsWith('Illustrative architecture:')).toBe(true);
     }
@@ -85,12 +86,18 @@ describe('project bespoke diagrams', () => {
     for (const slug of ALL_PROJECT_SLUGS) expect(isGlyphSlug(slug)).toBe(true);
     expect(isGlyphSlug('unknown-project')).toBe(false);
 
-    const passAdj = buildDiagramAdjacency(PROJECT_DIAGRAMS.ralvapass);
+    const passSpec = PROJECT_DIAGRAMS.ralvapass;
+    expect(passSpec).toBeDefined();
+    if (!passSpec) return;
+    const passAdj = buildDiagramAdjacency(passSpec);
     expect(passAdj.port?.[2]).toContain('apps');
     expect(passAdj.port?.[2]).toContain('pg');
     expect(passAdj.port?.[3]).toContain('jwks-arc');
 
-    const idAdj = buildDiagramAdjacency(PROJECT_DIAGRAMS.identity);
+    const idSpec = PROJECT_DIAGRAMS.identity;
+    expect(idSpec).toBeDefined();
+    if (!idSpec) return;
+    const idAdj = buildDiagramAdjacency(idSpec);
     expect(idAdj.core?.[2]).toContain('http');
     expect(idAdj.core?.[2]).toContain('pg');
     expect(idAdj.core?.[2]).toContain('valkey');

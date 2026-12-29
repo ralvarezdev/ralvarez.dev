@@ -38,12 +38,19 @@ const STATUS_MS = 5000;
 const FIGURE_FPS = 30;
 const INTRO_HINT = "# try  :help  ·  :theme nord  ·  j k Enter in the project list";
 
+function isSceneProps(v: unknown): v is SceneProps {
+  if (typeof v !== "object" || v === null) return false;
+  const obj = v as Record<string, unknown>;
+  return typeof obj.identity === "object" && obj.identity !== null && Array.isArray(obj.projects);
+}
+
 /** Reads the props the component serialised onto the root. */
 export function readSceneProps(root: HTMLElement): SceneProps | null {
   const raw = root.dataset.tmuxProps;
   if (!raw) return null;
   try {
-    return JSON.parse(raw) as SceneProps;
+    const parsed: unknown = JSON.parse(raw);
+    return isSceneProps(parsed) ? parsed : null;
   } catch {
     return null;
   }
@@ -63,16 +70,20 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
   const terminal = createTerminal(q("[data-tmux-log]"), term);
   const stage = q("[data-tmux-stage]");
   const figReset = root.querySelector<HTMLButtonElement>("[data-tmux-fig-reset]") ?? undefined;
+  const titleEl = root.querySelector<HTMLElement>("[data-tmux-fig-title]");
+  const badgeEl = root.querySelector<HTMLElement>("[data-tmux-fig-badge]");
+  const captionEl = root.querySelector<HTMLElement>("[data-tmux-fig-cap]");
+  const legendEl = root.querySelector<HTMLElement>("[data-tmux-legend]");
   const figure = createFigureControl({
     stage,
     pre: q("[data-tmux-fig]"),
     probe: q("[data-tmux-probe]"),
     readout: q("[data-tmux-readout]"),
-    titleEl: root.querySelector<HTMLElement>("[data-tmux-fig-title]") ?? undefined,
-    badgeEl: root.querySelector<HTMLElement>("[data-tmux-fig-badge]") ?? undefined,
-    captionEl: root.querySelector<HTMLElement>("[data-tmux-fig-cap]") ?? undefined,
-    legendEl: root.querySelector<HTMLElement>("[data-tmux-legend]") ?? undefined,
-    resetEl: figReset,
+    ...(titleEl ? { titleEl } : {}),
+    ...(badgeEl ? { badgeEl } : {}),
+    ...(captionEl ? { captionEl } : {}),
+    ...(legendEl ? { legendEl } : {}),
+    ...(figReset ? { resetEl: figReset } : {}),
   });
   const setPreview = (slug: string | null): void => {
     const next = isFigureMode(slug) ? slug : "hex";

@@ -69,9 +69,9 @@ export function createStage(opts: StageOptions): Stage {
 
   loop = createLoop({
     host,
-    maxFps: opts.maxFps,
-    restTime: opts.restTime,
-    waitForFonts: opts.waitForFonts,
+    ...(opts.maxFps !== undefined ? { maxFps: opts.maxFps } : {}),
+    ...(opts.restTime !== undefined ? { restTime: opts.restTime } : {}),
+    ...(opts.waitForFonts !== undefined ? { waitForFonts: opts.waitForFonts } : {}),
     build(info) {
       dpr = Math.min(window.devicePixelRatio || 1, maxDpr);
       canvas.width = Math.round(info.width * dpr);

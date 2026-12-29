@@ -15,6 +15,7 @@
  */
 import "../../styles/fx.css";
 import { getNavRoutes } from "../../lib/nav";
+import { bareUrl } from "../../lib/projects";
 import { projectTag } from "../../lib/scenes/tmux/commands";
 import { nameArt } from "../../lib/scenes/tmux/glyphs";
 import { introScript } from "../../lib/scenes/tmux/profile";
@@ -49,11 +50,10 @@ const staticFig = gridToHtml(staticGrid);
 const here = Astro.url.pathname.replace(/\/$/, "") || "/";
 const windows = (await getNavRoutes()).map((r, i) => ({ ...r, n: i, current: r.href === here }));
 const place = identity.location.replace(/,\s*/, " · ").replace("Venezuela", "VE");
-const bare = (url: string) => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 const props = JSON.stringify({ identity, projects });
 const contact = [
-  { label: "github", href: links.github, text: bare(links.github) },
-  { label: "linkedin", href: links.linkedin, text: bare(links.linkedin) },
+  { label: "github", href: links.github, text: bareUrl(links.github) },
+  { label: "linkedin", href: links.linkedin, text: bareUrl(links.linkedin) },
 ];
 const mail = { label: "email", href: `mailto:${links.email}`, text: links.email };
 ---
@@ -154,8 +154,8 @@ const mail = { label: "email", href: `mailto:${links.email}`, text: links.email 
                 <dt>stack</dt>
                 <dd class="chips">{p.stack.map((s) => <span>{s}</span>)}</dd>
                 {p.cli && (<><dt>cli</dt><dd>{p.cli}</dd></>)}
-                {p.github && (<><dt>repo</dt><dd><a href={p.github} target="_blank" rel="noopener noreferrer">{bare(p.github)}</a></dd></>)}
-                {p.demo && (<><dt>site</dt><dd><a href={p.demo} target="_blank" rel="noopener noreferrer">{bare(p.demo)}</a></dd></>)}
+                {p.github && (<><dt>repo</dt><dd><a href={p.github} target="_blank" rel="noopener noreferrer">{bareUrl(p.github)}</a></dd></>)}
+                {p.demo && (<><dt>site</dt><dd><a href={p.demo} target="_blank" rel="noopener noreferrer">{bareUrl(p.demo)}</a></dd></>)}
               </dl>
             </article>
           ))

@@ -369,8 +369,9 @@ export function createBusRenderer(geo: BusGeometry): BusRenderer {
     ctx.lineWidth = 3;
     const placed: Placed[] = [];
     for (const item of nodes) {
+      if (!item.obj.label) continue;
       const size = Math.round(clamp(item.scale * LABEL_PER_SCALE, LABEL_MIN, LABEL_MAX) * 2) / 2;
-      const text = item.obj.label!.toUpperCase();
+      const text = item.obj.label.toUpperCase();
       ctx.font = `600 ${size}px ${font}`;
       const w = ctx.measureText(text).width;
       const box: Placed = {

@@ -3,19 +3,12 @@
  * Desktop-only chapter jump rail along the right viewport edge. Works as pure
  * anchor links with JavaScript off; IntersectionObserver marks the active band.
  */
-const chapters = [
-  { id: "hero", label: "signal" },
-  { id: "systems", label: "systems" },
-  { id: "architecture", label: "bus" },
-  { id: "builds", label: "builds" },
-  { id: "dossier", label: "dossier" },
-  { id: "profile", label: "profile" },
-];
+import { LANDING_CHAPTERS } from "../../lib/site";
 ---
 
 <nav class="waypoints" aria-label="Landing sections">
   <ul>
-    {chapters.map((c, idx) => (
+    {LANDING_CHAPTERS.map((c, idx) => (
       <li>
         <a href={`#${c.id}`} data-wp={c.id} aria-current={idx === 0 ? "location" : undefined}>
           <span class="wp-label">{c.label}</span>
@@ -116,29 +109,31 @@ const chapters = [
   };
 
   if (sections.length > 0 && "IntersectionObserver" in window) {
-    const lastId = sections[sections.length - 1]!.id;
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
-          setActive(lastId);
-          return;
-        }
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible) setActive(visible.target.id);
-      },
-      { rootMargin: "-20% 0px -30% 0px", threshold: [0.1, 0.35, 0.6] },
-    );
-    sections.forEach((s) => observer.observe(s));
-    window.addEventListener(
-      "scroll",
-      () => {
-        if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
-          setActive(lastId);
-        }
-      },
-      { passive: true },
-    );
+    const lastId = sections[sections.length - 1]?.id;
+    if (lastId) {
+      const observer = new IntersectionObserver(
+        (entries) => {
+          if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
+            setActive(lastId);
+            return;
+          }
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+          if (visible) setActive(visible.target.id);
+        },
+        { rootMargin: "-20% 0px -30% 0px", threshold: [0.1, 0.35, 0.6] },
+      );
+      sections.forEach((s) => observer.observe(s));
+      window.addEventListener(
+        "scroll",
+        () => {
+          if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48) {
+            setActive(lastId);
+          }
+        },
+        { passive: true },
+      );
+    }
   }
 </script>

@@ -143,7 +143,12 @@ export function buildArena(): Arena {
   const segments: Segment[] = [];
   const targets: Target[] = [];
 
-  const addSides = (sides: ReadonlyArray<readonly number[]>, h: number, target: number, cls: PointClassId): void => {
+  const addSides = (
+    sides: ReadonlyArray<readonly [number, number, number, number]>,
+    h: number,
+    target: number,
+    cls: PointClassId,
+  ): void => {
     for (const [ax, az, bx, bz] of sides) segments.push({ ax, az, bx, bz, h, target, cls });
   };
   const addTarget = (label: string, cls: PointClassId, box: Box): number => targets.push({ label, cls, box }) - 1;
@@ -173,8 +178,11 @@ export function buildArena(): Arena {
   const offset = new Float32Array(count);
   for (const [lap, lateral, cls] of PILLARS) {
     const i0 = Math.round(lap * count) % count;
-    const [bx, bz] = base[i0];
-    const [nx, nz] = normal[i0];
+    const basePt = base[i0];
+    const normPt = normal[i0];
+    if (!basePt || !normPt) continue;
+    const [bx, bz] = basePt;
+    const [nx, nz] = normPt;
     const px = bx + nx * lateral;
     const pz = bz + nz * lateral;
     const id = addTarget(cls === PointClass.Red ? "pillar · red" : "pillar · green", cls, [
@@ -192,19 +200,24 @@ export function buildArena(): Arena {
     for (let i = 0; i < count; i++) {
       const step = Math.min(Math.abs(i - i0), count - Math.abs(i - i0));
       const d = step * PATH_STEP;
-      offset[i] += sign * 2 * Math.exp(-(d * d) / (2 * 1.7 * 1.7));
+      offset[i] = (offset[i] ?? 0) + sign * 2 * Math.exp(-(d * d) / (2 * 1.7 * 1.7));
     }
   }
 
   // Final path and its cumulative length, for constant-speed travel.
-  const path: Pt[] = base.map((b, i) => [b[0] + normal[i][0] * offset[i], b[1] + normal[i][1] * offset[i]]);
+  const path: Pt[] = base.map((b, i) => {
+    const nrm = normal[i] ?? [0, 0];
+    const off = offset[i] ?? 0;
+    return [b[0] + nrm[0] * off, b[1] + nrm[1] * off];
+  });
   const cumulative: number[] = [0];
   for (let i = 1; i <= count; i++) {
-    const a = path[i - 1];
-    const b = path[i % count];
-    cumulative.push(cumulative[i - 1] + Math.hypot(b[0] - a[0], b[1] - a[1]));
+    const a = path[i - 1] ?? [0, 0];
+    const b = path[i % count] ?? a;
+    const prev = cumulative[i - 1] ?? 0;
+    cumulative.push(prev + Math.hypot(b[0] - a[0], b[1] - a[1]));
   }
-  const lap = cumulative[count];
+  const lap = cumulative[count] ?? 1;
 
   function robotPose(elapsed: number): RobotPose {
     const s = (((START_LAP * lap + ROBOT_SPEED * elapsed) % lap) + lap) % lap;
@@ -212,15 +225,17 @@ export function buildArena(): Arena {
     let hi = count;
     while (hi - lo > 1) {
       const mid = (lo + hi) >> 1;
-      if (cumulative[mid] <= s) lo = mid;
+      if ((cumulative[mid] ?? 0) <= s) lo = mid;
       else hi = mid;
     }
-    const u = (s - cumulative[lo]) / (cumulative[lo + 1] - cumulative[lo] || 1);
-    const a = path[lo];
-    const b = path[(lo + 1) % count];
+    const cLo = cumulative[lo] ?? 0;
+    const cHi = cumulative[lo + 1] ?? cLo;
+    const u = (s - cLo) / (cHi - cLo || 1);
+    const a = path[lo] ?? [0, 0];
+    const b = path[(lo + 1) % count] ?? a;
     // Heading from a short look-ahead and look-behind stays smooth through the swerves.
-    const ahead = path[(lo + 8) % count];
-    const behind = path[(lo + count - 8) % count];
+    const ahead = path[(lo + 8) % count] ?? b;
+    const behind = path[(lo + count - 8) % count] ?? a;
     return {
       x: a[0] + (b[0] - a[0]) * u,
       z: a[1] + (b[1] - a[1]) * u,

@@ -17,3 +17,5 @@ Audit 2026-12-27 — Duplication -> reusable functions.
 - `src/components/ThemePicker.astro` (script ~440+), `src/components/fx/FxControls.astro:88-91`, `src/components/landing/EngineeringDossier.astro:610-618` — the "click → rect origin → `setTheme(id, {x, y})` → sync `aria-pressed`/state" handler is written three times. — One `pickTheme(id, event)` helper in `src/lib/fx/theme.ts`.
 
 Source: repo-audit-2026-12-27/ralvarez-dev.md
+
+Resolution (2026-12-29): extracted `src/lib/contrast.ts`, derived `ProjectEntry` from `CollectionEntry<"projects">` (removing all 7 `as unknown as` casts), added `bareUrl` (`src/lib/projects.ts`), re-exported `isoDate` from `src/lib/writing.ts`, extracted `scripts/lib/harness.mjs` and `scripts/lib/walk.mjs`, added `loadPairingCss()` in `src/lib/fonts.ts`, and added `pickTheme()` in `src/lib/fx/theme.ts`.

@@ -6,7 +6,8 @@
  * grid, and animated progressive-overload sparkline) with negative-phase SMIL
  * packet motion. Gated for reduced motion and forced colors.
  */
-import { buildDiagramAdjacency, DIAG_H, DIAG_W, type DiagNode, type ProjectDiagramSpec } from "../lib/project-diagrams";
+import { groupStages, hexInnerPoints, hexPoints, mAnchor, sparkFillPath } from "../lib/diagram-geometry";
+import { buildDiagramAdjacency, DIAG_H, DIAG_W, type ProjectDiagramSpec } from "../lib/project-diagrams";
 
 interface Props {
   id: string;
@@ -16,41 +17,6 @@ interface Props {
 
 const { id, spec, interactive = false } = Astro.props;
 const adjData = interactive ? JSON.stringify(buildDiagramAdjacency(spec)) : undefined;
-
-const hexPoints = (w: number, h: number): string => {
-  const cut = Math.min(20, Math.round(w * 0.1));
-  return `${cut},0 ${w - cut},0 ${w},${Math.round(h / 2)} ${w - cut},${h} ${cut},${h} 0,${Math.round(h / 2)}`;
-};
-
-const hexInnerPoints = (w: number, h: number): string => {
-  const pad = 5;
-  const iw = w - pad * 2;
-  const ih = h - pad * 2;
-  const cut = Math.min(18, Math.round(iw * 0.1));
-  return `${pad + cut},${pad} ${pad + iw - cut},${pad} ${pad + iw},${pad + Math.round(ih / 2)} ${pad + iw - cut},${pad + ih} ${pad + cut},${pad + ih} ${pad},${pad + Math.round(ih / 2)}`;
-};
-
-const sparkFillPath = (path: string, x: number, y: number, w: number, h: number): string => {
-  const bottom = y + h - 26;
-  return `${path} L ${x + w - 16} ${bottom} L ${x + 18} ${bottom} Z`;
-};
-
-const groupStages = (nodes: readonly DiagNode[]): DiagNode[][] => {
-  const sorted = [...nodes].sort((a, b) => a.x - b.x || a.y - b.y);
-  const stages: DiagNode[][] = [];
-  let anchorX = -Infinity;
-  for (const node of sorted) {
-    if (stages.length === 0 || node.x - anchorX > 110) {
-      stages.push([node]);
-      anchorX = node.x;
-    } else {
-      stages[stages.length - 1].push(node);
-    }
-  }
-  return stages;
-};
-
-const mAnchor = (idx: number, count: number): number => (count <= 1 ? 120 : Math.round(48 + (idx / (count - 1)) * 144));
 
 const mobileStages = groupStages(spec.nodes);
 ---
@@ -391,7 +357,7 @@ const mobileStages = groupStages(spec.nodes);
 
   <div class="pd-mobile">
     {mobileStages.map((stageNodes, si) => {
-      const prevStage = si > 0 ? mobileStages[si - 1] : [];
+      const prevStage = si > 0 ? (mobileStages[si - 1] ?? []) : [];
       const bridgeCurves =
         si > 0
           ? prevStage.flatMap((_, pi) =>

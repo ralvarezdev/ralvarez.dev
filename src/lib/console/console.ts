@@ -22,6 +22,24 @@ export interface SiteConsole {
   open(): Promise<void>;
 }
 
+function isStaticContext(v: unknown): v is StaticContext {
+  if (typeof v !== "object" || v === null) return false;
+  const obj = v as Record<string, unknown>;
+  return (
+    Array.isArray(obj.themes) &&
+    Array.isArray(obj.routes) &&
+    Array.isArray(obj.projects) &&
+    Array.isArray(obj.contact) &&
+    Array.isArray(obj.about) &&
+    Array.isArray(obj.facts) &&
+    Array.isArray(obj.neofetch) &&
+    typeof obj.whoami === "object" &&
+    obj.whoami !== null &&
+    typeof obj.files === "object" &&
+    obj.files !== null
+  );
+}
+
 const DATA_URL = "/console.json";
 
 export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
@@ -46,7 +64,9 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
     if (data) return data;
     const res = await fetch(DATA_URL);
     if (!res.ok) throw new Error(`console: ${res.status}`);
-    data = (await res.json()) as StaticContext;
+    const parsed: unknown = await res.json();
+    if (!isStaticContext(parsed)) throw new Error("console: invalid payload shape");
+    data = parsed;
     return data;
   }
 
@@ -146,7 +166,7 @@ export function mountConsole(dialog: HTMLDialogElement): SiteConsole {
       return;
     }
     // Several candidates: extend to their common prefix and list them.
-    let prefix = matches[0]!;
+    let prefix = matches[0] ?? "";
     for (const m of matches) while (!m.startsWith(prefix)) prefix = prefix.slice(0, -1);
     input.value = `${head}${prefix}`;
     print([{ kind: "text", text: matches.join("  "), tone: "muted" }]);

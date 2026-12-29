@@ -66,11 +66,15 @@ import "../../styles/fx.css";
 </style>
 
 <script>
-  import { EVENT_REPLAY, isRouteEffect, motion, setTheme } from '../../lib/fx';
-  import { isThemeId } from '../../lib/themes';
+  import { EVENT_REPLAY, isRouteEffect, motion, pickTheme } from '../../lib/fx';
+  import { DEFAULT_THEME } from '../../lib/themes';
 
   const root = document.documentElement;
-  const q = <T extends HTMLElement>(sel: string): T => document.querySelector<T>(sel)!;
+  const q = <T extends HTMLElement>(sel: string): T => {
+    const el = document.querySelector<T>(sel);
+    if (!el) throw new Error(`fx controls: missing ${sel}`);
+    return el;
+  };
 
   const theme = q<HTMLSelectElement>('[data-fx-theme]');
   const vt = q<HTMLSelectElement>('[data-fx-route]');
@@ -78,16 +82,14 @@ import "../../styles/fx.css";
   const speedOut = q<HTMLElement>('[data-fx-speed-out]');
   const reduce = q<HTMLInputElement>('[data-fx-reduce-toggle]');
 
-  theme.value = root.getAttribute('data-theme') ?? 'monochrome';
+  theme.value = root.getAttribute('data-theme') ?? DEFAULT_THEME;
   vt.value = motion.routeEffect();
   speed.value = String(motion.speed());
   speedOut.textContent = `${motion.speed().toFixed(2)}×`;
   reduce.checked = motion.reduced();
 
   theme.addEventListener('change', () => {
-    const r = theme.getBoundingClientRect();
-    if (!isThemeId(theme.value)) return;
-    setTheme(theme.value, { x: r.left + r.width / 2, y: r.top + r.height / 2 });
+    pickTheme(theme.value, theme);
   });
   vt.addEventListener('change', () => {
     if (isRouteEffect(vt.value)) motion.setRouteEffect(vt.value);

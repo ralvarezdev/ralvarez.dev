@@ -351,3 +351,64 @@ export function connectedTo(nodeId: string): { nodes: string[]; edges: string[] 
   }
   return { nodes: [...nodes], edges };
 }
+
+/** Serialized scenario/node adjacency payload consumed by PlatformFlow's script. */
+export function buildPlatformClientData(): string {
+  return JSON.stringify({
+    s: Object.fromEntries(PLATFORM_SCENARIOS.map((sc) => [sc.id, [sc.summary, sc.steps, sc.nodes, sc.edges]])),
+    n: Object.fromEntries(
+      PLATFORM_NODES.map((n) => {
+        const rel = connectedTo(n.id);
+        return [n.id, [n.title, n.desc, n.href ?? "", rel.nodes, rel.edges]];
+      }),
+    ),
+  });
+}
+
+export interface RenderedPlatformEdge extends PlatformEdge {
+  d: string;
+}
+
+export function buildRenderedEdges(): RenderedPlatformEdge[] {
+  return PLATFORM_EDGES.flatMap((edge) => {
+    const from = nodeById(edge.from);
+    const to = nodeById(edge.to);
+    if (!from || !to) return [];
+    return [{ ...edge, d: edgePath(from, to) }];
+  });
+}
+
+export interface PlatformLaneGroup extends PlatformLane {
+  nodes: PlatformNode[];
+}
+
+export function buildLaneGroups(): PlatformLaneGroup[] {
+  return PLATFORM_LANES.map((lane) => ({
+    ...lane,
+    nodes: PLATFORM_NODES.filter((n) => n.lane === lane.lane),
+  }));
+}
+
+const MOBILE_BRIDGE_CENTER_X = 130;
+const MOBILE_BRIDGE_START_X = 34;
+const MOBILE_BRIDGE_SPAN_X = 192;
+
+const bridgeAnchorX = (index: number, count: number): number =>
+  count <= 1
+    ? MOBILE_BRIDGE_CENTER_X
+    : Math.round(MOBILE_BRIDGE_START_X + (index / (count - 1)) * MOBILE_BRIDGE_SPAN_X);
+
+export function buildLaneBridge(targetLane: 2 | 3 | 4, groups: readonly PlatformLaneGroup[] = buildLaneGroups()) {
+  const prevNodes = groups.find((g) => g.lane === targetLane - 1)?.nodes ?? [];
+  const nextNodes = groups.find((g) => g.lane === targetLane)?.nodes ?? [];
+  const prevIdx = new Map(prevNodes.map((n, i) => [n.id, i]));
+  const nextIdx = new Map(nextNodes.map((n, i) => [n.id, i]));
+  return PLATFORM_EDGES.flatMap((edge) => {
+    const fi = prevIdx.get(edge.from);
+    const ti = nextIdx.get(edge.to);
+    if (fi === undefined || ti === undefined) return [];
+    const x1 = bridgeAnchorX(fi, prevNodes.length);
+    const x2 = bridgeAnchorX(ti, nextNodes.length);
+    return [{ ...edge, d: `M ${x1} 2 C ${x1} 22, ${x2} 22, ${x2} 41` }];
+  });
+}

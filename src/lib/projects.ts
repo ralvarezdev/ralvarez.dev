@@ -1,8 +1,9 @@
 /**
  * Shared helpers for the routes that list projects: one order, one summary line,
- * and the plain object a scene takes. See docs/site-architecture.md.
+ * and the plain object a scene takes. See docs/designs/2026-05-24-site-architecture.md.
  */
 
+import type { CollectionEntry } from "astro:content";
 import type { SceneProject } from "./scenes/types";
 import { featuredProjects } from "./site";
 
@@ -32,29 +33,15 @@ export const LANG_COLOR: Record<string, string> = {
 };
 
 export function langColor(lang: string): string {
-  const key = lang.split(",")[0].trim().toLowerCase();
+  const key = (lang.split(",")[0] ?? "").trim().toLowerCase();
   return LANG_COLOR[key] ?? "var(--fg-faint)";
 }
 
-export interface ProjectEntry {
-  id: string;
-  data: {
-    name: string;
-    cli?: string;
-    lang: string;
-    summary: string;
-    status: string;
-    category: string;
-    tags: string[];
-    updated: Date;
-    github?: string;
-    source: "public" | "private";
-    demo?: string;
-    focus?: string;
-    pinned: boolean;
-    public: boolean;
-  };
-}
+export type ProjectData = CollectionEntry<"projects">["data"];
+export type ProjectEntry = Pick<CollectionEntry<"projects">, "id" | "data">;
+
+/** Strips scheme, optional `www.`, and trailing slash for compact link labels. */
+export const bareUrl = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
 
 /** Position in the profile's featured list; projects outside it rank after it. */
 const featuredRank = (id: string): number => {
@@ -82,7 +69,20 @@ export function sortFeatured<T extends { id: string }>(entries: readonly T[]): T
 /** The plain object a scene receives for one public project. */
 export function toSceneProject(p: ProjectEntry): SceneProject {
   const { name, summary, tags, github, demo, cli, lang, status, focus, category, source } = p.data;
-  return { slug: p.id, name, summary, stack: tags, github, demo, cli, lang, status, focus, category, source };
+  return {
+    slug: p.id,
+    name,
+    summary,
+    stack: tags,
+    lang,
+    status,
+    category,
+    source,
+    ...(github !== undefined ? { github } : {}),
+    ...(demo !== undefined ? { demo } : {}),
+    ...(cli !== undefined ? { cli } : {}),
+    ...(focus !== undefined ? { focus } : {}),
+  };
 }
 
 export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);

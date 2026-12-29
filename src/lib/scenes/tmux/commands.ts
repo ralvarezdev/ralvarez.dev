@@ -54,7 +54,7 @@ type Handler = (args: string[], ctx: CommandContext) => CommandResult;
 const ok = (lines: OutputLine[] = [], effects: Effect[] = [], status?: CommandResult["status"]): CommandResult => ({
   lines,
   effects,
-  status,
+  ...(status !== undefined ? { status } : {}),
 });
 
 const fail = (text: string): CommandResult => ({

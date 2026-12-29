@@ -47,7 +47,8 @@ const linkCurves = (leftCount: number, rightCount: number, gapIndex: number): Li
   <ol class="stages">
     {
       stages.map((s, i) => {
-        const curves = i > 0 ? linkCurves(stages[i - 1].nodes.length, s.nodes.length, i) : [];
+        const prevStage = i > 0 ? stages[i - 1] : undefined;
+        const curves = prevStage ? linkCurves(prevStage.nodes.length, s.nodes.length, i) : [];
         return (
           <>
             {i > 0 && (

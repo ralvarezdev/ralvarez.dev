@@ -21,7 +21,7 @@ export function sortPosts<T extends { id: string; data: PostData }>(posts: T[]):
   return [...posts].sort((a, b) => b.data.date.getTime() - a.data.date.getTime() || a.id.localeCompare(b.id));
 }
 
-export const isoDate = (d: Date): string => d.toISOString().slice(0, 10);
+export { isoDate } from "./projects";
 
 export const readingTime = (minutes: number): string => `${minutes} min read`;
 

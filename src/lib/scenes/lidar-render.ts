@@ -115,24 +115,27 @@ export function createLidarRenderer(): LidarRenderer {
     const headLife = HEAD_FRACTION * life;
     const dist = lc.cam.dist;
     for (let i = 0; i < b.cap; i++) {
-      const age = t - b.born[i];
+      const born = b.born[i] ?? Number.NEGATIVE_INFINITY;
+      const age = t - born;
       if (age >= life || age < 0) continue;
-      const p = lc.at(b.x[i], b.y[i], b.z[i]);
+      const p = lc.at(b.x[i] ?? 0, b.y[i] ?? 0, b.z[i] ?? 0);
       if (!p.visible) continue;
       let a = memory ? 0.2 + 0.3 * (1 - age / life) : (1 - age / life) ** 1.1;
       // Depth cue: far points are dimmer, like real range falloff.
       a *= clamp(1.35 - p.depth / (dist * 1.9), 0.4, 1);
-      if (b.cls[i] === PointClass.Floor) a *= 0.85;
+      const bCls = b.cls[i] ?? PointClass.Floor;
+      if (bCls === PointClass.Floor) a *= 0.85;
       if (a < 0.04) continue;
       const level = Math.min(LEVELS - 1, (a * LEVELS) | 0);
       const head = !memory && age < headLife;
-      const cls = head ? PointClass.Head : b.cls[i];
+      const cls = head ? PointClass.Head : bCls;
       sx[n] = p.x;
       sy[n] = p.y;
       ss[n] = clamp(p.scale * POINT_WORLD * (head ? 1.25 : 1), memory ? MEMORY_POINT_MIN : POINT_MIN, POINT_MAX);
       const bucket = cls * LEVELS + level;
       bucketOf[n] = bucket;
-      counts[bucket + 1]++;
+      const nextBucket = bucket + 1;
+      counts[nextBucket] = (counts[nextBucket] ?? 0) + 1;
       n++;
     }
   }
@@ -143,17 +146,26 @@ export function createLidarRenderer(): LidarRenderer {
     collect(sim.memory, sim.t, sim.memoryLife(), true, lc);
     collect(sim.live, sim.t, sim.liveLife(), false, lc);
     const buckets = POINT_CLASS_COUNT * LEVELS;
-    for (let b = 1; b <= buckets; b++) counts[b] += counts[b - 1];
+    for (let b = 1; b <= buckets; b++) counts[b] = (counts[b] ?? 0) + (counts[b - 1] ?? 0);
     const write = counts.slice(); // running write offsets
-    for (let i = 0; i < n; i++) order[write[bucketOf[i]]++] = i;
+    for (let i = 0; i < n; i++) {
+      const bkt = bucketOf[i] ?? 0;
+      const pos = write[bkt] ?? 0;
+      order[pos] = i;
+      write[bkt] = pos + 1;
+    }
     for (let b = 0; b < buckets; b++) {
-      if (counts[b] === counts[b + 1]) continue;
-      ctx.fillStyle = styles[(b / LEVELS) | 0][b % LEVELS];
+      const start = counts[b] ?? 0;
+      const end = counts[b + 1] ?? start;
+      if (start === end) continue;
+      const style = styles[(b / LEVELS) | 0]?.[b % LEVELS];
+      if (!style) continue;
+      ctx.fillStyle = style;
       ctx.beginPath();
-      for (let k = counts[b]; k < counts[b + 1]; k++) {
-        const i = order[k];
-        const s = ss[i];
-        ctx.rect(sx[i] - s / 2, sy[i] - s / 2, s, s);
+      for (let k = start; k < end; k++) {
+        const i = order[k] ?? 0;
+        const s = ss[i] ?? POINT_MIN;
+        ctx.rect((sx[i] ?? 0) - s / 2, (sy[i] ?? 0) - s / 2, s, s);
       }
       ctx.fill();
     }
@@ -169,7 +181,10 @@ export function createLidarRenderer(): LidarRenderer {
     if (!origin.visible) return;
     const o0 = origin.x;
     const o1 = origin.y;
-    ctx.fillStyle = styles[PointClass.Wall][LEVELS - 1];
+    const wallStyle = styles[PointClass.Wall]?.[LEVELS - 1];
+    const headStyle = styles[PointClass.Head]?.[LEVELS - 1];
+    if (!wallStyle || !headStyle) return;
+    ctx.fillStyle = wallStyle;
     const m = Math.min(fan.count, FAN_SIZE);
     let px = 0;
     let py = 0;
@@ -177,11 +192,9 @@ export function createLidarRenderer(): LidarRenderer {
     for (let k = m - 1; k >= 0; k--) {
       // oldest -> newest
       const idx = (fan.count - 1 - k) % FAN_SIZE;
-      const q = lc.at(
-        rx + Math.cos(fan.angle[idx]) * fan.dist[idx],
-        0.02,
-        rz + Math.sin(fan.angle[idx]) * fan.dist[idx],
-      );
+      const ang = fan.angle[idx] ?? 0;
+      const d = fan.dist[idx] ?? 0;
+      const q = lc.at(rx + Math.cos(ang) * d, 0.02, rz + Math.sin(ang) * d);
       if (!q.visible) {
         have = false;
         continue;
@@ -202,7 +215,7 @@ export function createLidarRenderer(): LidarRenderer {
     }
     // Bright leading edge.
     ctx.globalAlpha = 0.9;
-    ctx.strokeStyle = styles[PointClass.Head][LEVELS - 1];
+    ctx.strokeStyle = headStyle;
     ctx.lineWidth = 1.25;
     ctx.beginPath();
     ctx.moveTo(o0, o1);
@@ -231,7 +244,10 @@ export function createLidarRenderer(): LidarRenderer {
         screen.push(p.visible ? [p.x, p.y] : null);
       }
     }
-    ctx.strokeStyle = styles[PointClass.Slot][LEVELS - 1];
+    const slotStyle = styles[PointClass.Slot]?.[LEVELS - 1];
+    const headStyle = styles[PointClass.Head]?.[LEVELS - 1];
+    if (!slotStyle || !headStyle) return;
+    ctx.strokeStyle = slotStyle;
     ctx.lineWidth = 1.4;
     ctx.globalAlpha = 0.95;
     ctx.beginPath();
@@ -244,8 +260,9 @@ export function createLidarRenderer(): LidarRenderer {
       }
     }
     // Puck: a ring at sensor height.
-    for (let i = 0; i <= 14; i++) {
-      const a = (i / 14) * Math.PI * 2;
+    const PUCK_SEGMENTS = 14;
+    for (let i = 0; i <= PUCK_SEGMENTS; i++) {
+      const a = (i / PUCK_SEGMENTS) * Math.PI * 2;
       const p = lc.at(x + Math.cos(a) * 0.4, SENSOR_H, z + Math.sin(a) * 0.4);
       if (!p.visible) continue;
       if (i) ctx.lineTo(p.x, p.y);
@@ -257,7 +274,7 @@ export function createLidarRenderer(): LidarRenderer {
       const q0 = hub.x;
       const q1 = hub.y;
       ctx.globalAlpha = 1;
-      ctx.fillStyle = styles[PointClass.Head][LEVELS - 1];
+      ctx.fillStyle = headStyle;
       ctx.beginPath();
       ctx.arc(q0, q1, 2.6, 0, Math.PI * 2);
       ctx.fill();
@@ -343,6 +360,7 @@ export function createLidarRenderer(): LidarRenderer {
       const hw = ((maxx - minx) / 2 + pad) * grow;
       const hh = ((maxy - miny) / 2 + pad) * grow;
       const col = colour[target.cls as PointClassId];
+      if (!col) return;
       const arm = Math.min(11, hw * 0.6, hh * 0.6);
       ctx.globalAlpha = fade * (0.3 + 0.7 * e);
       ctx.strokeStyle = rgbaOf(col, 1);

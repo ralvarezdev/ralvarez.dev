@@ -9,12 +9,12 @@ export const FLAGSHIP_SLUGS = ["ralvaskills", "klevor", "vtitan", "identity"] as
 
 export const CATEGORY_ORDER = ["app", "platform", "tooling", "robotics"] as const;
 
-export const CATEGORY_LABELS: Record<string, string> = {
+export const CATEGORY_LABELS = {
   app: "Apps",
   platform: "Platform",
   tooling: "Tooling",
   robotics: "Robotics",
-};
+} satisfies Record<(typeof CATEGORY_ORDER)[number], string>;
 
 export interface SkillGroupInput {
   readonly id: string;
@@ -99,7 +99,7 @@ export function categoriesOf(projects: readonly SceneProject[]): { id: string; l
     { id: "all", label: "All", count: projects.length },
     ...ordered.map((id) => ({
       id,
-      label: CATEGORY_LABELS[id] ?? id,
+      label: (CATEGORY_LABELS as Readonly<Record<string, string>>)[id] ?? id,
       count: counts.get(id) ?? 0,
     })),
   ];

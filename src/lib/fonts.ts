@@ -12,8 +12,10 @@
  * declares, so nothing shifts.
  */
 
+export type PairingId = "inter" | "ibm" | "space" | "dm" | "outfit" | "mono";
+
 export interface Pairing {
-  id: string;
+  id: PairingId;
   label: string;
   sans: string;
   mono: string;
@@ -58,7 +60,36 @@ export const PAIRINGS: Pairing[] = [
   },
 ];
 
-export const DEFAULT_PAIRING = "ibm";
+export const DEFAULT_PAIRING: PairingId = "ibm";
+
+/**
+ * Dynamic-import map for non-default font pairing stylesheets. The default
+ * pairing is imported directly in Base.astro so it ships on every page.
+ */
+const PAIRING_CSS = {
+  inter: () => import("../styles/fonts/inter.css"),
+  space: () => import("../styles/fonts/space.css"),
+  dm: () => import("../styles/fonts/dm.css"),
+  outfit: () => import("../styles/fonts/outfit.css"),
+  mono: () => import("../styles/fonts/mono.css"),
+} satisfies Partial<Record<PairingId, () => Promise<unknown>>>;
+
+const loadingPairings = new Map<string, Promise<void>>();
+
+/** Loads a pairing stylesheet once and resolves even on network error. */
+export function loadPairingCss(id: string): Promise<void> {
+  if (id === DEFAULT_PAIRING || !Object.hasOwn(PAIRING_CSS, id)) return Promise.resolve();
+  const load = PAIRING_CSS[id as keyof typeof PAIRING_CSS];
+  let pending = loadingPairings.get(id);
+  if (!pending) {
+    pending = load().then(
+      () => undefined,
+      () => undefined,
+    );
+    loadingPairings.set(id, pending);
+  }
+  return pending;
+}
 
 /** Families a pairing needs, so a theme swap can ensure both are present
  *  before the attribute flips — otherwise the text reflows mid-swap. */

@@ -43,7 +43,7 @@ export function personSchema(): PersonSchema {
     jobTitle: identity.role,
     address: {
       "@type": "PostalAddress",
-      addressLocality: locality,
+      addressLocality: locality ?? identity.location,
       addressCountry: "VE",
     },
     alumniOf: { "@type": "CollegeOrUniversity", name: education.school },
@@ -90,7 +90,7 @@ export function projectJsonLd(project: {
     description: project.summary.replace(/\s+/g, " ").trim(),
     url: `${SITE_ORIGIN}/projects/${project.id}`,
     author: { "@type": "Person", name: identity.name, url: `${SITE_ORIGIN}/` },
-    ...(isPublic ? { programmingLanguage: project.lang, codeRepository: project.github } : {}),
+    ...(isPublic && project.github ? { programmingLanguage: project.lang, codeRepository: project.github } : {}),
   };
   return JSON.stringify(schema);
 }

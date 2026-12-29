@@ -65,6 +65,9 @@ const canvasOf = (w: number, h: number): HTMLCanvasElement => {
   return c;
 };
 
+/** Opaque offscreen alpha-mask ink (never rendered as a visible theme color). */
+export const RASTER_MASK_COLOR = "#fff";
+
 /** Single offscreen sprite-sheet atlas (columns = glyphs, rows = colour slots). */
 export function buildSpriteAtlas(size: number, colours: readonly string[], mono: string): HTMLCanvasElement {
   const atlas = canvasOf(size * NCH, size * SLOTS);
@@ -75,7 +78,7 @@ export function buildSpriteAtlas(size: number, colours: readonly string[], mono:
   x.textBaseline = "middle";
   for (let c = 0; c < SLOTS; c++) {
     // Canvas mask fallback when palette colour is unavailable (white alpha stamp).
-    x.fillStyle = colours[c] ?? "#fff";
+    x.fillStyle = colours[c] ?? RASTER_MASK_COLOR;
     const cy = c * size + size / 2 + size * 0.04;
     for (let k = 0; k < NCH; k++) {
       x.fillText(CHARS[k] ?? "·", k * size + size / 2, cy);

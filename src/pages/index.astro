@@ -2,7 +2,7 @@
 import Base from "../layouts/Base.astro";
 import { getPublicProjects } from "../lib/content";
 import { documentTitle } from "../lib/meta";
-import { type ProjectEntry, summarizeProjects } from "../lib/projects";
+import { summarizeProjects } from "../lib/projects";
 import { loadSceneProjects } from "../lib/scene-projects";
 import { identity } from "../lib/site";
 import { personJsonLd } from "../lib/structured-data";
@@ -17,7 +17,7 @@ import HomeView from "../views/HomeView.astro";
  */
 
 const projects = await loadSceneProjects();
-const summary = summarizeProjects((await getPublicProjects()) as unknown as ProjectEntry[]);
+const summary = summarizeProjects(await getPublicProjects());
 ---
 
 <Base

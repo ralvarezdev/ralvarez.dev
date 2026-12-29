@@ -2,7 +2,7 @@ import type { APIRoute } from "astro";
 import { type OutputLine, row } from "../lib/console/core";
 import { getPublicProjects } from "../lib/content";
 import { getNavRoutes } from "../lib/nav";
-import { sortProjects } from "../lib/projects";
+import { bareUrl, sortProjects } from "../lib/projects";
 import { projectTag } from "../lib/scenes/tmux/commands";
 import { aboutParagraphs } from "../lib/scenes/tmux/profile";
 import { cares, competitions, facts, identity, links, memoriam, sceneIdentity, skills, thesis } from "../lib/site";
@@ -19,10 +19,8 @@ export const GET: APIRoute = async () => {
   const projects = sortProjects(await getPublicProjects()).map((p) => ({
     id: p.id,
     name: p.data.name,
-    tag: projectTag({ stack: p.data.tags, cli: p.data.cli }),
+    tag: projectTag({ stack: p.data.tags, ...(p.data.cli !== undefined ? { cli: p.data.cli } : {}) }),
   }));
-  const bare = (url: string): string => url.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "");
-
   const about = aboutParagraphs(sceneIdentity);
   const files: Record<string, OutputLine[]> = {
     "about.md": about.map((t): OutputLine => ({ kind: "para", text: t })),
@@ -49,8 +47,8 @@ export const GET: APIRoute = async () => {
     routes: await getNavRoutes(),
     projects,
     contact: [
-      { label: "github", href: links.github, text: bare(links.github) },
-      { label: "linkedin", href: links.linkedin, text: bare(links.linkedin) },
+      { label: "github", href: links.github, text: bareUrl(links.github) },
+      { label: "linkedin", href: links.linkedin, text: bareUrl(links.linkedin) },
       { label: "email", href: `mailto:${links.email}`, text: links.email },
     ],
     about,

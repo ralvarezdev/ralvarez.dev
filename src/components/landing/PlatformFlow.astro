@@ -7,58 +7,28 @@
  */
 import "../../styles/fx.css";
 import {
-  connectedTo,
-  edgePath,
+  buildLaneBridge,
+  buildLaneGroups,
+  buildPlatformClientData,
+  buildRenderedEdges,
   FLOW_H,
   FLOW_W,
-  nodeById,
-  PLATFORM_EDGES,
   PLATFORM_LANES,
   PLATFORM_NODES,
   PLATFORM_SCENARIOS,
 } from "../../lib/landing/platform-flow";
 
-const initial = PLATFORM_SCENARIOS[0];
-
-const clientData = JSON.stringify({
-  s: Object.fromEntries(PLATFORM_SCENARIOS.map((sc) => [sc.id, [sc.summary, sc.steps, sc.nodes, sc.edges]])),
-  n: Object.fromEntries(
-    PLATFORM_NODES.map((n) => {
-      const rel = connectedTo(n.id);
-      return [n.id, [n.title, n.desc, n.href ?? "", rel.nodes, rel.edges]];
-    }),
-  ),
-});
-
-const renderedEdges = PLATFORM_EDGES.flatMap((edge) => {
-  const from = nodeById(edge.from);
-  const to = nodeById(edge.to);
-  if (!from || !to) return [];
-  return [{ ...edge, d: edgePath(from, to) }];
-});
-
-const laneGroups = PLATFORM_LANES.map((lane) => ({
-  ...lane,
-  nodes: PLATFORM_NODES.filter((n) => n.lane === lane.lane),
-}));
-
-const anchorX = (index: number, count: number): number =>
-  count <= 1 ? 130 : Math.round(34 + (index / (count - 1)) * 192);
-
-const laneBridge = (targetLane: 2 | 3 | 4) => {
-  const prevNodes = laneGroups.find((g) => g.lane === targetLane - 1)?.nodes ?? [];
-  const nextNodes = laneGroups.find((g) => g.lane === targetLane)?.nodes ?? [];
-  const prevIdx = new Map(prevNodes.map((n, i) => [n.id, i]));
-  const nextIdx = new Map(nextNodes.map((n, i) => [n.id, i]));
-  return PLATFORM_EDGES.flatMap((edge) => {
-    const fi = prevIdx.get(edge.from);
-    const ti = nextIdx.get(edge.to);
-    if (fi === undefined || ti === undefined) return [];
-    const x1 = anchorX(fi, prevNodes.length);
-    const x2 = anchorX(ti, nextNodes.length);
-    return [{ ...edge, d: `M ${x1} 2 C ${x1} 22, ${x2} 22, ${x2} 41` }];
-  });
+const initial = PLATFORM_SCENARIOS[0] ?? {
+  id: "all",
+  label: "All flows",
+  summary: "",
+  steps: [] as readonly string[],
+  nodes: [] as readonly string[],
+  edges: [] as readonly string[],
 };
+const clientData = buildPlatformClientData();
+const renderedEdges = buildRenderedEdges();
+const laneGroups = buildLaneGroups();
 ---
 
 <figure class="pflow fx-frame" data-pflow data-pf-data={clientData} aria-labelledby="pflow-cap">
@@ -202,7 +172,7 @@ const laneBridge = (targetLane: 2 | 3 | 4) => {
 
   <div class="pf-mobile" aria-label="Platform architecture topology">
     {laneGroups.map((lane) => {
-      const bridge = lane.lane > 1 ? laneBridge(lane.lane as 2 | 3 | 4) : [];
+      const bridge = lane.lane > 1 ? buildLaneBridge(lane.lane as 2 | 3 | 4, laneGroups) : [];
       return (
         <>
           {bridge.length > 0 && (

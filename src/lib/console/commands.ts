@@ -10,14 +10,11 @@
  * the host builds from /console.json. Nothing about the person is written here.
  */
 
+import { clampSpeed, isRouteEffect, ROUTE_EFFECTS, SPEED_MAX, SPEED_MIN } from "../fx/constants.ts";
 import { PLAYABLE_NAMES, PLAYABLES } from "./catalog.ts";
 import { findTheme, type OutputLine, row, splitLine } from "./core.ts";
 
-/** Route transition styles; mirrors ROUTE_EFFECTS in lib/fx/constants.ts. */
-export const ROUTE_EFFECT_NAMES = ["auto", "wipe", "tear", "fade", "none"] as const;
-
-const SPEED_MIN = 0.25;
-const SPEED_MAX = 3;
+export { ROUTE_EFFECTS as ROUTE_EFFECT_NAMES };
 
 export type Effect =
   | { type: "clear" }
@@ -57,7 +54,8 @@ export interface ConsoleContext {
 type Handler = (args: string[], ctx: ConsoleContext) => CommandResult;
 
 const ok = (lines: OutputLine[] = [], effects: Effect[] = []): CommandResult => ({ lines, effects });
-const text = (t: string, tone?: "ok" | "err" | "muted"): OutputLine => ({ kind: "text", text: t, tone });
+const text = (t: string, tone?: "ok" | "err" | "muted"): OutputLine =>
+  tone !== undefined ? { kind: "text", text: t, tone } : { kind: "text", text: t };
 const fail = (t: string): CommandResult => ok([text(t, "err")]);
 
 /** Resolves a destination by page label, or by project id (to its case study). */
@@ -139,12 +137,12 @@ const BASE = {
     if (!query) {
       return ok([
         row("current", ctx.routeEffect),
-        row("options", ROUTE_EFFECT_NAMES.join(" · ")),
+        row("options", ROUTE_EFFECTS.join(" · ")),
         text("auto: wipe to new pages, glitch cut when going back", "muted"),
       ]);
     }
-    if (!(ROUTE_EFFECT_NAMES as readonly string[]).includes(query)) {
-      return fail(`unknown effect: ${query} (${ROUTE_EFFECT_NAMES.join(", ")})`);
+    if (!isRouteEffect(query)) {
+      return fail(`unknown effect: ${query} (${ROUTE_EFFECTS.join(", ")})`);
     }
     return ok([text(`route effect: ${query}`, "ok")], [{ type: "route", effect: query }]);
   },
@@ -154,7 +152,7 @@ const BASE = {
       return ok([row("speed", `${ctx.speed.toFixed(2)}×`), text(`range ${SPEED_MIN} to ${SPEED_MAX}`, "muted")]);
     const n = Number(args[0]);
     if (!Number.isFinite(n) || n <= 0) return fail(`not a number: ${args[0]}`);
-    const value = Math.min(SPEED_MAX, Math.max(SPEED_MIN, n));
+    const value = clampSpeed(n);
     return ok([text(`speed: ${value.toFixed(2)}×`, "ok")], [{ type: "speed", value }]);
   },
 
@@ -218,7 +216,7 @@ export function complete(partial: string, ctx: ConsoleContext): string[] {
     goto: [...ctx.routes.map((r) => r.label), ...ctx.projects.map((p) => p.id)],
     cd: [...ctx.routes.map((r) => r.label), ...ctx.projects.map((p) => p.id)],
     theme: ctx.themes.map((t) => t.id),
-    route: ROUTE_EFFECT_NAMES,
+    route: ROUTE_EFFECTS,
     reduce: ["on", "off"],
     play: PLAYABLE_NAMES,
     cat: Object.keys(ctx.files),

@@ -6,7 +6,7 @@
  * other state swap you want animated with the same effect language.
  */
 
-import type { ThemeId } from "../themes";
+import { isThemeId, type ThemeId } from "../themes";
 import { EVENT_THEME, RUN_DATASET_KEY, STORE } from "./constants";
 import { motion } from "./motion";
 import { storage } from "./storage";
@@ -61,4 +61,13 @@ export function setTheme(id: ThemeId, origin?: { x: number; y: number }, onAppli
   };
   setOrigin(origin?.x ?? innerWidth / 2, origin?.y ?? innerHeight / 2);
   runTransition("theme", apply);
+}
+
+/** Validates `id`, derives the transition origin from `source`, and applies the theme. */
+export function pickTheme(id: string, source: Element | null, onApplied?: (theme: ThemeId) => void): boolean {
+  if (!isThemeId(id)) return false;
+  const r = source?.getBoundingClientRect();
+  const origin = r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : undefined;
+  setTheme(id, origin, onApplied ? () => onApplied(id) : undefined);
+  return true;
 }

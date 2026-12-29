@@ -183,6 +183,16 @@ export const links = {
   email: "inquiries@ralvarez.dev",
 } as const;
 
+/** Landing section anchors and rail labels shared by WaypointRail and HomeView. */
+export const LANDING_CHAPTERS = [
+  { id: "hero", label: "signal" },
+  { id: "systems", label: "systems" },
+  { id: "architecture", label: "bus" },
+  { id: "builds", label: "builds" },
+  { id: "dossier", label: "dossier" },
+  { id: "profile", label: "profile" },
+] as const;
+
 /** Route metadata. Nav renders from this. */
 export const routes = {
   home: { href: "/", label: "home" },

@@ -27,7 +27,7 @@ import BusScene from "../components/scenes/BusScene.astro";
 import LidarScene from "../components/scenes/LidarScene.astro";
 import TmuxSession from "../components/scenes/TmuxSession.astro";
 import Base from "../layouts/Base.astro";
-import { type ProjectEntry, sortFeatured, toSceneProject } from "../lib/projects";
+import { sortFeatured, toSceneProject } from "../lib/projects";
 import { sceneIdentity } from "../lib/site";
 
 export function getStaticPaths() {
@@ -38,9 +38,7 @@ const { scene } = Astro.params;
 const SCENES = { lidar: LidarScene, bus: BusScene, tmux: TmuxSession } as const;
 const Scene = scene && scene in SCENES ? SCENES[scene as keyof typeof SCENES] : null;
 
-const entries = sortFeatured(
-  (await getCollection("projects")).filter((p) => p.data.public) as unknown as ProjectEntry[],
-);
+const entries = sortFeatured((await getCollection("projects")).filter((p) => p.data.public));
 const projects = entries.map(toSceneProject);
 const who = sceneIdentity;
 ---

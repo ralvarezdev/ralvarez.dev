@@ -80,6 +80,7 @@ export const projectEntries: ProjectEntry[] = [
       source: "public",
       pinned: true,
       public: true,
+      draft: false,
     },
   },
   {
@@ -97,6 +98,7 @@ export const projectEntries: ProjectEntry[] = [
       source: "public",
       pinned: false,
       public: true,
+      draft: false,
     },
   },
 ];

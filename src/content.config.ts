@@ -4,10 +4,10 @@ import { z } from "astro/zod";
 
 /**
  * Public projects. Hand-curated, one file each — NOT fetched from the GitHub
- * API. See docs/site-architecture.md § Data source for why.
+ * API. See docs/designs/2026-05-24-site-architecture.md § Data source for why.
  *
  * Only public work goes here. Automation Labs work is confidential and must
- * never be added. See docs/profile.md § Projects.
+ * never be added. See docs/designs/2026-09-30-profile.md § Projects.
  */
 const projects = defineCollection({
   loader: glob({ base: "./src/content/projects", pattern: "**/*.md" }),
@@ -21,7 +21,7 @@ const projects = defineCollection({
       lang: z.string(),
       /** One or two sentences. Written, not generated. */
       summary: z.string(),
-      /** Never "open to work" — profile.md says the opposite. */
+      /** Never "open to work" — docs/designs/2026-09-30-profile.md says the opposite. */
       status: z.enum(["active", "wip", "archived"]),
       category: z.enum(["tooling", "robotics", "platform", "app"]),
       tags: z.array(z.string()).default([]),
@@ -35,7 +35,7 @@ const projects = defineCollection({
       /**
        * `private`: the source is not public, so there is no repository to link
        * (e.g. the thesis and private-source personal apps); an approved public
-       * landing-page `demo` URL listed in profile.md is still allowed.
+       * landing-page `demo` URL listed in docs/designs/2026-09-30-profile.md is still allowed.
        */
       source: z.enum(["public", "private"]).default("public"),
       demo: z.url().optional(),
@@ -60,7 +60,7 @@ const projects = defineCollection({
  * empty index. Add `src/content/writing/<slug>.md` to publish; the route, the
  * sidebar and the table of contents all derive from whatever is here.
  *
- * Nothing may describe Automation Labs work. See docs/profile.md.
+ * Nothing may describe Automation Labs work. See docs/designs/2026-09-30-profile.md.
  */
 const writing = defineCollection({
   loader: glob({ base: "./src/content/writing", pattern: "**/*.md" }),

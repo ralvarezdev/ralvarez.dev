@@ -15,3 +15,5 @@ Audit 2026-12-27 — Missing models/types.
 - `src/lib/landing/stack-matrix.ts:12` — `CATEGORY_LABELS: Record<string, string>` with `CATEGORY_ORDER` right above as a const tuple: keys untyped against the union. — `Record<(typeof CATEGORY_ORDER)[number], string>`.
 
 Source: repo-audit-2026-12-27/ralvarez-dev.md
+
+Resolution (2026-12-29): derived `ProjectEntry`/`ProjectData` from `CollectionEntry<"projects">`, added `isSceneProps` in `src/lib/scenes/tmux/index.ts` and `isStaticContext` in `src/lib/console/console.ts`, replaced `{} as Palette` with `FALLBACK_PALETTE` in `src/lib/fx/palette.ts`, replaced the `route` cast with `isRouteEffect`, and typed `CATEGORY_LABELS` with `satisfies Record<(typeof CATEGORY_ORDER)[number], string>`.

@@ -28,10 +28,31 @@ export const PALETTE_TOKENS = [
 export type TokenName = (typeof PALETTE_TOKENS)[number];
 export type Palette = Record<TokenName, string>;
 
+/** Monochrome fallback values matching :root in tokens.css when computed styles are empty. */
+const FALLBACK_PALETTE: Palette = {
+  bg: "#020204",
+  "bg-elev": "#08080e",
+  "bg-elev2": "#111118",
+  border: "#1c1c26",
+  "control-border": "#9a9ab0",
+  fg: "#e8e8f0",
+  "fg-muted": "#9a9ab0",
+  "fg-faint": "#606070",
+  accent: "#ffffff",
+  "accent-2": "#c4c4d4",
+  "accent-3": "#7dcfff",
+  success: "#9ece6a",
+  warn: "#e0af68",
+  danger: "#f7768e",
+};
+
 export function readPalette(el: Element = document.documentElement): Palette {
   const cs = getComputedStyle(el);
-  const out = {} as Palette;
-  for (const name of PALETTE_TOKENS) out[name] = cs.getPropertyValue(`--${name}`).trim();
+  const out: Palette = { ...FALLBACK_PALETTE };
+  for (const name of PALETTE_TOKENS) {
+    const val = cs.getPropertyValue(`--${name}`).trim();
+    if (val) out[name] = val;
+  }
   return out;
 }
 
