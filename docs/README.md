@@ -52,6 +52,7 @@ Check: `python3 <skill>/scripts/docs_lint.py docs`
 | 2026-12-09 | [Web site review, 2026-12-09](reviews/2026-12-09-web-review-site.md) | done |
 | 2026-12-26 | [Site visual and accessibility review, 2026-12-26](reviews/2026-12-26-site-visual-and-a11y-review.md) | done |
 | 2026-12-26 | [Motion and experience review, 2026-12-26](reviews/2026-12-26-motion-and-experience-review.md) | done |
+| 2026-12-29 | [Deep responsive, design, and motion review, 2026-12-29](reviews/2026-12-29-deep-responsive-design-and-motion-review.md) | done |
 
 
 ## Diagrams
