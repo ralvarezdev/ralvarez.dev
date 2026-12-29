@@ -1,21 +1,63 @@
-// Deploys dist/ as a Cloudflare Worker (static assets). The public hostname is
+// Deploys dist/ as Cloudflare Worker(s) (static assets). The public hostnames are
 // configuration, not code: SITE_HOST (a bare hostname such as ralvarez.dev) comes from
-// .env, the shell or a repository variable. wrangler cannot take a custom domain on
-// its command line, so this writes wrangler.deploy.jsonc (git-ignored) from wrangler.jsonc
-// plus the route, then runs wrangler against it. Without SITE_HOST nothing is bound and
-// the Worker answers on its workers.dev address. Extra arguments go to wrangler
-// (`node scripts/deploy.mjs --dry-run`).
+// .env, the shell or a repository variable. SITE_EXTRA_HOSTS adds comma-separated bare
+// hostnames (e.g. ramonalvarez.com,www.ramonalvarez.com) served with the same dist/
+// while SITE_URL stays canonical on SITE_HOST.
+//
+// Secret handling (by reference): CLOUDFLARE_API_TOKEN_FILE names a mode-0600 file
+// outside the repo (leading ~ expanded), read here and handed to wrangler only.
+// CLOUDFLARE_API_TOKEN still works and wins when both are set.
+//
+// Per-zone token mode: when SITE_EXTRA_API_TOKEN_FILE (or SITE_EXTRA_API_TOKEN) is set
+// alongside SITE_EXTRA_HOSTS, the extra hosts deploy as their own Worker named after
+// the apex hostname (e.g. ramonalvarez.com -> ramonalvarezcom) using that zone's token,
+// keeping least-privilege one-token-per-domain isolation. Otherwise all routes share
+// the primary Worker and token.
+//
+// Extra arguments go to wrangler (`node scripts/deploy.mjs --dry-run`).
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 
-// The API token is a secret handled by reference: CLOUDFLARE_API_TOKEN_FILE names a file that
-// holds it (mode 0600, outside the repo; a leading ~ is expanded), read here and handed to
-// wrangler only. CLOUDFLARE_API_TOKEN itself still works and wins when both are set.
+const HOST_RE = /^(?=.{4,253}$)([a-z0-9-]+\.)+[a-z]{2,}$/;
+
+function assertHost(value, label) {
+  if (!HOST_RE.test(value)) {
+    console.error(`${label} must be a bare hostname, got "${value}"`);
+    process.exit(2);
+  }
+}
+
+function readToken(directValue, filePath, label) {
+  const direct = (directValue ?? '').trim();
+  if (direct) return direct;
+  const resolved = (filePath ?? '').trim().replace(/^~(?=\/|$)/, homedir());
+  if (!resolved) return '';
+  try {
+    return readFileSync(resolved, 'utf8').trim();
+  } catch {
+    console.error(`cannot read ${label} (${resolved})`);
+    process.exit(2);
+  }
+}
+
+function workerNameFromHost(hostname) {
+  const apex = hostname.replace(/^www\./, '');
+  return apex.replace(/[^a-z0-9]/g, '');
+}
 
 const host = (process.env.SITE_HOST ?? '').trim().toLowerCase();
-if (host && !/^(?=.{4,253}$)([a-z0-9-]+\.)+[a-z]{2,}$/.test(host)) {
-  console.error(`SITE_HOST must be a bare hostname, got "${host}"`);
+if (host) assertHost(host, 'SITE_HOST');
+
+const rawExtras = (process.env.SITE_EXTRA_HOSTS ?? '')
+  .split(',')
+  .map((entry) => entry.trim().toLowerCase())
+  .filter(Boolean);
+for (const extra of rawExtras) assertHost(extra, 'SITE_EXTRA_HOSTS');
+
+const extraHosts = [...new Set(rawExtras.filter((entry) => entry !== host))];
+if (!host && extraHosts.length > 0) {
+  console.error('SITE_EXTRA_HOSTS requires SITE_HOST to be set as the primary hostname');
   process.exit(2);
 }
 
@@ -28,27 +70,75 @@ const strip = (text) =>
     .replace(/,(\s*[}\]])/g, '$1');
 
 const base = JSON.parse(strip(readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8')));
-const config = host ? { ...base, routes: [{ pattern: host, custom_domain: true }] } : base;
-const out = new URL('../wrangler.deploy.jsonc', import.meta.url);
-writeFileSync(out, `${JSON.stringify(config, null, 2)}\n`);
-console.error(
-  host ? `deploying ${config.name} to ${host}` : `deploying ${config.name} with no custom domain (SITE_HOST unset)`,
-);
+const extraArgs = process.argv.slice(2);
+const cwd = new URL('..', import.meta.url).pathname;
 
-const env = { ...process.env };
-const tokenFile = (env.CLOUDFLARE_API_TOKEN_FILE ?? '').trim().replace(/^~(?=\/|$)/, homedir());
-if (!env.CLOUDFLARE_API_TOKEN && tokenFile) {
-  try {
-    env.CLOUDFLARE_API_TOKEN = readFileSync(tokenFile, 'utf8').trim();
-  } catch {
-    console.error(`cannot read CLOUDFLARE_API_TOKEN_FILE (${tokenFile})`);
-    process.exit(2);
-  }
+function deployTarget({ name, hosts, configFile, token }) {
+  const config =
+    hosts.length > 0
+      ? { ...base, name, routes: hosts.map((pattern) => ({ pattern, custom_domain: true })) }
+      : { ...base, name };
+  const out = new URL(`../${configFile}`, import.meta.url);
+  writeFileSync(out, `${JSON.stringify(config, null, 2)}\n`);
+  console.error(
+    hosts.length > 0
+      ? `deploying ${config.name} to ${hosts.join(', ')}`
+      : `deploying ${config.name} with no custom domain (SITE_HOST unset)`,
+  );
+
+  const env = { ...process.env };
+  if (token) env.CLOUDFLARE_API_TOKEN = token;
+  else delete env.CLOUDFLARE_API_TOKEN;
+
+  const run = spawnSync(
+    'pnpm',
+    ['dlx', '--allow-build=esbuild,workerd', 'wrangler@4', 'deploy', '--config', out.pathname, ...extraArgs],
+    {
+      stdio: 'inherit',
+      env,
+      cwd,
+    },
+  );
+  if ((run.status ?? 1) !== 0) process.exit(run.status ?? 1);
 }
 
-const run = spawnSync('pnpm', ['dlx', 'wrangler@4', 'deploy', '--config', out.pathname, ...process.argv.slice(2)], {
-  stdio: 'inherit',
-  env,
-  cwd: new URL('..', import.meta.url).pathname,
-});
-process.exit(run.status ?? 1);
+const hasSeparateExtraToken = Boolean(
+  (process.env.SITE_EXTRA_API_TOKEN ?? '').trim() || (process.env.SITE_EXTRA_API_TOKEN_FILE ?? '').trim(),
+);
+
+if (extraHosts.length > 0 && hasSeparateExtraToken) {
+  const primaryToken = readToken(
+    process.env.CLOUDFLARE_API_TOKEN,
+    process.env.CLOUDFLARE_API_TOKEN_FILE,
+    'CLOUDFLARE_API_TOKEN_FILE',
+  );
+  const extraToken = readToken(
+    process.env.SITE_EXTRA_API_TOKEN,
+    process.env.SITE_EXTRA_API_TOKEN_FILE,
+    'SITE_EXTRA_API_TOKEN_FILE',
+  );
+  deployTarget({
+    name: base.name,
+    hosts: [host],
+    configFile: 'wrangler.deploy.jsonc',
+    token: primaryToken,
+  });
+  deployTarget({
+    name: workerNameFromHost(extraHosts[0]),
+    hosts: extraHosts,
+    configFile: 'wrangler.deploy.extra.jsonc',
+    token: extraToken,
+  });
+} else {
+  const token = readToken(
+    process.env.CLOUDFLARE_API_TOKEN,
+    process.env.CLOUDFLARE_API_TOKEN_FILE,
+    'CLOUDFLARE_API_TOKEN_FILE',
+  );
+  deployTarget({
+    name: base.name,
+    hosts: host ? [host, ...extraHosts] : [],
+    configFile: 'wrangler.deploy.jsonc',
+    token,
+  });
+}

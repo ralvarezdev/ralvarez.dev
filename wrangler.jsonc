@@ -1,6 +1,6 @@
 // Cloudflare Workers static assets: no Worker code, `dist/` is served as it is.
-// The hostname is NOT here: it is SITE_HOST in .env (see scripts/deploy.mjs),
-// so it can change without a code edit. Deploy with `task deploy` (verify first).
+// The hostname is NOT here: it is SITE_HOST (plus optional SITE_EXTRA_HOSTS) in .env
+// (see scripts/deploy.mjs), so it can change without a code edit. Deploy with `task deploy` (verify first).
 // Migration from the Pages project:
 // 1. deploy with SITE_HOST unset and check the `workers.dev` URL;
 // 2. remove the custom domain from the Pages project (Cloudflare dashboard);
