@@ -2,9 +2,8 @@
 name: identity
 lang: Go
 summary: >-
-  Reusable Go module owning one bounded context: user accounts, sessions,
-  TOTP/2FA, WebAuthn passkeys, RBAC, PostgreSQL FORCE RLS isolation, personal
-  access tokens, service accounts, and OAuth 2.1 for MCP.
+  Reusable Go auth module: accounts, sessions, TOTP/2FA, WebAuthn passkeys,
+  RBAC, PostgreSQL FORCE RLS, PATs, service accounts, and OAuth 2.1 for MCP.
 status: active
 category: platform
 tags: [go, postgresql, rls, webauthn, oauth2, rbac, hexagonal-architecture]

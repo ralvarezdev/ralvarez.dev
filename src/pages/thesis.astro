@@ -2,17 +2,18 @@
 /**
  * /thesis now lives inside /projects/uns-platform as a private case study.
  */
+const target = new URL("/projects/uns-platform/", Astro.site ?? "https://ralvarez.dev").href;
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <title>Redirecting to /projects/uns-platform</title>
-    <link rel="canonical" href="/projects/uns-platform" />
-    <meta http-equiv="refresh" content="0;url=/projects/uns-platform" />
-    <script>location.replace('/projects/uns-platform');</script>
+    <title>Redirecting to /projects/uns-platform/</title>
+    <link rel="canonical" href={target} />
+    <meta http-equiv="refresh" content={`0;url=${target}`} />
+    <script define:vars={{ target }}>location.replace(target);</script>
   </head>
   <body>
-    <p>Moved to <a href="/projects/uns-platform">/projects/uns-platform</a>.</p>
+    <p>Moved to <a href={target}>/projects/uns-platform/</a>.</p>
   </body>
 </html>

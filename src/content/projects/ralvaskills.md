@@ -4,9 +4,8 @@ name: ralvaskills
 cli: rsk
 lang: Go
 summary: >-
-  Ever-growing collection of AI skills for OpenCode and Claude Code, enforcing
-  strict clean architecture and professional standards. The rsk CLI caches,
-  versions, and shares them across machines.
+  Versioned AI skills for OpenCode and Claude Code enforcing clean architecture
+  and standards. The rsk CLI caches, versions, and shares them.
 status: active
 category: tooling
 tags: [go, cli, ai-tooling, skills, clean-architecture]

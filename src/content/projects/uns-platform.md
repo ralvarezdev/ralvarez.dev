@@ -3,9 +3,8 @@
 name: uns-platform
 lang: Go
 summary: >-
-  Distributed architecture with NATS for industrial telemetry, using hexagonal
-  architecture. Consumes OPC UA, Modbus and MQTT, and exposes data through MCP,
-  REST and gRPC.
+  Distributed NATS telemetry platform using hexagonal architecture: ingests
+  OPC UA, Modbus, and MQTT, exposing data via MCP, REST, and gRPC.
 status: archived
 category: platform
 tags: [nats, hexagonal-architecture, opc-ua, modbus, mqtt, mcp, rest, grpc]

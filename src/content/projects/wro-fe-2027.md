@@ -2,9 +2,8 @@
 name: wro-fe-2027
 lang: TypeScript
 summary: >-
-  Unofficial interactive 3D study tool for the WRO 2027 Future Engineers Smart
-  Warehouse challenge with scenarios, robot routes, physical limits, and
-  rulebook citations.
+  Unofficial interactive 3D study tool for WRO 2027 Future Engineers Smart
+  Warehouse with scenarios, robot routes, limits, and rulebook citations.
 status: active
 category: robotics
 tags: [typescript, react, threejs, rapier3d, zustand, wro]

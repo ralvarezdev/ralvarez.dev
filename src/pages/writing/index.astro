@@ -15,6 +15,7 @@ const posts = sortPosts(await getPublishedPosts());
 <Base
   title={documentTitle('writing')}
   description="Posts will appear here once they exist."
+  noindex={posts.length === 0}
 >
   <WritingIndexView posts={posts} />
 </Base>

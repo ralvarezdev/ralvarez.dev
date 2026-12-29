@@ -15,17 +15,22 @@ export const GET: APIRoute = async ({ site }) => {
   const projects = await getPublicProjects();
   const posts = await getPublishedPosts();
 
-  const entries: { path: string; lastmod?: Date }[] = [
+  const rawEntries: { path: string; lastmod?: Date }[] = [
     ...(await getNavRoutes()).map((r) => ({ path: slashed(r.href) })),
     ...projects.map((p) => ({ path: `/projects/${p.id}/`, lastmod: p.data.updated })),
     ...posts.map((p) => ({ path: `/writing/${p.id}/`, lastmod: p.data.date })),
   ];
 
-  const urls = entries
-    .map(({ path, lastmod }) => {
-      const loc = new URL(path, origin).href;
-      return `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${isoDate(lastmod)}</lastmod>` : ""}</url>`;
-    })
+  // Deduplicate by resolved URL, keeping the entry that carries lastmod when both exist.
+  const byLoc = new Map<string, Date | undefined>();
+  for (const { path, lastmod } of rawEntries) {
+    const loc = new URL(path, origin).href;
+    const prev = byLoc.get(loc);
+    if (!byLoc.has(loc) || (!prev && lastmod)) byLoc.set(loc, lastmod);
+  }
+
+  const urls = [...byLoc.entries()]
+    .map(([loc, lastmod]) => `  <url><loc>${loc}</loc>${lastmod ? `<lastmod>${isoDate(lastmod)}</lastmod>` : ""}</url>`)
     .join("\n");
 
   const body = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls}\n</urlset>\n`;
