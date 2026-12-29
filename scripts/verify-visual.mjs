@@ -278,14 +278,74 @@ try {
     failures.push(`/ console dialog off-screen or mispositioned: ${JSON.stringify(consoleCheck)}`);
   }
 
-  // JS-off readability smoke check.
+  // Verify every palette changes computed --bg/--accent and data-font="inter" overrides "ibm".
+  await send("Emulation.setDeviceMetricsOverride", { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await send("Page.navigate", { url: `${base}/` });
+  await new Promise((r) => setTimeout(r, 350));
+  const tokenCheck = await evalJs(`(() => {
+    const palettes = ["monochrome", "tokyo-night", "catppuccin-mocha", "nord", "dracula", "gruvbox-dark", "everforest-dark", "blade-runner", "synthwave", "cyberpunk-2077"];
+    const root = document.documentElement;
+    const seen = {};
+    for (const id of palettes) {
+      root.setAttribute("data-theme", id);
+      const cs = getComputedStyle(root);
+      seen[id] = cs.getPropertyValue("--bg").trim() + "|" + cs.getPropertyValue("--accent").trim();
+    }
+    root.setAttribute("data-theme", "monochrome");
+    root.setAttribute("data-font", "ibm");
+    const ibm = getComputedStyle(root).getPropertyValue("--font-sans").trim();
+    root.setAttribute("data-font", "inter");
+    const inter = getComputedStyle(root).getPropertyValue("--font-sans").trim();
+    root.setAttribute("data-font", "ibm");
+    return { seen, ibm, inter };
+  })()`);
+  const uniquePalettes = new Set(Object.values(tokenCheck.seen));
+  if (uniquePalettes.size !== 10) {
+    failures.push(`/ tokens.css cascade bug: expected 10 unique palette pairs, got ${uniquePalettes.size}: ${JSON.stringify(tokenCheck.seen)}`);
+  }
+  if (!tokenCheck.inter.includes("Inter") || tokenCheck.inter === tokenCheck.ibm) {
+    failures.push(`/ tokens.css font cascade bug: ibm="${tokenCheck.ibm}", inter="${tokenCheck.inter}"`);
+  }
+
+  // Verify active Explorer contrast across key palettes on /projects.
+  if (axeSource) {
+    await send("Page.navigate", { url: `${base}/projects` });
+    await new Promise((r) => setTimeout(r, 350));
+    await evalJs(`${axeSource}\ntrue;`);
+    for (const id of ["monochrome", "tokyo-night", "nord", "gruvbox-dark", "everforest-dark", "synthwave"]) {
+      await evalJs(`document.documentElement.setAttribute("data-theme", ${JSON.stringify(id)})`);
+      await new Promise((r) => setTimeout(r, 80));
+      const violations = await evalJs(`(async () => {
+        const res = await globalThis.axe.run(document, {
+          runOnly: { type: "rule", values: ["color-contrast"] }
+        });
+        return res.violations.map((v) => ({
+          id: v.id,
+          impact: v.impact,
+          nodes: v.nodes.slice(0, 3).map((n) => n.target.join(" "))
+        }));
+      })()`);
+      for (const v of violations) {
+        failures.push(`/projects (${id}) axe [${v.id}] (${v.impact}): ${v.nodes.join(" | ")}`);
+      }
+    }
+    await evalJs(`document.documentElement.setAttribute("data-theme", "monochrome")`);
+  }
+
+  // JS-off readability smoke check + default ThemePicker SSR label.
   await send("Emulation.setScriptExecutionDisabled", { value: true });
   await send("Emulation.setDeviceMetricsOverride", { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   for (const route of NOJS_ROUTES) {
     await send("Page.navigate", { url: `${base}${route}` });
     await new Promise((r) => setTimeout(r, 200));
-    const len = await evalJs("document.body.innerText.trim().length");
-    if (len < 40) failures.push(`${route} (JS off): insufficient body text (${len})`);
+    const check = await evalJs(`(() => ({
+      len: document.body.innerText.trim().length,
+      picker: document.querySelector("[data-current-theme]")?.textContent?.trim() ?? null,
+    }))()`);
+    if (check.len < 40) failures.push(`${route} (JS off): insufficient body text (${check.len})`);
+    if (route === "/" && check.picker && check.picker !== "Monochrome") {
+      failures.push(`/ (JS off): stale ThemePicker SSR label "${check.picker}" (expected "Monochrome")`);
+    }
   }
 
   ws.close();

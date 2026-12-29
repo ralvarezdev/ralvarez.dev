@@ -61,7 +61,7 @@
 .fx-chrome-bottom {
   view-transition-name: fx-bottom;
 }
-@media (min-width: 761px) {
+@media (min-width: 961px) {
   .fx-chrome-side {
     view-transition-name: fx-side;
   }

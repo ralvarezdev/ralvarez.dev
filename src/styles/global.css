@@ -83,6 +83,7 @@
    */
   --shell-narrow: 820px;
   --shell: 1100px;
+  --shell-landing: 1240px;
   --gutter: clamp(var(--s-4), 5vw, var(--s-7));
 
   /* Key column of every key / value readout (.fx-readout): site.status, the /now
@@ -135,13 +136,13 @@
 }
 
 /* Breakpoints
- * Media queries cannot read custom properties, so the two the chrome uses are
- * written out and kept here:
- *   640px   phone: the masthead wraps, grids collapse to one column, the
- *           console is a floating button
- *   900px   tablet: two-pane layouts (explorer, sidebar, /now) stack
- * Scene-internal queries (bus, tmux, lidar, signal) answer to their own
- * canvas, not to the page, and are not on this ladder. */
+ * Media queries cannot read custom properties, so the chrome ladder is kept here:
+ *   640px   phone: masthead wraps, grids collapse to one column, compact mobile sheets
+ *   960px   tablet: workspace explorer collapses to a slide-over drawer; split panes stack
+ *  1280px   desktop: full multi-column layout
+ *  1480px   wide: landing WaypointRail clears --shell-landing bands without overlap
+ * Scene-internal queries (bus, tmux, lidar, signal, platform-flow) answer to their own
+ * container via @container, not to the viewport. */
 
 /* reset */
 *,
@@ -155,6 +156,7 @@
 html {
   -webkit-text-size-adjust: 100%;
   scroll-behavior: smooth;
+  scrollbar-gutter: stable;
 
   /* Theme and font swaps crossfade colour and face only — never layout. A
      transition on anything structural makes a palette change feel like a page
@@ -165,6 +167,11 @@ html {
     color var(--dur-swap) var(--ease),
     border-color var(--dur-swap) var(--ease),
     font-family var(--dur-swap) var(--ease);
+}
+
+/* Prevent html's color transition from fighting the circular View Transition reveal. */
+html[data-fx-run="theme"] {
+  transition: none;
 }
 
 html,
@@ -251,9 +258,9 @@ textarea,
   outline-offset: 2px;
 }
 
-/* Anchor targets clear the sticky nav when jumped to from a TOC. */
+/* Anchor targets clear the sticky masthead when jumped to from a TOC or hash. */
 [id] {
-  scroll-margin-top: 24px;
+  scroll-margin-top: calc(var(--mast-h, 50px) + var(--s-4));
 }
 
 /* Token-based themed scrollbars adapting live to all 10 palettes. */

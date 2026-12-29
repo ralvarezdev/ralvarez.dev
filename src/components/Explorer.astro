@@ -26,7 +26,6 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
 <aside class="explorer fx-chrome-side" id="explorer" data-explorer aria-label="Files" tabindex="-1">
   <header class="ex-head">
     <span class="ex-title">explorer</span>
-    <span class="ex-badge" aria-hidden="true">{projects.length}</span>
     <button type="button" class="ex-close" data-explorer-close aria-label="Close files">✕</button>
   </header>
   <ul class="tree">
@@ -37,9 +36,24 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     <li><a href={routes.colophon.href} aria-current={is('/colophon') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>colophon</a></li>
     <li><a href={routes.thesis.href} aria-current={is('/thesis') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>thesis</a></li>
     {hasPosts && <li><a href={routes.writing.href} aria-current={within('/writing') ? 'page' : undefined}><span class="ic ic-bar" aria-hidden="true"></span>writing</a></li>}
-    <li>
-      <a href={routes.projects.href} aria-current={is('/projects') ? 'page' : undefined}><span class="ic ic-dir" aria-hidden="true">▾</span>projects/<span class="ex-count" aria-hidden="true">{projects.length}</span></a>
-      <ul class="sub">
+    <li class="tree-folder" data-explorer-projects data-within={within('/projects') ? '1' : undefined}>
+      <div class:list={["tree-folder-row", is('/projects') && "is-current"]}>
+        <button
+          type="button"
+          class="tree-toggle"
+          data-explorer-projects-toggle
+          aria-expanded="true"
+          aria-controls="explorer-projects-list"
+          aria-label="Toggle projects list"
+        >
+          <span class="ic ic-dir" aria-hidden="true">▾</span>
+        </button>
+        <a class="tree-folder-link" href={routes.projects.href} aria-current={is('/projects') ? 'page' : undefined}>
+          projects/
+          <span class="ex-count" aria-hidden="true">{projects.length}</span>
+        </a>
+      </div>
+      <ul class="sub" id="explorer-projects-list" data-explorer-projects-list>
         {projects.map((p) => (
           <li>
             <a href={`/projects/${p.id}`} aria-current={slug === p.id && within('/projects') ? 'page' : undefined}>
@@ -69,6 +83,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     align-self: flex-start;
     height: calc(100dvh - var(--mast-h) - var(--status-h));
     overflow-y: auto;
+    overscroll-behavior: contain;
     display: flex;
     flex-direction: column;
     background:
@@ -79,7 +94,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     font-family: var(--font-mono);
     font-size: var(--fs-meta);
   }
-  @media (max-width: 760px) {
+  @media (max-width: 960px) {
     .explorer {
       border-right: 1px solid color-mix(in srgb, var(--accent) 34%, var(--border));
       box-shadow: var(--shadow-pop);
@@ -89,7 +104,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    padding: var(--s-3) var(--s-4);
+    padding: var(--s-2h) var(--s-4);
     border-bottom: var(--hairline);
     color: var(--fg-muted);
     font-size: var(--fs-micro);
@@ -106,15 +121,6 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     width: 2px;
     height: 11px;
     background: var(--accent);
-  }
-  .ex-badge {
-    margin-left: auto;
-    padding: 1px var(--s-1h);
-    border: 1px solid var(--border);
-    background: var(--bg);
-    color: var(--accent-3);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.3;
   }
   .ex-close {
     display: none;
@@ -135,14 +141,65 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     list-style: none;
   }
   .tree {
-    padding-block: var(--s-1h);
+    padding-block: var(--s-1);
+  }
+  .tree-folder-row {
+    display: flex;
+    align-items: center;
+    min-height: 28px;
+  }
+  .tree-folder-row.is-current {
+    background: var(--bg);
+    box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .tree-folder-row.is-current .tree-folder-link {
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+    background: transparent;
+    box-shadow: none;
+  }
+  .tree-folder-row.is-current .ex-count {
+    color: var(--fg);
+  }
+  .tree-toggle {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    min-width: 28px;
+    min-height: 28px;
+    margin-left: var(--s-2);
+    background: transparent;
+    border: 0;
+    color: var(--accent-3);
+    cursor: pointer;
+  }
+  .tree-toggle:hover,
+  .tree-toggle:focus-visible {
+    color: var(--accent);
+  }
+  .tree-folder[data-collapsed] .ic-dir {
+    transform: rotate(-90deg);
+  }
+  .tree-folder-link {
+    flex: 1;
+    min-width: 0;
+    padding-left: var(--s-1);
+  }
+  :global(html:not(.fx-js)) .tree-toggle {
+    display: none;
+  }
+  :global(html:not(.fx-js)) .tree-folder-link {
+    padding-left: var(--s-4);
   }
   .tree a {
     display: flex;
     align-items: center;
     gap: var(--s-2);
-    min-height: 32px;
-    padding: var(--s-1) var(--s-4);
+    min-height: 28px;
+    padding: 2px var(--s-4);
     color: var(--fg-muted);
     transition:
       background-color var(--dur-instant) var(--ease),
@@ -155,10 +212,23 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     text-decoration: none;
   }
   .tree a[aria-current='page'] {
-    color: var(--accent);
+    color: var(--fg);
     font-weight: var(--fw-semibold);
-    background: color-mix(in srgb, var(--accent) 12%, var(--bg-elev2));
+    background: var(--bg);
     box-shadow: inset 2px 0 0 var(--accent);
+  }
+  .tree a[aria-current='page'] .ex-count {
+    color: var(--fg);
+  }
+  .tree-folder-row.is-current .tree-folder-link:hover {
+    background: transparent;
+    box-shadow: none;
+  }
+  .tree-folder-row .tree-folder-link {
+    padding-left: var(--s-1);
+  }
+  :global(html:not(.fx-js)) .tree-folder-row .tree-folder-link {
+    padding-left: var(--s-4);
   }
   .ic {
     flex: none;
@@ -227,9 +297,9 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     margin-top: auto;
     display: flex;
     flex-direction: column;
-    padding: var(--s-3) var(--s-4) var(--s-4);
+    padding: var(--s-2h) var(--s-4) var(--s-3);
     border-top: var(--hairline);
-    gap: var(--s-1);
+    gap: 2px;
   }
   .ex-cap {
     margin-bottom: var(--s-half);
@@ -262,13 +332,13 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
     display: none;
   }
 
-  @media (max-width: 760px) {
+  @media (max-width: 960px) {
     .explorer {
       position: fixed;
       inset: 0 auto 0 0;
       /* Above the sticky masthead, which would otherwise cover the panel's own header. */
       z-index: calc(var(--z-sticky) + 2);
-      width: min(78%, 320px);
+      width: min(82%, 320px);
       height: 100dvh;
       max-height: none;
       transform: translateX(-100%);
@@ -282,15 +352,20 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
       visibility: visible;
       transition-delay: 0s;
     }
-    .ex-badge {
-      display: none;
-    }
     .ex-close {
       margin-left: auto;
       display: inline-flex;
       align-items: center;
       justify-content: center;
     }
+    .tree-toggle {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      margin-left: var(--s-1);
+    }
+    .tree-folder-row,
     .tree a {
       min-height: 44px;
     }
@@ -309,7 +384,7 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
       pointer-events: auto;
     }
   }
-  @media (max-width: 760px) and (prefers-reduced-motion: reduce) {
+  @media (max-width: 960px) and (prefers-reduced-motion: reduce) {
     .explorer,
     .scrim {
       transition: none;
@@ -321,15 +396,38 @@ const slug = path.replace(/^\/projects\//, "").replace(/\/$/, "");
   // Delegated on document, one handler for however many toggles a page has.
   const panel = document.querySelector<HTMLElement>('[data-explorer]');
   const scrim = document.querySelector<HTMLElement>('[data-explorer-scrim]');
+  const folder = panel?.querySelector<HTMLElement>('[data-explorer-projects]');
+  const projectsToggle = folder?.querySelector<HTMLButtonElement>('[data-explorer-projects-toggle]');
+  const projectsList = folder?.querySelector<HTMLElement>('[data-explorer-projects-list]');
   let opener: HTMLElement | null = null;
+
+  const setProjectsOpen = (open: boolean): void => {
+    if (!folder || !projectsToggle || !projectsList) return;
+    projectsToggle.setAttribute('aria-expanded', String(open));
+    folder.toggleAttribute('data-collapsed', !open);
+    projectsList.hidden = !open;
+  };
+
+  // On compact drawers outside /projects/*, collapse the 12-item folder so all top links and contact links fit.
+  if (folder && !folder.hasAttribute('data-within') && matchMedia('(max-width: 960px)').matches) {
+    setProjectsOpen(false);
+  }
+
+  projectsToggle?.addEventListener('click', () => {
+    setProjectsOpen(projectsToggle.getAttribute('aria-expanded') !== 'true');
+  });
 
   const setOpen = (open: boolean): void => {
     if (!panel || !scrim) return;
     panel.toggleAttribute('data-open', open);
     scrim.toggleAttribute('data-open', open);
     document.querySelectorAll('[data-explorer-toggle]').forEach((b) => b.setAttribute('aria-expanded', String(open)));
-    if (open) panel.querySelector<HTMLElement>('a')?.focus();
-    else opener?.focus();
+    if (open) {
+      const target = panel.querySelector<HTMLElement>('[aria-current="page"]') ?? panel;
+      target.focus({ preventScroll: true });
+    } else {
+      opener?.focus();
+    }
   };
 
   document.addEventListener('click', (e) => {

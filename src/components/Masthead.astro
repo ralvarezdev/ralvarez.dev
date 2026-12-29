@@ -26,17 +26,24 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
 
 <header class:list={['masthead', 'fx-chrome-top', workspace && 'is-workspace', landing && 'is-landing']}>
   <a class="wordmark" href="/" aria-current={path === '/' ? 'page' : undefined}>
-    <BrandMark size={18} />ralvarez<span class="dot">.</span>dev
+    <BrandMark size={18} /><span>ralvarez<span class="dot">.</span>dev</span>
   </a>
   {
     workspace ? (
       <div class="mast-actions">
-        <button type="button" class="files mast-cmd" data-fxc-launch aria-keyshortcuts="Control+K">
+        <ThemePicker />
+        <button
+          type="button"
+          class="mast-cmd mast-cmd-landing"
+          data-fxc-launch
+          aria-keyshortcuts="Control+K"
+        >
           <span class="sr">Open console</span>
           <span aria-hidden="true">&gt;_</span>
+          <span class="cmd-k" data-cmd-k aria-hidden="true">Ctrl+K</span>
         </button>
         <button type="button" class="files" data-explorer-toggle aria-expanded="false" aria-controls="explorer">
-          files
+          Files
         </button>
       </div>
     ) : (
@@ -55,7 +62,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
             >
               <span class="sr">Open console</span>
               <span aria-hidden="true">&gt;_</span>
-              <span class="cmd-k" aria-hidden="true">⌘K</span>
+              <span class="cmd-k" data-cmd-k aria-hidden="true">Ctrl+K</span>
             </button>
           </div>
         )}
@@ -64,6 +71,15 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   }
   {landing && <span class="mast-progress" aria-hidden="true"></span>}
 </header>
+
+<script>
+  const isMac = /mac/i.test(navigator.platform || navigator.userAgent);
+  if (isMac) {
+    document.querySelectorAll<HTMLElement>('[data-cmd-k]').forEach((el) => {
+      el.textContent = '⌘K';
+    });
+  }
+</script>
 
 <style>
   .masthead {
@@ -75,10 +91,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     gap: var(--s-5);
     height: auto;
     min-height: var(--mast-h);
-    /* Full-bleed bar, but its content lines up with --shell. */
+    /* Full-bleed bar, aligned with --shell on workspace routes and --shell-landing on home. */
     padding: 0 max(var(--gutter), calc((100% - var(--shell)) / 2));
-    background: color-mix(in srgb, var(--bg) 88%, transparent);
-    backdrop-filter: blur(16px);
+    background: var(--bg);
     border-bottom: var(--hairline);
   }
   /* The one decorative mark: a hairline across the top of the viewport. */
@@ -148,10 +163,14 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     clip-path: inset(50%);
     white-space: nowrap;
   }
-  .masthead.is-landing :global(.picker .trigger) {
+  .masthead.is-landing {
+    padding-inline: max(var(--gutter), calc((100% - var(--shell-landing)) / 2 + var(--gutter)));
+  }
+  .masthead.is-landing :global(.picker .trigger),
+  .masthead.is-workspace :global(.picker .trigger) {
     min-height: 32px;
     padding: 0 var(--s-2h);
-    font-size: var(--fs-micro);
+    font-size: var(--fs-small);
     line-height: var(--lh-none);
     white-space: nowrap;
   }
@@ -165,7 +184,7 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     background: var(--bg-elev2);
     border: 1px solid var(--control-border);
     color: var(--fg-muted);
-    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     cursor: pointer;
     white-space: nowrap;
   }
@@ -203,14 +222,16 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     }
   }
   @media (pointer: coarse) {
+    .wordmark,
+    .mast-nav a,
     .mast-cmd-landing,
-    .masthead.is-landing :global(.picker .trigger) {
+    .masthead.is-landing :global(.picker .trigger),
+    .masthead.is-workspace :global(.picker .trigger) {
       min-height: 44px;
     }
   }
 
-  /* The workspace masthead is the wordmark alone on a wide screen, over the
-     explorer's column, with the files button only where the explorer is a panel. */
+  /* The workspace masthead carries the wordmark on the left and theme + console tools on the right. */
   .masthead.is-workspace {
     padding-inline: var(--s-4);
   }
@@ -223,12 +244,12 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
   .files {
     display: none;
     min-width: 44px;
-    min-height: 44px;
+    min-height: 32px;
     padding: 0 var(--s-3);
     background: var(--bg-elev2);
     border: 1px solid var(--control-border);
     color: var(--fg);
-    font: var(--fs-meta) var(--font-mono);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
     cursor: pointer;
     justify-content: center;
   }
@@ -237,16 +258,26 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     border-color: var(--accent);
     color: var(--accent);
   }
-  @media (pointer: coarse), (max-width: 760px) {
-    .mast-cmd {
-      display: inline-flex;
-      align-items: center;
+  @media (pointer: coarse) {
+    .files {
+      min-height: 44px;
     }
   }
-  @media (max-width: 760px) {
+  @media (max-width: 960px) {
     .files {
       display: inline-flex;
       align-items: center;
+    }
+    .masthead.is-workspace :global(.trigger-label) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .masthead.is-workspace .cmd-k {
+      display: none;
     }
   }
 
@@ -255,6 +286,9 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     .masthead {
       gap: var(--s-3);
       padding-inline: var(--s-4);
+    }
+    .masthead.is-landing {
+      padding-inline: var(--gutter);
     }
     .mast-right {
       gap: var(--s-2h);
@@ -283,21 +317,20 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
     }
   }
 
-  /* Phone: wordmark and picker on the first row, the pages on a second, and
-     the bar scrolls away instead of taking a tenth of the screen. */
-  @media (max-width: 720px) {
+  /* Phone: wordmark and tools on the first row, the pages on a scrollable faded second row. */
+  @media (max-width: 640px) {
     :global(:root) {
       --mast-h: 0px;
     }
     .masthead {
-      /* relative, not static: a static bar drops its z-index, and the
-         backdrop-filter still traps the picker panel in the masthead's
-         stacking context, so the hero painted over the open dropdown. */
+      /* relative, not static: a static bar drops its z-index, letting the hero
+         paint over an open picker dropdown. */
       position: relative;
       height: auto;
       flex-wrap: wrap;
-      gap: var(--s-2) var(--s-4);
-      padding-block: var(--s-3);
+      gap: var(--s-2) var(--s-3);
+      padding-block: var(--s-2h);
+      padding-inline: var(--s-4);
     }
     .mast-right {
       display: contents;
@@ -306,10 +339,13 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       margin-left: auto;
     }
     .mast-cmd-landing,
-    .masthead.is-landing :global(.picker .trigger) {
+    .files,
+    .masthead.is-landing :global(.picker .trigger),
+    .masthead.is-workspace :global(.picker .trigger) {
       min-height: 44px;
     }
-    .masthead.is-landing :global(.trigger-label) {
+    .masthead.is-landing :global(.trigger-label),
+    .masthead.is-workspace :global(.trigger-label) {
       position: absolute;
       width: 1px;
       height: 1px;
@@ -330,7 +366,10 @@ const isCurrent = (href: string) => path === href || path.startsWith(`${href}/`)
       -webkit-overflow-scrolling: touch;
       gap: var(--s-1) var(--s-2h);
       padding-top: var(--s-2);
+      padding-right: var(--s-6);
       border-top: var(--hairline);
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 32px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 32px), transparent 100%);
     }
     .mast-nav a {
       flex: none;

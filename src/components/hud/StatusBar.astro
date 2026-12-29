@@ -75,7 +75,6 @@ const here = label
   }
   .st-route {
     color: var(--accent);
-    text-transform: uppercase;
   }
   /* The keycaps are hints, not controls; drop their box so the bar stays one
      line at the canvas height. */
@@ -119,17 +118,41 @@ const here = label
   }
 
 
-  /* On touch and narrow screens the console trigger lives in the workspace
-     masthead; pages without a masthead still show the floating button. */
+  /* Hide the duplicate bottom ThemePicker when Masthead already provides one. */
+  :global(body:has(.masthead [data-picker])) .fx-status :global([data-picker]) {
+    display: none;
+  }
+
+  /* On touch and narrow screens the console trigger lives in the masthead;
+     pages without a masthead still show the floating button. */
   @media (pointer: coarse), (max-width: 640px) {
     .st-console {
       display: none;
+    }
+    .st-nav a {
+      min-height: 44px;
     }
   }
 
   @media (max-width: 640px) {
     .st-right {
       margin-left: 0;
+      width: 100%;
+    }
+    .st-nav {
+      width: 100%;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      -webkit-overflow-scrolling: touch;
+      gap: var(--s-1) var(--s-3);
+      padding-right: var(--s-5);
+      -webkit-mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+      mask-image: linear-gradient(90deg, #000 0, #000 calc(100% - 28px), transparent 100%);
+    }
+    .st-nav a {
+      flex: none;
+      white-space: nowrap;
     }
   }
 </style>

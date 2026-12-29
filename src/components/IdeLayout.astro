@@ -13,15 +13,16 @@ import Workspace from "./Workspace.astro";
 interface Props {
   projects: ProjectEntry[];
   title: string;
+  hideTitle?: boolean;
 }
-const { projects, title } = Astro.props;
+const { projects, title, hideTitle = false } = Astro.props;
 
 const summary = summarizeProjects(projects);
 ---
 
 <Workspace>
   <main class="content" id="main">
-    <h1 class="sr-only">{title}</h1>
+    {!hideTitle && <h1 class="sr-only">{title}</h1>}
     <div class="editor">
       <slot />
     </div>

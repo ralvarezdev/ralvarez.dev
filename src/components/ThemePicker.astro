@@ -12,7 +12,7 @@
  */
 
 import { PAIRINGS } from "../lib/fonts";
-import { THEME_GROUPS } from "../lib/themes";
+import { DEFAULT_THEME, THEME_GROUPS, themes } from "../lib/themes";
 import tokensCss from "../styles/tokens.css?raw";
 
 /**
@@ -43,6 +43,7 @@ const swatchCss = (() => {
 })();
 
 const fonts = PAIRINGS.map((p) => ({ id: p.id, label: p.label }));
+const defaultThemeLabel = themes.find((t) => t.id === DEFAULT_THEME)?.label ?? "Monochrome";
 
 interface Props {
   /** Terminal routes pass a compact variant that fits the titlebar. */
@@ -57,7 +58,7 @@ const { compact = false, up = false } = Astro.props;
   <button type="button" class="trigger" data-trigger aria-expanded="false" aria-haspopup="true">
     <span class="sr">Theme: </span>
     <span class="trigger-swatch" aria-hidden="true"></span>
-    <span class="trigger-label" data-current-theme>Tokyo Night</span>
+    <span class="trigger-label" data-current-theme>{defaultThemeLabel}</span>
     <span class="chev" aria-hidden="true">▾</span>
   </button>
 
@@ -178,12 +179,13 @@ const { compact = false, up = false } = Astro.props;
     right: 0;
     z-index: var(--z-overlay);
     display: grid;
-    grid-template-columns: minmax(196px, 1fr) minmax(210px, 1fr);
+    grid-template-columns: minmax(196px, 1fr) minmax(248px, 1fr);
     gap: var(--s-4);
-    min-width: 444px;
+    min-width: 484px;
     max-width: calc(100vw - 24px);
     max-height: min(76vh, 520px);
     overflow-y: auto;
+    overscroll-behavior: contain;
     background: var(--bg-elev);
     border: 1px solid var(--control-border);
     border-radius: var(--r-control);
@@ -231,25 +233,31 @@ const { compact = false, up = false } = Astro.props;
     padding-top: var(--s-3);
     border-top: var(--hairline);
   }
-  @media (max-width: 560px) {
+  @media (max-width: 640px) {
     .panel {
+      position: fixed;
+      inset: auto var(--s-3) var(--s-3);
+      width: auto;
+      min-width: 0;
+      max-width: none;
+      max-height: 75svh;
       grid-template-columns: 1fr;
-      min-width: 244px;
       gap: var(--s-3);
     }
     .picker.is-up .panel {
-      left: 0;
-      right: auto;
-    }
-    .picker:not(.is-up) .panel {
-      right: 0;
-      left: auto;
+      top: auto;
+      bottom: var(--s-3);
     }
     .panel-fonts {
       border-left: 0;
       padding-left: 0;
       border-top: var(--hairline);
       padding-top: var(--s-3);
+    }
+  }
+  @media (pointer: coarse) {
+    .opt {
+      min-height: 44px;
     }
   }
   :global(html[data-fx-reduce]) .panel {
