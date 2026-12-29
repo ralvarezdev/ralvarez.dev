@@ -5,7 +5,7 @@
 
 import type { SceneProject } from "../scenes/types";
 
-export const FLAGSHIP_SLUGS = ["ralvaskills", "klevor", "vtitan"] as const;
+export const FLAGSHIP_SLUGS = ["ralvaskills", "klevor", "vtitan", "identity"] as const;
 
 export const CATEGORY_ORDER = ["app", "platform", "tooling", "robotics"] as const;
 

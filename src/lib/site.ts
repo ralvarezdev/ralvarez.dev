@@ -175,7 +175,7 @@ export const memoriam = [
 ] as const;
 
 /** Featured projects on the home, in order (profile.md § Projects). */
-export const featuredProjects = ["ralvaskills", "vtitan", "klevor"] as const;
+export const featuredProjects = ["ralvaskills", "vtitan", "klevor", "identity"] as const;
 
 export const links = {
   github: "https://github.com/ralvarezdev",

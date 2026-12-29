@@ -247,4 +247,32 @@ export const diagrams: Record<string, FlowDiagramData> = {
       },
     ],
   },
+  identity: {
+    caption:
+      "Illustrative flow: inbound HTTP, passkeys, and OAuth 2.1/MCP enter one hexagonal Go library with swappable adapters and PostgreSQL FORCE RLS.",
+    stages: [
+      {
+        label: "flows",
+        nodes: [
+          { title: "HTTP · gin", note: "split-cookie ML-DSA-65" },
+          { title: "WebAuthn · TOTP", note: "passkeys and 2FA" },
+          { title: "OAuth 2.1 · MCP", note: "PATs and service accounts" },
+        ],
+      },
+      {
+        label: "identity/v3",
+        nodes: [
+          { title: "Domain ports", note: "accounts, sessions, RBAC" },
+          { title: "internal/archtest", note: "imports and crypto isolation" },
+        ],
+      },
+      {
+        label: "adapters",
+        nodes: [
+          { title: "PostgreSQL", note: "transaction-local FORCE RLS" },
+          { title: "Valkey · otel", note: "swappable infra adapters" },
+        ],
+      },
+    ],
+  },
 };

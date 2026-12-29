@@ -18,12 +18,14 @@ const EXPECTED_SLUGS = [
   'ralvabacklog',
   'wro-fe-2027',
   'vtitan',
+  'identity',
 ] as const;
 
 const ALL_PROJECT_SLUGS = [
   'ralvaskills',
   'klevor',
   'vtitan',
+  'identity',
   'uns-platform',
   'ralvafi',
   'ralvagym',
@@ -35,7 +37,7 @@ const ALL_PROJECT_SLUGS = [
 ] as const;
 
 describe('project bespoke diagrams', () => {
-  it('defines bespoke diagrams for all 9 expected projects with illustrative captions', () => {
+  it('defines bespoke diagrams for all 10 expected projects with illustrative captions', () => {
     for (const slug of EXPECTED_SLUGS) {
       const spec = PROJECT_DIAGRAMS[slug];
       expect(spec, `missing diagram for ${slug}`).toBeDefined();
@@ -78,7 +80,7 @@ describe('project bespoke diagrams', () => {
     }
   });
 
-  it('covers all 11 projects with miniature glyphs and computes diagram adjacency', () => {
+  it('covers all 12 projects with miniature glyphs and computes diagram adjacency', () => {
     expect([...GLYPH_SLUGS]).toEqual([...ALL_PROJECT_SLUGS]);
     for (const slug of ALL_PROJECT_SLUGS) expect(isGlyphSlug(slug)).toBe(true);
     expect(isGlyphSlug('unknown-project')).toBe(false);
@@ -87,5 +89,11 @@ describe('project bespoke diagrams', () => {
     expect(passAdj.port?.[2]).toContain('apps');
     expect(passAdj.port?.[2]).toContain('pg');
     expect(passAdj.port?.[3]).toContain('jwks-arc');
+
+    const idAdj = buildDiagramAdjacency(PROJECT_DIAGRAMS.identity);
+    expect(idAdj.core?.[2]).toContain('http');
+    expect(idAdj.core?.[2]).toContain('pg');
+    expect(idAdj.core?.[2]).toContain('valkey');
+    expect(idAdj.core?.[3]).toContain('core-pg');
   });
 });

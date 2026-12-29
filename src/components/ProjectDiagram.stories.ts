@@ -16,3 +16,4 @@ export const Ralvadocket = { args: { id: "story-ralvadocket", spec: PROJECT_DIAG
 export const Ralvabacklog = { args: { id: "story-ralvabacklog", spec: PROJECT_DIAGRAMS.ralvabacklog } };
 export const WroFe2027 = { args: { id: "story-wro-fe-2027", spec: PROJECT_DIAGRAMS["wro-fe-2027"] } };
 export const Vtitan = { args: { id: "story-vtitan", spec: PROJECT_DIAGRAMS.vtitan } };
+export const Identity = { args: { id: "story-identity", spec: PROJECT_DIAGRAMS.identity } };

@@ -9,6 +9,7 @@ export default {
 export const Ralvaskills = { args: { slug: "ralvaskills" } };
 export const Klevor = { args: { slug: "klevor" } };
 export const Vtitan = { args: { slug: "vtitan" } };
+export const Identity = { args: { slug: "identity" } };
 export const UnsPlatform = { args: { slug: "uns-platform" } };
 export const Ralvafi = { args: { slug: "ralvafi" } };
 export const Ralvagym = { args: { slug: "ralvagym" } };

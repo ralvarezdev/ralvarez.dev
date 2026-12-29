@@ -28,6 +28,7 @@ const items = [
   { key: "ralvaskills" as const, index: "01", project: pick("ralvaskills", 0), flip: false, wide: true },
   { key: "klevor" as const, index: "02", project: pick("klevor", 1), flip: true, wide: false },
   { key: "vtitan" as const, index: "03", project: pick("vtitan", 2), flip: false, wide: false },
+  { key: "identity" as const, index: "04", project: pick("identity", 3), flip: true, wide: true },
 ].filter((entry): entry is typeof entry & { project: SceneProject } => Boolean(entry.project));
 ---
 
@@ -89,6 +90,9 @@ const items = [
           <div class:list={["stage-wrap", "fx-frame", "fx-live", (key === "klevor" || key === "vtitan") && "stage-wrap--canvas"]}>
             {key === "ralvaskills" && PROJECT_DIAGRAMS.ralvaskills && (
               <ProjectDiagram id="landing-ralvaskills" spec={PROJECT_DIAGRAMS.ralvaskills} />
+            )}
+            {key === "identity" && PROJECT_DIAGRAMS.identity && (
+              <ProjectDiagram id="landing-identity" spec={PROJECT_DIAGRAMS.identity} />
             )}
             {key === "klevor" && (
               <>
@@ -171,6 +175,9 @@ const items = [
   }
   .showcase--flip {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+  }
+  .showcase--flip.showcase--wide {
+    grid-template-columns: minmax(0, 8fr) minmax(0, 4fr);
   }
   @media (prefers-reduced-motion: no-preference) {
     @supports ((animation-timeline: view()) and (animation-range: entry)) {
@@ -328,7 +335,8 @@ const items = [
   @media (max-width: 920px) {
     .showcase,
     .showcase--wide,
-    .showcase--flip {
+    .showcase--flip,
+    .showcase--flip.showcase--wide {
       grid-template-columns: minmax(0, 1fr);
     }
     .showcase--flip .editorial,
