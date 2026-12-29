@@ -129,6 +129,10 @@ export function createLidarSim(arena: Arena): LidarSim {
   const memory = createBuffer(MEMORY_CAP);
   const fan: Fan = { angle: new Float32Array(FAN_SIZE), dist: new Float32Array(FAN_SIZE), count: 0 };
   const targets: TargetState[] = arenaTargets.map(() => ({ lastHit: -1e9, lockT: -1e9 }));
+  const syncTargets = (): void => {
+    while (targets.length < arenaTargets.length) targets.push({ lastHit: -1e9, lockT: -1e9 });
+    if (targets.length > arenaTargets.length) targets.length = arenaTargets.length;
+  };
 
   let rand = mulberry32(1);
   let t = 0;
@@ -175,9 +179,12 @@ export function createLidarSim(arena: Arena): LidarSim {
 
     // Lock-on bookkeeping: first sight, or re-acquiring after a gap, restarts the animation.
     if (hit.target >= 0) {
+      syncTargets();
       const state = targets[hit.target];
-      if (t - state.lastHit > REACQUIRE_REVS * revolution()) state.lockT = t;
-      state.lastHit = t;
+      if (state) {
+        if (t - state.lastHit > REACQUIRE_REVS * revolution()) state.lockT = t;
+        state.lastHit = t;
+      }
     }
 
     for (let k = 0; k < ELEVATION_TAN.length; k++) {
@@ -244,6 +251,7 @@ export function createLidarSim(arena: Arena): LidarSim {
       fan.count = 0;
       clearBuffer(live);
       clearBuffer(memory);
+      syncTargets();
       for (const s of targets) {
         s.lastHit = -1e9;
         s.lockT = -1e9;

@@ -125,7 +125,10 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
     }
   }
 
-  // stage
+  // stage (throttles idle draw cadence to ~30fps once locked and pointer is inactive)
+  let lastIdleDraw = 0;
+  let lastPulseAt = -10;
+  let simTime = 0;
   const stage: Stage = createStage({
     canvas,
     host: root,
@@ -141,13 +144,20 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
       if (zone.style.height !== `${layout.zoneH}px`) zone.style.height = `${layout.zoneH}px`;
       const sr = root.getBoundingClientRect();
       const zr = zone.getBoundingClientRect();
-      const left0 = (sc.width - layout.rw) / 2;
+      const left0 = compact ? 0 : (sc.width - layout.rw) / 2;
       const y0 = zr.top - sr.top + layout.padY - 2;
-      const p = buildParticles(layout, sc.width, sc.height, left0, y0, compact ? 0.7 : 1);
+      const p = buildParticles(layout, sc.width, sc.height, left0, y0, compact ? 0.7 : 1, compact);
       sim = createSignalSim(p, { W: sc.width, H: sc.height, pointer, still: () => sc.still });
       renderer.resize(sc.canvas, p.grid, sc.dpr);
     },
     update(t, dt) {
+      simTime = t;
+      const idle = !pointer.on && t > TIMELINE.lockEnd + 0.5 && t - lastPulseAt > 1.2;
+      if (idle) {
+        const now = performance.now();
+        if (now - lastIdleDraw < 32) return;
+        lastIdleDraw = now;
+      }
       sim?.update(t, dt);
     },
     onTheme() {
@@ -173,6 +183,7 @@ export function mountSignal(root: HTMLElement, props: SignalProps): SignalScene 
   const onDown = (e: PointerEvent): void => {
     if ((e.target as Element | null)?.closest("a, button, input, summary, details")) return;
     const r = root.getBoundingClientRect();
+    lastPulseAt = simTime;
     sim?.pulse(e.clientX - r.left, e.clientY - r.top);
   };
   const replayBtn = opt<HTMLButtonElement>("[data-sig-replay]");

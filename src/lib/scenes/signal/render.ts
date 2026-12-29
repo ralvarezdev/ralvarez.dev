@@ -6,7 +6,7 @@
 
 import { clamp, type StageContext } from "../../fx";
 import { TIMELINE } from "./build";
-import { buildSprites, canvasOf, NCH } from "./glyphs";
+import { buildSpriteAtlas, canvasOf } from "./glyphs";
 import type { SignalSim } from "./sim";
 
 export interface SignalRenderer {
@@ -21,25 +21,25 @@ export function createSignalRenderer(): SignalRenderer {
   // Initial white mask defaults overwritten by CSS token colours on first theme read.
   let colours: readonly string[] = ["#fff", "#fff", "#fff", "#fff"];
   let mono = "monospace";
-  let sprites: HTMLCanvasElement[] = [];
+  let atlas: HTMLCanvasElement | null = null;
   let spriteSize = 4;
   let glow1 = canvasOf(1, 1);
   let glow2 = canvasOf(1, 1);
   let glow3 = canvasOf(1, 1);
 
-  const rebuildSprites = (): void => {
-    sprites = buildSprites(spriteSize, colours, mono);
+  const rebuildAtlas = (): void => {
+    atlas = buildSpriteAtlas(spriteSize, colours, mono);
   };
 
   return {
     setPalette(c, m) {
       colours = c;
       mono = m;
-      if (sprites.length) rebuildSprites();
+      if (atlas) rebuildAtlas();
     },
     resize(canvas, grid, dpr) {
       spriteSize = Math.max(4, Math.ceil(grid * dpr));
-      rebuildSprites();
+      rebuildAtlas();
       glow1 = canvasOf(canvas.width >> 2, canvas.height >> 2);
       glow2 = canvasOf(canvas.width >> 3, canvas.height >> 3);
       glow3 = canvasOf(canvas.width >> 4, canvas.height >> 4);
@@ -47,6 +47,7 @@ export function createSignalRenderer(): SignalRenderer {
     draw(sc, sim, t) {
       const { ctx, canvas, dpr } = sc;
       const { p } = sim;
+      if (!atlas) return;
       // Additive: overlaps bloom toward white.
       ctx.globalCompositeOperation = "lighter";
 
@@ -74,21 +75,25 @@ export function createSignalRenderer(): SignalRenderer {
       }
 
       const off = p.fs * 0.1;
+      const sz = spriteSize;
       const { sx, sy, ss, al, oc, och, vis, split } = sim;
       for (let i = 0; i < p.n; i++) {
         if (!vis[i]) continue;
         const s = p.grid * ss[i]!;
+        const halfS = s / 2;
         const a = al[i]!;
-        const c = oc[i]! * NCH + och[i]!;
+        const dx = sx[i]! - halfS;
+        const dy = sy[i]! - halfS;
+        const srcX = och[i]! * sz;
         ctx.globalAlpha = a;
-        ctx.drawImage(sprites[c]!, sx[i]! - s / 2, sy[i]! - s / 2, s, s);
+        ctx.drawImage(atlas, srcX, oc[i]! * sz, sz, sz, dx, dy, s, s);
         const sp = split[i]!;
         if (sp > 0.05) {
           // chromatic split: accent-2 / accent-3 ghosts
           const o = sp * off;
           ctx.globalAlpha = a * Math.min(1, sp * 1.2);
-          ctx.drawImage(sprites[NCH + och[i]!]!, sx[i]! + o - s / 2, sy[i]! - s / 2, s, s);
-          ctx.drawImage(sprites[2 * NCH + och[i]!]!, sx[i]! - o - s / 2, sy[i]! - s / 2, s, s);
+          ctx.drawImage(atlas, srcX, sz, sz, sz, dx + o, dy, s, s);
+          ctx.drawImage(atlas, srcX, 2 * sz, sz, sz, dx - o, dy, s, s);
         }
       }
 

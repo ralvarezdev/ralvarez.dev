@@ -55,10 +55,16 @@ export interface RobotPose {
 }
 
 export interface Arena {
-  readonly segments: readonly Segment[];
-  readonly targets: readonly Target[];
+  readonly segments: Segment[];
+  readonly targets: Target[];
   /** Pose after the robot has driven for `elapsed` seconds from its start. */
   robotPose(elapsed: number): RobotPose;
+  /** Add a temporary interactive pillar (capped at 2). Returns false if at cap. */
+  addObstacle(x: number, z: number, cls: PointClassId): boolean;
+  /** Remove all temporary interactive pillars. */
+  clearObstacles(): void;
+  /** Count of active temporary interactive pillars. */
+  obstacleCount(): number;
 }
 
 /** Height of the lidar puck above the floor. Exaggerated, like everything else. */
@@ -222,5 +228,34 @@ export function buildArena(): Arena {
     };
   }
 
-  return { segments, targets, robotPose };
+  const baseSegmentCount = segments.length;
+  const baseTargetCount = targets.length;
+  const MAX_CUSTOM_OBSTACLES = 2;
+  let customCount = 0;
+
+  function addObstacle(x: number, z: number, cls: PointClassId): boolean {
+    if (customCount >= MAX_CUSTOM_OBSTACLES) return false;
+    const cx = Math.max(-OUTER + 1.2, Math.min(OUTER - 1.2, x));
+    const cz = Math.max(-OUTER + 1.2, Math.min(OUTER - 1.2, z));
+    if (Math.abs(cx) < INNER + 0.8 && Math.abs(cz) < INNER + 0.8) return false;
+    const id = addTarget(cls === PointClass.Red ? "pillar · red (demo)" : "pillar · green (demo)", cls, [
+      cx - PILLAR_HALF,
+      0,
+      cz - PILLAR_HALF,
+      cx + PILLAR_HALF,
+      PILLAR_H,
+      cz + PILLAR_HALF,
+    ]);
+    addSides(rectSides(cx - PILLAR_HALF, cz - PILLAR_HALF, cx + PILLAR_HALF, cz + PILLAR_HALF), PILLAR_H, id, cls);
+    customCount += 1;
+    return true;
+  }
+
+  function clearObstacles(): void {
+    segments.length = baseSegmentCount;
+    targets.length = baseTargetCount;
+    customCount = 0;
+  }
+
+  return { segments, targets, robotPose, addObstacle, clearObstacles, obstacleCount: () => customCount };
 }

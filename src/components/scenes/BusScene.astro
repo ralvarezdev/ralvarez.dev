@@ -36,8 +36,8 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
         yaw <b data-bus-yaw>0°</b> pitch <b data-bus-pitch>0°</b> zoom <b data-bus-zoom>1.00×</b>
       </span>
       <span class="mode" role="group" aria-label="View">
-        <button type="button" data-bus-mode="3d" aria-pressed="true">3d</button>
-        <button type="button" data-bus-mode="ascii" aria-pressed="false">ascii</button>
+        <button type="button" data-bus-mode="3d" aria-pressed="true">3D</button>
+        <button type="button" data-bus-mode="ascii" aria-pressed="false">ASCII</button>
       </span>
     </header>
 
@@ -71,17 +71,31 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
     </div>
 
     <div class="bar">
-      <p class="hint" id="bus-hint">
+      <p class="hint hint--fine" id="bus-hint">
         Drag to orbit. Click, then scroll or pinch to zoom. Keys: arrows rotate, + and − zoom, 0 resets.
       </p>
+      <p class="hint hint--coarse" aria-hidden="true">
+        Drag to orbit · pinch to zoom · tap any node to inspect.
+      </p>
       <div class="ctl">
-        <label>packets
+        <span class="presets" role="group" aria-label="Camera presets">
+          <button type="button" data-bus-preset="iso">Iso</button>
+          <button type="button" data-bus-preset="top">Top</button>
+          <button type="button" data-bus-preset="side">Side</button>
+        </span>
+        <label>Packets
           <input type="range" min="0" max="3" step="0.25" value="1" data-bus-rate />
           <output data-bus-rate-out>1.0×</output>
         </label>
-        <button type="button" aria-pressed="true" data-bus-auto>auto-orbit: on</button>
-        <button type="button" data-bus-reset>reset view</button>
+        <button type="button" aria-pressed="true" data-bus-auto>Auto-orbit: on</button>
+        <button type="button" data-bus-reset>Reset view</button>
       </div>
+    </div>
+
+    <div class="telemetry" data-bus-telemetry aria-live="polite">
+      <span class="tel-badge">Illustrative</span>
+      <span class="tel-name" data-tel-name>Hover or select a node</span>
+      <span class="tel-flow" data-tel-flow>OPC UA / Modbus / MQTT → NATS → MCP / REST / gRPC</span>
     </div>
   </Frame>
 
@@ -245,6 +259,35 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
   .ctl button[aria-pressed='true'] { color: var(--fg); border-color: var(--accent); }
   .ctl :disabled { opacity: .5; cursor: not-allowed; }
   .ctl :focus-visible, .links a:focus-visible, .node:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .presets { display: inline-flex; }
+  .presets button + button { border-left: 0; }
+  .telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s-1h) var(--s-3);
+    padding: var(--s-2) var(--s-4);
+    border-top: var(--hairline);
+    background: var(--bg);
+    font: var(--fs-micro) / var(--lh-ui) var(--font-mono);
+    color: var(--fg-muted);
+  }
+  .tel-badge {
+    padding: 1px var(--s-1h);
+    border: 1px solid var(--border);
+    color: var(--accent-3);
+  }
+  .tel-name {
+    color: var(--fg);
+    font-weight: var(--fw-semibold);
+  }
+  .tel-flow {
+    overflow-wrap: anywhere;
+  }
+  :global(html:not(.fx-js)) .telemetry,
+  :global(html:not(.fx-js)) .presets {
+    display: none;
+  }
 
   /* below the stage: about and nodes, never over the canvas */
   .lower { display: grid; gap: var(--s-4, 16px); grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); align-items: start; }
@@ -277,15 +320,23 @@ const bio = `${identity.role} in ${identity.location}, who cares about distribut
 
   .lower--solo { grid-template-columns: minmax(0, 1fr); }
   @media (max-width: 900px) { .lower { grid-template-columns: minmax(0, 1fr); } }
+  .hint--coarse { display: none; }
+  @media (pointer: coarse) {
+    .hint--fine { display: none; }
+    .hint--coarse { display: block; }
+    .mode button, .ctl button, .node { min-height: 44px; }
+  }
   @media (max-width: 720px) {
     .cam { display: none; }
+    .mode { margin-left: 0; }
+    .cam + .mode { margin-left: 0; }
     .tip p { display: none; }
     .head, .bar { padding: 8px 12px; }
     .ctl input[type='range'] { width: 84px; }
     .bio { font-size: var(--fs-ui); }
   }
   /* Two columns of node groups (tablet or narrow desktop): the long middle group spans both rows. */
-  @container (min-width: 310px) and (max-width: 560px) {
+  @container (min-width: 310px) and (max-width: 680px) {
     .groups ul:nth-child(2) { grid-row: span 2; }
   }
   @media (max-width: 540px) {

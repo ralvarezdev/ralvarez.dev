@@ -32,7 +32,7 @@ import { createOrbit, type Orbit, wrapAngle } from "../fx/orbit";
 import { buildDiagram } from "./bus-ascii/diagram";
 import { type AsciiFlow, mountAsciiFlow } from "./bus-ascii/flow";
 import { buildGeometry } from "./bus-geometry";
-import { ARCHITECTURE, type Architecture, ROLE_LABEL, TONE_TOKEN } from "./bus-model";
+import { ARCHITECTURE, type Architecture, neighboursOf, ROLE_LABEL, TONE_TOKEN } from "./bus-model";
 import { pickNode } from "./bus-pick";
 import { createBusRenderer } from "./bus-render";
 import { type BusSim, createBusSim } from "./bus-sim";
@@ -67,6 +67,9 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   const rateOut = root.querySelector<HTMLElement>("[data-bus-rate-out]");
   const autoButton = root.querySelector<HTMLButtonElement>("[data-bus-auto]");
   const resetButton = root.querySelector<HTMLButtonElement>("[data-bus-reset]");
+  const presetButtons = [...root.querySelectorAll<HTMLButtonElement>("[data-bus-preset]")];
+  const telName = root.querySelector<HTMLElement>("[data-tel-name]");
+  const telFlow = root.querySelector<HTMLElement>("[data-tel-flow]");
   const readout = {
     yaw: root.querySelector<HTMLElement>("[data-bus-yaw]"),
     pitch: root.querySelector<HTMLElement>("[data-bus-pitch]"),
@@ -129,10 +132,10 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   /** Fit the diagram to the box and aim the camera at it. */
   function layoutCamera(width: number, height: number): void {
     const narrow = width < 721;
-    const unit = Math.min(width / (narrow ? 26 : 29), height / 10.5);
+    const unit = Math.min(width / (narrow ? 27 : 31.5), height / 12);
     cam.focal = unit * HOME_DIST; // 1 world unit = `unit` px at the home distance
     cam.cx = width * 0.5;
-    cam.cy = height * 0.47;
+    cam.cy = height * 0.44;
   }
 
   /* one tick of everything that is not the packet stream */
@@ -226,6 +229,18 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       if (summary) summary.textContent = node.summary;
     }
     tip?.toggleAttribute("data-show", Boolean(node));
+    if (telName && telFlow) {
+      if (node) {
+        const nb = neighboursOf(arch, node.id);
+        const ins = nb.receivesFrom.length ? nb.receivesFrom.map((n) => n.label).join(", ") : "source";
+        const outs = nb.sendsTo.length ? nb.sendsTo.map((n) => n.label).join(", ") : "sink";
+        telName.textContent = `${node.label} (${ROLE_LABEL[node.role]})`;
+        telFlow.textContent = `${ins} → ${node.label} → ${outs}`;
+      } else {
+        telName.textContent = "Hover or select a node";
+        telFlow.textContent = "OPC UA / Modbus / MQTT → NATS → MCP / REST / gRPC";
+      }
+    }
     wake();
   }
 
@@ -320,7 +335,7 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
   const showAuto = (): void => {
     if (!autoButton) return;
     autoButton.setAttribute("aria-pressed", String(auto));
-    autoButton.textContent = `auto-orbit: ${auto ? "on" : "off"}`;
+    autoButton.textContent = `Auto-orbit: ${auto ? "on" : "off"}`;
   };
   if (rateInput) {
     rate = Number.parseFloat(rateInput.value) || rate;
@@ -337,6 +352,17 @@ export function mountBus(root: HTMLElement, opts: BusOptions = {}): BusScene {
       showAuto();
     });
   if (resetButton) listen(resetButton, "click", () => orbit.reset());
+  const PRESETS: Record<string, { yaw: number; pitch: number; dist: number }> = {
+    iso: { ...HOME },
+    top: { yaw: 0, pitch: 1.28, dist: 34 },
+    side: { yaw: 0, pitch: 0.28, dist: 31 },
+  };
+  for (const btn of presetButtons) {
+    listen(btn, "click", () => {
+      const view = PRESETS[btn.dataset.busPreset ?? "iso"];
+      if (view) orbit.goTo(view);
+    });
+  }
 
   /** Camera numbers, written only when they change: cheap enough to call every frame. */
   const shown = { yaw: "", pitch: "", zoom: "" };

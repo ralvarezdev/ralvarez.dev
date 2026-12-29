@@ -91,9 +91,13 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
   }
   @media (max-width: 640px) {
     .sig--hero {
-      padding-top: clamp(28px, 5vh, 44px);
-      padding-bottom: var(--s-4);
-      gap: var(--s-4);
+      min-height: calc(100svh - 104px);
+      padding-top: var(--s-6);
+      padding-bottom: 38px;
+      gap: var(--s-3);
+    }
+    .sig--hero .zone {
+      min-height: 22vh;
     }
   }
   .sig-core {
@@ -112,7 +116,7 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
   .sig-slot {
     position: relative;
     z-index: var(--z-raised);
-    width: min(1200px, 100%);
+    width: min(calc(var(--shell-landing, 1240px) - 2 * var(--gutter)), 100%);
   }
   .sig--hero .hud.bl {
     top: 42px;
@@ -208,10 +212,10 @@ const props = JSON.stringify({ identity: { name: identity.name, location: identi
   }
   .tag :global(.sig-caret) {
     display: inline-block;
-    width: 0.5em;
+    width: 0.16em;
     height: 1em;
-    vertical-align: -0.12em;
-    margin: 0 1px;
+    vertical-align: -0.14em;
+    margin-left: 0.2em;
     background: var(--accent);
     animation: fx-blink var(--dur-blink) steps(1) infinite;
   }

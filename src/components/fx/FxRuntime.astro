@@ -83,12 +83,20 @@ const navRoutes = await getNavRoutes();
   void firstVisit();
 
   // Pointer-tracking spotlight, 1px specular rims, and magnetic CTA pull (hover devices only).
+  // Caches hovered element rects and batches CSS var writes into one rAF to avoid layout thrashing.
   if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
     let activeCard: HTMLElement | null = null;
+    let cardRect: DOMRect | null = null;
     let activeMag: HTMLElement | null = null;
+    let magRect: DOMRect | null = null;
+    let pointerX = 0;
+    let pointerY = 0;
+    let rafId = 0;
+
     const clearCard = (): void => {
       activeCard?.removeAttribute('data-specular');
       activeCard = null;
+      cardRect = null;
     };
     const clearMag = (): void => {
       if (!activeMag) return;
@@ -96,7 +104,34 @@ const navRoutes = await getNavRoutes();
       activeMag.style.setProperty('--mag-x', '0px');
       activeMag.style.setProperty('--mag-y', '0px');
       activeMag = null;
+      magRect = null;
     };
+    const invalidateRects = (): void => {
+      cardRect = null;
+      magRect = null;
+    };
+    const flush = (): void => {
+      rafId = 0;
+      if (activeCard) {
+        cardRect ??= activeCard.getBoundingClientRect();
+        activeCard.style.setProperty('--mx', `${(pointerX - cardRect.left).toFixed(1)}px`);
+        activeCard.style.setProperty('--my', `${(pointerY - cardRect.top).toFixed(1)}px`);
+        if (activeCard.classList.contains('fx-specular') && !activeCard.classList.contains('fx-live')) {
+          activeCard.setAttribute('data-specular', 'on');
+        }
+      }
+      if (activeMag) {
+        magRect ??= activeMag.getBoundingClientRect();
+        const cx = magRect.left + magRect.width / 2;
+        const cy = magRect.top + magRect.height / 2;
+        const dx = Math.max(-4, Math.min(4, ((pointerX - cx) / Math.max(1, magRect.width / 2)) * 4));
+        const dy = Math.max(-4, Math.min(4, ((pointerY - cy) / Math.max(1, magRect.height / 2)) * 4));
+        activeMag.style.setProperty('--mag-x', `${dx.toFixed(2)}px`);
+        activeMag.style.setProperty('--mag-y', `${dy.toFixed(2)}px`);
+        activeMag.setAttribute('data-mag', 'on');
+      }
+    };
+
     document.addEventListener(
       'pointermove',
       (e) => {
@@ -105,38 +140,29 @@ const navRoutes = await getNavRoutes();
           clearMag();
           return;
         }
+        pointerX = e.clientX;
+        pointerY = e.clientY;
         const target = e.target instanceof Element ? e.target : null;
         const card = target ? target.closest<HTMLElement>('.fx-frame.fx-live, .fx-specular') : null;
         if (card !== activeCard) {
           clearCard();
           activeCard = card;
-        }
-        if (card) {
-          const r = card.getBoundingClientRect();
-          card.style.setProperty('--mx', `${(e.clientX - r.left).toFixed(1)}px`);
-          card.style.setProperty('--my', `${(e.clientY - r.top).toFixed(1)}px`);
-          if (card.classList.contains('fx-specular') && !card.classList.contains('fx-live')) {
-            card.setAttribute('data-specular', 'on');
-          }
+          cardRect = card ? card.getBoundingClientRect() : null;
         }
         const mag = target ? target.closest<HTMLElement>('[data-fx-magnet]') : null;
         if (mag !== activeMag) {
           clearMag();
           activeMag = mag;
+          magRect = mag ? mag.getBoundingClientRect() : null;
         }
-        if (mag) {
-          const r = mag.getBoundingClientRect();
-          const cx = r.left + r.width / 2;
-          const cy = r.top + r.height / 2;
-          const dx = Math.max(-4, Math.min(4, ((e.clientX - cx) / Math.max(1, r.width / 2)) * 4));
-          const dy = Math.max(-4, Math.min(4, ((e.clientY - cy) / Math.max(1, r.height / 2)) * 4));
-          mag.style.setProperty('--mag-x', `${dx.toFixed(2)}px`);
-          mag.style.setProperty('--mag-y', `${dy.toFixed(2)}px`);
-          mag.setAttribute('data-mag', 'on');
+        if ((activeCard || activeMag) && !rafId) {
+          rafId = requestAnimationFrame(flush);
         }
       },
       { passive: true },
     );
+    window.addEventListener('scroll', invalidateRects, { passive: true });
+    window.addEventListener('resize', invalidateRects, { passive: true });
     document.addEventListener(
       'pointerleave',
       () => {

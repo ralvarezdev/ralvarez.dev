@@ -17,7 +17,7 @@
  */
 
 import { createStage, readPalette, type Stage } from "../fx";
-import { buildArena } from "./lidar-arena";
+import { buildArena, PointClass } from "./lidar-arena";
 import { createLidarCamera } from "./lidar-camera";
 import { createLidarRenderer } from "./lidar-render";
 import { createLidarSim, WARM } from "./lidar-sim";
@@ -112,8 +112,50 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
     pointer.x = 0;
     pointer.y = 0;
   };
+  const clearBtn = root.querySelector<HTMLButtonElement>("[data-lidar-clear]");
+  let nextRed = true;
+  const syncClear = (): void => {
+    if (clearBtn) clearBtn.hidden = arena.obstacleCount() === 0;
+  };
+  const onCanvasClick = (e: MouseEvent): void => {
+    if (stage.still || (e.target as Element | null)?.closest("a, button, input, label")) return;
+    const r = canvas.getBoundingClientRect();
+    const sx = e.clientX - r.left;
+    const sy = e.clientY - r.top;
+    // Approximate inverse projection onto the floor plane y = 0 via coarse grid search.
+    let bestX = 0;
+    let bestZ = 0;
+    let bestD2 = Number.POSITIVE_INFINITY;
+    for (let x = -10.5; x <= 10.5; x += 0.75) {
+      for (let z = -10.5; z <= 10.5; z += 0.75) {
+        const p = lc.at(x, 0, z);
+        if (!p.visible) continue;
+        const d2 = (p.x - sx) ** 2 + (p.y - sy) ** 2;
+        if (d2 < bestD2) {
+          bestD2 = d2;
+          bestX = x;
+          bestZ = z;
+        }
+      }
+    }
+    if (bestD2 > 48 * 48) return;
+    if (arena.addObstacle(bestX, bestZ, nextRed ? PointClass.Red : PointClass.Green)) {
+      nextRed = !nextRed;
+      syncClear();
+    }
+  };
+  const onClear = (): void => {
+    arena.clearObstacles();
+    syncClear();
+    sim.reset();
+    if (stage.still) stage.redraw();
+  };
+  canvas.style.cursor = "crosshair";
   root.addEventListener("pointermove", onPointerMove);
   root.addEventListener("pointerleave", onPointerLeave);
+  root.addEventListener("click", onCanvasClick);
+  clearBtn?.addEventListener("click", onClear);
+  syncClear();
 
   stage.start();
 
@@ -124,6 +166,8 @@ export function mountLidar(root: HTMLElement, opts: LidarOptions = {}): LidarSce
       unbindDensity();
       root.removeEventListener("pointermove", onPointerMove);
       root.removeEventListener("pointerleave", onPointerLeave);
+      root.removeEventListener("click", onCanvasClick);
+      clearBtn?.removeEventListener("click", onClear);
     },
   };
 }

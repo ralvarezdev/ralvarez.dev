@@ -88,7 +88,7 @@ const INTERFACE = "One of three interfaces the data is exposed through.";
 
 export const ARCHITECTURE: Architecture = {
   title: "Illustrative architecture: hexagonal core on a NATS message bus",
-  caption: "illustrative architecture",
+  caption: "Illustrative architecture",
   narrative: [
     "Three inbound protocols (OPC UA, Modbus, MQTT) connect to one inbound port.",
     "The inbound port feeds the hexagonal core: an adapter, the domain, and a second adapter.",

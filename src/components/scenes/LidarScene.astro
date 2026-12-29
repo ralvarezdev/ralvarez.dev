@@ -86,7 +86,9 @@ const {
           <input type="range" data-lidar-density min="0.5" max="1.6" step="0.1" value="1" />
           <output data-lidar-density-out>1.0×</output>
         </label>
+        <button type="button" class="clear-obs fx-press" data-lidar-clear hidden>Clear obstacles</button>
       </div>
+      <p class="drop-hint sig-js-only" aria-hidden="true">Click arena to drop pillar (max 2)</p>
     </aside>
   </div>
 </section>
@@ -206,6 +208,26 @@ const {
   .controls output { min-width: 3.4ch; text-align: right; }
   input[type='range'] { width: 96px; height: 28px; cursor: pointer; accent-color: var(--accent); }
   input[type='range']:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  .clear-obs {
+    min-height: 28px;
+    padding: 0 var(--s-2h);
+    background: var(--bg-elev2);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+  }
+  .clear-obs[hidden] { display: none; }
+  .clear-obs:hover, .clear-obs:focus-visible { border-color: var(--accent); color: var(--accent); }
+  .drop-hint {
+    font: var(--fs-micro) / var(--lh-none) var(--font-mono);
+    color: var(--fg-muted);
+    background: color-mix(in srgb, var(--bg) 78%, transparent);
+    padding: 4px 8px;
+  }
+  :global(html:not(.fx-js)) .drop-hint,
+  :global(html[data-fx-reduce]) .drop-hint { display: none; }
+  @media (pointer: coarse) { .clear-obs { min-height: 44px; } }
 
   /* Small screens: scene on top, copy below, key in flow after the cards. */
   @container (max-width: 759px) {

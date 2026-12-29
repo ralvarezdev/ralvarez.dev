@@ -101,7 +101,7 @@ export function layoutName(name: string, W: number, font: string, opts: LayoutOp
     m.font = `900 ${f}px ${font}`;
     m.letterSpacing = `${f * 0.07}px`;
     const ascent = Math.ceil(Math.max(...lines.map((l) => m.measureText(l).actualBoundingBoxAscent)));
-    const pitch = ascent + f * 0.13;
+    const pitch = ascent + f * (W < 760 ? 0.2 : 0.14);
     return { ascent, pitch, block: ascent + (lines.length - 1) * pitch };
   };
   let fs = (100 * target) / w100;
@@ -132,7 +132,15 @@ export function layoutName(name: string, W: number, font: string, opts: LayoutOp
  * `left0`/`y0` are where the name's box sits inside the stage (CSS px). `density`
  * scales the number of particles (1 is the design value).
  */
-export function buildParticles(l: Layout, W: number, H: number, left0: number, y0: number, density: number): Particles {
+export function buildParticles(
+  l: Layout,
+  W: number,
+  H: number,
+  left0: number,
+  y0: number,
+  density: number,
+  compact = false,
+): Particles {
   const { fs, rw, rh } = l;
   const rc = canvasOf(rw, rh);
   const rx = rc.getContext("2d", { willReadFrequently: true });
@@ -302,7 +310,7 @@ export function buildParticles(l: Layout, W: number, H: number, left0: number, y
     rh,
     left0,
     y0,
-    cx: W / 2,
+    cx: compact ? left0 + rw / 2 : W / 2,
     cy: y0 + rh / 2,
     hx: new Float32Array(n),
     hy: new Float32Array(n),

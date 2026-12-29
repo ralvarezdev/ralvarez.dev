@@ -266,6 +266,11 @@
 .fx-btn:focus-visible {
   clip-path: none;
 }
+/* Keep Monochrome crisp without magenta/cyan chromatic jitter on hover. */
+:root[data-theme="monochrome"] .fx-btn:hover span,
+:root[data-theme="monochrome"] .fx-link:hover {
+  animation: none;
+}
 @keyframes fx-sheen {
   to {
     transform: translateX(120%);

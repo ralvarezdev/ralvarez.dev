@@ -65,6 +65,7 @@ export function createLidarRenderer(): LidarRenderer {
   // Bloom scratch canvases. Created lazily (never at import time).
   let half: HTMLCanvasElement | null = null;
   let quarter: HTMLCanvasElement | null = null;
+  let eighth: HTMLCanvasElement | null = null;
 
   // Screen-space point scratch, shared by the live and memory layers.
   const total = LIVE_CAP + MEMORY_CAP;
@@ -97,10 +98,13 @@ export function createLidarRenderer(): LidarRenderer {
   function resize(canvas: HTMLCanvasElement): void {
     half ??= document.createElement("canvas");
     quarter ??= document.createElement("canvas");
+    eighth ??= document.createElement("canvas");
     half.width = Math.max(1, canvas.width >> 1);
     half.height = Math.max(1, canvas.height >> 1);
     quarter.width = Math.max(1, canvas.width >> 2);
     quarter.height = Math.max(1, canvas.height >> 2);
+    eighth.width = Math.max(1, canvas.width >> 3);
+    eighth.height = Math.max(1, canvas.height >> 3);
   }
 
   /**
@@ -268,23 +272,30 @@ export function createLidarRenderer(): LidarRenderer {
     ctx.globalAlpha = 1;
   }
 
-  /** Bloom: downsample twice, blur the small copy, add both back. Cheap because the buffers are small. */
+  /** Bloom: 3-step downsample pyramid (avoids CPU-bound ctx.filter blur on Safari/Linux). */
   function bloom(ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement, dpr: number): void {
-    if (!half || !quarter) return;
+    if (!half || !quarter || !eighth) return;
     const hctx = half.getContext("2d");
     const qctx = quarter.getContext("2d");
-    if (!hctx || !qctx) return;
-    hctx.clearRect(0, 0, half.width, half.height);
+    const ectx = eighth.getContext("2d");
+    if (!hctx || !qctx || !ectx) return;
+    for (const c of [hctx, qctx, ectx]) {
+      c.globalCompositeOperation = "copy";
+      c.imageSmoothingEnabled = true;
+      c.imageSmoothingQuality = "high";
+    }
     hctx.drawImage(canvas, 0, 0, half.width, half.height);
-    qctx.clearRect(0, 0, quarter.width, quarter.height);
-    qctx.filter = "blur(2px)";
     qctx.drawImage(half, 0, 0, quarter.width, quarter.height);
-    qctx.filter = "none";
+    ectx.drawImage(quarter, 0, 0, eighth.width, eighth.height);
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.globalCompositeOperation = "lighter";
-    ctx.globalAlpha = 1.1;
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = "high";
+    ctx.globalAlpha = 0.65;
+    ctx.drawImage(eighth, 0, 0, canvas.width, canvas.height);
+    ctx.globalAlpha = 0.42;
     ctx.drawImage(quarter, 0, 0, canvas.width, canvas.height);
-    ctx.globalAlpha = 0.3;
+    ctx.globalAlpha = 0.22;
     ctx.drawImage(half, 0, 0, canvas.width, canvas.height);
     ctx.globalAlpha = 1;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -305,6 +316,7 @@ export function createLidarRenderer(): LidarRenderer {
     const hold = sim.lockHold();
     arena.targets.forEach((target, ti) => {
       const state = sim.targets[ti];
+      if (!state) return;
       const since = sim.t - state.lastHit;
       if (since > hold + 0.5) return;
       const fade = since > hold ? 1 - (since - hold) / 0.5 : 1;

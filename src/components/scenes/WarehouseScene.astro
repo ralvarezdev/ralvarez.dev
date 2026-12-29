@@ -1,0 +1,107 @@
+---
+/**
+ * Lightweight isometric 3D Smart Warehouse preview for wro-fe-2027.
+ * Reuses the kit's Canvas 2D perspective projector and orbit controls (zero
+ * Three.js bundle weight). Always labelled as illustrative.
+ */
+---
+
+<figure class="wh" data-fx-scene="warehouse">
+  <div
+    class="view"
+    data-wh-viewport
+    tabindex="0"
+    role="group"
+    aria-label="Interactive isometric 3D projection of the illustrative Smart Warehouse course"
+  >
+    <canvas data-wh-canvas aria-hidden="true"></canvas>
+    <p class="tag" aria-hidden="true">3D projection · illustrative</p>
+    <button type="button" class="reset-btn fx-press" data-wh-reset>Reset view</button>
+  </div>
+  <figcaption>
+    <span class="note">Illustrative 3D warehouse projection — drag to orbit, click then scroll to zoom, 0 resets.</span>
+  </figcaption>
+</figure>
+
+<style>
+  .wh {
+    margin: var(--s-6) 0 var(--s-5);
+    background: var(--bg-elev);
+    border: var(--hairline);
+    font-family: var(--font-mono);
+  }
+  .view {
+    position: relative;
+    aspect-ratio: 16 / 8;
+    min-height: 240px;
+    overflow: hidden;
+    cursor: grab;
+    border-bottom: var(--hairline);
+    background:
+      radial-gradient(ellipse 65% 55% at 50% 50%, color-mix(in srgb, var(--accent-3) 8%, transparent), transparent 70%),
+      var(--bg);
+  }
+  .view:active {
+    cursor: grabbing;
+  }
+  .view:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -4px;
+  }
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .tag {
+    position: absolute;
+    top: var(--s-2);
+    right: var(--s-3);
+    font-size: var(--fs-micro);
+    letter-spacing: var(--track-snug);
+    color: var(--fg-muted);
+    pointer-events: none;
+  }
+  .reset-btn {
+    position: absolute;
+    left: var(--s-2);
+    bottom: var(--s-2);
+    min-height: 30px;
+    padding: 0 var(--s-2h);
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    border: 1px solid var(--control-border);
+    color: var(--fg);
+    font: var(--fs-small) / var(--lh-none) var(--font-mono);
+    cursor: pointer;
+  }
+  .reset-btn:hover,
+  .reset-btn:focus-visible {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  @media (pointer: coarse) {
+    .reset-btn {
+      min-height: 44px;
+    }
+  }
+  :global(html:not(.fx-js)) .reset-btn {
+    display: none;
+  }
+  figcaption {
+    padding: var(--s-3) var(--s-4);
+    font-size: var(--fs-small);
+    color: var(--fg-muted);
+  }
+  .note {
+    font-family: var(--font-sans);
+  }
+</style>
+
+<script>
+  import { mountScenes } from "../../lib/scenes/mount";
+  import { mountWarehouse } from "../../lib/scenes/warehouse";
+
+  mountScenes("warehouse", (root) => mountWarehouse(root));
+</script>

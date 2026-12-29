@@ -65,25 +65,23 @@ const canvasOf = (w: number, h: number): HTMLCanvasElement => {
   return c;
 };
 
-/** Sprites indexed `slot * NCH + glyph`, `size` device pixels square. */
-export function buildSprites(size: number, colours: readonly string[], mono: string): HTMLCanvasElement[] {
-  const sprites: HTMLCanvasElement[] = [];
+/** Single offscreen sprite-sheet atlas (columns = glyphs, rows = colour slots). */
+export function buildSpriteAtlas(size: number, colours: readonly string[], mono: string): HTMLCanvasElement {
+  const atlas = canvasOf(size * NCH, size * SLOTS);
+  const x = atlas.getContext("2d");
+  if (!x) return atlas;
+  x.font = `700 ${size * 0.95}px ${mono}`;
+  x.textAlign = "center";
+  x.textBaseline = "middle";
   for (let c = 0; c < SLOTS; c++) {
+    // Canvas mask fallback when palette colour is unavailable (white alpha stamp).
+    x.fillStyle = colours[c] ?? "#fff";
+    const cy = c * size + size / 2 + size * 0.04;
     for (let k = 0; k < NCH; k++) {
-      const s = canvasOf(size, size);
-      const x = s.getContext("2d");
-      if (x) {
-        x.font = `700 ${size * 0.95}px ${mono}`;
-        x.textAlign = "center";
-        x.textBaseline = "middle";
-        // Canvas mask fallback when palette colour is unavailable (white alpha stamp).
-        x.fillStyle = colours[c] ?? "#fff";
-        x.fillText(CHARS[k] ?? "·", size / 2, size / 2 + size * 0.04);
-      }
-      sprites[c * NCH + k] = s;
+      x.fillText(CHARS[k] ?? "·", k * size + size / 2, cy);
     }
   }
-  return sprites;
+  return atlas;
 }
 
 export { canvasOf };

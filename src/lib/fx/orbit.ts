@@ -216,6 +216,8 @@ export interface Orbit {
   apply(): void;
   /** Ease back to the home view, the short way round. */
   reset(): void;
+  /** Smoothly ease the camera to a preset or partial view the short way round. */
+  goTo(view: Partial<OrbitView>): void;
   /** Forget the sway so a replay from t = 0 starts it again. Does not touch the user's view. */
   rewindIdle(): void;
   destroy(): void;
@@ -252,6 +254,7 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
   let lastInputAt = Number.NEGATIVE_INFINITY;
   let sway = 0;
   let phase = 0;
+  let targetView: OrbitView = { ...home };
 
   const touch = (): void => {
     lastInputAt = clock;
@@ -368,15 +371,21 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
     { passive: false },
   );
 
-  const reset = (): void => {
+  const goTo = (view: Partial<OrbitView>): void => {
+    targetView = {
+      yaw: view.yaw ?? home.yaw,
+      pitch: clampPitch(view.pitch ?? home.pitch, limits),
+      dist: clampDist(view.dist ?? home.dist, limits),
+    };
     // Normalise first so the way back is the short way, not several turns.
-    s.yaw = home.yaw + shortestAngle(home.yaw, s.yaw);
+    s.yaw = targetView.yaw + shortestAngle(targetView.yaw, s.yaw);
     s.vYaw = s.vPitch = 0;
-    s.distTarget = clampDist(home.dist, limits);
+    s.distTarget = targetView.dist;
     resetting = true;
     lastInputAt = Number.NEGATIVE_INFINITY;
     changed();
   };
+  const reset = (): void => goTo(home);
   on("dblclick", reset);
 
   on("keydown", (e) => {
@@ -424,19 +433,19 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
       s.vYaw === 0 && s.vPitch === 0 && Math.abs(Math.log(s.dist / s.distTarget)) < 1e-3 && !dragging;
 
     if (resetting) {
-      s.yaw = damp(s.yaw, home.yaw, tuning.resetEase, dt);
-      s.pitch = damp(s.pitch, home.pitch, tuning.resetEase, dt);
+      s.yaw = damp(s.yaw, targetView.yaw, tuning.resetEase, dt);
+      s.pitch = damp(s.pitch, targetView.pitch, tuning.resetEase, dt);
       s.dist = easeDist(s.dist, s.distTarget, tuning.resetEase, dt);
       sway = damp(sway, 0, tuning.resetEase, dt);
       phase = 0;
       const gap =
-        Math.abs(s.yaw - home.yaw) +
-        Math.abs(s.pitch - home.pitch) +
+        Math.abs(s.yaw - targetView.yaw) +
+        Math.abs(s.pitch - targetView.pitch) +
         Math.abs(Math.log(s.dist / s.distTarget)) +
         Math.abs(sway);
       if (gap < 2e-3) {
-        s.yaw = home.yaw;
-        s.pitch = home.pitch;
+        s.yaw = targetView.yaw;
+        s.pitch = targetView.pitch;
         s.dist = s.distTarget;
         sway = 0;
         resetting = false;
@@ -473,6 +482,7 @@ export function createOrbit(el: HTMLElement, camera: Camera, opts: OrbitOptions)
       camera.dist = s.dist;
     },
     reset,
+    goTo,
     rewindIdle(): void {
       sway = 0;
       phase = 0;

@@ -87,7 +87,7 @@ export function mountTmux(root: HTMLElement, props?: SceneProps): TmuxMount {
     sweepEl: q("[data-tmux-sweep]"),
     scriptEl: q("[data-tmux-script]"),
     script: introScript(identity, projects, root.hasAttribute("data-tmux-embedded")),
-    hint: INTRO_HINT,
+    hint: matchMedia("(hover: hover) and (pointer: fine)").matches ? INTRO_HINT : "# try  :help  ·  :theme nord",
   });
 
   // the command line
