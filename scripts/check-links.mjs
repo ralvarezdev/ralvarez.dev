@@ -10,21 +10,15 @@
  * gate. Exit code is non-zero on any broken link, so it can gate CI.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { walk } from './lib/walk.mjs';
 
 const DIST = join(dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 if (!existsSync(DIST)) {
   console.error('dist/ not found: run `task build` first.');
   process.exit(1);
-}
-
-function walk(dir) {
-  return readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : [path];
-  });
 }
 
 const pages = walk(DIST).filter((f) => f.endsWith('.html'));

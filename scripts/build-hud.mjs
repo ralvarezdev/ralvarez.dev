@@ -25,25 +25,13 @@
 import { readFileSync, writeFileSync, readdirSync, statSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { execFileSync } from 'node:child_process';
+import { contrast } from '../src/lib/contrast.ts';
+import { walk } from './lib/walk.mjs';
 
 const TOKENS = 'src/styles/tokens.css';
 const PROFILE = 'docs/designs/2026-09-30-profile.md';
 const OUT = 'prototypes/hud/hud-data.js';
 const OUT_CSS = 'prototypes/hud/hud-palettes.css';
-
-/* colour maths: WCAG 2.x relative luminance and contrast ratio */
-const srgb = (hex) => {
-  const h = hex.replace('#', '');
-  const full = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
-  return [0, 2, 4].map((i) => parseInt(full.slice(i, i + 2), 16) / 255);
-};
-const luminance = (hex) => srgb(hex)
-  .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-  .reduce((acc, c, i) => acc + c * [0.2126, 0.7152, 0.0722][i], 0);
-const contrast = (a, b) => {
-  const [x, y] = [luminance(a), luminance(b)].sort((m, n) => n - m);
-  return (x + 0.05) / (y + 0.05);
-};
 
 /* tokens */
 const CONTRACT = ['bg', 'bg-elev', 'bg-elev2', 'border', 'fg', 'fg-muted',
@@ -188,7 +176,11 @@ function bio() {
   };
 }
 
-/* git history, unfaked */
+/* git history, unfaked.
+ * Decision (3c7ypd, 2026-12-29): keep execFileSync('git', ...) instead of adding
+ * isomorphic-git. This script only regenerates throwaway prototypes/hud data
+ * inside a git-required dev repo, so another dependency would add cost for no gain.
+ */
 function history() {
   const raw = execFileSync('git', ['log', '--format=%ad', '--date=short'], { encoding: 'utf8' });
   const perDay = new Map();
@@ -218,29 +210,14 @@ function history() {
   };
 }
 
-/* repository shape
- * Walked in Node rather than shelled out to find/awk. The shell version needed
- * four levels of escaping inside a JS template inside a sh -c, and got it wrong
- * in a way that failed loudly — which is better than failing quietly, but a
- * number this panel displays should not depend on quoting surviving.
- */
-function walk(dir, out = []) {
-  for (const entry of readdirSync(dir, { withFileTypes: true })) {
-    if (entry.name === 'node_modules' || entry.name.startsWith('.')) continue;
-    const full = join(dir, entry.name);
-    if (entry.isDirectory()) walk(full, out);
-    else out.push(full);
-  }
-  return out;
-}
-
+/* repository shape — walked via shared scripts/lib/walk.mjs */
 const SRC_EXT = /\.(astro|ts|css|mjs|js)$/;
 const lineCount = (file) => {
   try { return readFileSync(file, 'utf8').split('\n').length; } catch { return 0; }
 };
 
 function repo() {
-  const files = walk('src');
+  const files = walk('src', { skipDot: true, skipDirs: ['node_modules'] });
   const srcFiles = files.filter((f) => SRC_EXT.test(f));
   const routes = [
     ['/', 'src/pages/index.astro'],

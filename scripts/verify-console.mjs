@@ -7,11 +7,10 @@
  * The commands are plain functions of a context, so they run here with no DOM.
  */
 import { complete, findDestination, runCommand, suggestions } from '../src/lib/console/commands.ts';
+import { createHarness } from './lib/harness.mjs';
 
-let fail = 0;
-const ok = (m) => console.log(`  ok    ${m}`);
-const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
-const check = (cond, m) => (cond ? ok(m) : bad(m));
+const h = createHarness();
+const { check } = h;
 
 const ctx = {
   themes: [{ id: 'tokyo-night', label: 'Tokyo Night' }, { id: 'nord', label: 'Nord' }, { id: 'nord-light', label: 'Nord Light' }],
@@ -74,5 +73,5 @@ check(suggestions(ctx).includes('cat luna'), 'suggestions include a cat starter'
 check(run('play').lines.some((l) => l.kind === 'row' && l.key === 'name'), 'play lists the name animation');
 check(complete('play t', ctx).join() === 'tear,tmux', 'completes animation names');
 
-console.log(fail ? `\n${fail} failed` : '\nall passed');
-process.exit(fail ? 1 : 0);
+console.log(h.fail ? `\n${h.fail} failed` : '\nall passed');
+process.exit(h.fail ? 1 : 0);

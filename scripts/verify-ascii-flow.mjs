@@ -101,9 +101,10 @@ function installDom({ reducedMotion }) {
   };
 }
 
-let fail = 0;
-const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
-const ok = (m) => console.log(`  ok    ${m}`);
+import { createHarness } from './lib/harness.mjs';
+
+const h = createHarness();
+const { ok, bad } = h;
 
 /* 1. normal motion */
 {
@@ -191,5 +192,5 @@ const ok = (m) => console.log(`  ok    ${m}`);
   else ok('reduced motion: every packet removed, diagram intact, no frame scheduled');
 }
 
-console.log(fail ? `\n${fail} FAILURE(S)` : '\nall checks passed');
-process.exit(fail ? 1 : 0);
+console.log(h.fail ? `\n${h.fail} FAILURE(S)` : '\nall checks passed');
+process.exit(h.fail ? 1 : 0);

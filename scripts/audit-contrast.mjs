@@ -15,41 +15,13 @@
  */
 
 import { readFileSync } from 'node:fs';
-import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { contrast, mixHex } from '../src/lib/contrast.ts';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const TOKENS = join(ROOT, 'src/styles/tokens.css');
 const MIN = 4.5; // WCAG 2.2 AA for normal-size text
-
-/** Relative luminance per WCAG 2.x. */
-function luminance(hex) {
-  const h = hex.replace('#', '');
-  const channels = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
-  const [r, g, b] = channels.map((c) =>
-    c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4,
-  );
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-}
-
-/** `color-mix(in srgb, over pct%, under)` for two 6-digit hex values. */
-function mix(over, under, pct) {
-  const o = over.replace('#', '');
-  const u = under.replace('#', '');
-  const out = [0, 2, 4].map((i) => {
-    const a = parseInt(o.slice(i, i + 2), 16);
-    const b = parseInt(u.slice(i, i + 2), 16);
-    return Math.round(a * pct + b * (1 - pct)).toString(16).padStart(2, '0');
-  });
-  return `#${out.join('')}`;
-}
-
-function contrast(fg, bg) {
-  const a = luminance(fg);
-  const b = luminance(bg);
-  const [hi, lo] = a > b ? [a, b] : [b, a];
-  return (hi + 0.05) / (lo + 0.05);
-}
 
 const css = readFileSync(TOKENS, 'utf8');
 
@@ -220,7 +192,7 @@ for (const { name, tokens, malformed } of blocks) {
 
   console.log('  -- tinted chips --');
   for (const [fgKey, surfaceKey, pct] of TINTED) {
-    const bg = mix(tokens[fgKey], tokens[surfaceKey], pct);
+    const bg = mixHex(tokens[fgKey], tokens[surfaceKey], pct);
     const ratio = contrast(tokens[fgKey], bg);
     const ok = ratio >= MIN;
     if (!ok) failures += 1;

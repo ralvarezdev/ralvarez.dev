@@ -17,10 +17,11 @@
  * Exit code is non-zero on any finding, so it can gate CI.
  */
 
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { deniedTerms, embeddedText, forbiddenWording, unapprovedMentions, unapprovedUrls, urlsIn, visibleText } from './lib/confidential.mjs';
+import { walk } from './lib/walk.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = join(ROOT, 'dist');
@@ -28,12 +29,6 @@ if (!existsSync(DIST)) {
   console.error('dist/ not found: run `task build` first.');
   process.exit(1);
 }
-
-const walk = (dir) =>
-  readdirSync(dir).flatMap((name) => {
-    const path = join(dir, name);
-    return statSync(path).isDirectory() ? walk(path) : [path];
-  });
 
 const policy = JSON.parse(readFileSync(join(ROOT, 'data/confidentiality.json'), 'utf8'));
 const allowedUrls = urlsIn(readFileSync(join(ROOT, 'docs/designs/2026-09-30-profile.md'), 'utf8'));

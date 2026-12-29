@@ -20,6 +20,7 @@
  *   - the flow never rewrites the diagram's own text
  */
 import { readFileSync } from 'node:fs';
+import { createHarness } from './lib/harness.mjs';
 
 const file = process.argv[2] ?? 'prototypes/ascii-arch.html';
 const html = readFileSync(file, 'utf8');
@@ -42,9 +43,8 @@ const inner = (name) => {
 const buildDiagram = new Function(`${inner('build')}\nreturn buildDiagram;`)();
 const d = buildDiagram();
 
-let fail = 0;
-const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
-const ok = (m) => console.log(`  ok    ${m}`);
+const h = createHarness();
+const { ok, bad } = h;
 
 console.log('=== diagram ===');
 for (const l of d.lines) console.log(l.text.replace(/\s+$/, ''));
@@ -199,5 +199,5 @@ else ok(`all ${roles.length} roles styled: ${roles.join(' ')}`);
   } else ok('page boots: startFlow(buildDiagram()) is called outside the generated blocks');
 }
 
-console.log(fail ? `\n${fail} FAILURE(S)` : '\nall checks passed');
-process.exit(fail ? 1 : 0);
+console.log(h.fail ? `\n${h.fail} FAILURE(S)` : '\nall checks passed');
+process.exit(h.fail ? 1 : 0);

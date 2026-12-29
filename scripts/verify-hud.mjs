@@ -11,10 +11,11 @@
  * single-dot code points and against the all-dots cell.
  */
 import { readFileSync } from 'node:fs';
+import { contrast } from '../src/lib/contrast.ts';
+import { createHarness } from './lib/harness.mjs';
 
-let fail = 0;
-const bad = (m) => { console.log(`  FAIL  ${m}`); fail++; };
-const ok = (m) => console.log(`  ok    ${m}`);
+const h = createHarness();
+const { ok, bad } = h;
 
 const { Screen, Braille, bar, spark, sparkBraille, RAMP, num, bytes, shortDate } =
   await import('../prototypes/hud/primitives.js');
@@ -196,17 +197,7 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
 
   // every ratio must still match what the audit computes right now
   const tokens = readFileSync('src/styles/tokens.css', 'utf8');
-  const lum = (hex) => {
-    const h = hex.replace('#', '');
-    const f = h.length === 3 ? h.split('').map((c) => c + c).join('') : h;
-    return [0, 2, 4].map((i) => parseInt(f.slice(i, i + 2), 16) / 255)
-      .map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4))
-      .reduce((a, c, i) => a + c * [0.2126, 0.7152, 0.0722][i], 0);
-  };
-  const ratioOf = (a, b) => {
-    const [x, y] = [lum(a), lum(b)].sort((m, n) => n - m);
-    return Math.round(((x + 0.05) / (y + 0.05)) * 100) / 100;
-  };
+  const ratioOf = (a, b) => Math.round(contrast(a, b) * 100) / 100;
   // read the alias declaration the same way the generator does
   const ALIAS_TARGET = tokens.match(/--control-border:\s*var\((--[a-z0-9-]+)\)/)?.[1].replace(/^--/, '');
   const ALIAS = 'control-border';
@@ -485,5 +476,5 @@ const { HUD } = await import('../prototypes/hud/hud-data.js');
   if (!ok('F and D both read contrastRadius, pairAngle, CONTRAST_RINGS and AA_TEXT from primitives.js')) { /* noop */ }
 }
 
-console.log(fail ? `\n${fail} FAILURE(S)` : '\nall checks passed');
-process.exit(fail ? 1 : 0);
+console.log(h.fail ? `\n${h.fail} FAILURE(S)` : '\nall checks passed');
+process.exit(h.fail ? 1 : 0);
