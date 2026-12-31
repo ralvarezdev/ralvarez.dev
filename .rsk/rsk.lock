@@ -169,3 +169,9 @@ version = 2
   commit = "df53591bf93f79157fad4eb5d9317ff7d7b18542"
   tree = "98716e32a2b7d02e65695f95c23b309bb359d799"
   path = "skills/frontend/ralvarez-design-system"
+
+[[skills]]
+  name = "aeo-reviewer"
+  version = "1.0.0"
+  source = "@ralvarez-ai/ralvaskills"
+  transport = "registry"

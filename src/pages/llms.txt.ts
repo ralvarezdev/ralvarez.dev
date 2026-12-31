@@ -1,7 +1,7 @@
 import type { APIRoute } from "astro";
 import { getPublicProjects } from "../lib/content";
 import { SITE_ORIGIN } from "../lib/meta";
-import { identity, links, thesis } from "../lib/site";
+import { identity, links } from "../lib/site";
 
 export const GET: APIRoute = async () => {
   const projects = await getPublicProjects();
@@ -29,10 +29,6 @@ export const GET: APIRoute = async () => {
             : " (source private)";
       return `- [${p.data.name}](${SITE_ORIGIN}/projects/${p.id}): ${summary}${repo}`;
     }),
-    "",
-    "## Thesis",
-    "",
-    `- [uns-platform](${SITE_ORIGIN}/projects/uns-platform): ${thesis.summary} ${thesis.style}.`,
     "",
   ];
   return new Response(lines.join("\n"), {
