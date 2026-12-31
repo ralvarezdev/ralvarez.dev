@@ -287,3 +287,18 @@ SEO audit of static and marketing sites on the built dist plus live probes: head
 - Never edit the site during a review.
 Invoke the full skill when: asked to audit a site's SEO, search visibility, or social/link previews.
 Full guide: invoke the seo-reviewer skill.
+
+## ralvarez-design-system v0.2.0
+
+Routes estate styling to the right source of truth (brand-kit hub, `@ralvarez-ts/tokens`, `@ralvarez-ts/ui`, `dev.ralva:compose`) and keeps the catalogue honest.
+### Always-on rules
+- Consumer/operational apps use `hybrid` (with `paper` for Ink & Paper); operator/infra consoles and tools use `sharp`; landing sites use `@ralvarez-ts/ui-landing` + explicit landing radius tokens.
+- Android uses `RalvaTheme(palette = RalvaPalettes.InkAndPaper|ConsolaTouch|Magnesio|SharpTeal)`; dynamic Material You is off; app brand marks stay in the app.
+- Map: ralvafi = Ink & Paper; repuestos-edge-insiders/site/brand = Consola Edge/Touch; ralvagym = Magnesio; ralvapass = Mono Ink; ralvasend = Sharp Ink/Beveled Dispatch; ralvadocket = Sharp Ink; ralvabacklog = Stategrid; ralvacar = hybrid TBD.
+- Add new apps/palettes to the brand-kit catalogue (`catalog/styles.json`) and this map together.
+### Hard constraints
+- Never copy a palette/token sheet into an app when the tokens package owns it.
+- Never restore radii by hand on a landing page to undo `sharp`.
+- Never use dynamic Material You colors.
+Invoke the full skill when: styling a ralva site, web console or Android screen, choosing a palette/theme, or changing a token/brand mark.
+Full guide: invoke the ralvarez-design-system skill.

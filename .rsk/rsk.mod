@@ -1,9 +1,10 @@
 version = 2
 tools = ["claude-code", "opencode", "antigravity"]
-pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo-tooling-architect", "adhd-mode", "test-designer", "comment-hygiene", "@ralvarezdev/skills/ralvabacklog", "typescript-architect", "seo-reviewer"]
+pinned = ["docs-architect", "rsk-guide", "commit-author", "token-economy", "repo-tooling-architect", "adhd-mode", "test-designer", "comment-hygiene", "@ralvarezdev/skills/ralvabacklog", "typescript-architect", "seo-reviewer", "@ralvarezdev/skills/ralvarez-design-system"]
 
 [skills]
   "@ralvarezdev/skills/ralvabacklog" = "*"
+  "@ralvarezdev/skills/ralvarez-design-system" = "*"
   adhd-mode = "*"
   app-planner = "*"
   app-reviewer = "*"
