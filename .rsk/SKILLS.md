@@ -2,7 +2,7 @@
 
 # Pinned skills
 
-## docs-architect v1.6.0
+## docs-architect v1.6.1
 
 Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the state, and moving a file is a state change.
 
@@ -31,7 +31,7 @@ Purpose: one `docs/` tree where the folder is the doc type, frontmatter is the s
 Invoke the full skill when: setting up `docs/`, writing a plan/design/ADR/review, triaging a backlog, or reorganizing an existing docs folder.
 Full guide: invoke the docs-architect skill.
 
-## rsk-guide v0.7.0
+## rsk-guide v0.8.1
 
 Operator summary for the `rsk` CLI: `.rsk/` manifests, sources/trust, tool permissions, bundles, global installs, and `rsk mcp`.
 
@@ -60,7 +60,7 @@ Operator summary for the `rsk` CLI: `.rsk/` manifests, sources/trust, tool permi
 
 Full guide: invoke the rsk-guide skill.
 
-## commit-author v1.13.0
+## commit-author v1.13.1
 
 Write Conventional Commits messages from a staged diff. Activates only when the user explicitly asks to commit or write the message.
 
@@ -87,7 +87,7 @@ Invoke the full skill when: the user wants a commit message or asks to commit, a
 
 Full guide: invoke the commit-author skill.
 
-## token-economy v1.2.0
+## token-economy v1.3.1
 
 Spend tokens where they buy accuracy. Cut what persists (context, cache, always-loaded instructions) before what is said.
 
@@ -120,7 +120,7 @@ Spend tokens where they buy accuracy. Cut what persists (context, cache, always-
 
 Full guide: invoke the token-economy skill.
 
-## repo-tooling-architect v1.18.0
+## repo-tooling-architect v1.19.0
 
 Repo-root tooling: `.editorconfig`, `.gitignore`, agent ignore files, pins, task runner, pre-commit, env files, Renovate, scanners, `AGENTS.md`.
 
@@ -146,7 +146,7 @@ Invoke the full skill when: scaffolding/auditing repo tooling, pins, tasks, hook
 
 Full guide: invoke the repo-tooling-architect skill.
 
-## adhd-mode v1.0.3
+## adhd-mode v1.0.4
 
 Reply shape for a reader with ADHD: act first, small steps, visible state.
 
@@ -170,7 +170,7 @@ Invoke the full skill when: the user says "adhd mode" or invokes /adhd-mode, or 
 
 Full guide: invoke the adhd-mode skill.
 
-## test-designer v1.9.0
+## test-designer v1.10.0
 
 Test suite design: logic tests separated from e2e tests, no time-based waiting, injectable clocks, readiness-gated e2e, redundancy pruning, flake triage.
 
@@ -196,7 +196,7 @@ Invoke the full skill when: designing or splitting a test suite, a test sleeps o
 
 Full guide: invoke the test-designer skill.
 
-## comment-hygiene v0.4.3
+## comment-hygiene v0.4.4
 
 Audit overlong comments and docstrings in Go, Python and TypeScript. Report first, edit after approval.
 
@@ -242,7 +242,7 @@ Manage per-item Markdown backlogs in git (`docs/backlog/`), local stdio MCP, and
 Invoke the full skill when: creating/triaging/checking `docs/backlog` items with `rbg`, configuring `rbg mcp`, or running `rbg push`.
 Full guide: invoke the ralvabacklog skill.
 
-## typescript-architect v1.1.0
+## typescript-architect v1.2.0
 
 TypeScript 7 language and toolchain rules. Framework rules live in the framework's skill (React components are react-architect).
 
@@ -267,7 +267,7 @@ Invoke the full skill when: writing or reviewing TypeScript outside a framework,
 
 Full guide: invoke the typescript-architect skill.
 
-## seo-reviewer v1.1.0
+## seo-reviewer v1.1.2
 
 SEO audit of static and marketing sites on the built dist plus live probes: head metadata, canonical, Open Graph, structured data, robots.txt, sitemap, h1 text and alts; ranked report with sources.
 ### Always-on rules
@@ -303,7 +303,7 @@ Routes estate styling to the right source of truth (brand-kit hub, `@ralvarez-ts
 Invoke the full skill when: styling a ralva site, web console or Android screen, choosing a palette/theme, or changing a token/brand mark.
 Full guide: invoke the ralvarez-design-system skill.
 
-## aeo-reviewer v1.0.0
+## aeo-reviewer v1.0.2
 
 AEO and llms.txt audit of static and marketing sites on the built dist plus live probes: llms.txt/llms-full.txt spec checks, AI-crawler robots.txt policies, raw-HTML extractability, entity/provenance signals; ranked report with sources.
 ### Always-on rules
@@ -311,7 +311,7 @@ AEO and llms.txt audit of static and marketing sites on the built dist plus live
 - Audit the built dist, not the source; never audit a stale build.
 - Separate specs from hype: Google Search ignores llms.txt, so absence is a gap (optional), never a defect. Never promise citations or rankings.
 - An SPA fallback serving HTML with 200 for /llms.txt, /llms-full.txt, or /robots.txt is a defect.
-- llms.txt format (llmstxt.org): one H1, blockquote summary, optional context, H2 sections with `- [Title](URL): description` bullets; absolute URLs, no placeholder hosts, no broken local links, keep concise (warn >50 KB).
+- llms.txt format (llmstxt.org): one H1, blockquote summary, optional context, H2 sections with - `[Title](URL)`: description bullets; serve with `Content-Type: text/plain; charset=utf-8` (bare `text/plain` garbles accents/dashes in browsers); absolute URLs, no placeholder hosts, no broken local links, keep concise (warn >50 KB).
 - AI-crawler policy is an owner decision: distinguish training (GPTBot, ClaudeBot), control tokens (Google-Extended, Applebot-Extended - do NOT opt out of AI Overviews or Siri/Spotlight), search indexing (OAI-SearchBot, Claude-SearchBot, PerplexityBot), and user fetch (ChatGPT-User, Claude-User, Perplexity-User).
 - Check raw-HTML extractability: many AI retrieval bots skip client JS, so indexable pages need core content in raw HTML plus clean headings and landmarks.
 - Check provenance: JSON-LD matching visible content, sameAs, author, datePublished/dateModified, and visible time[datetime].
