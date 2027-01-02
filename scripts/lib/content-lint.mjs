@@ -49,11 +49,11 @@ function lintCommon({ source }, ctx, kind) {
 
   // confidentiality: always
   if (source.toLowerCase().includes(ctx.employer.toLowerCase())) {
-    error(`mentions ${ctx.employer}: ${kind} content never does (docs/profile.md)`);
+    error(`mentions ${ctx.employer}: ${kind} content never does (docs/designs/2026-09-30-profile.md)`);
   }
   for (const w of forbiddenWording(source)) error(`wording the site must not carry: "${w}"`);
   for (const t of deniedTerms(source, ctx.deniedTerms ?? [])) error(`private term: "${t}"`);
-  for (const url of unapprovedUrls(urlsIn(source), ctx.allowedUrls)) error(`link not listed in docs/profile.md: ${url}`);
+  for (const url of unapprovedUrls(urlsIn(source), ctx.allowedUrls)) error(`link not listed in docs/designs/2026-09-30-profile.md: ${url}`);
 
   return { findings, data, body, draft };
 }

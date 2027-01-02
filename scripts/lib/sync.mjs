@@ -28,7 +28,7 @@ export function driftReport(data, info, entry) {
     return out;
   }
   if (!same(info.full_name, entry.repo)) {
-    add('error', 'repo', `${entry.repo} is now ${info.full_name}: update data/repos.json, docs/profile.md and the project file together`);
+    add('error', 'repo', `${entry.repo} is now ${info.full_name}: update data/repos.json, docs/designs/2026-09-30-profile.md and the project file together`);
     return out;
   }
 

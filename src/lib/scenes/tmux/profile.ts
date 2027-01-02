@@ -1,6 +1,6 @@
 /**
  * The words this scene says that are not in the `identity` / `projects`
- * props. Copy comes from lib/site.ts, which mirrors docs/profile.md; nothing is
+ * props. Copy comes from lib/site.ts, which mirrors docs/designs/2026-09-30-profile.md; nothing is
  * invented and nothing about the employer or unlinked socials appears.
  *
  * Pure data and pure functions: no DOM.

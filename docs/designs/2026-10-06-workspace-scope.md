@@ -99,10 +99,10 @@ Each page owns one question. Every other page links to it instead of restating.
 
 ## Out of scope
 
-- New copy. Any change to personal text goes through `docs/profile.md` first
+- New copy. Any change to personal text goes through `docs/designs/2026-09-30-profile.md` first
   (`site-profile-edit`, `site-authoring`).
 - Spanish version (item 16), analytics, deployment.
-- Showing anything on the confidential list in `profile.md`.
+- Showing anything on the confidential list in `docs/designs/2026-09-30-profile.md`.
 
 ## Open questions
 

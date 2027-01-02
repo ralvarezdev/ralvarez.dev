@@ -1,7 +1,7 @@
 /**
  * The checks behind `task confidential:check`, as pure functions so the tests
  * can run them on strings. Confidentiality is load-bearing here (CLAUDE.md,
- * docs/profile.md): the work at the employer is never described, some socials
+ * docs/designs/2026-09-30-profile.md): the work at the employer is never described, some socials
  * are never linked, and nothing says the owner is looking for a job.
  */
 

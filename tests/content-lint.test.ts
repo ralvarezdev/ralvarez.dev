@@ -77,7 +77,7 @@ describe('lintProject: a project whose source is not public', () => {
   it('rejects a demo URL not listed in profile.md', () => {
     const p = project({ source: 'private', draft: 'true', demo: 'https://unlisted.example.com' }, body, 'ralvafi');
     const noGithub = { ...p, source: p.source.replace(/^github:.*\n/m, '') };
-    expect(errors(lintProject(noGithub, ctx)).join()).toMatch(/link not listed in docs\/profile\.md/);
+    expect(errors(lintProject(noGithub, ctx)).join()).toMatch(/link not listed in docs\/designs\/2026-09-30-profile\.md/);
   });
 });
 
@@ -110,7 +110,7 @@ describe('lintProject: confidentiality (drafts included)', () => {
   });
   it('rejects a link profile.md does not list', () => {
     const f = lintProject(project({}, body + '\nSee https://twitter.com/x for more.'), ctx);
-    expect(errors(f).join()).toMatch(/link not listed in docs\/profile\.md: https:\/\/twitter\.com\/x/);
+    expect(errors(f).join()).toMatch(/link not listed in docs\/designs\/2026-09-30-profile\.md: https:\/\/twitter\.com\/x/);
   });
   it('rejects a private term', () => {
     const f = lintProject(project({ draft: 'true' }, body + '\nfor ACME'), { ...ctx, deniedTerms: ['acme'] });

@@ -4,7 +4,7 @@
  * `astro:content` and can be reused on any route or in a test.
  *
  * Only public work goes in `projects`. Automation Labs work must never be
- * passed to a scene; see docs/profile.md.
+ * passed to a scene; see docs/designs/2026-09-30-profile.md.
  */
 
 export interface SceneIdentity {

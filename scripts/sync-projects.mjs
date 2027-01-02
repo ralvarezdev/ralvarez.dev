@@ -46,7 +46,7 @@ const target = option('--scaffold');
 if (target) {
   const entry = repos.find((r) => r.repo.toLowerCase() === target.toLowerCase());
   const category = option('--category');
-  if (!entry) fail(`${target} is not in data/repos.json: add it there first (and its URL to docs/profile.md)`);
+  if (!entry) fail(`${target} is not in data/repos.json: add it there first (and its URL to docs/designs/2026-09-30-profile.md)`);
   if (!['tooling', 'robotics', 'platform', 'app'].includes(category ?? '')) fail('--category tooling|robotics|platform|app is required: it is a decision, not inferred');
   if (existsSync(fileOf(entry.id))) fail(`src/content/projects/${entry.id}.md already exists`);
   const info = await fetchRepo(entry.repo);
