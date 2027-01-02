@@ -86,3 +86,9 @@ The repository also has `/thesis`, `/memorial`, `/play/*` (`bus`, `lidar`, `name
 - **Projects come from a content collection** — Not the GitHub API. Hand-curated, with a Zod schema that fails the build on a bad entry. Never add anything that is not public.
 - **`/writing` ships an empty state on purpose** — The mockup's four articles were invented and were not reproduced. Add `src/content/writing/<slug>.md` to publish; the index, sidebar and table of contents all read from the collection.
 - **Confidentiality rules** — Automation Labs work is confidential and must not appear anywhere in this repo. The thesis is not public. Some socials are deliberately unlinked. See `docs/designs/2026-09-30-profile.md`.
+
+---
+
+## License
+
+Source code in this repository is licensed under the [MIT License](LICENSE). Personal content (prose, bio, case-study text, profile data, and in-memoriam text and pixel art in `src/lib/memoriam-art.ts`) is **All Rights Reserved** — © 2027 Ramón Álvarez.
