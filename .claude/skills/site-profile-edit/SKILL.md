@@ -19,8 +19,7 @@ precedence document in the repository; the code mirrors it.
    source link; an in memoriam entry is the owner's words, with the link only if they
    approve it.
 3. **Confirm the wording** with the owner. A claim about honours, dates, placements or
-   status is stated exactly as the owner says it ("Cum Laude", never "graduated" while
-   the degree is not issued; "qualified for nationals", not "won").
+   status is stated exactly as the owner says it ("Cum Laude", "qualified for nationals", not "won").
 4. **Edit `docs/designs/2026-09-30-profile.md` first.**
 5. **Mirror it in `src/lib/site.ts`** where the site uses it (`identity`, `education`,
    `competitions`, `skills`, `facts`, `memoriam`, `links`, `featuredProjects`). If it

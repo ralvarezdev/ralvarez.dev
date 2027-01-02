@@ -1,8 +1,8 @@
 /**
  * Site identity and links.
  *
- * Mirrors docs/profile.md, which is the source of truth. If these two drift,
- * profile.md wins — update it first.
+ * Mirrors docs/designs/2026-09-30-profile.md, which is the source of truth. If these two drift,
+ * the profile wins — update it first.
  */
 
 import type { SceneIdentity } from "./scenes/types";
@@ -14,7 +14,7 @@ export const identity = {
   nationality: "Spanish",
   role: "Backend Engineer",
   company: "Automation Labs",
-  // Employment is remote and current. Never describe the work itself: see docs/profile.md
+  // Employment is remote and current. Never describe the work itself: see docs/designs/2026-09-30-profile.md
   // and `task confidential:check`, which fails on a mention that is not approved.
   languages: ["Spanish", "English"],
   coding: ["Go", "Python", "TypeScript", "JavaScript", "Kotlin", "C++"],
@@ -22,12 +22,12 @@ export const identity = {
   bio: {
     en: [
       "I'm Ramón Álvarez, a computer engineer from Maracaibo, Venezuela, building future solutions.",
-      "I completed my computer engineering studies at Universidad Rafael Urdaneta, Cum Laude, and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry.",
+      "I graduated in Computer Engineering from Universidad Rafael Urdaneta, Cum Laude, and work remotely as a Backend Engineer at Automation Labs, where we build AI solutions for industry.",
       "I care about distributed systems, clean architecture and developer tooling, and I've led teams to national robotics competitions, designing the architecture, programming the robots and training their models.",
     ],
     es: [
       "Soy Ramón Álvarez, ingeniero en computación de Maracaibo, Venezuela, construyendo soluciones del futuro.",
-      "Terminé mis estudios de ingeniería en computación en la Universidad Rafael Urdaneta, Cum Laude, y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria.",
+      "Me gradué de Ingeniero en Computación en la Universidad Rafael Urdaneta, Cum Laude, y trabajo de forma remota como Backend Engineer en Automation Labs, donde desarrollamos soluciones de IA para la industria.",
       "Me interesan los sistemas distribuidos, la arquitectura limpia y las herramientas para desarrolladores, y he liderado equipos hasta competencias nacionales de robótica, diseñando la arquitectura, programando los robots y entrenando sus modelos.",
     ],
   },
@@ -44,7 +44,7 @@ export const sceneIdentity: SceneIdentity = {
 /** What the work is about, in the order profile.md lists it. */
 export const cares = ["distributed systems", "clean architecture", "developer tooling"] as const;
 
-/** The degree is not issued yet; Cum Laude is certain. Never say "graduated". */
+/** Degree issued on 2026-12-05 (confirmed by owner on 2026-12-09); Cum Laude. */
 export const education = {
   school: "Universidad Rafael Urdaneta",
   degree: "Ingeniero en Computación",
@@ -54,7 +54,7 @@ export const education = {
 
 /**
  * The thesis idea may be explained; its source code is not public, so there is
- * no link to give. See docs/profile.md § Education.
+ * no link to give. See docs/designs/2026-09-30-profile.md § Education.
  */
 export const thesis = {
   summary: "Distributed architecture with NATS for industrial telemetry.",
@@ -148,7 +148,7 @@ export const skillGroups = [
   },
 ] as const;
 
-/** Light-hearted facts for the about page. Mirrors docs/profile.md § Facts. */
+/** Light-hearted facts for the about page. Mirrors docs/designs/2026-09-30-profile.md § Facts. */
 export const facts = [
   { key: "minecraft", value: "hosts Minecraft servers for friends, on my laptop, in Docker, with custom backups" },
   { key: "gaming", value: "plays on Linux through Heroic; Fallout, The Last of Us, Uncharted" },
@@ -157,7 +157,7 @@ export const facts = [
 
 /**
  * In memoriam. Wording is adapted from the owner's own memorial.md in the vtitan
- * repo. See docs/profile.md § In memoriam.
+ * repo. See docs/designs/2026-09-30-profile.md § In memoriam.
  */
 export const memoriam = [
   {
